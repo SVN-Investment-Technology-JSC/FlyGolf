@@ -1,0 +1,35 @@
+@import "tailwindcss";
+
+/*
+ * Màu và bo góc lấy từ packages/tokens/src/index.ts. Sửa token ở đó trước, rồi cập nhật ở đây.
+ * Chỉ chế độ sáng (BRD v4 mục 2).
+ */
+@theme {
+  --color-primary: #0F7B4F;
+  --color-primary-pressed: #0B6340;
+  --color-primary-soft: #E8F5EE;
+  --color-ink: #14231C;
+  --color-muted: #5F6D66;
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F4F6F5;
+  --color-surface-input: #FAFBFA;
+  --color-line: #E6EBE8;
+  --color-accent: #F5A623;
+  --color-warning-soft: #FFF3DC;
+  --color-warning: #8A5A00;
+  --color-danger: #C0392B;
+  --color-sidebar: #14231C;
+  --color-sidebar-text: #CCEEEE;
+
+  --radius-tag: 8px;
+  --radius-input: 12px;
+  --radius-button: 14px;
+  --radius-card: 12px;
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: var(--color-surface-muted);
+  color: var(--color-ink);
+}
