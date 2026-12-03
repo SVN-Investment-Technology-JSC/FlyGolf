@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S7 Portal: Yêu cầu sân · Wireframe T01</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+<div class="page-head">
+  <div class="nav"><a href="s6-chuyen-cua-toi.html">← S6 Chuyến của tôi</a> · <a href="index.html">Mục lục</a> · <a href="s8-admin-xac-minh-doi-tac.html">S8 Admin: Xác minh đối tác →</a></div>
+  <h1>S7 · Portal đối tác: Yêu cầu sân</h1>
+  <p>Web <code>/portal/requests</code>, thiết kế khổ điện thoại trước. FR-33, FR-40, BR-07. Đầu việc T17. API (phác thảo, chốt ở T14): <code>GET /partner/course-requests</code>, <code>POST /partner/course-requests/{id}/confirm|reject|propose-time</code>.</p>
+  <label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('hide-fields', !this.checked)"> Hiện chú thích trường API</label>
+</div>
+
+<div class="variants">
+
+  <div class="variant">
+    <div class="label">Điện thoại · Đang chờ<small>Mặc định mở tab "Đang chờ", cũ nhất lên đầu để sân xử lý theo thứ tự.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="web-mobilebar"><span class="ico"></span><span class="grow">FlyGolf · Đối tác</span><span class="cap muted">Long Biên</span></div>
+      <div class="content">
+        <div class="field"><div class="input filled">Sân golf Long Biên<span class="grow"></span><span class="ico sm"></span></div><span class="help">Chỉ hiện khi đối tác quản lý nhiều sân <span class="f">courseId</span></span></div>
+        <div class="segment"><span class="on">Đang chờ (3)</span><span>Đề xuất</span><span>Đã xử lý</span></div>
+        <span class="f" style="align-self:flex-start">status = pending | change_requested | confirmed,rejected</span>
+
+        <div class="card">
+          <div class="row between"><span class="strong">T7, 06/12 · 06:30 <span class="f">requestedTeeTime</span></span><span class="tag warn">Chờ sân xác nhận</span></div>
+          <span class="cap">4 người dự kiến · hiện có 2 · Lẻ ghép flight <span class="f">flight.capacity</span> <span class="f">flight.acceptedCount</span> <span class="f">flight.audience</span></span>
+          <span class="cap">Host: Minh Anh · 0912 345 678 <span class="f">host.displayName</span> <span class="f">host.phone</span></span>
+          <span class="cap muted">"Cần thuê xe điện" · gửi lúc 10:20, 03/12 <span class="f">note</span> <span class="f">createdAt</span></span>
+          <div class="row"><span class="btn ghost sm grow">Từ chối</span><span class="btn ghost sm grow">Đề xuất giờ</span></div>
+          <span class="btn primary sm">Xác nhận</span>
+        </div>
+
+        <div class="card">
+          <div class="row between"><span class="strong">CN, 07/12 · 07:00</span><span class="tag warn">Chờ sân xác nhận</span></div>
+          <span class="cap">4 người dự kiến · hiện có 4 · Lẻ ghép flight</span>
+          <span class="cap">Host: Tuấn · 0903 xxx xxx</span>
+          <div class="row"><span class="btn ghost sm grow">Từ chối</span><span class="btn ghost sm grow">Đề xuất giờ</span></div>
+          <span class="btn primary sm">Xác nhận</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Điện thoại · Đề xuất giờ khác<small>Bottom sheet. Giờ mới bắt buộc, ghi chú tuỳ chọn.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="web-mobilebar"><span class="ico"></span><span class="grow">FlyGolf · Đối tác</span></div>
+      <div class="content"></div>
+      <div class="scrim">
+        <div class="sheet">
+          <span class="h">Đề xuất giờ khác</span>
+          <span class="cap muted">Yêu cầu: T7, 06/12 · 06:30 · 4 người</span>
+          <div class="row">
+            <div class="field grow"><span class="lbl">Ngày</span><div class="input filled">T7, 06/12/2026</div></div>
+            <div class="field" style="width:120px"><span class="lbl">Giờ</span><div class="input filled">07:10</div></div>
+          </div>
+          <span class="f" style="align-self:flex-start">proposedTeeTime</span>
+          <div class="field"><span class="lbl">Ghi chú cho Host</span><div class="input filled">Khung 06:30 đã kín</div><span class="f">partnerNote</span></div>
+          <span class="btn primary">Gửi đề xuất</span>
+          <span class="btn ghost">Huỷ</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Điện thoại · Từ chối<small>Lý do bắt buộc, chọn nhanh hoặc tự ghi. Host nhận lý do.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="web-mobilebar"><span class="ico"></span><span class="grow">FlyGolf · Đối tác</span></div>
+      <div class="content"></div>
+      <div class="scrim">
+        <div class="sheet">
+          <span class="h">Từ chối yêu cầu?</span>
+          <span class="cap muted">T7, 06/12 · 06:30 · Host Minh Anh</span>
+          <div class="field"><span class="lbl">Lý do</span>
+            <div class="row wrap"><span class="chip on">Kín giờ</span><span class="chip">Sân bảo trì</span><span class="chip">Có giải đấu</span><span class="chip">Khác</span></div>
+            <div class="input">Ghi thêm (tuỳ chọn)</div>
+            <span class="f" style="align-self:flex-start">reason</span>
+          </div>
+          <span class="btn danger loading">Đang gửi…</span>
+          <span class="btn ghost">Quay lại</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Điện thoại · Đã xử lý<small>Lịch sử: ai xử lý, lúc nào (BR-07). Sân thu hồi xác nhận được (Flight quay về Đủ người, BR-06).</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="web-mobilebar"><span class="ico"></span><span class="grow">FlyGolf · Đối tác</span></div>
+      <div class="content">
+        <div class="segment"><span>Đang chờ (3)</span><span>Đề xuất</span><span class="on">Đã xử lý</span></div>
+        <div class="card">
+          <div class="row between"><span class="strong">T2, 08/12 · 13:00</span><span class="tag confirmed">Sân đã xác nhận</span></div>
+          <span class="cap">3 người · Host Hà</span>
+          <span class="cap muted">Bạn (Nguyễn Lan) xác nhận lúc 16:05, 03/12 <span class="f">respondedBy</span> <span class="f">respondedAt</span></span>
+          <span class="btn ghost sm">Thu hồi xác nhận</span>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="strong">T5, 04/12 · 06:00</span><span class="tag danger">Sân từ chối</span></div>
+          <span class="cap">2 người · Host Quang</span>
+          <span class="cap muted">Từ chối lúc 09:00, 02/12 · Kín giờ</span>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="strong">T6, 05/12 · 07:30</span><span class="tag muted">Đã hủy yêu cầu</span></div>
+          <span class="cap muted">Host huỷ Flight lúc 08:00, 03/12</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Điện thoại · Rỗng / lỗi</div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="web-mobilebar"><span class="ico"></span><span class="grow">FlyGolf · Đối tác</span></div>
+      <div class="content">
+        <div class="segment"><span class="on">Đang chờ (0)</span><span>Đề xuất</span><span>Đã xử lý</span></div>
+        <div class="state">
+          <span class="ico"></span>
+          <span class="h">Chưa có yêu cầu nào cần xử lý</span>
+          <span class="cap muted">Khi golfer gửi yêu cầu chơi ở sân của bạn, yêu cầu sẽ hiện ở đây và bạn nhận email.</span>
+          <div class="sep" style="width:100%;margin:12px 0"></div>
+          <div class="card err" style="width:100%">
+            <span class="strong">Không xử lý được yêu cầu</span>
+            <span class="cap">Host đã huỷ Flight này. <span class="f">409 INVALID_STATE</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Desktop 1280<small>Cùng dữ liệu; bảng + panel chi tiết bên phải.</small></div>
+    <div class="desktop">
+      <div class="sidebar">
+        <span class="brand">FlyGolf · Đối tác</span>
+        <span class="item on">Yêu cầu sân</span>
+        <span class="item">Thông tin sân</span>
+        <span class="item">Giá và cấu hình</span>
+        <span class="item">Tình trạng, bảo trì</span>
+      </div>
+      <div class="main">
+        <div class="web-head"><h2>Yêu cầu sân</h2><div class="input filled" style="width:260px">Sân golf Long Biên<span class="grow"></span><span class="ico sm"></span></div></div>
+        <div class="segment" style="width:420px"><span class="on">Đang chờ (3)</span><span>Đề xuất giờ khác</span><span>Đã xử lý</span></div>
+        <div style="display:grid;grid-template-columns:1fr 360px;gap:20px;align-items:start">
+          <table class="tbl">
+            <thead><tr><th>Giờ chơi</th><th>Người</th><th>Host</th><th>Gửi lúc</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr class="sel"><td><strong>T7 06/12 · 06:30</strong></td><td>2/4</td><td>Minh Anh</td><td>10:20, 03/12</td><td><span class="tag warn">Chờ sân xác nhận</span></td></tr>
+              <tr><td><strong>CN 07/12 · 07:00</strong></td><td>4/4</td><td>Tuấn</td><td>11:02, 03/12</td><td><span class="tag warn">Chờ sân xác nhận</span></td></tr>
+              <tr><td><strong>T3 09/12 · 06:00</strong></td><td>3/4</td><td>Hoàng Long</td><td>14:45, 03/12</td><td><span class="tag warn">Chờ sân xác nhận</span></td></tr>
+            </tbody>
+          </table>
+          <div class="card">
+            <span class="h">T7, 06/12 · 06:30</span>
+            <span class="cap">Lẻ ghép flight · 4 người dự kiến · hiện có 2</span>
+            <span class="cap">Host: Minh Anh · 0912 345 678</span>
+            <span class="cap muted">Ghi chú: Cần thuê xe điện</span>
+            <div class="sep"></div>
+            <span class="cap muted">Khung giờ nhận yêu cầu T7: 05:30–12:00</span>
+            <span class="btn primary sm">Xác nhận</span>
+            <div class="row"><span class="btn ghost sm grow">Đề xuất giờ</span><span class="btn ghost sm grow">Từ chối</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <strong>Ghi chú</strong>
+  <ul>
+    <li>Chỉ đối tác đã xác minh và được cấp quyền sân này mới thấy và xử lý (BR-07, NFR-01). Đối tác chưa xác minh thấy màn "Đang chờ FlyGolf xác minh".</li>
+    <li>Số điện thoại Host hiện cho đối tác để liên hệ xác nhận. <strong>Câu hỏi mở cho PO</strong>: cần Host đồng ý chia sẻ số với sân khi gửi yêu cầu không (mở rộng BR-10)?</li>
+    <li>Mỗi thao tác lưu người thao tác, thời điểm, nguồn (<code>partner</code>), ghi audit log (FR-52).</li>
+    <li>Không có nút thu cọc hay nhập số tiền (BR-11).</li>
+    <li>Thông báo cho đối tác bằng email khi có yêu cầu mới (T16), Portal không có push.</li>
+  </ul>
+</div>
+</body>
+</html>
