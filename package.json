@@ -1,0 +1,15 @@
+{
+  "name": "flygolf",
+  "private": true,
+  "packageManager": "pnpm@12.18.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "mobile": "pnpm --filter @flygolf/mobile start",
+    "web": "pnpm --filter @flygolf/web dev",
+    "typecheck": "pnpm -r --if-present typecheck",
+    "lint": "pnpm -r --if-present lint",
+    "ui:check": "npx -y unslop-anything@3.4.1 detect apps/mobile --platform mobile --fail-on critical && npx -y unslop-anything@3.4.1 detect apps/web --platform web --fail-on critical"
+  }
+}
