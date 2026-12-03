@@ -66,7 +66,7 @@ Mọi dữ liệu giá và tình trạng sân đi kèm:
 - `viewer.role`: `host`, `member` (đã duyệt), `requested` (đang chờ duyệt), `none`.
 - `allowedActions[]`: hành động người gọi được làm **lúc này**, server tính theo trạng thái và vai trò. Client chỉ hiện nút có trong danh sách, không tự suy luận quyền.
 
-Giá trị `allowedActions`: `request_join`, `cancel_join_request`, `withdraw`, `accept_member`, `decline_member`, `edit`, `close_recruitment`, `cancel_flight`, `send_course_request`, `record_attendance`.
+Giá trị `allowedActions`: `request_join`, `cancel_join_request`, `withdraw`, `accept_member`, `decline_member`, `edit`, `close_recruitment`, `cancel_flight`, `send_course_request`, `respond_course_proposal`, `record_attendance`.
 
 ## 9. Liên hệ (BR-10)
 
