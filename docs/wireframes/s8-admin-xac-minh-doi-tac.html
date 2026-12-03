@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S8 Admin: Xác minh đối tác · Wireframe T01</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+<div class="page-head">
+  <div class="nav"><a href="s7-portal-yeu-cau-san.html">← S7 Portal: Yêu cầu sân</a> · <a href="index.html">Mục lục</a></div>
+  <h1>S8 · Admin: Xác minh đối tác</h1>
+  <p>Web <code>/admin/partners</code>, desktop. FR-30, FR-50, FR-52, FR-53. Đầu việc T21. API (phác thảo, chốt ở T12): <code>GET /admin/partner-claims?status=</code>, <code>GET /admin/partner-claims/{id}</code>, <code>POST /admin/partner-claims/{id}/verify|reject</code>.</p>
+  <label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('hide-fields', !this.checked)"> Hiện chú thích trường API</label>
+</div>
+
+<div class="variants">
+
+  <div class="variant">
+    <div class="label">Danh sách + chi tiết<small>Mặc định lọc "Chờ xác minh", cũ nhất trước. Chọn một dòng mở chi tiết bên phải.</small></div>
+    <div class="desktop">
+      <div class="sidebar">
+        <span class="brand">FlyGolf · Admin</span>
+        <span class="item on">Xác minh đối tác</span>
+        <span class="item">Danh mục sân</span>
+        <span class="item">Yêu cầu sân</span>
+        <span class="item">Báo cáo, chặn</span>
+        <span class="item">Audit log</span>
+      </div>
+      <div class="main">
+        <div class="web-head"><h2>Xác minh đối tác</h2><span class="cap muted">Nguyễn Hà · Vận hành</span></div>
+        <div class="row">
+          <div class="segment" style="width:440px"><span class="on">Chờ xác minh (2)</span><span>Đã xác minh</span><span>Từ chối</span></div>
+          <span class="f">status</span>
+          <span class="grow"></span>
+          <div class="input" style="width:280px"><span class="ico sm"></span>Tìm theo tên, SĐT, sân</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 400px;gap:20px;align-items:start">
+          <table class="tbl">
+            <thead><tr><th>Người đăng ký</th><th>Sân xin quản lý</th><th>Vai trò tại sân</th><th>Gửi lúc</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr class="sel"><td><strong>Nguyễn Lan</strong><br><span class="muted">0904 xxx 123</span></td><td>Sân golf Long Biên</td><td>Trưởng bộ phận đặt sân</td><td>09:10, 03/12</td><td><span class="tag warn">Chờ xác minh</span></td></tr>
+              <tr><td><strong>Trần Bình</strong><br><span class="muted">0988 xxx 456</span></td><td>Sân golf Sky Lake</td><td>Quản lý vận hành</td><td>14:30, 03/12</td><td><span class="tag warn">Chờ xác minh</span></td></tr>
+            </tbody>
+          </table>
+          <div class="card">
+            <span class="h">Nguyễn Lan</span>
+            <span class="cap">0904 xxx 123 · lan@longbien… <span class="f">applicant.phone</span> <span class="f">applicant.email</span></span>
+            <div class="sep"></div>
+            <div class="row between cap"><span class="muted">Sân</span><span>Sân golf Long Biên <span class="f">course.name</span></span></div>
+            <div class="row between cap"><span class="muted">Vai trò tại sân</span><span>Trưởng bộ phận đặt sân <span class="f">positionAtCourse</span></span></div>
+            <div class="row between cap"><span class="muted">SĐT sân để gọi xác minh</span><span>024 3xxx xxxx <span class="f">course.contactPhone</span></span></div>
+            <span class="cap">"Tôi phụ trách nhận đặt sân, muốn cập nhật giá cho FlyGolf." <span class="f">message</span></span>
+            <div class="card soft cap">Xác minh bằng cách gọi số chính thức của sân. Không thu giấy tờ tuỳ thân (BRD mục 2).</div>
+            <div class="field"><span class="lbl">Ghi chú xác minh</span><div class="input">Ví dụ: đã gọi lễ tân 10:30, xác nhận đúng người</div><span class="f">verificationNote</span></div>
+            <span class="btn primary sm">Xác minh và cấp quyền sân</span>
+            <span class="btn danger sm">Từ chối</span>
+            <div class="sep"></div>
+            <span class="strong cap">Nhật ký</span>
+            <span class="cap muted">09:10, 03/12 · Nguyễn Lan gửi yêu cầu <span class="f">auditLog[]</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Hộp xác nhận thao tác<small>Xác minh = cấp quyền quản lý sân; ghi audit log, không xoá được (FR-52).</small></div>
+    <div class="desktop" style="position:relative">
+      <div class="sidebar"><span class="brand">FlyGolf · Admin</span><span class="item on">Xác minh đối tác</span></div>
+      <div class="main"><div class="web-head"><h2>Xác minh đối tác</h2></div></div>
+      <div class="dialog-wrap">
+        <div class="dialog">
+          <span class="h">Cấp quyền quản lý Sân golf Long Biên cho Nguyễn Lan?</span>
+          <span class="cap">Nguyễn Lan sẽ sửa được thông tin, giá tham khảo, tình trạng sân và xử lý yêu cầu sân. Thao tác được ghi vào audit log.</span>
+          <div class="card soft cap">Sân này chưa có đối tác nào. <span class="f">course.partnerCount = 0</span></div>
+          <div class="row" style="justify-content:flex-end"><span class="btn ghost sm" style="width:120px">Huỷ</span><span class="btn primary sm loading" style="width:200px">Đang cấp quyền…</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Từ chối (bắt buộc lý do)</div>
+    <div class="desktop" style="position:relative;min-height:520px">
+      <div class="sidebar"><span class="brand">FlyGolf · Admin</span><span class="item on">Xác minh đối tác</span></div>
+      <div class="main"><div class="web-head"><h2>Xác minh đối tác</h2></div></div>
+      <div class="dialog-wrap">
+        <div class="dialog">
+          <span class="h">Từ chối yêu cầu của Trần Bình?</span>
+          <div class="field"><span class="lbl">Lý do (gửi cho người đăng ký)</span><div class="input filled invalid">&nbsp;</div><span class="error">Nhập lý do từ chối</span><span class="f">reason</span></div>
+          <div class="row" style="justify-content:flex-end"><span class="btn ghost sm" style="width:120px">Huỷ</span><span class="btn danger sm" style="width:160px">Từ chối</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Rỗng</div>
+    <div class="desktop" style="min-height:420px">
+      <div class="sidebar"><span class="brand">FlyGolf · Admin</span><span class="item on">Xác minh đối tác</span></div>
+      <div class="main">
+        <div class="web-head"><h2>Xác minh đối tác</h2></div>
+        <div class="segment" style="width:440px"><span class="on">Chờ xác minh (0)</span><span>Đã xác minh</span><span>Từ chối</span></div>
+        <div class="state"><span class="ico"></span><span class="h">Không có yêu cầu nào chờ xác minh</span><span class="cap muted">Yêu cầu mới từ Portal đối tác sẽ hiện ở đây.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Lỗi</div>
+    <div class="desktop" style="min-height:420px">
+      <div class="sidebar"><span class="brand">FlyGolf · Admin</span><span class="item on">Xác minh đối tác</span></div>
+      <div class="main">
+        <div class="web-head"><h2>Xác minh đối tác</h2></div>
+        <div class="card err"><span class="strong">Không tải được danh sách yêu cầu</span><span class="cap">Thử tải lại trang. Nếu vẫn lỗi, báo SE1.</span><span class="btn primary sm" style="width:140px">Thử lại</span></div>
+        <div class="card err"><span class="strong">Yêu cầu này đã được xử lý</span><span class="cap">Nguyễn Hà đã xác minh lúc 10:32. <span class="f">409 INVALID_STATE</span></span></div>
+        <div class="card err"><span class="strong">Bạn không có quyền thao tác này</span><span class="cap"><span class="f">403 FORBIDDEN</span></span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <strong>Ghi chú</strong>
+  <ul>
+    <li>Hai vai trò admin (FR-53): Quản trị và Vận hành. <strong>Câu hỏi mở cho PO</strong>: Vận hành có được xác minh đối tác không, hay chỉ Quản trị? Wireframe giả định cả hai được, nút ẩn theo <code>allowedActions</code>.</li>
+    <li>Một sân có thể có nhiều đối tác (nhiều nhân viên). Dialog hiển thị số đối tác hiện có để admin cân nhắc.</li>
+    <li>Không có màn thu hồi quyền ở T01; danh mục sân và thu hồi quyền vẽ ở T21.</li>
+    <li>Admin đăng nhập 2 lớp (NFR-04), màn 2FA chưa có chủ (xem <code>EP0.4.T01.S9</code>).</li>
+    <li>Admin cũng cần tối thiểu dùng được trên điện thoại, nhưng ưu tiên desktop.</li>
+  </ul>
+</div>
+</body>
+</html>
