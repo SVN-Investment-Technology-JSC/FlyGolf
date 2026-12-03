@@ -25,7 +25,7 @@
 Mọi dữ liệu giá và tình trạng sân đi kèm:
 
 - `...UpdatedAt`: thời điểm cập nhật (app hiện "Cập nhật lúc").
-- `...Source`: `partner` (đối tác sân cập nhật), `admin` (FlyGolf nhập), `directory` (danh bạ nhập bằng script).
+- `...Source`: `partner` (đối tác sân cập nhật), `admin` (FlyGolf nhập), `directory` (danh bạ nhập bằng script), `platform_default` (sân chưa cấu hình, dùng mặc định nền tảng; app ghi "Mặc định của FlyGolf").
 
 ## 5. Phân trang và lọc **[chờ EP0.4.T01.S5]**
 
