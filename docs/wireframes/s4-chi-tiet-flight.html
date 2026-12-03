@@ -1,0 +1,327 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S4 Chi tiết Flight · Wireframe T01</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+<div class="page-head">
+  <div class="nav"><a href="s3-danh-sach-flight.html">← S3 Danh sách Flight</a> · <a href="index.html">Mục lục</a> · <a href="s5-tao-flight.html">S5 Tạo Flight →</a></div>
+  <h1>S4 · Chi tiết Flight</h1>
+  <p>FR-22, FR-23, FR-24, FR-40; BR-02 đến BR-06, BR-08, BR-10. Đầu việc T11 (xin vào, duyệt, rút), T17 (yêu cầu sân). API: <code>GET /flights/{flightId}</code> và các POST hành động.</p>
+  <p>Nút ở đáy lấy từ <span class="f">allowedActions[]</span>; vai trò lấy từ <span class="f">viewer.role</span>.</p>
+  <label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('hide-fields', !this.checked)"> Hiện chú thích trường API</label>
+</div>
+
+<div class="variants">
+
+  <!-- Người xem -->
+  <div class="variant">
+    <div class="label">Người xem (chưa tham gia)<small><code>viewer.role = none</code>, <code>allowedActions = [request_join]</code>. Không thấy số điện thoại ai.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Chi tiết Flight</span><span class="ico"></span></div>
+      <div class="content">
+        <div class="card">
+          <div class="row wrap"><span class="tag neutral">Đang tuyển</span><span class="tag muted">Chưa gửi yêu cầu sân</span></div>
+          <div class="row wrap"><span class="f">status</span><span class="f">courseRequest = null</span></div>
+          <span class="h">T7, 06/12 · 06:30 <span class="f">teeTime</span></span>
+          <span class="cap">Sân golf Long Biên · Hà Nội <span class="f">course.name</span></span>
+          <span class="cap muted">Giờ dự kiến; sân chưa xác nhận.</span>
+        </div>
+        <div class="card soft">
+          <div class="row between cap"><span class="muted">Đối tượng</span><span>Lẻ ghép flight <span class="f">audience</span></span></div>
+          <div class="row between cap"><span class="muted">Số người</span><span>2/4 · tối thiểu 2 <span class="f">acceptedCount</span> <span class="f">capacity</span> <span class="f">minPlayers</span></span></div>
+          <div class="row between cap"><span class="muted">Hạn tuyển</span><span>18:00, 05/12 <span class="f">recruitDeadline</span></span></div>
+          <div class="row between cap"><span class="muted">Mục đích</span><span>Giao lưu <span class="f">purpose</span></span></div>
+          <span class="cap">"Đánh nhẹ nhàng, ưu tiên handicap 20–30." <span class="f">description</span></span>
+        </div>
+        <span class="h">Thành viên (2/4)</span>
+        <div class="row"><div class="avatar"></div><div class="col grow"><span class="strong">Minh Anh <span class="tag outline">Host</span></span><span class="cap muted">Handicap 24 <span class="f">members[].user.handicap</span></span></div></div>
+        <div class="row"><div class="avatar"></div><div class="col grow"><span class="strong">Quang</span><span class="cap muted">Handicap 28</span></div></div>
+        <span class="cap muted">Số điện thoại chỉ hiện với thành viên đã được duyệt. <span class="f">members[].phone = null</span> <span class="f">phoneHiddenReason = not_member</span></span>
+      </div>
+      <div class="bottom"><span class="btn primary">Xin vào Flight</span></div>
+    </div>
+  </div>
+
+  <!-- Đã gửi yêu cầu -->
+  <div class="variant">
+    <div class="label">Đã gửi yêu cầu, chờ Host duyệt<small><code>viewer.role = requested</code>, <code>allowedActions = [cancel_join_request]</code>.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Chi tiết Flight</span><span class="ico"></span></div>
+      <div class="content">
+        <div class="card ready" style="background:var(--primary-soft);border-color:transparent">
+          <span class="strong" style="color:var(--primary)">Đã gửi yêu cầu tham gia</span>
+          <span class="cap">Host sẽ duyệt trước hạn tuyển 18:00, 05/12. Bạn sẽ nhận thông báo. <span class="f">viewer.memberStatus = requested</span></span>
+        </div>
+        <div class="card">
+          <div class="row wrap"><span class="tag neutral">Đang tuyển</span><span class="tag muted">Chưa gửi yêu cầu sân</span></div>
+          <span class="h">T7, 06/12 · 06:30</span>
+          <span class="cap">Sân golf Long Biên · Hà Nội</span>
+        </div>
+        <span class="h">Thành viên (2/4)</span>
+        <div class="row"><div class="avatar"></div><div class="col grow"><span class="strong">Minh Anh <span class="tag outline">Host</span></span></div></div>
+        <div class="row"><div class="avatar"></div><div class="col grow"><span class="strong">Quang</span></div></div>
+      </div>
+      <div class="bottom"><span class="btn ghost">Huỷ yêu cầu</span></div>
+    </div>
+  </div>
+
+  <!-- Player đã duyệt -->
+  <div class="variant">
+    <div class="label">Player đã được duyệt<small><code>viewer.role = member</code>, <code>allowedActions = [withdraw]</code>. Thấy số của người đã đồng ý chia sẻ.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Chi tiết Flight</span><span class="ico"></span></div>
+      <div class="content">
+        <div class="card">
+          <div class="row wrap"><span class="tag ready">Đủ người</span><span class="tag warn">Chờ sân xác nhận</span></div>
+          <span class="cap muted">Đã đủ người tối thiểu nhưng sân chưa xác nhận giờ chơi. <span class="f">status = ready</span> <span class="f">courseRequest.status = pending</span></span>
+          <span class="h">T7, 06/12 · 06:30</span>
+          <span class="cap">Sân golf Long Biên · Hà Nội</span>
+        </div>
+        <span class="h">Thành viên (3/4)</span>
+        <div class="row"><div class="avatar"></div><div class="col grow"><span class="strong">Minh Anh <span class="tag outline">Host</span></span><span class="cap">0912 345 678 <span class="f">members[].phone</span></span></div><span class="btn secondary sm">Gọi</span></div>
+        <div class="row"><div class="avatar"></div><div class="col grow"><span class="strong">Quang</span><span class="cap muted">Chưa đồng ý chia sẻ số điện thoại <span class="f">phoneHiddenReason = not_consented</span></span></div></div>
+        <div class="row"><div class="avatar"></div><div class="col grow"><span class="strong">Bạn</span><span class="cap muted">Số của bạn đang hiện với thành viên khác</span></div></div>
+      </div>
+      <div class="bottom"><span class="btn danger">Rút khỏi Flight</span></div>
+    </div>
+  </div>
+
+  <!-- Player rút: xác nhận -->
+  <div class="variant">
+    <div class="label">Xác nhận rút<small>Bottom sheet trước khi gọi <code>POST /flights/{id}/withdraw</code>. Nút có trạng thái đang xử lý.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Chi tiết Flight</span></div>
+      <div class="content"></div>
+      <div class="scrim">
+        <div class="sheet">
+          <span class="h">Rút khỏi Flight?</span>
+          <span class="cap">Host và các thành viên sẽ được báo. Flight có thể quay lại trạng thái "Đang tuyển" nếu không còn đủ người.</span>
+          <span class="cap muted">Hạn hủy của sân: Báo sân trước 24 giờ.</span>
+          <span class="btn danger loading">Đang rút…</span>
+          <span class="btn ghost">Ở lại</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host -->
+  <div class="variant">
+    <div class="label">Host<small><code>viewer.role = host</code>, <code>allowedActions = [accept_member, decline_member, send_course_request, edit, close_recruitment, cancel_flight]</code>.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Flight của bạn</span><span class="ico"></span></div>
+      <div class="content">
+        <div class="card">
+          <div class="row wrap"><span class="tag neutral">Đang tuyển</span><span class="tag muted">Chưa gửi yêu cầu sân</span></div>
+          <span class="h">T7, 06/12 · 06:30</span>
+          <span class="cap">Sân golf Long Biên · 2/4 người · tối thiểu 2</span>
+        </div>
+        <div class="row between"><span class="h">Yêu cầu tham gia (2)</span><span class="f">pendingRequestCount</span></div>
+        <div class="card">
+          <div class="row"><div class="avatar"></div><div class="col grow"><span class="strong">Hoàng Long</span><span class="cap muted">Handicap 22 · gửi lúc 10:12 <span class="f">members[status=requested]</span></span></div></div>
+          <div class="row"><span class="btn ghost sm grow">Từ chối</span><span class="btn primary sm grow">Duyệt</span></div>
+        </div>
+        <div class="card">
+          <div class="row"><div class="avatar"></div><div class="col grow"><span class="strong">Thu Trang</span><span class="cap muted">Chưa khai handicap · gửi lúc 11:40</span></div></div>
+          <div class="row"><span class="btn ghost sm grow">Từ chối</span><span class="btn primary sm loading grow">Đang duyệt…</span></div>
+        </div>
+        <span class="h">Thành viên (2/4)</span>
+        <div class="row"><div class="avatar"></div><span class="strong grow">Bạn (Host)</span></div>
+        <div class="row"><div class="avatar"></div><div class="col grow"><span class="strong">Quang</span><span class="cap">0987 654 321</span></div></div>
+      </div>
+      <div class="bottom"><span class="btn primary">Gửi yêu cầu sân</span><span class="cap muted" style="text-align:center">Có thể gửi trước khi đủ người. Sân xác nhận theo khung giờ tiếp nhận.</span></div>
+    </div>
+  </div>
+
+  <!-- Host menu -->
+  <div class="variant">
+    <div class="label">Host · menu thao tác<small>Mở từ nút ở góc phải. Đổi giờ/sân phải báo thành viên (BR-08).</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Flight của bạn</span><span class="ico"></span></div>
+      <div class="content"></div>
+      <div class="scrim">
+        <div class="sheet">
+          <div class="row"><span class="ico"></span><div class="col grow"><span class="strong">Sửa Flight</span><span class="cap muted">Đổi giờ hoặc sân sẽ báo thành viên và cần họ xác nhận lại</span></div></div>
+          <div class="sep"></div>
+          <div class="row"><span class="ico"></span><div class="col grow"><span class="strong">Đóng tuyển</span><span class="cap muted">Không nhận thêm yêu cầu; yêu cầu đang chờ bị từ chối</span></div></div>
+          <div class="sep"></div>
+          <div class="row" style="color:var(--danger)"><span class="ico" style="border-color:var(--danger)"></span><div class="col grow"><span class="strong">Huỷ Flight</span><span class="cap">Báo cho mọi thành viên; huỷ luôn yêu cầu sân nếu có</span></div></div>
+          <span class="btn ghost">Đóng</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Host gửi yêu cầu sân -->
+  <div class="variant">
+    <div class="label">Host · gửi yêu cầu sân<small><code>POST /flights/{id}/course-request</code> (phác thảo, chốt ở T14).</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Flight của bạn</span></div>
+      <div class="content"></div>
+      <div class="scrim">
+        <div class="sheet">
+          <span class="h">Gửi yêu cầu cho Sân golf Long Biên</span>
+          <div class="card soft cap">
+            <div class="row between"><span class="muted">Giờ mong muốn</span><span>T7, 06/12 · 06:30</span></div>
+            <div class="row between"><span class="muted">Số người dự kiến</span><span>4 (hiện có 2)</span></div>
+          </div>
+          <div class="field"><span class="lbl">Ghi chú cho sân (tuỳ chọn)</span><div class="input">Ví dụ: cần thuê xe điện</div><span class="f">note</span></div>
+          <span class="cap muted">Đây là yêu cầu, chưa phải đặt chỗ. Sân sẽ xác nhận, từ chối hoặc đề xuất giờ khác.</span>
+          <span class="btn primary">Gửi yêu cầu</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirmed / ChangeRequested -->
+  <div class="variant">
+    <div class="label">Sân đề xuất giờ khác (Host)<small><code>courseRequest.status = change_requested</code>. Host chấp nhận thì Flight đổi giờ và thành viên được báo.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Flight của bạn</span><span class="ico"></span></div>
+      <div class="content">
+        <div class="card">
+          <div class="row wrap"><span class="tag ready">Đủ người</span><span class="tag warn">Sân đề xuất giờ khác</span></div>
+          <span class="h">T7, 06/12 · 06:30</span>
+          <span class="cap">Sân golf Long Biên · 4/4 người</span>
+        </div>
+        <div class="card warn">
+          <span class="strong">Sân đề xuất 07:10 thay cho 06:30</span>
+          <span class="cap">"Khung 06:30 đã kín, 07:10 còn chỗ cho 4 người." <span class="f">courseRequest.proposedTeeTime</span> <span class="f">courseRequest.partnerNote</span></span>
+          <span class="cap">Phản hồi lúc 15:20, 04/12 <span class="f">courseRequest.respondedAt</span></span>
+          <div class="row"><span class="btn ghost sm grow">Từ chối giờ mới</span><span class="btn primary sm grow">Nhận 07:10</span></div>
+        </div>
+        <span class="cap muted">Nhận giờ mới sẽ báo cho 3 thành viên.</span>
+      </div>
+      <div class="bottom"><span class="btn secondary">Xem thành viên</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Sân đã xác nhận<small><code>status = confirmed</code>: đủ người tối thiểu và sân xác nhận (FR-42).</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Chi tiết Flight</span><span class="ico"></span></div>
+      <div class="content">
+        <div class="card">
+          <div class="row wrap"><span class="tag confirmed">Sân đã xác nhận</span></div>
+          <span class="h">T7, 06/12 · 07:10</span>
+          <span class="cap">Sân golf Long Biên · 4/4 người</span>
+          <span class="cap muted">Sân xác nhận lúc 16:05, 04/12 · Đối tác sân <span class="f">courseRequest.respondedAt</span> <span class="f">courseRequest.confirmedVia</span></span>
+        </div>
+        <div class="card soft cap">Thanh toán và cọc (nếu có) làm trực tiếp với sân. FlyGolf không thu tiền.</div>
+        <span class="h">Thành viên (4/4)</span>
+        <div class="row"><div class="avatar"></div><span class="strong grow">Minh Anh <span class="tag outline">Host</span></span></div>
+        <div class="row"><div class="avatar"></div><span class="strong grow">Quang</span></div>
+        <div class="row"><div class="avatar"></div><span class="strong grow">Hoàng Long</span></div>
+        <div class="row"><div class="avatar"></div><span class="strong grow">Bạn</span></div>
+      </div>
+      <div class="bottom"><span class="btn danger">Rút khỏi Flight</span></div>
+    </div>
+  </div>
+
+  <!-- Flight đầy -->
+  <div class="variant">
+    <div class="label">Flight đã đủ chỗ (người xem)<small><code>openSlots = 0</code>, <code>allowedActions = []</code>. Duyệt vượt chỗ trả 409 <code>FLIGHT_FULL</code>.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Chi tiết Flight</span></div>
+      <div class="content">
+        <div class="card">
+          <div class="row wrap"><span class="tag ready">Đủ người</span><span class="tag warn">Chờ sân xác nhận</span></div>
+          <span class="h">CN, 07/12 · 07:00</span>
+          <span class="cap">Sân golf Long Biên · 4/4 người</span>
+        </div>
+        <span class="h">Thành viên (4/4)</span>
+        <div class="row"><div class="avatar"></div><span class="strong grow">Tuấn <span class="tag outline">Host</span></span></div>
+        <div class="row"><div class="avatar"></div><span class="strong grow">…</span></div>
+      </div>
+      <div class="bottom"><span class="btn disabled">Flight đã đủ chỗ</span><span class="cap muted" style="text-align:center">Xem Flight khác ở sân này</span></div>
+    </div>
+  </div>
+
+  <!-- Đã huỷ -->
+  <div class="variant">
+    <div class="label">Flight đã huỷ<small><code>status = cancelled</code>, có lý do. Không còn hành động.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Chi tiết Flight</span></div>
+      <div class="content">
+        <div class="card err">
+          <span class="strong">Flight đã bị huỷ</span>
+          <span class="cap">Host huỷ lúc 20:10, 05/12: "Trời mưa to, hẹn tuần sau." <span class="f">cancelledAt</span> <span class="f">cancelReason</span></span>
+        </div>
+        <div class="card">
+          <div class="row wrap"><span class="tag danger">Đã hủy</span></div>
+          <span class="h">T7, 06/12 · 06:30</span>
+          <span class="cap">Sân golf Long Biên</span>
+        </div>
+      </div>
+      <div class="bottom"><span class="btn secondary">Tìm Flight khác</span></div>
+    </div>
+  </div>
+
+  <!-- Lỗi hành động -->
+  <div class="variant">
+    <div class="label">Lỗi khi thao tác<small>Ví dụ xin vào lúc Flight vừa đầy (409). Thông báo tiếng Việt từ <code>error.code</code>, tải lại dữ liệu.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Chi tiết Flight</span></div>
+      <div class="content">
+        <div class="card err">
+          <span class="strong">Flight vừa đủ người</span>
+          <span class="cap">Một người khác đã được duyệt vào chỗ cuối. <span class="f">409 FLIGHT_FULL</span></span>
+        </div>
+        <div class="card">
+          <div class="row wrap"><span class="tag ready">Đủ người</span></div>
+          <span class="h">T7, 06/12 · 06:30</span>
+          <span class="cap">Sân golf Long Biên · 4/4 người</span>
+        </div>
+        <div class="state" style="flex:none">
+          <span class="cap muted">Lỗi khác: <code>RECRUITMENT_CLOSED</code> "Flight đã đóng tuyển", <code>ALREADY_REQUESTED</code> "Bạn đã gửi yêu cầu", <code>RATE_LIMITED</code> "Bạn đã gửi quá nhiều yêu cầu hôm nay".</span>
+        </div>
+      </div>
+      <div class="bottom"><span class="btn disabled">Flight đã đủ chỗ</span></div>
+    </div>
+  </div>
+
+  <!-- Đang tải -->
+  <div class="variant">
+    <div class="label">Đang tải</div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Chi tiết Flight</span></div>
+      <div class="content">
+        <div class="card" style="gap:10px"><div class="row"><div class="sk" style="width:90px;height:24px"></div><div class="sk" style="width:130px;height:24px"></div></div><div class="sk line" style="width:60%;height:20px"></div><div class="sk line" style="width:50%"></div></div>
+        <div class="card soft" style="gap:10px"><div class="sk line" style="width:80%;background:var(--surface)"></div><div class="sk line" style="width:70%;background:var(--surface)"></div></div>
+        <div class="row"><div class="sk" style="width:36px;height:36px;border-radius:50%"></div><div class="sk line grow"></div></div>
+        <div class="row"><div class="sk" style="width:36px;height:36px;border-radius:50%"></div><div class="sk line grow"></div></div>
+      </div>
+      <div class="bottom"><span class="btn disabled">…</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <strong>Ghi chú</strong>
+  <ul>
+    <li>Hai tag luôn đi cùng nhau: tag Flight (<code>status</code>) và tag yêu cầu sân (<code>courseRequest.status</code>, hoặc "Chưa gửi yêu cầu sân" khi <code>null</code>). "Đủ người" và "Sân đã xác nhận" không bao giờ gộp (BR-06).</li>
+    <li>Số điện thoại (BR-10): API trả <code>phone</code> chỉ khi người xem là Host hoặc thành viên <code>accepted</code> và chủ số đã đồng ý; các trường hợp khác trả <code>null</code> + <code>phoneHiddenReason</code> (<code>not_member</code>, <code>not_consented</code>).</li>
+    <li>Duyệt suất cuối nguyên tử ở server (BR-04). Nút Duyệt có trạng thái "Đang duyệt…" và khoá các nút khác của thẻ đó tới khi có kết quả.</li>
+    <li>Host không thấy nút "Xin vào" Flight của mình (BR-03). Flight quá hạn tuyển hoặc đóng tuyển không có nút xin vào (BR-05).</li>
+    <li>Đổi giờ/sân (Sửa Flight) dùng lại form S5, sau khi lưu thành viên được báo và cần xác nhận lại (BR-08). Luồng xác nhận lại của thành viên chưa vẽ ở T01, làm ở T11/T18.</li>
+  </ul>
+</div>
+</body>
+</html>
