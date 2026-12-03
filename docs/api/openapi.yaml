@@ -27,6 +27,11 @@ tags:
   - name: Trips
     description: Chuyến của tôi (FR-25)
 
+  - name: CourseRequests
+    description: Yêu cầu sân, Request-to-book (FR-33, FR-40 đến FR-42). Phác thảo, chốt ở T14
+  - name: PartnerAdmin
+    description: Xác minh đối tác (FR-30, FR-50, FR-52). Phác thảo, chốt ở T12
+
 paths:
   /areas:
     get:
@@ -432,6 +437,311 @@ paths:
                         items: { $ref: '#/components/schemas/Trip' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
 
+  # ---------- Phác thảo: yêu cầu sân (T14) ----------
+  /flights/{flightId}/course-request:
+    post:
+      tags: [CourseRequests]
+      x-status: draft
+      operationId: sendCourseRequest
+      summary: Host gửi yêu cầu sân (S4)
+      description: |
+        Gửi được trước khi đủ người (BRD luồng bước 5). Mỗi Flight chỉ một yêu cầu đang hoạt động
+        (`pending`/`change_requested`/`confirmed`); gửi lại khi đã có trả 409 `INVALID_STATE`.
+        Sân chưa có đối tác thì yêu cầu vào hàng của admin để ghi nhận xác nhận ngoài (FR-41).
+      parameters:
+        - $ref: '#/components/parameters/FlightId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, maxLength: 300, description: Ghi chú cho sân }
+      responses:
+        '201':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlightDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /flights/{flightId}/course-request/accept-proposal:
+    post:
+      tags: [CourseRequests]
+      x-status: draft
+      operationId: acceptCourseProposal
+      summary: Host nhận giờ sân đề xuất
+      description: Flight đổi `teeTime` theo `proposedTeeTime`; yêu cầu sân thành `confirmed`; thành viên được báo (BR-08).
+      parameters:
+        - $ref: '#/components/parameters/FlightId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlightDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /flights/{flightId}/course-request/decline-proposal:
+    post:
+      tags: [CourseRequests]
+      x-status: draft
+      operationId: declineCourseProposal
+      summary: Host từ chối giờ sân đề xuất
+      description: Yêu cầu sân thành `cancelled`; Host có thể gửi yêu cầu mới.
+      parameters:
+        - $ref: '#/components/parameters/FlightId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlightDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /partner/course-requests:
+    get:
+      tags: [CourseRequests]
+      x-status: draft
+      operationId: listPartnerCourseRequests
+      summary: Đối tác xem yêu cầu sân (S7)
+      description: Chỉ sân đối tác được cấp quyền (BR-07, NFR-01). `pending` sắp cũ trước; còn lại mới trước.
+      parameters:
+        - name: courseId
+          in: query
+          description: Bỏ trống = mọi sân của đối tác
+          schema: { $ref: '#/components/schemas/Uuid' }
+        - name: status
+          in: query
+          description: Nhiều giá trị cách nhau bằng dấu phẩy, ví dụ `confirmed,rejected,cancelled`
+          schema: { type: string }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/PartnerCourseRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /partner/course-requests/{requestId}/confirm:
+    post:
+      tags: [CourseRequests]
+      x-status: draft
+      operationId: confirmCourseRequest
+      summary: Đối tác xác nhận
+      description: Đủ `minPlayers` thì Flight `→ confirmed` (FR-42). Lưu người, thời điểm, nguồn; ghi audit log.
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerCourseRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /partner/course-requests/{requestId}/reject:
+    post:
+      tags: [CourseRequests]
+      x-status: draft
+      operationId: rejectCourseRequest
+      summary: Đối tác từ chối
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 300 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerCourseRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /partner/course-requests/{requestId}/propose-time:
+    post:
+      tags: [CourseRequests]
+      x-status: draft
+      operationId: proposeCourseTime
+      summary: Đối tác đề xuất giờ khác
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [proposedTeeTime]
+              properties:
+                proposedTeeTime: { $ref: '#/components/schemas/DateTime' }
+                partnerNote: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerCourseRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /partner/course-requests/{requestId}/revoke:
+    post:
+      tags: [CourseRequests]
+      x-status: draft
+      operationId: revokeCourseConfirmation
+      summary: Đối tác thu hồi xác nhận
+      description: Flight `confirmed → ready` (hoặc `recruiting`), thành viên được báo (BR-06, FR-42).
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 300 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerCourseRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  # ---------- Phác thảo: xác minh đối tác (T12) ----------
+  /admin/partner-claims:
+    get:
+      tags: [PartnerAdmin]
+      x-status: draft
+      operationId: listPartnerClaims
+      summary: Admin xem yêu cầu nhận quyền sân (S8)
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/PartnerVerificationStatus' }
+        - name: q
+          in: query
+          description: Tìm theo tên, số điện thoại người đăng ký, tên sân
+          schema: { type: string, maxLength: 100 }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/PartnerClaim' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/partner-claims/{claimId}:
+    get:
+      tags: [PartnerAdmin]
+      x-status: draft
+      operationId: getPartnerClaim
+      summary: Chi tiết yêu cầu nhận quyền và nhật ký
+      parameters:
+        - $ref: '#/components/parameters/ClaimId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerClaimDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /admin/partner-claims/{claimId}/verify:
+    post:
+      tags: [PartnerAdmin]
+      x-status: draft
+      operationId: verifyPartnerClaim
+      summary: Xác minh và cấp quyền quản lý sân
+      description: Ghi audit log không xoá được (FR-52). Không thu giấy tờ tuỳ thân; xác minh bằng gọi số chính thức của sân.
+      parameters:
+        - $ref: '#/components/parameters/ClaimId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                verificationNote: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerClaimDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/partner-claims/{claimId}/reject:
+    post:
+      tags: [PartnerAdmin]
+      x-status: draft
+      operationId: rejectPartnerClaim
+      summary: Từ chối yêu cầu nhận quyền
+      parameters:
+        - $ref: '#/components/parameters/ClaimId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [reason]
+              properties:
+                reason: { type: string, minLength: 1, maxLength: 300, description: Gửi cho người đăng ký }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerClaimDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -463,6 +773,17 @@ components:
       in: path
       required: true
       description: ID của bản ghi thành viên Flight (`FlightMember.id`), không phải user ID
+      schema: { $ref: '#/components/schemas/Uuid' }
+
+    RequestId:
+      name: requestId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Uuid' }
+    ClaimId:
+      name: claimId
+      in: path
+      required: true
       schema: { $ref: '#/components/schemas/Uuid' }
 
   responses:
@@ -726,7 +1047,7 @@ components:
 
     FlightAction:
       type: string
-      enum: [request_join, cancel_join_request, withdraw, accept_member, decline_member, edit, close_recruitment, cancel_flight, send_course_request, record_attendance]
+      enum: [request_join, cancel_join_request, withdraw, accept_member, decline_member, edit, close_recruitment, cancel_flight, send_course_request, respond_course_proposal, record_attendance]
 
     CourseRequestStatus:
       type: string
@@ -913,3 +1234,118 @@ components:
           oneOf:
             - $ref: '#/components/schemas/TripNeedsAction'
             - type: 'null'
+
+    # ---------- Phác thảo: yêu cầu sân (T14) ----------
+    PartnerCourseRequest:
+      type: object
+      x-status: draft
+      required: [id, status, course, flight, host, requestedTeeTime, proposedTeeTime, note, partnerNote, rejectReason, createdAt, respondedAt, respondedBy]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        status: { $ref: '#/components/schemas/CourseRequestStatus' }
+        course: { $ref: '#/components/schemas/CourseBrief' }
+        flight:
+          type: object
+          required: [id, audience, capacity, minPlayers, acceptedCount, status]
+          properties:
+            id: { $ref: '#/components/schemas/Uuid' }
+            audience: { $ref: '#/components/schemas/Audience' }
+            capacity: { type: integer }
+            minPlayers: { type: integer }
+            acceptedCount: { type: integer }
+            status: { $ref: '#/components/schemas/FlightStatus' }
+        host:
+          allOf:
+            - $ref: '#/components/schemas/UserBrief'
+            - type: object
+              required: [phone]
+              properties:
+                phone:
+                  type: [string, 'null']
+                  description: Số Host để sân liên hệ xác nhận (câu hỏi mở cho PO về đồng ý chia sẻ)
+        requestedTeeTime: { $ref: '#/components/schemas/DateTime' }
+        proposedTeeTime:
+          oneOf:
+            - $ref: '#/components/schemas/DateTime'
+            - type: 'null'
+        note: { type: [string, 'null'], description: Ghi chú của Host }
+        partnerNote: { type: [string, 'null'] }
+        rejectReason: { type: [string, 'null'] }
+        createdAt: { $ref: '#/components/schemas/DateTime' }
+        respondedAt:
+          oneOf:
+            - $ref: '#/components/schemas/DateTime'
+            - type: 'null'
+        respondedBy:
+          oneOf:
+            - $ref: '#/components/schemas/UserBrief'
+            - type: 'null'
+
+    # ---------- Phác thảo: xác minh đối tác (T12) ----------
+    PartnerVerificationStatus:
+      type: string
+      enum: [pending, verified, rejected]
+
+    PartnerClaim:
+      type: object
+      x-status: draft
+      required: [id, status, applicant, course, positionAtCourse, message, createdAt, decidedAt, decidedBy]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        status: { $ref: '#/components/schemas/PartnerVerificationStatus' }
+        applicant:
+          type: object
+          required: [id, displayName, phone, email]
+          properties:
+            id: { $ref: '#/components/schemas/Uuid' }
+            displayName: { type: string }
+            phone: { type: string }
+            email: { type: [string, 'null'], format: email }
+        course:
+          allOf:
+            - $ref: '#/components/schemas/CourseBrief'
+            - type: object
+              required: [contactPhone, partnerCount]
+              properties:
+                contactPhone: { type: [string, 'null'], description: Số chính thức của sân để gọi xác minh }
+                partnerCount: { type: integer, minimum: 0, description: Số đối tác đã được cấp quyền sân này }
+        positionAtCourse: { type: string, description: Vai trò người đăng ký tại sân }
+        message: { type: [string, 'null'] }
+        createdAt: { $ref: '#/components/schemas/DateTime' }
+        decidedAt:
+          oneOf:
+            - $ref: '#/components/schemas/DateTime'
+            - type: 'null'
+        decidedBy:
+          oneOf:
+            - $ref: '#/components/schemas/UserBrief'
+            - type: 'null'
+
+    AuditEntry:
+      type: object
+      required: [at, actor, action, note]
+      properties:
+        at: { $ref: '#/components/schemas/DateTime' }
+        actor:
+          oneOf:
+            - $ref: '#/components/schemas/UserBrief'
+            - type: 'null'
+        action: { type: string, examples: [claim_submitted, claim_verified, claim_rejected, course_permission_granted] }
+        note: { type: [string, 'null'] }
+
+    PartnerClaimDetail:
+      allOf:
+        - $ref: '#/components/schemas/PartnerClaim'
+        - type: object
+          required: [verificationNote, rejectReason, auditLog, allowedActions]
+          properties:
+            verificationNote: { type: [string, 'null'] }
+            rejectReason: { type: [string, 'null'] }
+            auditLog:
+              type: array
+              items: { $ref: '#/components/schemas/AuditEntry' }
+            allowedActions:
+              type: array
+              items:
+                type: string
+                enum: [verify, reject]
