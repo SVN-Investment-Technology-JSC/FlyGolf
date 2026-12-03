@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S5 Tạo Flight · Wireframe T01</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+<div class="page-head">
+  <div class="nav"><a href="s4-chi-tiet-flight.html">← S4 Chi tiết Flight</a> · <a href="index.html">Mục lục</a> · <a href="s6-chuyen-cua-toi.html">S6 Chuyến của tôi →</a></div>
+  <h1>S5 · Tạo Flight</h1>
+  <p>Mở từ tab Flight (S3) hoặc Chi tiết sân (S2). FR-20, BR-01, BR-13. Đầu việc T11. API: <code>GET /courses/{courseId}</code> (lấy cấu hình theo đối tượng), <code>POST /flights</code>.</p>
+  <label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('hide-fields', !this.checked)"> Hiện chú thích trường API</label>
+</div>
+
+<div class="variants">
+
+  <div class="variant">
+    <div class="label">Bình thường · phần đầu<small>Mở từ S2 nên sân đã chọn. Số người mặc định theo cấu hình sân cho đối tượng đã chọn.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Tạo Flight</span></div>
+      <div class="content">
+        <div class="field"><span class="lbl">Sân</span><div class="input filled">Sân golf Long Biên<span class="grow"></span><span class="cap" style="color:var(--primary)">Đổi</span></div><span class="f">courseId</span></div>
+        <div class="row">
+          <div class="field grow"><span class="lbl">Ngày chơi</span><div class="input filled">T7, 06/12/2026</div></div>
+          <div class="field" style="width:130px"><span class="lbl">Giờ dự kiến</span><div class="input filled">06:30</div></div>
+        </div>
+        <span class="f" style="align-self:flex-start">teeTime</span>
+        <span class="cap muted">Sân nhận yêu cầu T7: 05:30–12:00. Giờ này chưa được sân xác nhận.</span>
+        <div class="field"><span class="lbl">Đối tượng</span>
+          <div class="segment"><span class="on">Lẻ ghép flight</span><span>Nhóm đủ người</span></div>
+          <span class="help">Lẻ ghép: bạn tuyển thêm người. Nhóm đủ người: đã đủ nhóm, không tuyển. <span class="f">audience</span></span>
+        </div>
+        <div class="row">
+          <div class="field grow"><span class="lbl">Số chỗ (kể cả bạn)</span><div class="input filled row between"><span class="ico sm"></span><span class="strong">4</span><span class="ico sm"></span></div><span class="f">capacity</span></div>
+          <div class="field grow"><span class="lbl">Tối thiểu</span><div class="input filled row between"><span class="ico sm"></span><span class="strong">2</span><span class="ico sm"></span></div><span class="f">minPlayers</span></div>
+        </div>
+        <span class="cap muted">Sân cho phép 2–4 người với Lẻ ghép flight. <span class="f">audienceConfigs[].minPlayers/maxPlayers</span></span>
+      </div>
+      <div class="bottom"><span class="btn primary">Tạo Flight</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Bình thường · cuộn xuống</div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Tạo Flight</span></div>
+      <div class="content">
+        <div class="field"><span class="lbl">Hạn tuyển</span><div class="input filled">18:00, T6 05/12</div><span class="help">Mặc định 12 giờ trước giờ chơi. Sau hạn này không nhận thêm yêu cầu. <span class="f">recruitDeadline</span></span></div>
+        <div class="field"><span class="lbl">Mục đích chơi</span>
+          <div class="row wrap"><span class="chip on">Giao lưu</span><span class="chip">Luyện tập</span><span class="chip">Thi đấu vui</span></div>
+          <span class="f" style="align-self:flex-start">purpose</span>
+        </div>
+        <div class="field"><span class="lbl">Mô tả (tuỳ chọn)</span><div class="input" style="height:96px;align-items:flex-start;padding-top:12px">Ví dụ: đánh nhẹ nhàng, ưu tiên handicap 20–30</div><span class="help">Tối đa 500 ký tự. <span class="f">description</span></span></div>
+        <div class="card soft cap">
+          <span>Điều kiện của sân: Handicap dưới 36 (tuỳ chọn)</span>
+          <span>Hạn hủy của sân: Báo sân trước 24 giờ</span>
+          <span class="muted">Giá tham khảo 2.500.000 ₫/người · Cập nhật lúc 09:15, 02/12</span>
+        </div>
+      </div>
+      <div class="bottom"><span class="btn primary">Tạo Flight</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Lỗi kiểm tra trường<small>Lỗi phía client trước khi gửi, và lỗi 422 từ server gắn vào đúng trường qua <code>details.fields[]</code>.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Tạo Flight</span></div>
+      <div class="content">
+        <div class="card err cap">Kiểm tra lại 2 mục bên dưới.</div>
+        <div class="row">
+          <div class="field grow"><span class="lbl">Ngày chơi</span><div class="input filled invalid">T4, 03/12/2026</div></div>
+          <div class="field" style="width:130px"><span class="lbl">Giờ dự kiến</span><div class="input filled invalid">05:00</div></div>
+        </div>
+        <span class="cap" style="color:var(--danger)">Giờ chơi phải sau thời điểm hiện tại ít nhất 2 giờ.</span>
+        <div class="row">
+          <div class="field grow"><span class="lbl">Số chỗ (kể cả bạn)</span><div class="input filled invalid row between"><span class="ico sm"></span><span class="strong">6</span><span class="ico sm"></span></div><span class="error">Sân cho tối đa 4 người</span></div>
+          <div class="field grow"><span class="lbl">Tối thiểu</span><div class="input filled row between"><span class="ico sm"></span><span class="strong">2</span><span class="ico sm"></span></div></div>
+        </div>
+        <span class="f" style="align-self:flex-start">422 OUT_OF_COURSE_LIMITS · details.fields[].field = capacity</span>
+      </div>
+      <div class="bottom"><span class="btn primary">Tạo Flight</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Đang gửi<small>Nút khoá, có vòng xoay; gửi kèm <code>Idempotency-Key</code> để không tạo trùng khi mạng chập chờn.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Tạo Flight</span></div>
+      <div class="content" style="opacity:.55">
+        <div class="field"><span class="lbl">Sân</span><div class="input filled">Sân golf Long Biên</div></div>
+        <div class="row"><div class="field grow"><span class="lbl">Ngày chơi</span><div class="input filled">T7, 06/12/2026</div></div><div class="field" style="width:130px"><span class="lbl">Giờ dự kiến</span><div class="input filled">06:30</div></div></div>
+      </div>
+      <div class="bottom"><span class="btn primary loading">Đang tạo…</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Tạo xong<small>Chuyển sang S4 (vai trò Host) với thông báo ngắn. Gợi ý bước tiếp theo.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Flight của bạn</span></div>
+      <div class="content">
+        <div class="card" style="background:var(--primary-soft);border-color:transparent">
+          <span class="strong" style="color:var(--primary)">Đã tạo Flight</span>
+          <span class="cap">Flight đang tuyển. Bạn có thể gửi yêu cầu sân ngay hoặc chờ đủ người. <span class="f">201 FlightDetail</span></span>
+        </div>
+        <div class="card">
+          <div class="row wrap"><span class="tag neutral">Đang tuyển</span><span class="tag muted">Chưa gửi yêu cầu sân</span></div>
+          <span class="h">T7, 06/12 · 06:30</span>
+          <span class="cap">Sân golf Long Biên · 1/4 người · tối thiểu 2</span>
+        </div>
+      </div>
+      <div class="bottom"><span class="btn primary">Gửi yêu cầu sân</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Không tải được cấu hình sân<small>Không có giới hạn số người thì chưa cho tạo, tránh vượt cấu hình sân.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Tạo Flight</span></div>
+      <div class="content">
+        <div class="state">
+          <span class="ico"></span>
+          <span class="h">Không tải được thông tin sân</span>
+          <span class="cap muted">Cần thông tin sân để biết số người cho phép. Kiểm tra mạng rồi thử lại.</span>
+          <span class="btn primary sm" style="width:160px">Thử lại</span>
+        </div>
+      </div>
+      <div class="bottom"><span class="btn disabled">Tạo Flight</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <strong>Ghi chú</strong>
+  <ul>
+    <li>Giới hạn số người, điều kiện và hạn hủy đọc từ cấu hình của sân, không có thì mặc định nền tảng (BR-13). Server kiểm tra lại, trả 422 <code>OUT_OF_COURSE_LIMITS</code>.</li>
+    <li>"Nhóm đủ người": không tuyển, Flight tạo xong ở trạng thái <code>ready</code> nếu số thành viên khai báo ≥ tối thiểu? <strong>Câu hỏi mở cho SE1/PO</strong>: MVP chưa có cách thêm thành viên không có tài khoản; đề xuất Host vẫn mời bằng cách cho người khác xin vào, chỉ khác là Flight không hiện ở danh sách công khai.</li>
+    <li>Mục đích chơi: 3 giá trị đề xuất (<code>social</code>, <code>practice</code>, <code>competitive</code>), chờ PO chốt.</li>
+    <li>Flight tạo xong vào thẳng <code>recruiting</code> (không dùng <code>draft</code> trong MVP UI). Host là thành viên <code>accepted</code> đầu tiên (BR-02).</li>
+    <li>Đoàn (P1) chưa có trong form.</li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S3 Danh sách Flight · Wireframe T01</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+<div class="page-head">
+  <div class="nav"><a href="s2-chi-tiet-san.html">← S2 Chi tiết sân</a> · <a href="index.html">Mục lục</a> · <a href="s4-chi-tiet-flight.html">S4 Chi tiết Flight →</a></div>
+  <h1>S3 · Danh sách Flight</h1>
+  <p>Tab Flight. FR-21. Đầu việc T11. API: <code>GET /flights?date=&amp;courseId=&amp;hasOpenSlots=&amp;page=</code></p>
+  <label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('hide-fields', !this.checked)"> Hiện chú thích trường API</label>
+</div>
+
+<div class="variants">
+
+  <div class="variant">
+    <div class="label">Bình thường<small>Mặc định: Flight đang tuyển hoặc đủ người, từ hôm nay trở đi, sắp theo giờ chơi.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Flight</span><span class="btn primary sm"><span class="ico sm" style="border-color:currentColor"></span>Tạo Flight</span></div>
+      <div class="content">
+        <div class="row" style="overflow:hidden">
+          <span class="chip on"><span class="ico sm" style="margin-right:6px;border-color:currentColor"></span>Mọi ngày</span>
+          <span class="chip">Mọi sân</span>
+          <span class="chip on">Còn chỗ</span>
+        </div>
+        <div class="row wrap"><span class="f">date</span><span class="f">courseId</span><span class="f">hasOpenSlots</span></div>
+
+        <div class="card">
+          <div class="row between"><span class="strong">T7, 06/12 · 06:30 <span class="f">teeTime</span></span><span class="tag neutral">Đang tuyển</span></div>
+          <span class="f" style="align-self:flex-end">status</span>
+          <span class="cap">Sân golf Long Biên <span class="f">course.name</span></span>
+          <div class="row wrap cap muted"><span>Lẻ ghép flight <span class="f">audience</span></span></div>
+          <div class="row between">
+            <div class="row"><div class="avatar" style="width:28px;height:28px"></div><span class="cap">Host Minh Anh <span class="f">host.displayName</span></span></div>
+            <span class="cap strong">Còn 2 chỗ · 2/4</span>
+          </div>
+          <div class="row wrap"><span class="f">acceptedCount</span><span class="f">capacity</span><span class="f">openSlots</span></div>
+          <span class="cap muted">Hạn tuyển 18:00, 05/12 · Cần tối thiểu 2 người <span class="f">recruitDeadline</span> <span class="f">minPlayers</span></span>
+        </div>
+
+        <div class="card">
+          <div class="row between"><span class="strong">CN, 07/12 · 07:00</span><span class="tag ready">Đủ người</span></div>
+          <span class="cap">Sân golf Long Biên</span>
+          <div class="row wrap"><span class="cap muted">Lẻ ghép flight</span><span class="tag warn">Chờ sân xác nhận</span></div>
+          <span class="f" style="align-self:flex-start">courseRequestStatus</span>
+          <div class="row between"><div class="row"><div class="avatar" style="width:28px;height:28px"></div><span class="cap">Host Tuấn</span></div><span class="cap strong">Còn 1 chỗ · 3/4</span></div>
+        </div>
+
+        <div class="card">
+          <div class="row between"><span class="strong">T2, 08/12 · 13:00</span><span class="tag confirmed">Sân đã xác nhận</span></div>
+          <span class="cap">Sân golf Sky Lake</span>
+          <div class="row wrap"><span class="cap muted">Lẻ ghép flight</span><span class="tag outline">Bạn là thành viên</span></div>
+          <span class="f" style="align-self:flex-start">viewerRole = member</span>
+          <div class="row between"><div class="row"><div class="avatar" style="width:28px;height:28px"></div><span class="cap">Host Hà</span></div><span class="cap strong">Còn 1 chỗ · 3/4</span></div>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span class="on">Flight</span><span>Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Bộ lọc mở<small>Bottom sheet. Chọn ngày (7 ngày tới + chọn lịch), chọn sân, bật/tắt "Còn chỗ".</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Flight</span></div>
+      <div class="content"></div>
+      <div class="scrim">
+        <div class="sheet">
+          <div class="row between"><span class="h">Lọc Flight</span><span class="cap" style="color:var(--primary)">Đặt lại</span></div>
+          <div class="field"><span class="lbl">Ngày chơi</span>
+            <div class="row wrap"><span class="chip">Mọi ngày</span><span class="chip">Hôm nay</span><span class="chip on">T7 06/12</span><span class="chip">CN 07/12</span><span class="chip">Chọn ngày…</span></div>
+          </div>
+          <div class="field"><span class="lbl">Sân</span><div class="input filled">Sân golf Long Biên<span class="grow"></span><span class="ico sm"></span></div><span class="help">Chọn từ danh bạ sân (dùng lại <code>GET /courses?q=</code>)</span></div>
+          <div class="row between"><span class="strong">Chỉ hiện Flight còn chỗ</span><span class="tag ready">Bật</span></div>
+          <span class="btn primary">Xem 4 Flight</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Đang tải</div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Flight</span><span class="btn primary sm">Tạo Flight</span></div>
+      <div class="content">
+        <div class="row"><span class="chip on">Mọi ngày</span><span class="chip">Mọi sân</span><span class="chip on">Còn chỗ</span></div>
+        <div class="card" style="gap:10px"><div class="sk line" style="width:60%"></div><div class="sk line" style="width:45%"></div><div class="sk line" style="width:80%"></div></div>
+        <div class="card" style="gap:10px"><div class="sk line" style="width:55%"></div><div class="sk line" style="width:40%"></div><div class="sk line" style="width:75%"></div></div>
+        <div class="card" style="gap:10px"><div class="sk line" style="width:65%"></div><div class="sk line" style="width:35%"></div></div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span class="on">Flight</span><span>Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Rỗng<small>Không có Flight theo bộ lọc. Gợi ý tạo Flight hoặc bỏ lọc.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Flight</span><span class="btn primary sm">Tạo Flight</span></div>
+      <div class="content">
+        <div class="row"><span class="chip on">T7 06/12</span><span class="chip on">Long Biên</span><span class="chip on">Còn chỗ</span></div>
+        <div class="state">
+          <span class="ico"></span>
+          <span class="h">Chưa có Flight nào phù hợp</span>
+          <span class="cap muted">Chưa ai tạo Flight ở Long Biên ngày 06/12. Bạn có thể tạo Flight và mời mọi người tham gia.</span>
+          <span class="btn primary sm" style="width:200px">Tạo Flight</span>
+          <span class="btn ghost sm" style="width:200px">Bỏ lọc</span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span class="on">Flight</span><span>Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Lỗi tải</div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Flight</span><span class="btn primary sm">Tạo Flight</span></div>
+      <div class="content">
+        <div class="row"><span class="chip on">Mọi ngày</span><span class="chip">Mọi sân</span><span class="chip on">Còn chỗ</span></div>
+        <div class="state">
+          <span class="ico"></span>
+          <span class="h">Không tải được danh sách Flight</span>
+          <span class="cap muted">Kiểm tra kết nối mạng rồi thử lại.</span>
+          <span class="btn primary sm" style="width:160px">Thử lại</span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span class="on">Flight</span><span>Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <strong>Ghi chú</strong>
+  <ul>
+    <li>Mặc định API trả Flight <code>recruiting</code> và <code>ready</code> có giờ chơi từ hiện tại trở đi, chưa quá hạn tuyển. Flight của người đã chặn mình không xuất hiện (BR-14).</li>
+    <li>"Còn chỗ" lọc <code>openSlots &gt; 0</code>. Chỗ chỉ tính thành viên <code>accepted</code> kể cả Host (BR-02).</li>
+    <li>Tag trạng thái Flight và tag yêu cầu sân là hai tag riêng; "Đủ người" không có nghĩa là sân đã nhận (BR-06).</li>
+    <li>Nút "Tạo Flight" mở S5 không có sân sẵn (chọn sân trong form).</li>
+  </ul>
+</div>
+</body>
+</html>
