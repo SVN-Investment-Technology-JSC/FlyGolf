@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S2 Chi tiết sân · Wireframe T01</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+<div class="page-head">
+  <div class="nav"><a href="s1-kham-pha-san.html">← S1 Khám phá sân</a> · <a href="index.html">Mục lục</a> · <a href="s3-danh-sach-flight.html">S3 Danh sách Flight →</a></div>
+  <h1>S2 · Chi tiết sân</h1>
+  <p>Mở từ S1. FR-10 đến FR-14, FR-32. Đầu việc T09. API: <code>GET /courses/{courseId}</code>, <code>GET /flights?courseId=&amp;hasOpenSlots=true</code></p>
+  <label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('hide-fields', !this.checked)"> Hiện chú thích trường API</label>
+</div>
+
+<div class="variants">
+
+  <!-- Bình thường: phần trên -->
+  <div class="variant">
+    <div class="label">Bình thường · phần đầu<small>Sân đã có đối tác xác minh, đang hoạt động.</small></div>
+    <div class="phone">
+      <div class="img" style="height:200px;border-radius:0"></div>
+      <span class="f" style="position:absolute;top:12px;left:12px">photos[]</span>
+      <div class="content" style="padding-top:16px">
+        <div class="col">
+          <span class="h" style="font-size:24px;line-height:30px">Sân golf Long Biên</span>
+          <div class="row wrap"><span class="tag ready">Hoạt động</span><span class="tag outline">Đối tác đã xác minh</span></div>
+          <span class="cap muted">Tình trạng cập nhật lúc 07:30, 03/12 · Đối tác sân <span class="f">statusUpdatedAt</span> <span class="f">statusSource</span></span>
+        </div>
+        <div class="card soft">
+          <div class="row"><span class="ico sm"></span><span class="cap grow">Phúc Lợi, Long Biên, Hà Nội <span class="f">address</span></span></div>
+          <div class="row"><span class="ico sm"></span><span class="cap grow">27 hố · Par 108 <span class="f">holes</span></span></div>
+          <div class="row"><span class="ico sm"></span><span class="cap grow">T2–CN 05:30–18:00 <span class="f">openingHours[]</span></span></div>
+          <div class="row"><span class="ico sm"></span><span class="cap grow">024 3xxx xxxx <span class="f">contactPhone</span></span></div>
+          <span class="btn secondary sm"><span class="ico sm"></span>Chỉ đường</span>
+          <span class="cap muted">Mở Google Maps / Apple Maps bằng toạ độ <span class="f">latitude</span> <span class="f">longitude</span></span>
+        </div>
+        <div class="col">
+          <span class="h">Khung giờ nhận yêu cầu</span>
+          <span class="cap">T2–T6: 06:00–14:00 · T7, CN: 05:30–12:00 <span class="f">intakeWindows[]</span></span>
+          <span class="cap muted">Sân xác nhận theo yêu cầu, không phải đặt chỗ ngay.</span>
+        </div>
+      </div>
+      <div class="bottom"><span class="btn primary">Tạo Flight ở sân này</span></div>
+    </div>
+  </div>
+
+  <!-- Bình thường: phần dưới (cuộn) -->
+  <div class="variant">
+    <div class="label">Bình thường · cuộn xuống<small>Cấu hình theo đối tượng và Flight đang tuyển ở sân.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm">Sân golf Long Biên</span></div>
+      <div class="content">
+        <span class="h">Giá và điều kiện tham khảo</span>
+        <div class="segment"><span class="on">Lẻ ghép flight</span><span>Nhóm đủ người</span></div>
+        <span class="f" style="align-self:flex-start">audienceConfigs[].audience</span>
+        <div class="card">
+          <div class="row between"><span class="cap muted">Giá tham khảo</span><span class="strong">2.500.000 ₫/người <span class="f">referencePricePerPersonVnd</span></span></div>
+          <div class="row between"><span class="cap muted">Số người</span><span class="cap">2–4 người, kể cả Host <span class="f">minPlayers</span> <span class="f">maxPlayers</span></span></div>
+          <div class="row between"><span class="cap muted">Điều kiện</span><span class="cap">Handicap dưới 36 (tuỳ chọn) <span class="f">eligibilityText</span></span></div>
+          <div class="col"><span class="cap muted">Hủy</span><span class="cap">Báo sân trước 24 giờ. Sân tự xử lý cọc nếu có. <span class="f">cancellationPolicyText</span></span></div>
+          <div class="sep"></div>
+          <span class="cap muted">Cập nhật lúc 09:15, 02/12 · Đối tác sân · Không phải giá cam kết <span class="f">updatedAt</span> <span class="f">source</span></span>
+        </div>
+        <div class="row between"><span class="h">Flight đang tuyển ở sân</span><span class="cap" style="color:var(--primary)">Xem tất cả</span></div>
+        <div class="card">
+          <div class="row between"><span class="strong">T7, 06/12 · 06:30</span><span class="tag neutral">Đang tuyển</span></div>
+          <span class="cap muted">Lẻ ghép flight · Host Minh Anh</span>
+          <span class="cap">Còn 2 chỗ · 2/4 người</span>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="strong">CN, 07/12 · 07:00</span><span class="tag ready">Đủ người</span></div>
+          <span class="cap muted">Lẻ ghép flight · Host Tuấn</span>
+          <span class="cap">Còn 1 chỗ · 3/4 người</span>
+        </div>
+        <span class="f" style="align-self:flex-start">GET /flights?courseId=…&amp;hasOpenSlots=true&amp;pageSize=3</span>
+      </div>
+      <div class="bottom"><span class="btn primary">Tạo Flight ở sân này</span></div>
+    </div>
+  </div>
+
+  <!-- Bảo trì, chưa xác minh -->
+  <div class="variant">
+    <div class="label">Có bảo trì, sân chỉ có thông tin danh bạ<small>Hoạt động giới hạn. Vẫn tạo Flight được; giá do FlyGolf nhập.</small></div>
+    <div class="phone">
+      <div class="img" style="height:200px;border-radius:0"></div>
+      <div class="content" style="padding-top:16px">
+        <div class="col">
+          <span class="h" style="font-size:24px;line-height:30px">Sân golf Sky Lake</span>
+          <div class="row wrap"><span class="tag warn">Hoạt động giới hạn</span><span class="tag outline">Thông tin danh bạ</span></div>
+          <span class="cap muted">Tình trạng cập nhật lúc 14:00, 28/11 · FlyGolf nhập</span>
+        </div>
+        <div class="card warn">
+          <div class="row"><span class="ico sm"></span><span class="strong grow">Bảo trì sân B</span></div>
+          <span class="cap">05/12 – 08/12. Chỉ mở sân A và C, có thể giới hạn số flight. <span class="f">maintenanceNotices[]</span></span>
+        </div>
+        <div class="card soft">
+          <span class="cap">Sân chưa có đối tác trên FlyGolf. Thông tin có thể chưa mới; yêu cầu sân sẽ được FlyGolf liên hệ giúp. <span class="f">partnerVerified = false</span></span>
+        </div>
+        <div class="card soft">
+          <div class="row"><span class="ico sm"></span><span class="cap grow">Văn Sơn, Chương Mỹ, Hà Nội</span></div>
+          <div class="row"><span class="ico sm"></span><span class="cap grow">36 hố</span></div>
+          <span class="btn secondary sm"><span class="ico sm"></span>Chỉ đường</span>
+        </div>
+      </div>
+      <div class="bottom"><span class="btn primary">Tạo Flight ở sân này</span></div>
+    </div>
+  </div>
+
+  <!-- Sân đóng -->
+  <div class="variant">
+    <div class="label">Sân tạm đóng<small>Nút tạo Flight tắt, có lý do. Không cần mở sheet giải thích.</small></div>
+    <div class="phone">
+      <div class="img" style="height:200px;border-radius:0"></div>
+      <div class="content" style="padding-top:16px">
+        <div class="col">
+          <span class="h" style="font-size:24px;line-height:30px">Sân golf Văn Lang</span>
+          <div class="row wrap"><span class="tag danger">Tạm đóng</span><span class="tag outline">Thông tin danh bạ</span></div>
+          <span class="cap muted">Tình trạng cập nhật lúc 08:00, 01/12 · FlyGolf nhập</span>
+        </div>
+        <div class="card err">
+          <span class="strong">Sân tạm đóng cửa</span>
+          <span class="cap">Đóng để cải tạo đến hết 31/12. <span class="f">statusNote</span></span>
+        </div>
+        <div class="card soft">
+          <div class="row"><span class="ico sm"></span><span class="cap grow">Văn Lâm, Hưng Yên</span></div>
+          <span class="btn secondary sm"><span class="ico sm"></span>Chỉ đường</span>
+        </div>
+      </div>
+      <div class="bottom">
+        <span class="btn disabled">Tạo Flight ở sân này</span>
+        <span class="cap muted" style="text-align:center">Sân đang tạm đóng nên chưa tạo Flight được.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Đang tải -->
+  <div class="variant">
+    <div class="label">Đang tải</div>
+    <div class="phone">
+      <div class="sk" style="height:200px;border-radius:0"></div>
+      <div class="content" style="padding-top:16px">
+        <div class="sk line" style="width:70%;height:24px"></div>
+        <div class="row"><div class="sk" style="width:90px;height:24px"></div><div class="sk" style="width:130px;height:24px"></div></div>
+        <div class="card soft" style="gap:12px"><div class="sk line" style="width:85%;background:var(--surface)"></div><div class="sk line" style="width:40%;background:var(--surface)"></div><div class="sk line" style="width:60%;background:var(--surface)"></div></div>
+      </div>
+      <div class="bottom"><span class="btn disabled">Tạo Flight ở sân này</span></div>
+    </div>
+  </div>
+
+  <!-- Lỗi -->
+  <div class="variant">
+    <div class="label">Lỗi / sân không còn<small>404 (sân bị ẩn hoặc không tồn tại) hoặc lỗi mạng.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm">Chi tiết sân</span></div>
+      <div class="content">
+        <div class="state">
+          <span class="ico"></span>
+          <span class="h">Sân này không còn hiển thị</span>
+          <span class="cap muted">Sân có thể đã bị ẩn khỏi danh bạ. <span class="f">404 NOT_FOUND</span></span>
+          <span class="btn secondary sm">Quay lại Khám phá</span>
+          <div class="sep" style="width:100%;margin:12px 0"></div>
+          <span class="h">Không tải được thông tin sân</span>
+          <span class="cap muted">Kiểm tra kết nối mạng rồi thử lại.</span>
+          <span class="btn primary sm" style="width:160px">Thử lại</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <strong>Ghi chú</strong>
+  <ul>
+    <li>"Chỉ đường" mở ứng dụng bản đồ ngoài bằng toạ độ và tên sân (FR-11); không có bản đồ trong app.</li>
+    <li>Cấu hình theo đối tượng (FR-32, BR-13): mỗi đối tượng một khối; sân chưa cấu hình thì API trả mặc định nền tảng với <code>source = platform_default</code>, app ghi "Mặc định của FlyGolf". Đối tượng Đoàn (P1) chưa hiện.</li>
+    <li>Hạn hủy là văn bản do sân đặt. Không có cọc, không có nút đặt hay thanh toán (BR-11).</li>
+    <li>Nút "Tạo Flight ở sân này" mở S5 với sân đã chọn.</li>
+  </ul>
+</div>
+</body>
+</html>

@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S1 Khám phá sân · Wireframe T01</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+<div class="page-head">
+  <div class="nav"><a href="index.html">← Mục lục</a> · <a href="s2-chi-tiet-san.html">S2 Chi tiết sân →</a></div>
+  <h1>S1 · Khám phá sân</h1>
+  <p>Tab Khám phá. FR-10, FR-12, FR-13, FR-14. Đầu việc T09. API: <code>GET /areas</code>, <code>GET /courses?q=&amp;areaId=&amp;page=</code></p>
+  <label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('hide-fields', !this.checked)"> Hiện chú thích trường API</label>
+</div>
+
+<div class="variants">
+
+  <!-- Bình thường -->
+  <div class="variant">
+    <div class="label">Bình thường<small>Danh sách sân đã công bố, sắp theo tên. Bấm thẻ mở S2.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Khám phá sân</span><span class="ico"></span></div>
+      <div class="content">
+        <div class="input"><span class="ico sm"></span>Tìm theo tên sân <span class="f">q</span></div>
+        <div class="row" style="overflow:hidden">
+          <span class="chip on">Tất cả</span><span class="chip">Hà Nội</span><span class="chip">Hưng Yên</span><span class="chip">Vĩnh Phúc</span>
+        </div>
+        <span class="f" style="align-self:flex-start">areas[].name → areaId</span>
+
+        <div class="card">
+          <div class="row" style="align-items:flex-start">
+            <div class="img" style="width:96px;height:96px"></div>
+            <div class="col grow">
+              <span class="strong">Sân golf Long Biên <span class="f">course.name</span></span>
+              <span class="cap muted">Hà Nội · 27 hố <span class="f">area.name</span> <span class="f">holes</span></span>
+              <div class="row wrap">
+                <span class="tag ready">Hoạt động</span>
+                <span class="tag outline">Đối tác đã xác minh</span>
+              </div>
+              <span class="f">operatingStatus</span><span class="f">partnerVerified</span>
+            </div>
+          </div>
+          <div class="sep"></div>
+          <div class="row between cap">
+            <span>Giá tham khảo từ <strong>2.500.000 ₫</strong>/người <span class="f">priceFromVnd</span></span>
+          </div>
+          <span class="cap muted">Cập nhật lúc 09:15, 02/12 · Đối tác sân <span class="f">priceUpdatedAt</span> <span class="f">priceSource</span></span>
+        </div>
+
+        <div class="card">
+          <div class="row" style="align-items:flex-start">
+            <div class="img" style="width:96px;height:96px"></div>
+            <div class="col grow">
+              <span class="strong">Sân golf Sky Lake</span>
+              <span class="cap muted">Hà Nội · 36 hố</span>
+              <div class="row wrap">
+                <span class="tag warn">Hoạt động giới hạn</span>
+                <span class="tag outline">Thông tin danh bạ</span>
+              </div>
+            </div>
+          </div>
+          <div class="card warn cap" style="padding:8px 10px;border-radius:10px">Bảo trì sân B từ 05/12 đến 08/12 <span class="f">maintenanceActive</span></div>
+          <span class="cap">Giá tham khảo từ <strong>1.900.000 ₫</strong>/người</span>
+          <span class="cap muted">Cập nhật lúc 14:00, 28/11 · FlyGolf nhập</span>
+        </div>
+
+        <div class="card">
+          <div class="row" style="align-items:flex-start">
+            <div class="img" style="width:96px;height:96px"></div>
+            <div class="col grow">
+              <span class="strong">Sân golf Văn Lang</span>
+              <span class="cap muted">Hưng Yên · 18 hố</span>
+              <div class="row wrap"><span class="tag danger">Tạm đóng</span><span class="tag outline">Thông tin danh bạ</span></div>
+            </div>
+          </div>
+          <span class="cap muted">Chưa có giá tham khảo <span class="f">priceFromVnd = null</span></span>
+          <span class="cap muted">Tình trạng cập nhật lúc 08:00, 01/12 <span class="f">statusUpdatedAt</span></span>
+        </div>
+      </div>
+      <div class="tabbar"><span class="on">Khám phá</span><span>Flight</span><span>Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <!-- Đang tải -->
+  <div class="variant">
+    <div class="label">Đang tải<small>Lần đầu mở tab, đổi khu vực hoặc tìm kiếm. Giữ ô tìm và chip, chỉ thay danh sách bằng khung.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Khám phá sân</span><span class="ico"></span></div>
+      <div class="content">
+        <div class="input"><span class="ico sm"></span>Tìm theo tên sân</div>
+        <div class="row"><span class="chip on">Tất cả</span><span class="chip">Hà Nội</span><span class="chip">Hưng Yên</span></div>
+        <div class="card"><div class="row" style="align-items:flex-start"><div class="sk" style="width:96px;height:96px;border-radius:12px"></div><div class="col grow" style="gap:10px"><div class="sk line" style="width:80%"></div><div class="sk line" style="width:50%"></div><div class="sk line" style="width:60%"></div></div></div><div class="sk line" style="width:70%"></div></div>
+        <div class="card"><div class="row" style="align-items:flex-start"><div class="sk" style="width:96px;height:96px;border-radius:12px"></div><div class="col grow" style="gap:10px"><div class="sk line" style="width:70%"></div><div class="sk line" style="width:40%"></div><div class="sk line" style="width:55%"></div></div></div><div class="sk line" style="width:60%"></div></div>
+        <div class="card"><div class="row" style="align-items:flex-start"><div class="sk" style="width:96px;height:96px;border-radius:12px"></div><div class="col grow" style="gap:10px"><div class="sk line" style="width:75%"></div><div class="sk line" style="width:45%"></div></div></div></div>
+      </div>
+      <div class="tabbar"><span class="on">Khám phá</span><span>Flight</span><span>Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <!-- Rỗng -->
+  <div class="variant">
+    <div class="label">Rỗng: không có kết quả<small>Tìm "Tuần Châu" ở khu vực Hà Nội. Gợi ý bỏ lọc khu vực.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Khám phá sân</span><span class="ico"></span></div>
+      <div class="content">
+        <div class="input filled"><span class="ico sm"></span>Tuần Châu</div>
+        <div class="row"><span class="chip">Tất cả</span><span class="chip on">Hà Nội</span><span class="chip">Hưng Yên</span></div>
+        <div class="state">
+          <span class="ico"></span>
+          <span class="h">Không tìm thấy sân phù hợp</span>
+          <span class="cap muted">Không có sân nào tên "Tuần Châu" ở Hà Nội. Thử bỏ lọc khu vực hoặc đổi từ khoá.</span>
+          <span class="btn secondary sm">Xem tất cả khu vực</span>
+          <span class="f">items = [], total = 0</span>
+        </div>
+      </div>
+      <div class="tabbar"><span class="on">Khám phá</span><span>Flight</span><span>Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <!-- Lỗi -->
+  <div class="variant">
+    <div class="label">Lỗi tải<small>Mất mạng hoặc API lỗi 5xx. Có nút thử lại.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Khám phá sân</span><span class="ico"></span></div>
+      <div class="content">
+        <div class="input"><span class="ico sm"></span>Tìm theo tên sân</div>
+        <div class="row"><span class="chip on">Tất cả</span><span class="chip">Hà Nội</span><span class="chip">Hưng Yên</span></div>
+        <div class="state">
+          <span class="ico"></span>
+          <span class="h">Không tải được danh sách sân</span>
+          <span class="cap muted">Kiểm tra kết nối mạng rồi thử lại.</span>
+          <span class="btn primary sm" style="width:160px">Thử lại</span>
+          <span class="f">error.message</span>
+        </div>
+      </div>
+      <div class="tabbar"><span class="on">Khám phá</span><span>Flight</span><span>Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <strong>Ghi chú</strong>
+  <ul>
+    <li>Nhãn xác minh (FR-14): "Đối tác đã xác minh" khi sân có đối tác được cấp quyền; "Thông tin danh bạ" khi chỉ có dữ liệu FlyGolf nhập.</li>
+    <li>Tag tình trạng (FR-13): <code>active</code> "Hoạt động", <code>limited</code> "Hoạt động giới hạn", <code>closed</code> "Tạm đóng". Có bảo trì đang diễn ra thì thêm dải cảnh báo.</li>
+    <li>Giá là "giá tham khảo từ", lấy giá thấp nhất trong cấu hình theo đối tượng, luôn kèm "Cập nhật lúc" và nguồn (BR-09).</li>
+    <li>Danh sách tải thêm khi cuộn (phân trang 20). Kéo xuống để làm mới.</li>
+    <li>MVP không có bản đồ trong app, không có bộ lọc giá: chỉ tìm theo tên và khu vực (FR-10).</li>
+  </ul>
+</div>
+</body>
+</html>
