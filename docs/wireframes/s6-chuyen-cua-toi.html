@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S6 Chuyến của tôi · Wireframe T01</title>
+<link rel="stylesheet" href="wireframe.css">
+</head>
+<body>
+<div class="page-head">
+  <div class="nav"><a href="s5-tao-flight.html">← S5 Tạo Flight</a> · <a href="index.html">Mục lục</a> · <a href="s7-portal-yeu-cau-san.html">S7 Portal: Yêu cầu sân →</a></div>
+  <h1>S6 · Chuyến của tôi</h1>
+  <p>Tab Chuyến. FR-25, BR-12. Đầu việc T18. API: <code>GET /me/trips?tab=upcoming|played|cancelled</code>, <code>POST /flights/{flightId}/attendance</code>.</p>
+  <label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('hide-fields', !this.checked)"> Hiện chú thích trường API</label>
+</div>
+
+<div class="variants">
+
+  <div class="variant">
+    <div class="label">Sắp tới<small>Flight mình là Host hoặc thành viên đã duyệt, và yêu cầu đang chờ duyệt. Sắp theo giờ chơi gần nhất.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Chuyến của tôi</span></div>
+      <div class="content">
+        <div class="segment"><span class="on">Sắp tới</span><span>Đã chơi</span><span>Đã huỷ</span></div>
+        <span class="f" style="align-self:flex-start">tab</span>
+
+        <div class="card warn" style="padding:10px 12px">
+          <span class="cap strong">Cần bạn xử lý</span>
+          <span class="cap">Flight 06/12: sân đề xuất giờ khác. <span class="f">needsAction = course_change_proposed</span></span>
+        </div>
+
+        <div class="card">
+          <div class="row between"><span class="strong">T7, 06/12 · 06:30</span><span class="tag outline">Host</span></div>
+          <span class="f" style="align-self:flex-end">myRole</span>
+          <span class="cap">Sân golf Long Biên <span class="f">flight.course.name</span></span>
+          <div class="row wrap"><span class="tag ready">Đủ người</span><span class="tag warn">Sân đề xuất giờ khác</span></div>
+          <span class="cap muted">4/4 người</span>
+        </div>
+
+        <div class="card">
+          <div class="row between"><span class="strong">T2, 08/12 · 13:00</span><span class="tag outline">Thành viên</span></div>
+          <span class="cap">Sân golf Sky Lake</span>
+          <div class="row wrap"><span class="tag confirmed">Sân đã xác nhận</span></div>
+          <span class="cap muted">3/4 người · Host Hà</span>
+        </div>
+
+        <div class="card">
+          <div class="row between"><span class="strong">T4, 10/12 · 07:00</span><span class="tag outline">Chờ duyệt</span></div>
+          <span class="f" style="align-self:flex-end">myMemberStatus = requested</span>
+          <span class="cap">Sân golf Long Biên</span>
+          <div class="row wrap"><span class="tag neutral">Đang tuyển</span><span class="tag muted">Chưa gửi yêu cầu sân</span></div>
+          <span class="cap muted">Bạn đã xin vào, chờ Host Minh Anh duyệt</span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span>Flight</span><span class="on">Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Đã chơi · Host cần ghi nhận<small>Sau giờ chơi, Flight chưa ghi nhận. Không tự coi là đã chơi (BR-12).</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Chuyến của tôi</span></div>
+      <div class="content">
+        <div class="segment"><span>Sắp tới</span><span class="on">Đã chơi</span><span>Đã huỷ</span></div>
+        <div class="card">
+          <div class="row between"><span class="strong">CN, 30/11 · 06:30</span><span class="tag outline">Host</span></div>
+          <span class="cap">Sân golf Long Biên</span>
+          <div class="row wrap"><span class="tag confirmed">Sân đã xác nhận</span><span class="tag warn">Chưa ghi nhận</span></div>
+          <span class="f" style="align-self:flex-start">needsAction = record_attendance</span>
+          <span class="btn primary sm">Ghi nhận ai đã chơi</span>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="strong">T7, 22/11 · 07:00</span><span class="tag outline">Thành viên</span></div>
+          <span class="cap">Sân golf Sky Lake</span>
+          <div class="row wrap"><span class="tag muted">Đã chơi</span><span class="tag outline">Bạn: Đã chơi</span></div>
+          <span class="cap muted">Host Hà ghi nhận lúc 12:30, 22/11 <span class="f">attendanceRecordedBy</span> <span class="f">attendanceRecordedAt</span></span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span>Flight</span><span class="on">Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Host ghi nhận đã chơi / vắng mặt<small>Màn con. Mỗi thành viên đã duyệt chọn một trong hai. Gửi một lần cho cả Flight.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Ghi nhận buổi chơi</span></div>
+      <div class="content">
+        <span class="cap muted">CN, 30/11 · 06:30 · Sân golf Long Biên</span>
+        <div class="card">
+          <div class="row"><div class="avatar"></div><span class="strong grow">Bạn (Host)</span></div>
+          <div class="segment"><span class="on">Đã chơi</span><span>Vắng mặt</span></div>
+        </div>
+        <div class="card">
+          <div class="row"><div class="avatar"></div><span class="strong grow">Quang</span></div>
+          <div class="segment"><span class="on">Đã chơi</span><span>Vắng mặt</span></div>
+        </div>
+        <div class="card">
+          <div class="row"><div class="avatar"></div><span class="strong grow">Hoàng Long</span></div>
+          <div class="segment"><span>Đã chơi</span><span class="on">Vắng mặt</span></div>
+        </div>
+        <span class="f" style="align-self:flex-start">items[]: { memberId, status: attended | no_show }</span>
+        <span class="cap muted">Sau khi lưu, Flight chuyển "Đã chơi". Có thể sửa trong 7 ngày.</span>
+      </div>
+      <div class="bottom"><span class="btn primary">Lưu ghi nhận</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Đã huỷ<small>Flight bị huỷ, mình rút, hoặc bị từ chối.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Chuyến của tôi</span></div>
+      <div class="content">
+        <div class="segment"><span>Sắp tới</span><span>Đã chơi</span><span class="on">Đã huỷ</span></div>
+        <div class="card">
+          <div class="row between"><span class="strong">T7, 29/11 · 06:30</span><span class="tag danger">Đã hủy</span></div>
+          <span class="cap">Sân golf Long Biên</span>
+          <span class="cap muted">Host huỷ: "Trời mưa to" <span class="f">flight.cancelReason</span></span>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="strong">T5, 27/11 · 13:00</span><span class="tag muted">Bạn đã rút</span></div>
+          <span class="cap">Sân golf Sky Lake</span>
+          <span class="f" style="align-self:flex-start">myMemberStatus = withdrawn</span>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="strong">T3, 25/11 · 07:00</span><span class="tag muted">Không được duyệt</span></div>
+          <span class="cap">Sân golf Long Biên</span>
+          <span class="f" style="align-self:flex-start">myMemberStatus = declined</span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span>Flight</span><span class="on">Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Rỗng (từng tab)<small>Mỗi tab có câu riêng. Sắp tới có nút sang tab Flight.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Chuyến của tôi</span></div>
+      <div class="content">
+        <div class="segment"><span class="on">Sắp tới</span><span>Đã chơi</span><span>Đã huỷ</span></div>
+        <div class="state">
+          <span class="ico"></span>
+          <span class="h">Bạn chưa có chuyến nào sắp tới</span>
+          <span class="cap muted">Tìm một Flight đang tuyển hoặc tự tạo Flight.</span>
+          <span class="btn primary sm" style="width:200px">Tìm Flight</span>
+          <div class="sep" style="width:100%;margin:12px 0"></div>
+          <span class="cap muted">Đã chơi: "Chưa có buổi chơi nào được ghi nhận."</span>
+          <span class="cap muted">Đã huỷ: "Không có chuyến nào bị huỷ."</span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span>Flight</span><span class="on">Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Đang tải / lỗi</div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Chuyến của tôi</span></div>
+      <div class="content">
+        <div class="segment"><span class="on">Sắp tới</span><span>Đã chơi</span><span>Đã huỷ</span></div>
+        <div class="card" style="gap:10px"><div class="sk line" style="width:55%"></div><div class="sk line" style="width:40%"></div><div class="sk line" style="width:70%"></div></div>
+        <div class="card err">
+          <span class="strong">Không tải được chuyến của bạn</span>
+          <span class="cap">Kiểm tra kết nối mạng rồi thử lại.</span>
+          <span class="btn primary sm" style="width:140px">Thử lại</span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span>Flight</span><span class="on">Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <strong>Ghi chú</strong>
+  <ul>
+    <li>Phân tab ở server theo <code>tab</code>: <em>upcoming</em> = Flight chưa tới giờ, chưa huỷ, mình là Host/accepted/requested; <em>played</em> = đã qua giờ chơi hoặc <code>completed</code>, mình là Host/accepted/attended/no_show; <em>cancelled</em> = Flight huỷ, hoặc mình <code>withdrawn</code>/<code>declined</code>.</li>
+    <li><code>needsAction</code> giúp đưa việc cần làm lên đầu: <code>course_change_proposed</code>, <code>record_attendance</code>, <code>reconfirm_change</code> (Host đổi giờ/sân, BR-08).</li>
+    <li>Ghi nhận đã chơi do Host (hoặc sân, qua Portal về sau). Lưu người ghi nhận và thời điểm (BR-12).</li>
+    <li>Hủy hoặc rút thao tác ở S4 (mở thẻ), không đặt trên thẻ để tránh bấm nhầm.</li>
+  </ul>
+</div>
+</body>
+</html>
