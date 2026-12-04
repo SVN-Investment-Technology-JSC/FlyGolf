@@ -152,7 +152,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tbl tr.sel td { background: var(--primary-soft); }
 
 /* Chú thích trường API: ‹field› */
-.f { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 14px; color: var(--primary); background: var(--primary-soft); border-radius: 4px; padding: 1px 4px; white-space: nowrap; font-weight: 500; }
+.f { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 14px; color: var(--primary); background: var(--primary-soft); border-radius: 4px; padding: 1px 4px; white-space: normal; overflow-wrap: anywhere; font-weight: 500; }
 body.hide-fields .f { display: none; }
 .toggle { font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
 
@@ -226,12 +226,7 @@ body.hide-fields .f { display: none; }
           <span class="cap muted">Lẻ ghép flight · Host Minh Anh</span>
           <span class="cap">Còn 2 chỗ · 2/4 người</span>
         </div>
-        <div class="card">
-          <div class="row between"><span class="strong">CN, 07/12 · 07:00</span><span class="tag ready">Đủ người</span></div>
-          <span class="cap muted">Lẻ ghép flight · Host Tuấn</span>
-          <span class="cap">Còn 1 chỗ · 3/4 người</span>
-        </div>
-        <span class="f" style="align-self:flex-start">GET /flights?courseId=…&amp;hasOpenSlots=true&amp;pageSize=3</span>
+        <span class="f" style="align-self:flex-start">GET /flights?courseId=…&amp;pageSize=3 (mặc định hasOpenSlots=true)</span>
       </div>
       <div class="bottom"><span class="btn primary">Tạo Flight ở sân này</span></div>
     </div>

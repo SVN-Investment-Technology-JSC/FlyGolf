@@ -152,7 +152,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tbl tr.sel td { background: var(--primary-soft); }
 
 /* Chú thích trường API: ‹field› */
-.f { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 14px; color: var(--primary); background: var(--primary-soft); border-radius: 4px; padding: 1px 4px; white-space: nowrap; font-weight: 500; }
+.f { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 14px; color: var(--primary); background: var(--primary-soft); border-radius: 4px; padding: 1px 4px; white-space: normal; overflow-wrap: anywhere; font-weight: 500; }
 body.hide-fields .f { display: none; }
 .toggle { font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
 
@@ -205,6 +205,35 @@ body.hide-fields .f { display: none; }
           <span class="cap muted">Cập nhật lúc 09:15, 02/12 · Đối tác sân <span class="f">priceUpdatedAt</span> <span class="f">priceSource</span></span>
         </div>
 
+        <div class="card">
+          <div class="row" style="align-items:flex-start">
+            <div class="img" style="width:96px;height:96px"></div>
+            <div class="col grow">
+              <span class="strong">Sân golf Sky Lake</span>
+              <span class="cap muted">Hà Nội · 36 hố</span>
+              <div class="row wrap">
+                <span class="tag warn">Hoạt động giới hạn</span>
+                <span class="tag outline">Thông tin danh bạ</span>
+              </div>
+            </div>
+          </div>
+          <div class="card warn cap" style="padding:8px 10px;border-radius:10px">Bảo trì sân B từ 05/12 đến 08/12 <span class="f">maintenanceActive</span></div>
+          <span class="cap">Giá tham khảo từ <strong>1.900.000 ₫</strong>/người</span>
+          <span class="cap muted">Cập nhật lúc 14:00, 28/11 · FlyGolf nhập</span>
+        </div>
+
+      </div>
+      <div class="tabbar"><span class="on">Khám phá</span><span>Flight</span><span>Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <!-- Cuộn xuống: sân tạm đóng, chưa có giá -->
+  <div class="variant">
+    <div class="label">Bình thường · cuộn xuống<small>Thẻ sân tạm đóng và chưa có giá tham khảo. Vẫn hiện trong danh sách, bấm vẫn mở S2.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Khám phá sân</span><span class="ico"></span></div>
+      <div class="content">
         <div class="card">
           <div class="row" style="align-items:flex-start">
             <div class="img" style="width:96px;height:96px"></div>
