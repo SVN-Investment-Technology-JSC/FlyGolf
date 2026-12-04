@@ -12,7 +12,7 @@ FlyGolf MVP: golfer tìm sân, tạo hoặc xin vào Flight; đối tác sân x�
 
 | Thư mục | Chủ | Nội dung |
 |---|---|---|
-| `apps/api` | SE1 | NestJS + PostgreSQL. Schema ở `migrations/*.sql` (SQL thuần, chạy bằng `pnpm --dir apps/api db:migrate`); nguồn: `docs/Kiến trúc hệ thống` (Dataflow D7, D10) |
+| `apps/api` | SE1 | NestJS + PostgreSQL. Schema ở `migrations/*.sql` (SQL thuần, chạy bằng `pnpm --dir apps/api db:migrate`); nguồn chuẩn: hợp đồng API `docs/api`, bổ sung bởi `docs/Kiến trúc hệ thống` (Dataflow D7, D10); hai nguồn khác nhau thì theo `docs/api` |
 | `apps/mobile` | SE2 | Expo SDK 58, app golfer và Host. Xem `apps/mobile/AGENTS.md` |
 | `apps/web` | SE2 | Next.js 16: `/portal` (đối tác), `/admin`. Xem `apps/web/AGENTS.md` |
 | `packages/tokens` | SE2 | Màu, chữ, bo góc, khoảng cách dùng chung |
