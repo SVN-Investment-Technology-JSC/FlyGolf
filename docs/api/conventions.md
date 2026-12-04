@@ -8,6 +8,7 @@
 - ID dạng UUID, kiểu `string`.
 - Enum viết `snake_case` tiếng Anh, client dịch sang nhãn tiếng Việt (nhãn ở `packages/tokens` `statusTag`).
 - Trường không có giá trị trả `null`, không bỏ trường (để type sinh ra ổn định).
+- Giá trị cần bổ sung về sau (ví dụ mục đích chơi `purpose`) là **danh mục cấu hình**, không viết cứng thành enum: lấy qua endpoint danh mục (`GET /flight-purposes`), nhãn tiếng Việt do API trả.
 
 ## 2. Thời gian **[chờ EP0.4.T01.S5]**
 
@@ -49,9 +50,18 @@ Mọi dữ liệu giá và tình trạng sân đi kèm:
 | 401 | Chưa đăng nhập, token hết hạn | `UNAUTHENTICATED` |
 | 403 | Không có quyền | `FORBIDDEN` |
 | 404 | Không tồn tại hoặc không được xem (không phân biệt, chống dò ID) | `NOT_FOUND` |
-| 409 | Xung đột trạng thái nghiệp vụ | `FLIGHT_FULL`, `ALREADY_REQUESTED`, `RECRUITMENT_CLOSED`, `INVALID_STATE` |
+| 409 | Xung đột trạng thái nghiệp vụ | `FLIGHT_FULL`, `ALREADY_REQUESTED`, `HOST_CANNOT_JOIN`, `RECRUITMENT_CLOSED`, `COURSE_UNAVAILABLE`, `INVALID_STATE` |
 | 422 | Kiểm tra dữ liệu không qua | `VALIDATION_FAILED`, `OUT_OF_COURSE_LIMITS` |
 | 429 | Vượt giới hạn thao tác (NFR-03) | `RATE_LIMITED` |
+| 500 | Lỗi hệ thống | `INTERNAL_ERROR` |
+
+Quy tắc áp dụng:
+
+- **409 và 422:** 409 là yêu cầu đúng nhưng trạng thái hiện tại không cho phép (đủ người, quá hạn, sân đóng). 422 là dữ liệu gửi lên sai (số người vượt giới hạn, giờ chơi quá sát, `capacity` nhỏ hơn số người đã duyệt).
+- **403 và 404:** người không thấy được tài nguyên (bị chặn, không liên quan) nhận 404. Người thấy được nhưng không có quyền thao tác (thành viên bấm việc của Host) nhận 403.
+- **`INVALID_STATE`** kèm `details.currentStatus` (trạng thái hiện tại) để client làm mới màn hình.
+- **Giờ chơi quá sát:** `VALIDATION_FAILED` với `details.fields` (`field: teeTime`, `code: TOO_SOON`). `capacity` nhỏ hơn số người đã duyệt: `field: capacity`, `code: MIN`. Không thêm mã lỗi riêng.
+- **Thứ tự kiểm khi nhiều lỗi cùng đúng:** `RECRUITMENT_CLOSED` trước `FLIGHT_FULL`.
 
 ## 7. Xác thực và quyền
 
@@ -74,8 +84,9 @@ Giá trị `allowedActions`: `request_join`, `cancel_join_request`, `withdraw`, 
 
 ## 10. Thao tác chống lặp
 
-- Các POST chuyển trạng thái (`accept`, `join-requests`, `course-request`, `confirm`…) **idempotent theo trạng thái**: gọi lại khi đã ở trạng thái đích trả 200 với dữ liệu hiện tại, không tạo bản ghi mới.
-- `POST /flights` nhận header tuỳ chọn `Idempotency-Key` để chống tạo trùng khi mạng chập chờn.
+- Các POST chuyển trạng thái (`accept`, `decline`, `confirm`…) **idempotent theo trạng thái**: gọi lại khi đã ở trạng thái đích trả 200 với dữ liệu hiện tại, không tạo bản ghi mới.
+- Ngoại lệ có chủ đích: `join-requests` gọi lại trả 409 `ALREADY_REQUESTED` (BR-03); `course-request` gửi lại khi đã có yêu cầu hoạt động trả 409 `INVALID_STATE`. Cả hai để người dùng thấy thông báo rõ.
+- `POST /flights` nhận header tuỳ chọn `Idempotency-Key` để chống tạo trùng khi mạng chập chờn. Key gắn theo người gọi; cùng key mà nội dung khác trả 422. App tạo key khi mở form, giữ qua các lần thử lại, tạo key mới sau khi thành công.
 
 ## 11. Enum trạng thái (BRD v4 mục 4)
 
@@ -89,4 +100,14 @@ Giá trị `allowedActions`: `request_join`, `cancel_join_request`, `withdraw`, 
 | `PartnerVerificationStatus` | `pending`, `verified`, `rejected` |
 | `Audience` | `single_join` (lẻ ghép flight), `full_group` (nhóm đủ người), `team` (đoàn, P1) |
 
-Chuyển trạng thái Flight: `draft → recruiting → ready → confirmed → completed`; `cancelled` từ `recruiting`, `ready`, `confirmed`; `ready → recruiting` khi có người rút; `confirmed → ready` khi sân thu hồi xác nhận (BR-06).
+Chuyển trạng thái Flight: `draft → recruiting → ready → confirmed → completed`; `cancelled` từ `recruiting`, `ready`, `confirmed`; `ready → recruiting` khi có người rút làm dưới `minPlayers`; `confirmed → recruiting` khi có người rút làm dưới `minPlayers` (báo sân); còn đủ `minPlayers` thì giữ nguyên trạng thái; `confirmed → ready` khi sân thu hồi xác nhận mà còn đủ người, ngược lại `confirmed → recruiting` (BR-06).
+
+## 12. Giá trị cấu hình động
+
+Không viết cứng trong code; client đọc qua API:
+
+| Giá trị | Mặc định | Lấy ở |
+|---|---|---|
+| `minLeadTimeHours`: giờ chơi tối thiểu sau hiện tại | 2 | `GET /settings/flight-rules` |
+| `defaultRecruitDeadlineHoursBefore`: hạn tuyển mặc định, lùi từ giờ chơi | 12 | `GET /settings/flight-rules` |
+| Danh mục mục đích chơi (`purpose`) | `social`, `practice`, `competitive` | `GET /flight-purposes` |

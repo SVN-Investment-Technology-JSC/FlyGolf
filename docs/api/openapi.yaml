@@ -101,6 +101,40 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /flight-purposes:
+    get:
+      tags: [Flights]
+      operationId: listFlightPurposes
+      summary: Danh mục mục đích chơi (S5)
+      description: Danh mục cấu hình, bổ sung giá trị mới không cần sửa code. Chỉ trả mục đang bật, sắp theo `sortOrder`.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/FlightPurposeItem' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /settings/flight-rules:
+    get:
+      tags: [Flights]
+      operationId: getFlightRules
+      summary: Quy tắc thời gian khi tạo Flight (S5)
+      description: Giờ chơi tối thiểu sau hiện tại và hạn tuyển mặc định là cấu hình, không viết cứng ở client hay server.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlightRules' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
   /flights:
     get:
       tags: [Flights]
@@ -108,7 +142,9 @@ paths:
       summary: Danh sách Flight (S2, S3)
       description: |
         Mặc định trả Flight `recruiting` và `ready` có giờ chơi từ hiện tại trở đi, chưa quá hạn tuyển,
-        sắp theo `teeTime` tăng dần. Không trả Flight của người đã chặn người gọi, hoặc người gọi đã chặn (BR-14).
+        sắp theo `teeTime` tăng dần. Mặc định chỉ trả Flight còn chỗ (`openSlots > 0`): Flight đã kín chỗ không hiện
+        cho golfer khác (Host và thành viên xem ở `/me/trips`). Không trả Flight của người đã chặn người gọi,
+        hoặc người gọi đã chặn (BR-14).
       parameters:
         - name: date
           in: query
@@ -119,8 +155,8 @@ paths:
           schema: { $ref: '#/components/schemas/Uuid' }
         - name: hasOpenSlots
           in: query
-          description: Chỉ Flight còn chỗ (`openSlots > 0`)
-          schema: { type: boolean, default: false }
+          description: Mặc định `true`, chỉ Flight còn chỗ (`openSlots > 0`). Truyền `false` để thấy cả Flight đã kín chỗ
+          schema: { type: boolean, default: true }
         - $ref: '#/components/parameters/Page'
         - $ref: '#/components/parameters/PageSize'
       responses:
@@ -148,7 +184,9 @@ paths:
       parameters:
         - name: Idempotency-Key
           in: header
-          description: Chống tạo trùng khi gửi lại; cùng key trong 24 giờ trả lại Flight đã tạo
+          description: |
+            Chống tạo trùng khi gửi lại; key gắn theo người gọi, cùng key trong 24 giờ trả lại Flight đã tạo.
+            Cùng key nhưng nội dung request khác: 422 `VALIDATION_FAILED`.
           schema: { type: string, maxLength: 64 }
       requestBody:
         required: true
@@ -189,7 +227,8 @@ paths:
       description: |
         Chỉ Host, khi Flight `recruiting` hoặc `ready`. Đổi `teeTime` hoặc `courseId` là thay đổi quan trọng:
         thành viên được báo và phải xác nhận lại (BR-08); yêu cầu sân đang có bị huỷ.
-        `capacity` không được nhỏ hơn số thành viên `accepted` hiện tại.
+        `capacity` không được nhỏ hơn số thành viên `accepted` hiện tại: 422 `VALIDATION_FAILED`
+        (`field: capacity`, `code: MIN`).
       parameters:
         - $ref: '#/components/parameters/FlightId'
       requestBody:
@@ -260,7 +299,8 @@ paths:
       summary: Xin vào Flight
       description: |
         Tạo thành viên `requested`. Lỗi 409: `ALREADY_REQUESTED` (BR-03), `HOST_CANNOT_JOIN` (BR-03),
-        `RECRUITMENT_CLOSED` (BR-05: quá hạn, đóng tuyển, huỷ), `FLIGHT_FULL`. Giới hạn số lần mỗi ngày (NFR-03).
+        `RECRUITMENT_CLOSED` (BR-05: quá hạn, đóng tuyển, huỷ; và Flight `confirmed`: sân đã xác nhận nên không nhận thêm người), `FLIGHT_FULL`. Khi cùng lúc đúng cả hai thì
+        kiểm `RECRUITMENT_CLOSED` trước `FLIGHT_FULL`. Giới hạn số lần mỗi ngày (NFR-03).
       parameters:
         - $ref: '#/components/parameters/FlightId'
       requestBody:
@@ -344,7 +384,7 @@ paths:
       summary: Thành viên đã duyệt rút khỏi Flight
       description: |
         `accepted → withdrawn`. Host không rút được (phải huỷ Flight). Dưới `minPlayers` thì
-        `ready → recruiting`, hoặc `confirmed → recruiting` và báo sân (BR-06).
+        `ready → recruiting`, hoặc `confirmed → recruiting` và báo sân (BR-06). Còn đủ `minPlayers` thì giữ nguyên trạng thái.
       parameters:
         - $ref: '#/components/parameters/FlightId'
       requestBody:
@@ -369,8 +409,11 @@ paths:
       operationId: recordAttendance
       summary: Host ghi nhận đã chơi / vắng mặt (S6)
       description: |
-        Sau giờ chơi, Flight `confirmed` hoặc `ready`. Mỗi thành viên `accepted` chuyển `attended` hoặc `no_show`;
-        Flight chuyển `completed`. Lưu người ghi nhận và thời điểm (BR-12). Sửa được trong 7 ngày.
+        Chỉ Host ghi nhận (MVP). Sau giờ chơi, Flight `confirmed` hoặc `ready`; gọi trước giờ chơi trả 409 `INVALID_STATE`.
+        Danh sách phải gồm đủ mọi thành viên `accepted` kể cả Host; thiếu hoặc thừa trả 422 `VALIDATION_FAILED`
+        kèm `details.fields`. Mỗi thành viên chuyển `attended` hoặc `no_show`; Flight chuyển `completed`.
+        Lưu người ghi nhận và thời điểm (BR-12). Sửa được trong 7 ngày kể từ lần ghi đầu (gọi lại khi Flight
+        `completed`); quá hạn trả 409 `INVALID_STATE`.
       parameters:
         - $ref: '#/components/parameters/FlightId'
       requestBody:
@@ -411,7 +454,10 @@ paths:
       description: |
         - `upcoming`: chưa tới giờ chơi, chưa huỷ; mình là Host, `accepted` hoặc `requested`. Sắp tăng dần.
         - `played`: đã qua giờ chơi hoặc `completed`; mình là Host, `accepted`, `attended`, `no_show`. Sắp giảm dần.
-        - `cancelled`: Flight huỷ, hoặc mình `withdrawn`/`declined`. Sắp giảm dần.
+        - `cancelled`: Flight huỷ, hoặc mình `withdrawn`/`declined`, hoặc mình còn `requested` mà đã qua giờ chơi
+          (app hiện nhãn "Hết hạn"). Sắp giảm dần.
+
+        `needsActionCount` là tổng số chuyến có `needsAction` ở mọi tab, dùng cho huy hiệu số.
       parameters:
         - name: tab
           in: query
@@ -430,11 +476,12 @@ paths:
                 allOf:
                   - $ref: '#/components/schemas/PageMeta'
                   - type: object
-                    required: [items]
+                    required: [items, needsActionCount]
                     properties:
                       items:
                         type: array
                         items: { $ref: '#/components/schemas/Trip' }
+                      needsActionCount: { type: integer, minimum: 0 }
         '401': { $ref: '#/components/responses/Unauthenticated' }
 
   # ---------- Phác thảo: yêu cầu sân (T14) ----------
@@ -618,7 +665,7 @@ paths:
       x-status: draft
       operationId: revokeCourseConfirmation
       summary: Đối tác thu hồi xác nhận
-      description: Flight `confirmed → ready` (hoặc `recruiting`), thành viên được báo (BR-06, FR-42).
+      description: Flight `confirmed → ready` nếu còn đủ `minPlayers`, ngược lại `confirmed → recruiting`; thành viên được báo (BR-06, FR-42).
       parameters:
         - $ref: '#/components/parameters/RequestId'
       requestBody:
@@ -793,7 +840,7 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
     Forbidden:
-      description: Không có quyền (`FORBIDDEN`)
+      description: Không có quyền (`FORBIDDEN`); dùng khi người gọi xem được tài nguyên nhưng không được thao tác (người không thấy được thì 404)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
@@ -803,7 +850,7 @@ components:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
     Conflict:
-      description: Xung đột trạng thái nghiệp vụ (`FLIGHT_FULL`, `ALREADY_REQUESTED`, `HOST_CANNOT_JOIN`, `RECRUITMENT_CLOSED`, `INVALID_STATE`)
+      description: Xung đột trạng thái nghiệp vụ (`FLIGHT_FULL`, `ALREADY_REQUESTED`, `HOST_CANNOT_JOIN`, `RECRUITMENT_CLOSED`, `COURSE_UNAVAILABLE`, `INVALID_STATE`)
       content:
         application/json:
           schema: { $ref: '#/components/schemas/Error' }
@@ -853,6 +900,7 @@ components:
         - ALREADY_REQUESTED
         - HOST_CANNOT_JOIN
         - RECRUITMENT_CLOSED
+        - COURSE_UNAVAILABLE
         - INVALID_STATE
         - RATE_LIMITED
         - INTERNAL_ERROR
@@ -869,6 +917,9 @@ components:
             - type: 'null'
             - type: object
               properties:
+                currentStatus:
+                  type: string
+                  description: 'Với `INVALID_STATE`: trạng thái hiện tại của đối tượng, để client làm mới màn hình'
                 fields:
                   type: array
                   items:
@@ -876,7 +927,7 @@ components:
                     required: [field, code, message]
                     properties:
                       field: { type: string, description: 'Tên trường trong request, ví dụ `capacity`' }
-                      code: { type: string, description: 'Ví dụ: REQUIRED, MIN, MAX, IN_PAST' }
+                      code: { type: string, description: 'Ví dụ: REQUIRED, MIN, MAX, IN_PAST, TOO_SOON, INVALID' }
                       message: { type: string }
 
     DataSource:
@@ -1038,8 +1089,34 @@ components:
 
     FlightPurpose:
       type: string
-      enum: [social, practice, competitive]
-      description: 'Giao lưu · Luyện tập · Thi đấu vui (chờ PO chốt)'
+      pattern: '^[a-z][a-z0-9_]*$'
+      examples: [social, practice, competitive]
+      description: |
+        Mã mục đích chơi, lấy từ danh mục `GET /flight-purposes` (dữ liệu cấu hình, bổ sung giá trị mới không cần sửa code).
+        Giá trị khởi đầu: `social` Giao lưu · `practice` Luyện tập · `competitive` Thi đấu vui.
+        Mã không có trong danh mục khi tạo hoặc sửa Flight: 422 `VALIDATION_FAILED` (`field: purpose`, `code: INVALID`).
+
+    FlightPurposeItem:
+      type: object
+      required: [code, label, sortOrder]
+      properties:
+        code: { $ref: '#/components/schemas/FlightPurpose' }
+        label: { type: string, description: Nhãn tiếng Việt hiển thị, examples: ['Giao lưu'] }
+        sortOrder: { type: integer }
+
+    FlightRules:
+      type: object
+      description: Quy tắc thời gian khi tạo Flight, cấu hình hệ thống (không viết cứng trong code)
+      required: [minLeadTimeHours, defaultRecruitDeadlineHoursBefore]
+      properties:
+        minLeadTimeHours:
+          type: integer
+          minimum: 0
+          description: Giờ chơi phải sau hiện tại ít nhất số giờ này (mặc định 2)
+        defaultRecruitDeadlineHoursBefore:
+          type: integer
+          minimum: 0
+          description: Hạn tuyển mặc định, tính lùi từ giờ chơi (mặc định 12)
 
     FlightViewerRole:
       type: string
@@ -1178,7 +1255,9 @@ components:
         courseId: { $ref: '#/components/schemas/Uuid' }
         teeTime:
           $ref: '#/components/schemas/DateTime'
-          description: Phải sau hiện tại ít nhất 2 giờ; sân `closed` thì 409 `INVALID_STATE`
+          description: |
+            Phải sau hiện tại ít nhất `minLeadTimeHours` giờ (cấu hình hệ thống, mặc định 2, xem `GET /settings/flight-rules`);
+            không đủ thì 422 `VALIDATION_FAILED` (`field: teeTime`, `code: TOO_SOON`). Sân `closed` thì 409 `COURSE_UNAVAILABLE`.
         audience:
           type: string
           enum: [single_join, full_group]
@@ -1186,7 +1265,9 @@ components:
         minPlayers: { type: integer, minimum: 2 }
         recruitDeadline:
           $ref: '#/components/schemas/DateTime'
-          description: Trước `teeTime`; client mặc định 12 giờ trước giờ chơi
+          description: |
+            Trước `teeTime`; client mặc định lùi `defaultRecruitDeadlineHoursBefore` giờ (cấu hình hệ thống, mặc định 12)
+            từ giờ chơi, lấy ở `GET /settings/flight-rules`.
         purpose: { $ref: '#/components/schemas/FlightPurpose' }
         description: { type: [string, 'null'], maxLength: 500 }
 
@@ -1206,6 +1287,9 @@ components:
     TripNeedsAction:
       type: string
       enum: [course_change_proposed, record_attendance, reconfirm_change]
+      description: |
+        Mỗi chuyến một cờ, ưu tiên theo thứ tự `course_change_proposed`, `reconfirm_change`, `record_attendance`.
+        Chờ chốt (A11): `reconfirm_change` chưa có endpoint để thành viên xác nhận lại.
 
     Trip:
       type: object
@@ -1227,6 +1311,7 @@ components:
                     - $ref: '#/components/schemas/DateTime'
                     - type: 'null'
         myRole:
+          description: Người đang `requested` có `myRole = member`; client dựa vào `myMemberStatus` để hiện "Đang chờ duyệt"
           type: string
           enum: [host, member]
         myMemberStatus: { $ref: '#/components/schemas/MemberStatus' }
