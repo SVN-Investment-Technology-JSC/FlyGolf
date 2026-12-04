@@ -92,6 +92,13 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm --dir apps/api run --if-present lint
       - run: pnpm --dir apps/api run --if-present typecheck
+      - run: pnpm --dir apps/api build
+      # Migration phải chạy sạch từ DB trống, và chạy lại lần hai không làm gì.
+      - name: Migrate từ DB trống
+        run: pnpm --dir apps/api run db:migrate
+      - name: Migrate lần hai (idempotent)
+        run: pnpm --dir apps/api run db:migrate | grep -q "Không có migration mới"
+      # Test schema tự tạo DB riêng nên không đụng DB vừa migrate ở trên.
       - run: pnpm --dir apps/api run --if-present test
       # TODO khi api xuất được OpenAPI: sinh lại packages/api-client rồi chạy
       #   git diff --exit-code packages/api-client
@@ -118,11 +125,35 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,scope=${{ matrix.service }},mode=max
 
+  # Dựng cả stack bằng compose như môi trường local: db -> migrate -> api (+ web), rồi gọi health.
+  compose-smoke:
+    name: Compose smoke test
+    needs: plan
+    if: needs.plan.outputs.has_api == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: Start stack
+        run: docker compose -f infrastructure/docker/compose.local.yml up -d --build --wait
+      - name: Check endpoints
+        run: |
+          curl -fsS http://localhost:3333/api/health
+          curl -fsS http://localhost:3333/api/health/ready
+          curl -fsS -o /dev/null http://localhost:3000/
+      - name: Logs on failure
+        if: failure()
+        run: docker compose -f infrastructure/docker/compose.local.yml logs --no-color
+      - name: Stop stack
+        if: always()
+        run: docker compose -f infrastructure/docker/compose.local.yml down -v
+
   # Check tổng hợp duy nhất; khi có branch protection thì chỉ cần chọn check này.
   ci:
     name: PR validation complete
     if: always()
-    needs: [plan, validate, api, docker-verify]
+    needs: [plan, validate, api, docker-verify, compose-smoke]
     runs-on: ubuntu-24.04
     steps:
       - name: Fail if any required job failed or was cancelled

@@ -1,0 +1,52 @@
+# Chạy toàn bộ FlyGolf trên máy: docker compose -f infrastructure/docker/compose.local.yml up --build
+# Chỉ chạy DB (khi dev api bằng pnpm): ... up -d db
+name: flygolf
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: flygolf
+      POSTGRES_USER: flygolf
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-flygolf_local}
+    ports: ['${DB_PORT:-55432}:5432']
+    volumes: ['db:/var/lib/postgresql/data']
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U flygolf -d flygolf']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  # Chạy một lần rồi thoát; api chỉ start khi migration xong thành công.
+  migrate:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    command: ['node', 'scripts/migrate.mjs']
+    environment:
+      DATABASE_URL: postgresql://flygolf:${DB_PASSWORD:-flygolf_local}@db:5432/flygolf
+    depends_on:
+      db:
+        condition: service_healthy
+    restart: 'no'
+
+  api:
+    build:
+      context: ../..
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql://flygolf:${DB_PASSWORD:-flygolf_local}@db:5432/flygolf
+      PORT: '3333'
+    ports: ['${API_PORT:-3333}:3333']
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  web:
+    build:
+      context: ../..
+      dockerfile: apps/web/Dockerfile
+    ports: ['${WEB_PORT:-3000}:3000']
+
+volumes:
+  db:
