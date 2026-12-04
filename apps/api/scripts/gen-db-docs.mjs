@@ -3,7 +3,9 @@
 //   docs/db/erd.md     (sơ đồ quan hệ và sơ đồ trạng thái, dạng Mermaid)
 // Ghi chú cột lấy từ comment `-- ...` cuối dòng trong migrations/*.sql.
 // Dùng: DATABASE_URL=postgresql://... node scripts/gen-db-docs.mjs [thư-mục-ra]
-import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { existsSync } from 'node:fs';
+import { execFileSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
@@ -113,6 +115,24 @@ async function parseComments() {
     }
   }
   return notes;
+}
+
+const slug = (t) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+function findBrowser() {
+  const c = [process.env.MERMAID_BROWSER, 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+    'C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/usr/bin/chromium', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'];
+  return c.find((p) => p && existsSync(p));
+}
+
+function renderSvg(input, output, cfg) {
+  try {
+    execFileSync('npx', ['-y', '@mermaid-js/mermaid-cli@11', '-p', `"${cfg}"`, '-b', 'white', '-i', `"${input}"`, '-o', `"${output}"`],
+      { stdio: 'pipe', shell: true, env: { ...process.env, PUPPETEER_SKIP_DOWNLOAD: '1' } });
+  } catch (err) {
+    // mmdc có thể báo lỗi dọn tiến trình dù đã ghi file; chỉ coi là lỗi khi không có SVG.
+    if (!existsSync(output)) throw new Error(`Không vẽ được ${input}: ${err.stderr?.toString() ?? err.message}`);
+  }
 }
 
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
@@ -264,7 +284,7 @@ ${GROUPS.map(([g, t]) => `- **${g}**: ${t.map((x) => `[${x}](#${x})`).join(', ')
 
   let e = `# Sơ đồ DB FlyGolf
 
-> Tệp sinh tự động từ schema bằng \`pnpm --dir apps/api db:docs\`. Không sửa tay. GitHub tự vẽ sơ đồ Mermaid; trong VS Code dùng xem trước Markdown có hỗ trợ Mermaid.
+> Tệp sinh tự động từ schema bằng \`pnpm --dir apps/api db:docs\`. Không sửa tay. Sơ đồ là ảnh SVG trong `diagrams/` nên xem được ở mọi bản xem trước; mã Mermaid nằm trong phần "Mã Mermaid" và file `.mmd` cùng thư mục. Vẽ SVG cần Edge hoặc Chrome trên máy (hoặc đặt `MERMAID_BROWSER`).
 > Chi tiết từng cột và ràng buộc: [schema.md](schema.md).
 
 Cách đọc: \`A ||--o{ B\` là một A có nhiều B (khoá ngoại nằm ở B). \`||--o|\` là tối đa một. Trong sơ đồ chi tiết chỉ hiện khoá và các cột trạng thái; đủ cột xem ở schema.md.
@@ -298,6 +318,30 @@ ${'```'}
   for (const [title, d] of Object.entries(STATES)) e += `\n### ${title}\n\n${'```'}mermaid\n${d}\n${'```'}\n`;
 
   await mkdir(outDir, { recursive: true });
+  const diagDir = path.join(outDir, 'diagrams');
+  await mkdir(diagDir, { recursive: true });
+
+  // Mỗi khối mermaid thành một file .mmd và (nếu có trình duyệt) một ảnh SVG, để xem được ở mọi bản xem trước Markdown.
+  const fence = '```';
+  const mm = [];
+  let heading = 'so-do';
+  let k = 0;
+  e = e.replace(/^#{2,3} (.+)$|```mermaid\n([\s\S]*?)\n```/gm, (m, title, src) => {
+    if (title) { heading = title; return m; }
+    const name = `${String(++k).padStart(2, '0')}-${slug(heading)}`;
+    mm.push({ name, src });
+    return `![${heading}](diagrams/${name}.svg)\n\n<details><summary>Mã Mermaid</summary>\n\n${fence}mermaid\n${src}\n${fence}\n\n</details>`;
+  });
+  for (const d of mm) await writeFile(path.join(diagDir, `${d.name}.mmd`), d.src + '\n');
+  const browser = findBrowser();
+  if (browser) {
+    const cfg = path.join(diagDir, '.puppeteer.json');
+    await writeFile(cfg, JSON.stringify({ executablePath: browser, args: ['--no-sandbox'] }));
+    for (const d of mm) renderSvg(path.join(diagDir, `${d.name}.mmd`), path.join(diagDir, `${d.name}.svg`), cfg);
+    await rm(cfg);
+  } else {
+    console.warn('Không thấy Edge/Chrome: bỏ qua việc vẽ SVG (ảnh trong erd.md sẽ thiếu). Đặt MERMAID_BROWSER=đường-dẫn-trình-duyệt.');
+  }
   await writeFile(path.join(outDir, 'schema.md'), s.replace(/\r?\n/g, '\n'));
   await writeFile(path.join(outDir, 'erd.md'), e.replace(/\r?\n/g, '\n'));
   console.log(`Đã ghi ${path.join(outDir, 'schema.md')} và erd.md (${tableCount} bảng)`);

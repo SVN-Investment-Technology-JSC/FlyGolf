@@ -1,0 +1,26 @@
+erDiagram
+  users {
+    uuid id PK
+    text role
+    text status
+  }
+  consents {
+    uuid id PK
+    uuid user_id FK
+    text type
+  }
+  golfer_profiles {
+    uuid user_id PK, FK
+  }
+  otp_challenges {
+    uuid id PK
+    uuid user_id FK
+  }
+  sessions {
+    uuid id PK
+    uuid user_id FK
+  }
+  users ||--o{ consents : "user_id"
+  users ||--o| golfer_profiles : "user_id"
+  users ||--o{ otp_challenges : "user_id"
+  users ||--o{ sessions : "user_id"

@@ -1,0 +1,14 @@
+stateDiagram-v2
+  [*] --> recruiting: Host tạo Flight
+  recruiting --> ready: đủ minPlayers
+  ready --> recruiting: có người rút, dưới minPlayers
+  ready --> confirmed: sân xác nhận
+  confirmed --> ready: sân thu hồi, còn đủ người
+  confirmed --> recruiting: sân thu hồi hoặc có người rút, dưới minPlayers
+  confirmed --> completed: Host ghi nhận có mặt
+  ready --> completed: Host ghi nhận có mặt
+  recruiting --> cancelled: Host huỷ
+  ready --> cancelled: Host huỷ
+  confirmed --> cancelled: Host huỷ
+  completed --> [*]
+  cancelled --> [*]
