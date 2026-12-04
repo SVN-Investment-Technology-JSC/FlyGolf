@@ -40,6 +40,12 @@
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    }
+    },
+    "extra": {
+      "eas": {
+        "projectId": "a42df217-3661-499b-90cc-6ad0e4615724"
+      }
+    },
+    "owner": "awkunss-team"
   }
 }
