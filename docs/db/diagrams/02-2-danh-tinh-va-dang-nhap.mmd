@@ -22,5 +22,5 @@ erDiagram
   }
   users ||--o{ consents : "user_id"
   users ||--o| golfer_profiles : "user_id"
-  users ||--o{ otp_challenges : "user_id"
+  users |o--o{ otp_challenges : "user_id"
   users ||--o{ sessions : "user_id"

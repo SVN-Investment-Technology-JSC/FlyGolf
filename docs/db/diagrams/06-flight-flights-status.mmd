@@ -4,7 +4,8 @@ stateDiagram-v2
   ready --> recruiting: có người rút, dưới minPlayers
   ready --> confirmed: sân xác nhận
   confirmed --> ready: sân thu hồi, còn đủ người
-  confirmed --> recruiting: sân thu hồi hoặc có người rút, dưới minPlayers
+  confirmed --> recruiting: sân thu hồi và không đủ người, hoặc Host mở tuyển lại (nhả giờ giữ ở sân)
+  confirmed --> confirmed: có người rút dưới minPlayers, bật cờ below_min_flag, Host quyết định
   confirmed --> completed: Host ghi nhận có mặt
   ready --> completed: Host ghi nhận có mặt
   recruiting --> cancelled: Host huỷ

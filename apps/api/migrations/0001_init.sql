@@ -274,11 +274,14 @@ CREATE TABLE flights (
   audience                text NOT NULL,           -- single_join | full_group (team là P1)
   capacity                integer NOT NULL,        -- số chỗ tối đa kể cả Host (BR-02)
   min_players             integer NOT NULL,
+  companions_count        integer NOT NULL DEFAULT 0,  -- người đi cùng do Host khai, không cần tài khoản; chiếm chỗ (WF-02B, BR-02)
   purpose                 text NOT NULL REFERENCES flight_purposes (code),
   description             text,
   recruit_deadline        timestamptz NOT NULL,
   status                  text NOT NULL DEFAULT 'recruiting',  -- draft | recruiting | ready | confirmed | completed | cancelled
   recruiting_closed       boolean NOT NULL DEFAULT false,      -- Host đã đóng tuyển
+  below_min_flag          boolean NOT NULL DEFAULT false,      -- Flight confirmed tụt dưới min_players: giữ confirmed, chờ Host chọn mở tuyển lại hoặc huỷ (WF-10)
+  nobody_played_flag      boolean NOT NULL DEFAULT false,      -- completed mà mọi người no_show: không tính vào chỉ số Chơi thực tế (BR-12)
   schedule_version        integer NOT NULL DEFAULT 1,
   cancel_reason           text,
   cancelled_by            uuid REFERENCES users (id),          -- trống nghĩa là hệ thống
@@ -290,6 +293,8 @@ CREATE TABLE flights (
   updated_at              timestamptz NOT NULL DEFAULT now(),
   row_version             integer NOT NULL DEFAULT 1,  -- khóa lạc quan khi sửa (D9)
   CONSTRAINT flights_players CHECK (min_players >= 2 AND min_players <= capacity),
+  CONSTRAINT flights_companions CHECK (companions_count >= 0 AND companions_count < capacity),  -- Host chiếm một chỗ
+  CONSTRAINT flights_below_min_confirmed CHECK (NOT below_min_flag OR status = 'confirmed'),    -- mở tuyển lại hoặc huỷ thì phải tắt cờ
   CONSTRAINT flights_description CHECK (description IS NULL OR char_length(description) <= 500),
   CONSTRAINT flights_deadline_before_tee CHECK (recruit_deadline < tee_time),
   CONSTRAINT flights_schedule_version CHECK (schedule_version >= 1),
@@ -357,6 +362,7 @@ CREATE TABLE course_requests (
   course_id               uuid NOT NULL REFERENCES courses (id),
   schedule_version        integer NOT NULL,        -- phiên bản lịch lúc gửi; đổi giờ hoặc sân thì yêu cầu cũ bị huỷ (BR-08)
   requested_tee_time      timestamptz NOT NULL,
+  player_count            integer NOT NULL,        -- số người gồm cả người đi cùng, chốt lúc gửi (số hiện tại lấy từ Flight)
   proposed_tee_time       timestamptz,             -- chỉ có khi change_requested
   note                    text,                    -- ghi chú của Host cho sân
   partner_note            text,
@@ -366,7 +372,7 @@ CREATE TABLE course_requests (
   host_phone_consent_at   timestamptz NOT NULL,    -- Host đồng ý để sân thấy số điện thoại khi gửi yêu cầu (Q4, BR-10)
   responded_by            uuid REFERENCES users (id),
   responded_at            timestamptz,
-  revoked_by              uuid REFERENCES users (id),   -- sân thu hồi xác nhận: yêu cầu về cancelled, Host gửi yêu cầu mới được
+  revoked_by              uuid REFERENCES users (id),   -- thu hồi xác nhận (sân, hoặc Host khi mở tuyển lại): yêu cầu về cancelled
   revoked_at              timestamptz,
   revoke_reason           text,
   reply_due_at            timestamptz NOT NULL,    -- hạn sân trả lời (24 giờ, đề xuất)
@@ -381,6 +387,7 @@ CREATE TABLE course_requests (
   CONSTRAINT course_requests_revoked CHECK (
     (revoked_at IS NULL) = (revoke_reason IS NULL) AND (revoked_at IS NULL) = (revoked_by IS NULL)
   ),
+  CONSTRAINT course_requests_players CHECK (player_count >= 1),
   CONSTRAINT course_requests_note CHECK (note IS NULL OR char_length(note) <= 300)
 );
 -- Mỗi Flight chỉ một yêu cầu đang hoạt động (API: sendCourseRequest trả 409 INVALID_STATE khi gửi lại).
@@ -518,4 +525,5 @@ INSERT INTO flight_purposes (code, label, sort_order) VALUES
 -- Quy tắc thời gian khi tạo Flight (Q6): 2 giờ và 12 giờ là mặc định, đổi được không cần phát hành lại.
 INSERT INTO system_settings (key, value) VALUES
   ('flight.min_lead_time_hours', '2'),
-  ('flight.default_recruit_deadline_hours_before', '12');
+  ('flight.default_recruit_deadline_hours_before', '12'),
+  ('flight.important_change_minutes', '60');   -- đổi giờ lệch quá ngưỡng này (hoặc đổi sân, ngày) thì tăng schedule_version (BR-08)

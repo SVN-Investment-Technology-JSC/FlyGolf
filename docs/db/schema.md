@@ -355,7 +355,7 @@ Quyền quản lý sân của đối tác; thu hồi bằng `revoked_at`. Sân c
 
 ### flights
 
-Flight: nhóm chơi do Host tạo. Vòng đời `draft → recruiting → ready → confirmed → completed`, hoặc `cancelled`.
+Flight: nhóm chơi do Host tạo. Vòng đời `draft → recruiting → ready → confirmed → completed`, hoặc `cancelled`. Số chỗ đã chiếm = thành viên `accepted` + `companions_count`. Flight `confirmed` không nhận thêm người; tụt dưới tối thiểu thì bật `below_min_flag` và Host chọn mở tuyển lại hoặc huỷ.
 
 | Cột | Kiểu | Null | Mặc định | Ghi chú |
 |---|---|---|---|---|
@@ -366,11 +366,14 @@ Flight: nhóm chơi do Host tạo. Vòng đời `draft → recruiting → ready 
 | `audience` | `text` | không |  | single_join \| full_group (team là P1) |
 | `capacity` | `integer` | không |  | số chỗ tối đa kể cả Host (BR-02) |
 | `min_players` | `integer` | không |  |  |
+| `companions_count` | `integer` | không | `0` | người đi cùng do Host khai, không cần tài khoản; chiếm chỗ (WF-02B, BR-02) |
 | `purpose` | `text` | không |  | FK → flight_purposes.code |
 | `description` | `text` | có |  |  |
 | `recruit_deadline` | `timestamp with time zone` | không |  |  |
 | `status` | `text` | không | `'recruiting'::text` | draft \| recruiting \| ready \| confirmed \| completed \| cancelled |
 | `recruiting_closed` | `boolean` | không | `false` | Host đã đóng tuyển |
+| `below_min_flag` | `boolean` | không | `false` | Flight confirmed tụt dưới min_players: giữ confirmed, chờ Host chọn mở tuyển lại hoặc huỷ (WF-10) |
+| `nobody_played_flag` | `boolean` | không | `false` | completed mà mọi người no_show: không tính vào chỉ số Chơi thực tế (BR-12) |
 | `schedule_version` | `integer` | không | `1` |  |
 | `cancel_reason` | `text` | có |  |  |
 | `cancelled_by` | `uuid` | có |  | FK → users.id. trống nghĩa là hệ thống |
@@ -384,7 +387,9 @@ Flight: nhóm chơi do Host tạo. Vòng đời `draft → recruiting → ready 
 
 **Ràng buộc**
 
+- `flights_below_min_confirmed`: `CHECK (((NOT below_min_flag) OR (status = 'confirmed'::text)))`
 - `flights_cancel_fields`: `CHECK (((status <> 'cancelled'::text) OR ((cancel_reason IS NOT NULL) AND (cancelled_at IS NOT NULL))))`
+- `flights_companions`: `CHECK (((companions_count >= 0) AND (companions_count < capacity)))`
 - `flights_completed_fields`: `CHECK (((status <> 'completed'::text) OR ((attendance_recorded_by IS NOT NULL) AND (attendance_recorded_at IS NOT NULL))))`
 - `flights_deadline_before_tee`: `CHECK ((recruit_deadline < tee_time))`
 - `flights_description`: `CHECK (((description IS NULL) OR (char_length(description) <= 500)))`
@@ -449,6 +454,7 @@ Yêu cầu sân (Request-to-book) Host gửi cho sân. Mỗi Flight chỉ một 
 | `course_id` | `uuid` | không |  | FK → courses.id |
 | `schedule_version` | `integer` | không |  | phiên bản lịch lúc gửi; đổi giờ hoặc sân thì yêu cầu cũ bị huỷ (BR-08) |
 | `requested_tee_time` | `timestamp with time zone` | không |  |  |
+| `player_count` | `integer` | không |  | số người gồm cả người đi cùng, chốt lúc gửi (số hiện tại lấy từ Flight) |
 | `proposed_tee_time` | `timestamp with time zone` | có |  | chỉ có khi change_requested |
 | `note` | `text` | có |  | ghi chú của Host cho sân |
 | `partner_note` | `text` | có |  |  |
@@ -458,7 +464,7 @@ Yêu cầu sân (Request-to-book) Host gửi cho sân. Mỗi Flight chỉ một 
 | `host_phone_consent_at` | `timestamp with time zone` | không |  | Host đồng ý để sân thấy số điện thoại khi gửi yêu cầu (Q4, BR-10) |
 | `responded_by` | `uuid` | có |  | FK → users.id |
 | `responded_at` | `timestamp with time zone` | có |  |  |
-| `revoked_by` | `uuid` | có |  | FK → users.id. sân thu hồi xác nhận: yêu cầu về cancelled, Host gửi yêu cầu mới được |
+| `revoked_by` | `uuid` | có |  | FK → users.id. thu hồi xác nhận (sân, hoặc Host khi mở tuyển lại): yêu cầu về cancelled |
 | `revoked_at` | `timestamp with time zone` | có |  |  |
 | `revoke_reason` | `text` | có |  |  |
 | `reply_due_at` | `timestamp with time zone` | không |  | hạn sân trả lời (24 giờ, đề xuất) |
@@ -469,6 +475,7 @@ Yêu cầu sân (Request-to-book) Host gửi cho sân. Mỗi Flight chỉ một 
 
 - `course_requests_confirmed`: `CHECK (((status <> 'confirmed'::text) OR (confirmed_via IS NOT NULL)))`
 - `course_requests_note`: `CHECK (((note IS NULL) OR (char_length(note) <= 300)))`
+- `course_requests_players`: `CHECK ((player_count >= 1))`
 - `course_requests_proposed`: `CHECK (((status <> 'change_requested'::text) OR (proposed_tee_time IS NOT NULL)))`
 - `course_requests_rejected`: `CHECK (((status <> 'rejected'::text) OR (reject_reason IS NOT NULL)))`
 - `course_requests_response`: `CHECK (((status = ANY (ARRAY['pending'::text, 'cancelled'::text])) OR ((responded_by IS NOT NULL) AND (responded_at IS NOT NULL))))`
@@ -643,6 +650,10 @@ Cấu hình hệ thống dạng khoá/giá trị (GET /settings/flight-rules).
   {
     "key": "flight.default_recruit_deadline_hours_before",
     "value": 12
+  },
+  {
+    "key": "flight.important_change_minutes",
+    "value": 60
   },
   {
     "key": "flight.min_lead_time_hours",

@@ -40,7 +40,7 @@ const DESC = {
   audience_configs: 'Cấu hình theo đối tượng (số người, giá tham khảo, điều kiện, hạn huỷ). `course_id` trống là mặc định nền tảng.',
   partner_claims: 'Yêu cầu nhận quyền quản lý một sân; admin xác minh bằng gọi số chính thức của sân.',
   course_permissions: 'Quyền quản lý sân của đối tác; thu hồi bằng `revoked_at`. Sân có quyền hiệu lực là `partnerVerified`.',
-  flights: 'Flight: nhóm chơi do Host tạo. Vòng đời `draft → recruiting → ready → confirmed → completed`, hoặc `cancelled`.',
+  flights: 'Flight: nhóm chơi do Host tạo. Vòng đời `draft → recruiting → ready → confirmed → completed`, hoặc `cancelled`. Số chỗ đã chiếm = thành viên `accepted` + `companions_count`. Flight `confirmed` không nhận thêm người; tụt dưới tối thiểu thì bật `below_min_flag` và Host chọn mở tuyển lại hoặc huỷ.',
   flight_members: 'Thành viên và đơn xin vào. Mỗi lần xin là một dòng riêng; chỉ một đơn hoạt động cho mỗi (Flight, người).',
   course_requests: 'Yêu cầu sân (Request-to-book) Host gửi cho sân. Mỗi Flight chỉ một yêu cầu hoạt động.',
   flight_purposes: 'Danh mục mục đích chơi, dữ liệu cấu hình (GET /flight-purposes).',
@@ -61,7 +61,8 @@ const STATES = {
   ready --> recruiting: có người rút, dưới minPlayers
   ready --> confirmed: sân xác nhận
   confirmed --> ready: sân thu hồi, còn đủ người
-  confirmed --> recruiting: sân thu hồi hoặc có người rút, dưới minPlayers
+  confirmed --> recruiting: sân thu hồi và không đủ người, hoặc Host mở tuyển lại (nhả giờ giữ ở sân)
+  confirmed --> confirmed: có người rút dưới minPlayers, bật cờ below_min_flag, Host quyết định
   confirmed --> completed: Host ghi nhận có mặt
   ready --> completed: Host ghi nhận có mặt
   recruiting --> cancelled: Host huỷ
@@ -278,13 +279,14 @@ ${GROUPS.map(([g, t]) => `- **${g}**: ${t.map((x) => `[${x}](#${x})`).join(', ')
   const rel = (k) => {
     const nullable = k.colnames.some((cn) => !colsBy[k.tbl].find((c) => c.col === cn).notnull);
     const unique = (consBy[k.tbl] ?? []).some((u) => ['p', 'u'].includes(u.kind) && u.colnames.length === k.colnames.length && u.colnames.every((cn, i) => cn === k.colnames[i]));
-    const right = unique ? (nullable ? '|o' : 'o|') : 'o{';
-    return `  ${k.ref} ||--${right} ${k.tbl} : "${k.colnames.join(', ')}"`;
+    const right = unique ? 'o|' : 'o{';
+    const left = nullable ? '|o' : '||'; // cột khoá ngoại cho phép trống thì bên cha là tuỳ chọn
+    return `  ${k.ref} ${left}--${right} ${k.tbl} : "${k.colnames.join(', ')}"`;
   };
 
   let e = `# Sơ đồ DB FlyGolf
 
-> Tệp sinh tự động từ schema bằng \`pnpm --dir apps/api db:docs\`. Không sửa tay. Sơ đồ là ảnh SVG trong `diagrams/` nên xem được ở mọi bản xem trước; mã Mermaid nằm trong phần "Mã Mermaid" và file `.mmd` cùng thư mục. Vẽ SVG cần Edge hoặc Chrome trên máy (hoặc đặt `MERMAID_BROWSER`).
+> Tệp sinh tự động từ schema bằng \`pnpm --dir apps/api db:docs\`. Không sửa tay. Sơ đồ là ảnh SVG trong \`diagrams/\` nên xem được ở mọi bản xem trước; mã Mermaid nằm trong phần "Mã Mermaid" và file \`.mmd\` cùng thư mục. Vẽ SVG cần Edge hoặc Chrome trên máy (hoặc đặt \`MERMAID_BROWSER\`).
 > Chi tiết từng cột và ràng buộc: [schema.md](schema.md).
 
 Cách đọc: \`A ||--o{ B\` là một A có nhiều B (khoá ngoại nằm ở B). \`||--o|\` là tối đa một. Trong sơ đồ chi tiết chỉ hiện khoá và các cột trạng thái; đủ cột xem ở schema.md.

@@ -1,6 +1,6 @@
 # Sơ đồ DB FlyGolf
 
-> Tệp sinh tự động từ schema bằng `pnpm --dir apps/api db:docs`. Không sửa tay. GitHub tự vẽ sơ đồ Mermaid; trong VS Code dùng xem trước Markdown có hỗ trợ Mermaid.
+> Tệp sinh tự động từ schema bằng `pnpm --dir apps/api db:docs`. Không sửa tay. Sơ đồ là ảnh SVG trong `diagrams/` nên xem được ở mọi bản xem trước; mã Mermaid nằm trong phần "Mã Mermaid" và file `.mmd` cùng thư mục. Vẽ SVG cần Edge hoặc Chrome trên máy (hoặc đặt `MERMAID_BROWSER`).
 > Chi tiết từng cột và ràng buộc: [schema.md](schema.md).
 
 Cách đọc: `A ||--o{ B` là một A có nhiều B (khoá ngoại nằm ở B). `||--o|` là tối đa một. Trong sơ đồ chi tiết chỉ hiện khoá và các cột trạng thái; đủ cột xem ở schema.md.
@@ -15,19 +15,19 @@ Chỉ vẽ quan hệ. `users` là trung tâm: hầu hết bảng trỏ về đâ
 
 ```mermaid
 erDiagram
-  courses ||--o{ audience_configs : "course_id"
+  courses |o--o{ audience_configs : "course_id"
   courses ||--o{ course_notices : "course_id"
-  partner_claims ||--o{ course_permissions : "claim_id"
+  partner_claims |o--o{ course_permissions : "claim_id"
   courses ||--o{ course_permissions : "course_id"
   courses ||--o{ course_photos : "course_id"
   courses ||--o{ course_requests : "course_id"
   flights ||--o{ course_requests : "flight_id"
   courses ||--o{ course_time_windows : "course_id"
-  areas ||--o{ courses : "area_id"
+  areas |o--o{ courses : "area_id"
   flights ||--o{ flight_members : "flight_id"
   courses ||--o{ flights : "course_id"
   flight_purposes ||--o{ flights : "purpose"
-  flights ||--o{ idempotency_keys : "flight_id"
+  flights |o--o{ idempotency_keys : "flight_id"
   courses ||--o{ partner_claims : "course_id"
 ```
 
@@ -64,7 +64,7 @@ erDiagram
   }
   users ||--o{ consents : "user_id"
   users ||--o| golfer_profiles : "user_id"
-  users ||--o{ otp_challenges : "user_id"
+  users |o--o{ otp_challenges : "user_id"
   users ||--o{ sessions : "user_id"
 ```
 
@@ -112,13 +112,13 @@ erDiagram
     text role
     text status
   }
-  courses ||--o{ audience_configs : "course_id"
-  users ||--o{ audience_configs : "updated_by"
+  courses |o--o{ audience_configs : "course_id"
+  users |o--o{ audience_configs : "updated_by"
   courses ||--o{ course_notices : "course_id"
   courses ||--o{ course_photos : "course_id"
   courses ||--o{ course_time_windows : "course_id"
-  areas ||--o{ courses : "area_id"
-  users ||--o{ courses : "updated_by"
+  areas |o--o{ courses : "area_id"
+  users |o--o{ courses : "updated_by"
 ```
 
 </details>
@@ -158,13 +158,13 @@ erDiagram
     text role
     text status
   }
-  partner_claims ||--o{ course_permissions : "claim_id"
+  partner_claims |o--o{ course_permissions : "claim_id"
   courses ||--o{ course_permissions : "course_id"
   users ||--o{ course_permissions : "granted_by"
   users ||--o{ course_permissions : "user_id"
   users ||--o{ partner_claims : "applicant_id"
   courses ||--o{ partner_claims : "course_id"
-  users ||--o{ partner_claims : "decided_by"
+  users |o--o{ partner_claims : "decided_by"
 ```
 
 </details>
@@ -225,18 +225,18 @@ erDiagram
   }
   courses ||--o{ course_requests : "course_id"
   flights ||--o{ course_requests : "flight_id"
-  users ||--o{ course_requests : "responded_by"
-  users ||--o{ course_requests : "revoked_by"
-  users ||--o{ flight_members : "attendance_by"
-  users ||--o{ flight_members : "decided_by"
+  users |o--o{ course_requests : "responded_by"
+  users |o--o{ course_requests : "revoked_by"
+  users |o--o{ flight_members : "attendance_by"
+  users |o--o{ flight_members : "decided_by"
   flights ||--o{ flight_members : "flight_id"
-  users ||--o{ flight_members : "user_id"
-  users ||--o{ flights : "attendance_recorded_by"
-  users ||--o{ flights : "cancelled_by"
+  users |o--o{ flight_members : "user_id"
+  users |o--o{ flights : "attendance_recorded_by"
+  users |o--o{ flights : "cancelled_by"
   courses ||--o{ flights : "course_id"
   users ||--o{ flights : "host_id"
   flight_purposes ||--o{ flights : "purpose"
-  flights ||--o{ idempotency_keys : "flight_id"
+  flights |o--o{ idempotency_keys : "flight_id"
   users ||--o{ idempotency_keys : "user_id"
 ```
 
@@ -259,7 +259,8 @@ stateDiagram-v2
   ready --> recruiting: có người rút, dưới minPlayers
   ready --> confirmed: sân xác nhận
   confirmed --> ready: sân thu hồi, còn đủ người
-  confirmed --> recruiting: sân thu hồi hoặc có người rút, dưới minPlayers
+  confirmed --> recruiting: sân thu hồi và không đủ người, hoặc Host mở tuyển lại (nhả giờ giữ ở sân)
+  confirmed --> confirmed: có người rút dưới minPlayers, bật cờ below_min_flag, Host quyết định
   confirmed --> completed: Host ghi nhận có mặt
   ready --> completed: Host ghi nhận có mặt
   recruiting --> cancelled: Host huỷ

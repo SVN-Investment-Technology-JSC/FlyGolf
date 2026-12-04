@@ -26,10 +26,10 @@ erDiagram
     text role
     text status
   }
-  partner_claims ||--o{ course_permissions : "claim_id"
+  partner_claims |o--o{ course_permissions : "claim_id"
   courses ||--o{ course_permissions : "course_id"
   users ||--o{ course_permissions : "granted_by"
   users ||--o{ course_permissions : "user_id"
   users ||--o{ partner_claims : "applicant_id"
   courses ||--o{ partner_claims : "course_id"
-  users ||--o{ partner_claims : "decided_by"
+  users |o--o{ partner_claims : "decided_by"
