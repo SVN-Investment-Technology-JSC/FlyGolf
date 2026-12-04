@@ -1,5 +1,7 @@
 -- FlyGolf T04: schema khởi tạo cho MVP.
--- Nguồn: docs/Kiến trúc hệ thống (Dataflow v4.2: D2, D7, D9, D10, D13; Workflow v4.1).
+-- Nguồn chuẩn: hợp đồng API docs/api (openapi.yaml, conventions.md, review-notes.md) do SE1 và SE2 thống nhất.
+-- Nguồn bổ sung: docs/Kiến trúc hệ thống (Dataflow v4.2: D2, D7, D9, D10, D13; Workflow v4.1).
+-- Khi Dataflow và hợp đồng API khác nhau thì theo hợp đồng API (ví dụ rút sau Confirmed, sửa điểm danh 7 ngày).
 -- Quy ước:
 --   * Khóa chính UUID; thời điểm dùng timestamptz (lưu UTC, hiển thị theo giờ Việt Nam).
 --   * Trạng thái lưu dạng text, KHÔNG dùng enum của DB và KHÔNG CHECK danh sách giá trị (D13):
@@ -28,7 +30,9 @@ CREATE TABLE users (
   id          uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   phone       text NOT NULL,                       -- E.164, chuẩn hóa trước khi lưu, không đổi trong MVP
   email       text,
-  role        text NOT NULL,                       -- golfer | partner | admin_quan_tri | admin_van_hanh
+  display_name text NOT NULL,                      -- UserBrief.displayName, dùng cho mọi vai trò
+  avatar_url  text,
+  role        text NOT NULL,                       -- golfer | partner | admin_manager | admin_operator (FR-53)
   status      text NOT NULL DEFAULT 'active',      -- active | blocked | deleted (ẩn danh hóa)
   is_test     boolean NOT NULL DEFAULT false,      -- kế thừa xuống Flight và Event (D6)
   totp_secret text,                                -- mã hóa ở tầng ứng dụng; chỉ admin
@@ -53,8 +57,6 @@ CREATE INDEX consents_current_idx ON consents (user_id, type, accepted_at DESC);
 
 CREATE TABLE golfer_profiles (
   user_id      uuid PRIMARY KEY REFERENCES users (id),
-  display_name text NOT NULL,
-  avatar_url   text,
   region       text,
   handicap     numeric(4, 1),                      -- tự khai, không xác thực
   skill_group  text,                               -- dùng để lọc và hiển thị cho người lạ
@@ -87,104 +89,177 @@ CREATE TABLE sessions (
 );
 CREATE INDEX sessions_user_idx ON sessions (user_id) WHERE revoked_at IS NULL;
 
--- ---------------------------------------------------------------- Course (D7.2)
+-- ---------------------------------------------------------------- Course (D7.2, API: Courses)
+
+-- Khu vực là dữ liệu cấu hình (NFR-12), API: GET /areas.
+CREATE TABLE areas (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  name       text NOT NULL,
+  city       text NOT NULL,
+  sort_order integer NOT NULL DEFAULT 0,
+  is_active  boolean NOT NULL DEFAULT true
+);
+CREATE UNIQUE INDEX areas_name_city_key ON areas (lower(name), lower(city));
 
 CREATE TABLE courses (
   id                   uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   name                 text NOT NULL,
   address              text NOT NULL,
-  region               text,                       -- thêm so với D7.2 để phục vụ chỉ mục (status, region) của D10
-  lat                  numeric(9, 6),
-  lng                  numeric(9, 6),
-  holes                integer CHECK (holes IN (9, 18, 27, 36)),
-  contact_phone        text,                       -- liên hệ của sân, hiển thị công khai
+  area_id              uuid REFERENCES areas (id),
+  latitude             numeric(9, 6),
+  longitude            numeric(9, 6),
+  holes                integer,
+  contact_phone        text,                       -- số chính thức của sân, hiển thị công khai và để admin gọi xác minh
   contact_email        text,
-  opening_hours        jsonb,                      -- giờ hoạt động chung, khác PublishedSlot
-  status               text NOT NULL DEFAULT 'draft',   -- draft | published | hidden
-  operating_state      text NOT NULL DEFAULT 'open',    -- open | limited | closed (trục riêng, không thay status)
-  source               text NOT NULL,
-  is_partner_connected boolean NOT NULL DEFAULT false,  -- true khi có CoursePermission hợp lệ (FR-14)
+  status               text NOT NULL DEFAULT 'draft',   -- CoursePublishStatus: draft | published | hidden
+  operating_status     text NOT NULL DEFAULT 'active',  -- CourseOperatingStatus: active | limited | closed (FR-13)
+  status_updated_at    timestamptz NOT NULL DEFAULT now(),
+  status_source        text NOT NULL DEFAULT 'directory', -- DataSource (BR-09)
+  status_note          text,                       -- lý do đóng hoặc giới hạn
+  source               text NOT NULL,              -- nguồn tạo sân: directory | admin | partner
   created_at           timestamptz NOT NULL DEFAULT now(),
-  updated_at           timestamptz NOT NULL DEFAULT now(),   -- hiển thị "cập nhật lúc" (BR-09)
+  updated_at           timestamptz NOT NULL DEFAULT now(),
   updated_by           uuid REFERENCES users (id),
-  CONSTRAINT courses_lat_range CHECK (lat IS NULL OR lat BETWEEN -90 AND 90),
-  CONSTRAINT courses_lng_range CHECK (lng IS NULL OR lng BETWEEN -180 AND 180)
+  CONSTRAINT courses_lat_range CHECK (latitude IS NULL OR latitude BETWEEN -90 AND 90),
+  CONSTRAINT courses_lng_range CHECK (longitude IS NULL OR longitude BETWEEN -180 AND 180),
+  CONSTRAINT courses_holes CHECK (holes IS NULL OR holes IN (9, 18, 27, 36)),
+  -- API coi holes, latitude, longitude là bắt buộc; bản nháp từ script danh bạ được phép thiếu, công bố thì phải đủ.
+  CONSTRAINT courses_published_complete CHECK (
+    status = 'draft' OR (holes IS NOT NULL AND latitude IS NOT NULL AND longitude IS NOT NULL AND area_id IS NOT NULL)
+  )
 );
-CREATE INDEX courses_status_region_idx ON courses (status, region);
+CREATE INDEX courses_status_area_idx ON courses (status, area_id);
 CREATE INDEX courses_name_search_idx ON courses USING gin (lower(f_unaccent(name)) gin_trgm_ops);
 -- Khóa tự nhiên cho script nhập danh bạ chạy lại được (D12).
 CREATE UNIQUE INDEX courses_natural_key ON courses (lower(name), lower(address));
 CREATE TRIGGER courses_set_updated_at BEFORE UPDATE ON courses
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
+-- Ảnh đầu tiên theo sort_order là ảnh bìa (CourseSummary.coverPhotoUrl).
+CREATE TABLE course_photos (
+  id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  course_id  uuid NOT NULL REFERENCES courses (id) ON DELETE CASCADE,
+  url        text NOT NULL,
+  sort_order integer NOT NULL DEFAULT 0
+);
+CREATE INDEX course_photos_course_idx ON course_photos (course_id, sort_order);
+
+-- Giờ hoạt động và khung giờ nhận yêu cầu có cùng dạng (OpeningHours): lặp theo thứ trong tuần.
+-- Khung nhận yêu cầu không phải tee sheet và không phải tồn kho.
+CREATE TABLE course_time_windows (
+  id        uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  course_id uuid NOT NULL REFERENCES courses (id) ON DELETE CASCADE,
+  kind      text NOT NULL,                         -- opening | intake
+  weekdays  smallint[] NOT NULL,                   -- 1 = Thứ Hai … 7 = Chủ Nhật
+  opens_at  time NOT NULL,
+  closes_at time NOT NULL,
+  CONSTRAINT course_time_windows_kind CHECK (kind IN ('opening', 'intake')),
+  CONSTRAINT course_time_windows_weekdays CHECK (
+    cardinality(weekdays) >= 1 AND weekdays <@ ARRAY[1, 2, 3, 4, 5, 6, 7]::smallint[]
+  ),
+  CONSTRAINT course_time_windows_time CHECK (opens_at < closes_at)
+);
+CREATE INDEX course_time_windows_course_idx ON course_time_windows (course_id, kind);
+
+-- MaintenanceNotice: thời điểm có giờ, kết thúc có thể chưa biết.
 CREATE TABLE course_notices (
   id        uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  course_id uuid NOT NULL REFERENCES courses (id),
-  kind      text NOT NULL,                         -- maintenance | limited | closed
-  from_date date NOT NULL,
-  to_date   date NOT NULL,
-  body      text NOT NULL,
-  CONSTRAINT course_notices_dates CHECK (from_date <= to_date)
+  course_id uuid NOT NULL REFERENCES courses (id) ON DELETE CASCADE,
+  title     text NOT NULL,
+  message   text NOT NULL,
+  starts_at timestamptz NOT NULL,
+  ends_at   timestamptz,
+  CONSTRAINT course_notices_range CHECK (ends_at IS NULL OR starts_at <= ends_at)
 );
-CREATE INDEX course_notices_course_idx ON course_notices (course_id, from_date, to_date);
+CREATE INDEX course_notices_course_idx ON course_notices (course_id, starts_at);
 
--- course_id trống = mặc định nền tảng (BR-13): đọc theo sân rồi mới tới mặc định.
-CREATE TABLE segment_policies (
-  id                 uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  course_id          uuid REFERENCES courses (id),
-  segment            text NOT NULL,                -- le_ghep | nhom_du | doan
-  min_players        integer NOT NULL,
-  max_players        integer NOT NULL,
-  conditions         text,
-  ref_price          jsonb,                        -- giá tham khảo kèm nguồn và thời điểm
-  cancel_policy_text text,
-  extra              jsonb,                        -- chỗ cho tham số mới (cọc, chiết khấu), D13
-  version            integer NOT NULL DEFAULT 1,   -- tăng mỗi lần sửa
-  updated_at         timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT segment_policies_players CHECK (min_players >= 1 AND min_players <= max_players)
+-- AudienceConfig. course_id trống = mặc định nền tảng (BR-13, source = platform_default):
+-- API luôn trả cấu hình đầy đủ, đọc theo sân rồi mới tới mặc định.
+CREATE TABLE audience_configs (
+  id                               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  course_id                        uuid REFERENCES courses (id) ON DELETE CASCADE,
+  audience                         text NOT NULL,   -- single_join | full_group | team
+  min_players                      integer NOT NULL,
+  max_players                      integer NOT NULL,
+  eligibility_text                 text,
+  reference_price_per_person_vnd   bigint,          -- giá tham khảo, số nguyên VNĐ (BR-09, BR-11)
+  cancellation_policy_text         text,
+  source                           text NOT NULL,   -- partner | admin | directory | platform_default
+  extra                            jsonb,           -- chỗ cho tham số mới (cọc, chiết khấu), D13
+  version                          integer NOT NULL DEFAULT 1,
+  updated_at                       timestamptz NOT NULL DEFAULT now(),  -- AudienceConfig.updatedAt, gồm cả thời điểm cập nhật giá
+  updated_by                       uuid REFERENCES users (id),
+  CONSTRAINT audience_configs_players CHECK (min_players >= 1 AND min_players <= max_players),
+  CONSTRAINT audience_configs_price CHECK (reference_price_per_person_vnd IS NULL OR reference_price_per_person_vnd >= 0),
+  CONSTRAINT audience_configs_default CHECK ((course_id IS NULL) = (source = 'platform_default'))
 );
-CREATE UNIQUE INDEX segment_policies_course_segment_key
-  ON segment_policies (course_id, segment) WHERE course_id IS NOT NULL;
-CREATE UNIQUE INDEX segment_policies_default_segment_key
-  ON segment_policies (segment) WHERE course_id IS NULL;
-CREATE TRIGGER segment_policies_set_updated_at BEFORE UPDATE ON segment_policies
+CREATE UNIQUE INDEX audience_configs_course_audience_key
+  ON audience_configs (course_id, audience) WHERE course_id IS NOT NULL;
+CREATE UNIQUE INDEX audience_configs_default_audience_key
+  ON audience_configs (audience) WHERE course_id IS NULL;
+CREATE TRIGGER audience_configs_set_updated_at BEFORE UPDATE ON audience_configs
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
 
--- Khung giờ tiếp nhận yêu cầu, không phải tồn kho.
-CREATE TABLE published_slots (
-  id        uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  course_id uuid NOT NULL REFERENCES courses (id),
-  date      date NOT NULL,
-  time_from time NOT NULL,
-  time_to   time NOT NULL,
-  note      text,
-  CONSTRAINT published_slots_time CHECK (time_from < time_to)
-);
-CREATE INDEX published_slots_course_date_idx ON published_slots (course_id, date);
+-- ---------------------------------------------------------------- Danh mục và cấu hình hệ thống
 
--- ---------------------------------------------------------------- Partner (D7.3)
-
-CREATE TABLE partner_accounts (
-  user_id       uuid PRIMARY KEY REFERENCES users (id),
-  org_name      text NOT NULL,
-  verify_status text NOT NULL DEFAULT 'pending',   -- pending | verified | rejected
-  verified_by   uuid REFERENCES users (id),
-  verified_at   timestamptz,
-  note          text,
-  CONSTRAINT partner_accounts_verified_fields CHECK (
-    verify_status = 'pending' OR (verified_by IS NOT NULL AND verified_at IS NOT NULL)
-  )
+-- GET /flight-purposes: danh mục cấu hình, thêm mục đích mới không cần sửa code (conventions mục 1).
+CREATE TABLE flight_purposes (
+  code       text PRIMARY KEY,
+  label      text NOT NULL,                        -- nhãn tiếng Việt do API trả
+  sort_order integer NOT NULL DEFAULT 0,
+  is_active  boolean NOT NULL DEFAULT true,
+  CONSTRAINT flight_purposes_code CHECK (code ~ '^[a-z][a-z0-9_]*$')
 );
+
+-- GET /settings/flight-rules (conventions mục 12): giá trị cấu hình động, không viết cứng trong code.
+CREATE TABLE system_settings (
+  key        text PRIMARY KEY,
+  value      jsonb NOT NULL,
+  updated_at timestamptz NOT NULL DEFAULT now(),
+  updated_by uuid REFERENCES users (id)
+);
+CREATE TRIGGER system_settings_set_updated_at BEFORE UPDATE ON system_settings
+  FOR EACH ROW EXECUTE FUNCTION set_updated_at();
+
+-- ---------------------------------------------------------------- Partner (D7.3, API: PartnerAdmin)
+
+-- Yêu cầu nhận quyền quản lý một sân có sẵn (PartnerClaim). Trạng thái xác minh nằm ở đây theo cặp (người, sân),
+-- thay cho partner_accounts: một người có thể xin nhiều sân và mỗi sân được duyệt riêng.
+-- Xác minh bằng gọi số chính thức của sân, không thu giấy tờ tuỳ thân (FR-30).
+CREATE TABLE partner_claims (
+  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  applicant_id        uuid NOT NULL REFERENCES users (id),
+  course_id           uuid NOT NULL REFERENCES courses (id),
+  position_at_course  text NOT NULL,               -- vai trò người đăng ký tại sân
+  message             text,
+  status              text NOT NULL DEFAULT 'pending',   -- PartnerVerificationStatus: pending | verified | rejected
+  verification_note   text,
+  reject_reason       text,                        -- gửi cho người đăng ký
+  decided_by          uuid REFERENCES users (id),
+  decided_at          timestamptz,
+  created_at          timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT partner_claims_decided CHECK (
+    status = 'pending' OR (decided_by IS NOT NULL AND decided_at IS NOT NULL)
+  ),
+  CONSTRAINT partner_claims_reject_reason CHECK (status <> 'rejected' OR reject_reason IS NOT NULL)
+);
+-- Mỗi (người, sân) chỉ một yêu cầu đang chờ; bị từ chối thì được gửi lại.
+CREATE UNIQUE INDEX partner_claims_pending_key
+  ON partner_claims (applicant_id, course_id) WHERE status = 'pending';
+CREATE INDEX partner_claims_status_idx ON partner_claims (status, created_at);
+CREATE INDEX partner_claims_course_idx ON partner_claims (course_id);
 
 CREATE TABLE course_permissions (
   id         uuid PRIMARY KEY DEFAULT gen_random_uuid(),
   course_id  uuid NOT NULL REFERENCES courses (id),
   user_id    uuid NOT NULL REFERENCES users (id),
   role       text NOT NULL,                        -- owner | staff
+  claim_id   uuid REFERENCES partner_claims (id),  -- yêu cầu đã được xác minh sinh ra quyền này
   granted_by uuid NOT NULL REFERENCES users (id),
   granted_at timestamptz NOT NULL DEFAULT now(),
   revoked_at timestamptz                           -- thu hồi bằng revoked_at, không xóa dòng
 );
+-- partnerVerified (FR-14) = sân có ít nhất một quyền còn hiệu lực.
 CREATE UNIQUE INDEX course_permissions_active_key
   ON course_permissions (course_id, user_id) WHERE revoked_at IS NULL;
 CREATE INDEX course_permissions_user_idx ON course_permissions (user_id) WHERE revoked_at IS NULL;
@@ -192,42 +267,43 @@ CREATE INDEX course_permissions_user_idx ON course_permissions (user_id) WHERE r
 -- ---------------------------------------------------------------- Flight (D7.4, D7.5)
 
 CREATE TABLE flights (
-  id                  uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  host_id             uuid NOT NULL REFERENCES users (id),
-  course_id           uuid NOT NULL REFERENCES courses (id),
-  tee_time            timestamptz NOT NULL,        -- chỉ đổi qua thao tác tăng schedule_version
-  segment             text NOT NULL,               -- le_ghep | nhom_du | doan
-  capacity            integer NOT NULL,
-  min_players         integer NOT NULL,
-  companions_count    integer NOT NULL DEFAULT 0,  -- tính vào chỗ đã chiếm (BR-02)
-  play_purpose        text,
-  skill_level         text,
-  description         text,
-  recruit_deadline    timestamptz NOT NULL,
-  status              text NOT NULL DEFAULT 'draft',  -- draft | recruiting | ready | confirmed | completed | cancelled
-  recruiting_closed   boolean NOT NULL DEFAULT false,
-  below_min_flag      boolean NOT NULL DEFAULT false,
-  nobody_played_flag  boolean NOT NULL DEFAULT false,
-  schedule_version    integer NOT NULL DEFAULT 1,
-  cancel_reason       text,
-  cancelled_by        uuid REFERENCES users (id),  -- trống nghĩa là hệ thống
-  completed_by        uuid REFERENCES users (id),
-  completed_at        timestamptz,
-  is_test             boolean NOT NULL DEFAULT false,
-  created_at          timestamptz NOT NULL DEFAULT now(),
-  updated_at          timestamptz NOT NULL DEFAULT now(),
-  row_version         integer NOT NULL DEFAULT 1,  -- khóa lạc quan khi sửa (D9)
-  CONSTRAINT flights_players CHECK (min_players >= 1 AND min_players <= capacity),
-  CONSTRAINT flights_companions CHECK (companions_count >= 0 AND companions_count < capacity),
+  id                      uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  host_id                 uuid NOT NULL REFERENCES users (id),
+  course_id               uuid NOT NULL REFERENCES courses (id),
+  tee_time                timestamptz NOT NULL,    -- chỉ đổi qua thao tác tăng schedule_version (BR-08)
+  audience                text NOT NULL,           -- single_join | full_group (team là P1)
+  capacity                integer NOT NULL,        -- số chỗ tối đa kể cả Host (BR-02)
+  min_players             integer NOT NULL,
+  purpose                 text NOT NULL REFERENCES flight_purposes (code),
+  description             text,
+  recruit_deadline        timestamptz NOT NULL,
+  status                  text NOT NULL DEFAULT 'recruiting',  -- draft | recruiting | ready | confirmed | completed | cancelled
+  recruiting_closed       boolean NOT NULL DEFAULT false,      -- Host đã đóng tuyển
+  schedule_version        integer NOT NULL DEFAULT 1,
+  cancel_reason           text,
+  cancelled_by            uuid REFERENCES users (id),          -- trống nghĩa là hệ thống
+  cancelled_at            timestamptz,
+  attendance_recorded_by  uuid REFERENCES users (id),          -- người ghi nhận lần đầu (BR-12)
+  attendance_recorded_at  timestamptz,                         -- mốc lần ghi đầu: sửa được trong 7 ngày kể từ đây
+  is_test                 boolean NOT NULL DEFAULT false,
+  created_at              timestamptz NOT NULL DEFAULT now(),
+  updated_at              timestamptz NOT NULL DEFAULT now(),
+  row_version             integer NOT NULL DEFAULT 1,  -- khóa lạc quan khi sửa (D9)
+  CONSTRAINT flights_players CHECK (min_players >= 2 AND min_players <= capacity),
+  CONSTRAINT flights_description CHECK (description IS NULL OR char_length(description) <= 500),
+  CONSTRAINT flights_deadline_before_tee CHECK (recruit_deadline < tee_time),
   CONSTRAINT flights_schedule_version CHECK (schedule_version >= 1),
-  CONSTRAINT flights_cancel_reason CHECK (status <> 'cancelled' OR cancel_reason IS NOT NULL),
+  CONSTRAINT flights_cancel_fields CHECK (
+    status <> 'cancelled' OR (cancel_reason IS NOT NULL AND cancelled_at IS NOT NULL)
+  ),
   CONSTRAINT flights_completed_fields CHECK (
-    status <> 'completed' OR (completed_by IS NOT NULL AND completed_at IS NOT NULL)
+    status <> 'completed' OR (attendance_recorded_by IS NOT NULL AND attendance_recorded_at IS NOT NULL)
   )
 );
 CREATE INDEX flights_status_tee_idx ON flights (status, tee_time);
 CREATE INDEX flights_course_tee_idx ON flights (course_id, tee_time);
 CREATE INDEX flights_host_idx ON flights (host_id);
+CREATE INDEX flights_list_idx ON flights (tee_time) WHERE status IN ('recruiting', 'ready');  -- GET /flights mặc định
 CREATE INDEX flights_recruit_deadline_idx ON flights (recruit_deadline)
   WHERE status IN ('recruiting', 'ready');
 -- row_version tăng mỗi lần sửa; ứng dụng so sánh row_version khi UPDATE.
@@ -247,8 +323,10 @@ CREATE TABLE flight_members (
   user_id                    uuid REFERENCES users (id),   -- trống để chừa WF-14 và khách WF-17 (D13)
   guest_name                 text,
   guest_handicap             numeric(4, 1),
-  status                     text NOT NULL,                -- requested | accepted | declined | withdrawn | attended | no_show
+  status                     text NOT NULL,                -- MemberStatus: requested | accepted | declined | withdrawn | attended | no_show
   is_host                    boolean NOT NULL DEFAULT false,
+  message                    text,                         -- lời nhắn khi xin vào, chỉ Host thấy
+  withdraw_reason            text,
   confirmed_schedule_version integer,                      -- trống = chưa xác nhận lại
   requested_at               timestamptz NOT NULL DEFAULT now(),
   decided_at                 timestamptz,
@@ -259,47 +337,57 @@ CREATE TABLE flight_members (
     status NOT IN ('attended', 'no_show') OR (attendance_by IS NOT NULL AND attendance_at IS NOT NULL)
   ),
   CONSTRAINT flight_members_host_not_requested CHECK (NOT (is_host AND status = 'requested')),
-  CONSTRAINT flight_members_identity CHECK (user_id IS NOT NULL OR guest_name IS NOT NULL)
+  CONSTRAINT flight_members_identity CHECK (user_id IS NOT NULL OR guest_name IS NOT NULL),
+  CONSTRAINT flight_members_message CHECK (message IS NULL OR char_length(message) <= 300),
+  CONSTRAINT flight_members_withdraw_reason CHECK (withdraw_reason IS NULL OR char_length(withdraw_reason) <= 300)
 );
--- BR-03: một đơn hoạt động cho mỗi (flight, người).
+-- Mỗi Flight đúng một Host (BR-01).
+CREATE UNIQUE INDEX flight_members_one_host_key ON flight_members (flight_id) WHERE is_host;
+-- BR-03 (A9): mỗi lần xin vào là một dòng riêng để giữ lịch sử; chỉ một đơn hoạt động cho mỗi (flight, người).
 CREATE UNIQUE INDEX flight_members_active_key
   ON flight_members (flight_id, user_id) WHERE status IN ('requested', 'accepted');
 CREATE INDEX flight_members_user_status_idx ON flight_members (user_id, status);
 CREATE INDEX flight_members_flight_status_idx ON flight_members (flight_id, status);
 
--- ---------------------------------------------------------------- CourseRequest (D7.6)
+-- ---------------------------------------------------------------- CourseRequest (D7.6, API: CourseRequests)
 
 CREATE TABLE course_requests (
-  id               uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  flight_id        uuid NOT NULL REFERENCES flights (id),
-  course_id        uuid NOT NULL REFERENCES courses (id),
-  schedule_version integer NOT NULL,
-  slots            jsonb NOT NULL,                 -- danh sách tee time; MVP lẻ chỉ một phần tử (D13)
-  desired_time     timestamptz NOT NULL,
-  proposed_time    timestamptz,                    -- chỉ có khi change_requested
-  player_count     integer NOT NULL CHECK (player_count >= 1),
-  note             text,
-  status           text NOT NULL DEFAULT 'pending',  -- pending | confirmed | rejected | change_requested | cancelled
-  confirm_source   text,                           -- partner_portal | admin_manual (BR-07)
-  responded_by     uuid REFERENCES users (id),
-  responded_at     timestamptz,
-  reply_due_at     timestamptz NOT NULL,           -- hạn sân trả lời (24 giờ, đề xuất)
-  created_at       timestamptz NOT NULL DEFAULT now(),
-  updated_at       timestamptz NOT NULL DEFAULT now(),
-  CONSTRAINT course_requests_slots CHECK (jsonb_typeof(slots) = 'array' AND jsonb_array_length(slots) >= 1),
-  CONSTRAINT course_requests_confirm_source CHECK (
-    status <> 'confirmed' OR confirm_source IS NOT NULL
-  ),
+  id                      uuid PRIMARY KEY DEFAULT gen_random_uuid(),
+  flight_id               uuid NOT NULL REFERENCES flights (id),
+  course_id               uuid NOT NULL REFERENCES courses (id),
+  schedule_version        integer NOT NULL,        -- phiên bản lịch lúc gửi; đổi giờ hoặc sân thì yêu cầu cũ bị huỷ (BR-08)
+  requested_tee_time      timestamptz NOT NULL,
+  proposed_tee_time       timestamptz,             -- chỉ có khi change_requested
+  note                    text,                    -- ghi chú của Host cho sân
+  partner_note            text,
+  reject_reason           text,
+  status                  text NOT NULL DEFAULT 'pending',  -- CourseRequestStatus: pending | confirmed | rejected | change_requested | cancelled
+  confirmed_via           text,                    -- partner | admin_external (BR-07, FR-41)
+  host_phone_consent_at   timestamptz NOT NULL,    -- Host đồng ý để sân thấy số điện thoại khi gửi yêu cầu (Q4, BR-10)
+  responded_by            uuid REFERENCES users (id),
+  responded_at            timestamptz,
+  revoked_by              uuid REFERENCES users (id),   -- sân thu hồi xác nhận: yêu cầu về cancelled, Host gửi yêu cầu mới được
+  revoked_at              timestamptz,
+  revoke_reason           text,
+  reply_due_at            timestamptz NOT NULL,    -- hạn sân trả lời (24 giờ, đề xuất)
+  created_at              timestamptz NOT NULL DEFAULT now(),
+  updated_at              timestamptz NOT NULL DEFAULT now(),
+  CONSTRAINT course_requests_confirmed CHECK (status <> 'confirmed' OR confirmed_via IS NOT NULL),
   CONSTRAINT course_requests_response CHECK (
     status IN ('pending', 'cancelled') OR (responded_by IS NOT NULL AND responded_at IS NOT NULL)
-  )
+  ),
+  CONSTRAINT course_requests_rejected CHECK (status <> 'rejected' OR reject_reason IS NOT NULL),
+  CONSTRAINT course_requests_proposed CHECK (status <> 'change_requested' OR proposed_tee_time IS NOT NULL),
+  CONSTRAINT course_requests_revoked CHECK (
+    (revoked_at IS NULL) = (revoke_reason IS NULL) AND (revoked_at IS NULL) = (revoked_by IS NULL)
+  ),
+  CONSTRAINT course_requests_note CHECK (note IS NULL OR char_length(note) <= 300)
 );
--- Một yêu cầu hoạt động cho mỗi (flight, phiên bản lịch).
--- "Còn hoạt động" gồm cả awaiting_deposit khi làm WF-13 (D7.6).
+-- Mỗi Flight chỉ một yêu cầu đang hoạt động (API: sendCourseRequest trả 409 INVALID_STATE khi gửi lại).
 CREATE UNIQUE INDEX course_requests_active_key
-  ON course_requests (flight_id, schedule_version)
-  WHERE status IN ('pending', 'change_requested', 'confirmed', 'awaiting_deposit');
-CREATE INDEX course_requests_course_status_idx ON course_requests (course_id, status);
+  ON course_requests (flight_id) WHERE status IN ('pending', 'change_requested', 'confirmed');
+CREATE INDEX course_requests_flight_idx ON course_requests (flight_id, created_at DESC);
+CREATE INDEX course_requests_course_status_idx ON course_requests (course_id, status, created_at);
 CREATE INDEX course_requests_reply_due_idx ON course_requests (reply_due_at) WHERE status = 'pending';
 CREATE TRIGGER course_requests_set_updated_at BEFORE UPDATE ON course_requests
   FOR EACH ROW EXECUTE FUNCTION set_updated_at();
@@ -378,6 +466,7 @@ CREATE TABLE audit_logs (
   action      text NOT NULL,
   target_type text NOT NULL,
   target_id   uuid NOT NULL,
+  note        text,                                -- AuditEntry.note
   before      jsonb,
   after       jsonb,
   at          timestamptz NOT NULL DEFAULT now()
@@ -396,10 +485,37 @@ CREATE TRIGGER audit_logs_no_update BEFORE UPDATE OR DELETE ON audit_logs
 CREATE TRIGGER audit_logs_no_truncate BEFORE TRUNCATE ON audit_logs
   FOR EACH STATEMENT EXECUTE FUNCTION audit_logs_immutable();
 
+-- ---------------------------------------------------------------- Chống thao tác lặp (conventions mục 10)
+
+-- POST /flights với header Idempotency-Key: key gắn theo người gọi, giữ 24 giờ.
+-- Cùng key, cùng nội dung (request_hash) trả lại Flight đã tạo; khác nội dung trả 422.
+CREATE TABLE idempotency_keys (
+  user_id      uuid NOT NULL REFERENCES users (id),
+  key          text NOT NULL,
+  request_hash text NOT NULL,
+  flight_id    uuid REFERENCES flights (id),       -- trống khi yêu cầu đầu còn đang xử lý
+  created_at   timestamptz NOT NULL DEFAULT now(),
+  expires_at   timestamptz NOT NULL DEFAULT now() + interval '24 hours',
+  PRIMARY KEY (user_id, key),
+  CONSTRAINT idempotency_keys_key_len CHECK (char_length(key) BETWEEN 1 AND 64)
+);
+CREATE INDEX idempotency_keys_expires_idx ON idempotency_keys (expires_at);
+
 -- ---------------------------------------------------------------- Dữ liệu mặc định
 
--- Chính sách mặc định nền tảng (BR-13): Workflow ghi mặc định 2–4 người cho Lẻ ghép và Nhóm đủ người.
--- Đối tượng Đoàn chưa có số liệu trong tài liệu nên không tự đặt; thêm khi PO chốt.
-INSERT INTO segment_policies (course_id, segment, min_players, max_players) VALUES
-  (NULL, 'le_ghep', 2, 4),
-  (NULL, 'nhom_du', 2, 4);
+-- Cấu hình mặc định nền tảng (BR-13): Workflow ghi mặc định 2–4 người cho Lẻ ghép và Nhóm đủ người.
+-- Đối tượng Đoàn (team) là P1 và chưa có số liệu nên không tự đặt; thêm khi PO chốt.
+INSERT INTO audience_configs (course_id, audience, min_players, max_players, source) VALUES
+  (NULL, 'single_join', 2, 4, 'platform_default'),
+  (NULL, 'full_group', 2, 4, 'platform_default');
+
+-- Mục đích chơi khởi đầu (Q3); bổ sung mục mới bằng INSERT, không cần sửa code.
+INSERT INTO flight_purposes (code, label, sort_order) VALUES
+  ('social', 'Giao lưu', 1),
+  ('practice', 'Luyện tập', 2),
+  ('competitive', 'Thi đấu vui', 3);
+
+-- Quy tắc thời gian khi tạo Flight (Q6): 2 giờ và 12 giờ là mặc định, đổi được không cần phát hành lại.
+INSERT INTO system_settings (key, value) VALUES
+  ('flight.min_lead_time_hours', '2'),
+  ('flight.default_recruit_deadline_hours_before', '12');
