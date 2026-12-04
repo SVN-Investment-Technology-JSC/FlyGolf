@@ -8,6 +8,7 @@
     "dev": "tsc -p tsconfig.build.json --watch",
     "typecheck": "tsc --noEmit",
     "db:migrate": "node scripts/migrate.mjs",
+    "db:docs": "node scripts/gen-db-docs.mjs",
     "test": "node --test --test-concurrency=1 \"test/*.test.mjs\""
   },
   "dependencies": {
