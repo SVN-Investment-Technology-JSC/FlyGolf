@@ -1,0 +1,11 @@
+stateDiagram-v2
+  [*] --> pending: Host gửi yêu cầu
+  pending --> confirmed: sân hoặc admin xác nhận
+  pending --> rejected: sân từ chối
+  pending --> change_requested: sân đề xuất giờ khác
+  change_requested --> confirmed: Host nhận giờ đề xuất
+  change_requested --> cancelled: Host từ chối giờ đề xuất
+  pending --> cancelled: Host huỷ, đổi giờ hoặc đổi sân
+  confirmed --> cancelled: sân thu hồi hoặc Host đổi giờ
+  rejected --> [*]
+  cancelled --> [*]

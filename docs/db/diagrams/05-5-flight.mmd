@@ -1,0 +1,62 @@
+erDiagram
+  flights {
+    uuid id PK
+    uuid host_id FK
+    uuid course_id FK
+    text audience
+    text purpose FK
+    text status
+    uuid cancelled_by FK
+    uuid attendance_recorded_by FK
+  }
+  flight_members {
+    uuid id PK
+    uuid flight_id FK
+    uuid user_id FK
+    text status
+    uuid decided_by FK
+    uuid attendance_by FK
+  }
+  course_requests {
+    uuid id PK
+    uuid flight_id FK
+    uuid course_id FK
+    text status
+    uuid responded_by FK
+    uuid revoked_by FK
+  }
+  flight_purposes {
+    text code PK
+  }
+  idempotency_keys {
+    uuid user_id PK, FK
+    text key PK
+    uuid flight_id FK
+  }
+  users {
+    uuid id PK
+    text role
+    text status
+  }
+  courses {
+    uuid id PK
+    uuid area_id FK
+    text status
+    text operating_status
+    uuid updated_by FK
+  }
+  courses ||--o{ course_requests : "course_id"
+  flights ||--o{ course_requests : "flight_id"
+  users ||--o{ course_requests : "responded_by"
+  users ||--o{ course_requests : "revoked_by"
+  users ||--o{ flight_members : "attendance_by"
+  users ||--o{ flight_members : "decided_by"
+  flights ||--o{ flight_members : "flight_id"
+  users ||--o{ flight_members : "user_id"
+  users ||--o{ flights : "attendance_recorded_by"
+  users ||--o{ flights : "cancelled_by"
+  courses ||--o{ flights : "course_id"
+  users ||--o{ flights : "host_id"
+  flight_purposes ||--o{ flights : "purpose"
+  flights ||--o{ idempotency_keys : "flight_id"
+  users ||--o{ idempotency_keys : "user_id"

@@ -1,0 +1,9 @@
+stateDiagram-v2
+  [*] --> requested: xin vào
+  requested --> accepted: Host duyệt
+  requested --> declined: Host từ chối, đóng tuyển hoặc Flight đã xác nhận
+  requested --> withdrawn: người xin tự huỷ
+  accepted --> withdrawn: rút khỏi Flight
+  accepted --> attended: có mặt
+  accepted --> no_show: vắng mặt
+  [*] --> accepted: Host (thành viên đầu tiên)

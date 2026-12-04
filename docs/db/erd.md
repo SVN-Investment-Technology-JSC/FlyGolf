@@ -9,6 +9,10 @@ Cách đọc: `A ||--o{ B` là một A có nhiều B (khoá ngoại nằm ở B)
 
 Chỉ vẽ quan hệ. `users` là trung tâm: hầu hết bảng trỏ về đây qua người tạo, người xử lý hoặc chủ sở hữu, nên các đường từ `users` được bỏ khỏi sơ đồ này cho dễ đọc (xem các sơ đồ theo nhóm bên dưới).
 
+![1. Toàn cảnh](diagrams/01-1-toan-canh.svg)
+
+<details><summary>Mã Mermaid</summary>
+
 ```mermaid
 erDiagram
   courses ||--o{ audience_configs : "course_id"
@@ -27,7 +31,13 @@ erDiagram
   courses ||--o{ partner_claims : "course_id"
 ```
 
+</details>
+
 ## 2. Danh tính và đăng nhập
+
+![2. Danh tính và đăng nhập](diagrams/02-2-danh-tinh-va-dang-nhap.svg)
+
+<details><summary>Mã Mermaid</summary>
 
 ```mermaid
 erDiagram
@@ -58,7 +68,13 @@ erDiagram
   users ||--o{ sessions : "user_id"
 ```
 
+</details>
+
 ## 3. Sân
+
+![3. Sân](diagrams/03-3-san.svg)
+
+<details><summary>Mã Mermaid</summary>
 
 ```mermaid
 erDiagram
@@ -105,7 +121,13 @@ erDiagram
   users ||--o{ courses : "updated_by"
 ```
 
+</details>
+
 ## 4. Đối tác
+
+![4. Đối tác](diagrams/04-4-doi-tac.svg)
+
+<details><summary>Mã Mermaid</summary>
 
 ```mermaid
 erDiagram
@@ -145,7 +167,13 @@ erDiagram
   users ||--o{ partner_claims : "decided_by"
 ```
 
+</details>
+
 ## 5. Flight
+
+![5. Flight](diagrams/05-5-flight.svg)
+
+<details><summary>Mã Mermaid</summary>
 
 ```mermaid
 erDiagram
@@ -212,11 +240,17 @@ erDiagram
   users ||--o{ idempotency_keys : "user_id"
 ```
 
+</details>
+
 ## 6. Vòng đời trạng thái
 
 Tên trạng thái là giá trị lưu trong DB (khớp `conventions.md` mục 11). Bảng chuyển hợp lệ được kiểm trong code, không phải ở DB.
 
 ### Flight (`flights.status`)
+
+![Flight (`flights.status`)](diagrams/06-flight-flights-status.svg)
+
+<details><summary>Mã Mermaid</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -235,7 +269,13 @@ stateDiagram-v2
   cancelled --> [*]
 ```
 
+</details>
+
 ### Thành viên (`flight_members.status`)
+
+![Thành viên (`flight_members.status`)](diagrams/07-thanh-vien-flight-members-status.svg)
+
+<details><summary>Mã Mermaid</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -249,7 +289,13 @@ stateDiagram-v2
   [*] --> accepted: Host (thành viên đầu tiên)
 ```
 
+</details>
+
 ### Yêu cầu sân (`course_requests.status`)
+
+![Yêu cầu sân (`course_requests.status`)](diagrams/08-yeu-cau-san-course-requests-status.svg)
+
+<details><summary>Mã Mermaid</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -265,7 +311,13 @@ stateDiagram-v2
   cancelled --> [*]
 ```
 
+</details>
+
 ### Xác minh đối tác (`partner_claims.status`)
+
+![Xác minh đối tác (`partner_claims.status`)](diagrams/09-xac-minh-doi-tac-partner-claims-status.svg)
+
+<details><summary>Mã Mermaid</summary>
 
 ```mermaid
 stateDiagram-v2
@@ -275,3 +327,5 @@ stateDiagram-v2
   verified --> [*]
   rejected --> [*]
 ```
+
+</details>
