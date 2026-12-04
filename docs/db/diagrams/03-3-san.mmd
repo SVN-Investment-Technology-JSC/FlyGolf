@@ -33,10 +33,10 @@ erDiagram
     text role
     text status
   }
-  courses ||--o{ audience_configs : "course_id"
-  users ||--o{ audience_configs : "updated_by"
+  courses |o--o{ audience_configs : "course_id"
+  users |o--o{ audience_configs : "updated_by"
   courses ||--o{ course_notices : "course_id"
   courses ||--o{ course_photos : "course_id"
   courses ||--o{ course_time_windows : "course_id"
-  areas ||--o{ courses : "area_id"
-  users ||--o{ courses : "updated_by"
+  areas |o--o{ courses : "area_id"
+  users |o--o{ courses : "updated_by"

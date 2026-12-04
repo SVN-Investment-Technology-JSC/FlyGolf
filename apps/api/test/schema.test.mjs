@@ -113,6 +113,7 @@ describe('migration', () => {
     const r = await q(`SELECT key, value FROM system_settings ORDER BY key`);
     assert.deepEqual(r.rows, [
       { key: 'flight.default_recruit_deadline_hours_before', value: 12 },
+      { key: 'flight.important_change_minutes', value: 60 },
       { key: 'flight.min_lead_time_hours', value: 2 },
     ]);
   });
@@ -247,6 +248,28 @@ describe('ràng buộc D10', () => {
     assert.equal(rows[0].row_version, 3);
   });
 
+  test('Flight: người đi cùng chiếm chỗ nhưng Host cũng chiếm một chỗ (WF-02B, BR-02)', async () => {
+    const c = await course();
+    const h = await user();
+    const f = await flight(h, c, { capacity: 4 });
+    await q(`UPDATE flights SET companions_count = 3 WHERE id = $1`, [f]); // Host + 3 = 4, vừa đủ
+    await rejects(`UPDATE flights SET companions_count = 4 WHERE id = $1`, [f], '23514');
+    await rejects(`UPDATE flights SET companions_count = -1 WHERE id = $1`, [f], '23514');
+  });
+
+  test('Flight: cờ dưới tối thiểu chỉ có khi confirmed; mở tuyển lại phải tắt cờ (WF-10)', async () => {
+    const c = await course();
+    const h = await user();
+    const f = await flight(h, c, { status: 'confirmed' });
+    await q(`UPDATE flights SET below_min_flag = true WHERE id = $1`, [f]);
+    await rejects(`UPDATE flights SET status = 'recruiting' WHERE id = $1`, [f], '23514'); // quên tắt cờ
+    await q(`UPDATE flights SET status = 'recruiting', below_min_flag = false WHERE id = $1`, [f]);
+    const f2 = await flight(h, c, { status: 'recruiting' });
+    await rejects(`UPDATE flights SET below_min_flag = true WHERE id = $1`, [f2], '23514');
+    const { rows } = await q(`SELECT nobody_played_flag FROM flights WHERE id = $1`, [f2]);
+    assert.equal(rows[0].nobody_played_flag, false);
+  });
+
   test('FlightMember (BR-03): một đơn hoạt động cho mỗi (flight, người)', async () => {
     const c = await course();
     const h = await user();
@@ -290,8 +313,8 @@ describe('ràng buộc D10', () => {
     await q(`INSERT INTO flight_members (flight_id, user_id, status, attendance_by, attendance_at) VALUES ($1, $2, 'no_show', $3, now())`, [f, g, h]);
   });
 
-  const reqIns = `INSERT INTO course_requests (flight_id, course_id, schedule_version, requested_tee_time, host_phone_consent_at, reply_due_at, status)
-       VALUES ($1, $2, $3, now() + interval '5 days', now(), now() + interval '24 hours', $4)`;
+  const reqIns = `INSERT INTO course_requests (flight_id, course_id, schedule_version, requested_tee_time, player_count, host_phone_consent_at, reply_due_at, status)
+       VALUES ($1, $2, $3, now() + interval '5 days', 4, now(), now() + interval '24 hours', $4)`;
 
   test('CourseRequest: mỗi Flight chỉ một yêu cầu hoạt động; huỷ rồi gửi lại được', async () => {
     const c = await course();
@@ -309,8 +332,11 @@ describe('ràng buộc D10', () => {
     const h = await user();
     const f = await flight(h, c);
     await rejects(
-      `INSERT INTO course_requests (flight_id, course_id, schedule_version, requested_tee_time, reply_due_at)
-       VALUES ($1, $2, 1, now(), now())`, [f, c], '23502');
+      `INSERT INTO course_requests (flight_id, course_id, schedule_version, requested_tee_time, player_count, reply_due_at)
+       VALUES ($1, $2, 1, now(), 4, now())`, [f, c], '23502');
+    await rejects(
+      `INSERT INTO course_requests (flight_id, course_id, schedule_version, requested_tee_time, player_count, host_phone_consent_at, reply_due_at)
+       VALUES ($1, $2, 1, now(), 0, now(), now())`, [f, c], '23514');
   });
 
   test('CourseRequest: confirmed cần nguồn và người xác nhận (BR-07); rejected cần lý do; change_requested cần giờ đề xuất', async () => {
