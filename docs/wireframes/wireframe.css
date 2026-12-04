@@ -144,7 +144,7 @@ table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
 .tbl tr.sel td { background: var(--primary-soft); }
 
 /* Chú thích trường API: ‹field› */
-.f { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 14px; color: var(--primary); background: var(--primary-soft); border-radius: 4px; padding: 1px 4px; white-space: nowrap; font-weight: 500; }
+.f { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 14px; color: var(--primary); background: var(--primary-soft); border-radius: 4px; padding: 1px 4px; white-space: normal; overflow-wrap: anywhere; font-weight: 500; }
 body.hide-fields .f { display: none; }
 .toggle { font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
 
