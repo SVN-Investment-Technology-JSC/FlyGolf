@@ -39,7 +39,7 @@ export function Avatar({ name, image, size = tokenSize.avatar }: Props) {
           accessible={false}
         />
       ) : (
-        <Text style={[styles.initials, { fontSize: Math.round(size * 0.4) }]} allowFontScaling={false}>
+        <Text style={[styles.initials, { fontSize: Math.round(size * 0.4) }]} maxFontSizeMultiplier={1.2}>
           {initialsOf(name)}
         </Text>
       )}
