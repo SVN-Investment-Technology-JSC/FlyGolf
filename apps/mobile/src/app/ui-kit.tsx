@@ -52,6 +52,7 @@ export default function UiKitScreen() {
         options={{
           headerShown: true,
           title: 'Bộ component',
+          headerBackTitle: 'Hồ sơ',
           headerTitleStyle: { fontFamily: typography.heading.fontFamily },
           headerTintColor: colors.primary,
         }}
