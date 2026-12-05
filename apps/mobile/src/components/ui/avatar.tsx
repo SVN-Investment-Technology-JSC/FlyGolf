@@ -1,4 +1,4 @@
-import { Image } from 'expo-image';
+import { Image, type ImageSource } from 'expo-image';
 import { useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 
@@ -7,8 +7,11 @@ import { colors, fontFamily, size as tokenSize } from '@/theme';
 type Props = {
   /** Tên hiển thị, dùng cho chữ cái đầu và trình đọc màn hình. */
   name: string;
-  /** URL ảnh, hoặc ảnh trong app (`require(...)`). Lỗi tải thì rơi về chữ cái đầu. */
-  image?: string | number | null;
+  /**
+   * URL ảnh, hoặc ảnh trong app (`require(...)`). Lỗi tải thì rơi về chữ cái đầu.
+   * `require` trả về số trên iOS/Android nhưng object trên web, nên chỉ gói `{ uri }` khi là chuỗi.
+   */
+  image?: string | number | ImageSource | null;
   size?: number;
 };
 
@@ -31,7 +34,7 @@ export function Avatar({ name, image, size = tokenSize.avatar }: Props) {
     <View style={[styles.base, box]} accessibilityRole="image" accessibilityLabel={name}>
       {showImage ? (
         <Image
-          source={typeof image === 'number' ? image : { uri: image as string }}
+          source={typeof image === 'string' ? { uri: image } : image}
           style={box}
           contentFit="cover"
           transition={150}
