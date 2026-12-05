@@ -7,7 +7,8 @@ import { colors, fontFamily, size as tokenSize } from '@/theme';
 type Props = {
   /** Tên hiển thị, dùng cho chữ cái đầu và trình đọc màn hình. */
   name: string;
-  uri?: string | null;
+  /** URL ảnh, hoặc ảnh trong app (`require(...)`). Lỗi tải thì rơi về chữ cái đầu. */
+  image?: string | number | null;
   size?: number;
 };
 
@@ -21,16 +22,16 @@ export function initialsOf(name: string): string {
     .join('');
 }
 
-export function Avatar({ name, uri, size = tokenSize.avatar }: Props) {
+export function Avatar({ name, image, size = tokenSize.avatar }: Props) {
   const [failed, setFailed] = useState(false);
-  const showImage = Boolean(uri) && !failed;
+  const showImage = image != null && image !== '' && !failed;
   const box = { width: size, height: size, borderRadius: size / 2 };
 
   return (
     <View style={[styles.base, box]} accessibilityRole="image" accessibilityLabel={name}>
       {showImage ? (
         <Image
-          source={{ uri: uri as string }}
+          source={typeof image === 'number' ? image : { uri: image as string }}
           style={box}
           contentFit="cover"
           transition={150}
