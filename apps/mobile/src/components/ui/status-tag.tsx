@@ -19,12 +19,13 @@ type Props =
 export function StatusTag(props: Props) {
   const tag =
     props.kind === 'flight' ? statusTag.flight[props.status] : statusTag.courseRequest[props.status];
-  // Tag nền trắng nhạt cần viền để không lẫn vào thẻ trắng.
-  const needsBorder = tag.bg === colors.surfaceMuted;
+  // Tag nền nhạt cần viền để không lẫn vào thẻ trắng. Tag khác dùng viền cùng màu nền
+  // để mọi tag cao bằng nhau.
+  const borderColor = tag.bg === colors.surfaceMuted ? colors.border : tag.bg;
 
   return (
     <View
-      style={[styles.tag, { backgroundColor: tag.bg }, needsBorder && styles.border]}
+      style={[styles.tag, { backgroundColor: tag.bg, borderColor }]}
       accessibilityRole="text"
       accessibilityLabel={`Trạng thái: ${tag.label}`}>
       <Text style={[styles.label, { color: tag.fg }]} numberOfLines={1}>
@@ -40,7 +41,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.tag,
     paddingHorizontal: spacing.sm,
     paddingVertical: spacing.xs,
+    borderWidth: 1,
   },
-  border: { borderWidth: 1, borderColor: colors.border },
   label: { ...typography.tag },
 });
