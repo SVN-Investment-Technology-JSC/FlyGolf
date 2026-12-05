@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import { ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -7,10 +8,11 @@ type Props = {
   title: string;
   task: string;
   items: string[];
+  children?: ReactNode;
 };
 
 // Khung tạm cho từng tab, sẽ thay bằng màn thật trong đầu việc tương ứng.
-export function PlaceholderScreen({ title, task, items }: Props) {
+export function PlaceholderScreen({ title, task, items, children }: Props) {
   return (
     <SafeAreaView style={styles.safe} edges={['top']}>
       <ScrollView contentContainerStyle={styles.content}>
@@ -23,6 +25,7 @@ export function PlaceholderScreen({ title, task, items }: Props) {
             </Text>
           ))}
         </View>
+        {children}
       </ScrollView>
     </SafeAreaView>
   );

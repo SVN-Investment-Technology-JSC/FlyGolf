@@ -38,22 +38,28 @@ export const colors = {
 
 // Màu tag theo trạng thái nghiệp vụ (BRD v4 mục 4). Không dùng màu làm tín hiệu duy nhất:
 // tag luôn có chữ.
+// Khoá trùng giá trị enum của hợp đồng API (`FlightStatus`, `CourseRequestStatus` trong
+// docs/api/openapi.yaml), nên client tra thẳng `statusTag.flight[flight.status]`.
 export const statusTag = {
   flight: {
-    Recruiting: { bg: colors.surfaceMuted, fg: colors.text, label: 'Đang tuyển' },
-    Ready: { bg: colors.primarySoft, fg: colors.primary, label: 'Đủ người' },
-    Confirmed: { bg: colors.primary, fg: colors.textOnPrimary, label: 'Sân đã xác nhận' },
-    Completed: { bg: colors.surfaceMuted, fg: colors.textMuted, label: 'Đã chơi' },
-    Cancelled: { bg: '#FBEAEA', fg: colors.danger, label: 'Đã hủy' },
+    draft: { bg: colors.surfaceMuted, fg: colors.textMuted, label: 'Nháp' },
+    recruiting: { bg: colors.surfaceMuted, fg: colors.text, label: 'Đang tuyển' },
+    ready: { bg: colors.primarySoft, fg: colors.primary, label: 'Đủ người' },
+    confirmed: { bg: colors.primary, fg: colors.textOnPrimary, label: 'Sân đã xác nhận' },
+    completed: { bg: colors.surfaceMuted, fg: colors.textMuted, label: 'Đã chơi' },
+    cancelled: { bg: '#FBEAEA', fg: colors.danger, label: 'Đã hủy' },
   },
   courseRequest: {
-    Pending: { bg: colors.warningSoft, fg: colors.warningText, label: 'Chờ sân xác nhận' },
-    Confirmed: { bg: colors.primary, fg: colors.textOnPrimary, label: 'Sân đã xác nhận' },
-    Rejected: { bg: '#FBEAEA', fg: colors.danger, label: 'Sân từ chối' },
-    ChangeRequested: { bg: colors.warningSoft, fg: colors.warningText, label: 'Sân đề xuất giờ khác' },
-    Cancelled: { bg: colors.surfaceMuted, fg: colors.textMuted, label: 'Đã hủy yêu cầu' },
+    pending: { bg: colors.warningSoft, fg: colors.warningText, label: 'Chờ sân xác nhận' },
+    confirmed: { bg: colors.primary, fg: colors.textOnPrimary, label: 'Sân đã xác nhận' },
+    rejected: { bg: '#FBEAEA', fg: colors.danger, label: 'Sân từ chối' },
+    change_requested: { bg: colors.warningSoft, fg: colors.warningText, label: 'Sân đề xuất giờ khác' },
+    cancelled: { bg: colors.surfaceMuted, fg: colors.textMuted, label: 'Đã hủy yêu cầu' },
   },
 } as const;
+
+export type FlightStatusKey = keyof typeof statusTag.flight;
+export type CourseRequestStatusKey = keyof typeof statusTag.courseRequest;
 
 export const radius = {
   tag: 8,
