@@ -10,10 +10,10 @@ export default function Home() {
         <p className="text-muted-foreground">Chọn khu vực làm việc.</p>
         <div className="flex flex-col gap-2">
           <Button asChild size="lg">
-            <Link href="/portal">Portal đối tác sân</Link>
+            <Link href="/portal/requests">Portal đối tác sân</Link>
           </Button>
           <Button asChild size="lg" variant="outline">
-            <Link href="/admin">Quản trị</Link>
+            <Link href="/admin/partners">Quản trị</Link>
           </Button>
         </div>
       </div>

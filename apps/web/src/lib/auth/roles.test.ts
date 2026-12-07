@@ -23,9 +23,9 @@ describe('canAccess', () => {
 
 describe('homeFor', () => {
   it('trả trang mặc định theo vai trò', () => {
-    expect(homeFor(['partner'])).toBe('/portal');
-    expect(homeFor(['admin_operator'])).toBe('/admin');
-    expect(homeFor(['partner', 'admin_manager'])).toBe('/admin');
+    expect(homeFor(['partner'])).toBe('/portal/requests');
+    expect(homeFor(['admin_operator'])).toBe('/admin/partners');
+    expect(homeFor(['partner', 'admin_manager'])).toBe('/admin/partners');
     expect(homeFor(['golfer'])).toBeNull();
     expect(homeFor([])).toBeNull();
   });
