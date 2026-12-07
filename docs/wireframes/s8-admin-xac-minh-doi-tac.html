@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S8 Admin: Xác minh đối tác · Wireframe T01</title>
+<style id="wireframe-css">
+/* Sinh từ wireframe.css bằng sync-css.py, không sửa tay */
+/* Wireframe FlyGolf T01: low-fi, thang xám + màu chính.
+   Màu lấy theo packages/tokens/src/index.ts, không thêm mã màu khác. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=vietnamese');
+
+:root {
+  --primary: #0F7B4F;          /* colors.primary */
+  --primary-soft: #E8F5EE;     /* colors.primarySoft */
+  --text: #14231C;             /* colors.text */
+  --text-muted: #5F6D66;       /* colors.textMuted */
+  --on-primary: #FFFFFF;       /* colors.textOnPrimary */
+  --surface: #FFFFFF;          /* colors.surface */
+  --surface-muted: #F4F6F5;    /* colors.surfaceMuted */
+  --surface-input: #FAFBFA;    /* colors.surfaceInput */
+  --border: #E6EBE8;           /* colors.border */
+  --warning-soft: #FFF3DC;     /* colors.warningSoft */
+  --warning-text: #8A5A00;     /* colors.warningText */
+  --danger: #C0392B;           /* colors.danger */
+  --danger-soft: #FBEAEA;      /* statusTag Cancelled bg */
+  --sidebar-bg: #14231C;       /* colors.sidebarBg */
+  --sidebar-text: #CCEEEE;     /* colors.sidebarText */
+  --r-tag: 8px; --r-input: 12px; --r-button: 14px; --r-card: 16px; --r-web: 12px; --r-pill: 999px;
+  --wf: #D5DBD8;               /* khối giữ chỗ (ảnh, avatar): biến thể của border */
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px; background: var(--surface-muted); color: var(--text);
+  font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 22px;
+}
+a { color: var(--primary); }
+h1 { font-size: 24px; line-height: 30px; margin: 0 0 4px; }
+h2 { font-size: 18px; line-height: 24px; margin: 0 0 8px; }
+.page-head { max-width: 1400px; margin: 0 auto 20px; }
+.page-head p { margin: 4px 0; color: var(--text-muted); font-size: 14px; }
+.nav { font-size: 14px; margin-bottom: 8px; }
+
+/* Dải biến thể: các khung đặt cạnh nhau */
+.variants { display: flex; flex-wrap: wrap; gap: 28px; max-width: 1400px; margin: 0 auto 32px; align-items: flex-start; }
+.variant { display: flex; flex-direction: column; gap: 8px; }
+.variant > .label { font-size: 14px; font-weight: 600; }
+.variant > .label small { display: block; font-weight: 400; color: var(--text-muted); max-width: 390px; }
+
+/* Khung điện thoại 390×844 */
+.phone {
+  width: 390px; height: 844px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; position: relative;
+}
+.statusbar { height: 44px; flex: none; }
+.appbar { display: flex; align-items: center; gap: 12px; padding: 4px 16px 12px; flex: none; }
+.appbar .title { font-size: 24px; line-height: 30px; font-weight: 700; flex: 1; }
+.appbar .title.sm { font-size: 18px; line-height: 24px; font-weight: 600; }
+.content { flex: 1; overflow: hidden; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.bottom { flex: none; padding: 12px 16px 28px; border-top: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+.tabbar { flex: none; height: 64px; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); font-size: 12px; font-weight: 500; color: var(--text-muted); padding-bottom: 8px; }
+.tabbar span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.tabbar span::before { content: ''; width: 22px; height: 22px; border-radius: 6px; border: 2px solid currentColor; }
+.tabbar .on { color: var(--primary); }
+
+/* Khung desktop 1280 */
+.desktop { width: 1280px; min-height: 760px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: grid; grid-template-columns: 232px 1fr; }
+.sidebar { background: var(--sidebar-bg); color: var(--sidebar-text); padding: 20px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.sidebar .brand { font-weight: 700; font-size: 18px; margin-bottom: 16px; color: var(--on-primary); }
+.sidebar .item { padding: 10px 12px; border-radius: 10px; }
+.sidebar .item.on { background: rgba(255,255,255,.12); color: var(--on-primary); font-weight: 600; }
+.main { padding: 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+.web-head { display: flex; align-items: center; gap: 12px; }
+.web-head h2 { flex: 1; margin: 0; font-size: 24px; line-height: 30px; }
+.web-mobilebar { display: flex; align-items: center; gap: 12px; padding: 4px 16px 12px; font-weight: 600; }
+
+/* Thành phần */
+.card { border: 1px solid var(--border); border-radius: var(--r-card); padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+.card.soft { background: var(--surface-muted); border-color: transparent; }
+.card.warn { background: var(--warning-soft); border-color: transparent; color: var(--warning-text); }
+.card.err { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+.row { display: flex; align-items: center; gap: 8px; }
+.row.between { justify-content: space-between; }
+.row.wrap { flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; gap: 4px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--text-muted); }
+.cap { font-size: 14px; line-height: 20px; }
+.strong { font-weight: 600; }
+.h { font-size: 18px; line-height: 24px; font-weight: 600; }
+.sep { height: 1px; background: var(--border); }
+
+.img { background: var(--wf); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 12px; flex: none; }
+.img::after { content: 'Ảnh'; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--wf); flex: none; }
+.ico { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--text-muted); flex: none; display: inline-block; }
+.ico.sm { width: 16px; height: 16px; border-radius: 4px; }
+
+.input { height: 48px; border: 1px solid var(--border); background: var(--surface-input); border-radius: var(--r-input); padding: 0 14px; display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+.input.filled { color: var(--text); }
+.input.invalid { border-color: var(--danger); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > .lbl { font-size: 14px; font-weight: 600; }
+.field > .help { font-size: 14px; color: var(--text-muted); }
+.field > .error { font-size: 14px; color: var(--danger); }
+
+.btn { height: 52px; border-radius: var(--r-button); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; border: 1px solid transparent; padding: 0 16px; }
+.btn.primary { background: var(--primary); color: var(--on-primary); }
+.btn.secondary { background: var(--surface); color: var(--primary); border-color: var(--primary); }
+.btn.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.btn.danger { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+.btn.disabled { background: var(--surface-muted); color: var(--text-muted); }
+.btn.sm { height: 40px; font-size: 14px; border-radius: 12px; }
+.btn.loading::before { content: ''; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+
+.chip { height: 36px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--border); display: inline-flex; align-items: center; font-size: 14px; white-space: nowrap; }
+.chip.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.segment { background: var(--surface-muted); border-radius: 12px; padding: 4px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; font-size: 14px; }
+.segment span { text-align: center; padding: 8px 4px; border-radius: 10px; color: var(--text-muted); }
+.segment .on { background: var(--surface); color: var(--text); font-weight: 600; }
+
+/* Tag trạng thái: luôn có chữ (statusTag trong tokens) */
+.tag { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: var(--r-tag); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tag.neutral { background: var(--surface-muted); color: var(--text); }
+.tag.muted { background: var(--surface-muted); color: var(--text-muted); }
+.tag.ready { background: var(--primary-soft); color: var(--primary); }
+.tag.confirmed { background: var(--primary); color: var(--on-primary); }
+.tag.warn { background: var(--warning-soft); color: var(--warning-text); }
+.tag.danger { background: var(--danger-soft); color: var(--danger); }
+.tag.outline { border: 1px solid var(--border); color: var(--text-muted); }
+
+/* Bộ khung đang tải */
+.sk { background: var(--surface-muted); border-radius: 8px; }
+.sk.line { height: 14px; }
+
+/* Trạng thái rỗng / lỗi giữa màn */
+.state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 24px; }
+.state .ico { width: 48px; height: 48px; border-radius: 14px; }
+.state .h { margin-top: 4px; }
+
+/* Lớp phủ: bottom sheet, hộp xác nhận */
+.scrim { position: absolute; inset: 0; background: rgba(20,35,28,.45); display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet { background: var(--surface); border-radius: 20px 20px 0 0; padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+.dialog-wrap { position: absolute; inset: 0; background: rgba(20,35,28,.45); display: flex; align-items: center; justify-content: center; }
+.dialog { width: 460px; background: var(--surface); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Bảng web */
+table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { text-align: left; color: var(--text-muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.tbl td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.tbl tr.sel td { background: var(--primary-soft); }
+
+/* Chú thích trường API: ‹field› */
+.f { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 14px; color: var(--primary); background: var(--primary-soft); border-radius: 4px; padding: 1px 4px; white-space: normal; overflow-wrap: anywhere; font-weight: 500; }
+body.hide-fields .f { display: none; }
+.toggle { font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+
+/* Ghi chú thiết kế cạnh màn */
+.notes { max-width: 1400px; margin: 0 auto 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; font-size: 14px; line-height: 20px; }
+.notes ul { margin: 6px 0 0; padding-left: 18px; }
+.notes code { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="page-head">
+  <div class="nav"><a href="s7-portal-yeu-cau-san.html">← S7 Portal: Yêu cầu sân</a> · <a href="index.html">Mục lục</a></div>
+  <h1>S8 · Admin: Xác minh đối tác</h1>
+  <p>Web <code>/admin/partners</code>, desktop. FR-30, FR-50, FR-52, FR-53. Đầu việc T21. API (phác thảo, chốt ở T12): <code>GET /admin/partner-claims?status=</code>, <code>GET /admin/partner-claims/{id}</code>, <code>POST /admin/partner-claims/{id}/verify|reject</code>.</p>
+  <label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('hide-fields', !this.checked)"> Hiện chú thích trường API</label>
+</div>
+
+<div class="variants">
+
+  <div class="variant">
+    <div class="label">Danh sách + chi tiết<small>Mặc định lọc "Chờ xác minh", cũ nhất trước. Chọn một dòng mở chi tiết bên phải.</small></div>
+    <div class="desktop">
+      <div class="sidebar">
+        <span class="brand">FlyGolf · Admin</span>
+        <span class="item on">Xác minh đối tác</span>
+        <span class="item">Danh mục sân</span>
+        <span class="item">Yêu cầu sân</span>
+        <span class="item">Báo cáo, chặn</span>
+        <span class="item">Audit log</span>
+      </div>
+      <div class="main">
+        <div class="web-head"><h2>Xác minh đối tác</h2><span class="cap muted">Nguyễn Hà · Vận hành</span></div>
+        <div class="row">
+          <div class="segment" style="width:440px"><span class="on">Chờ xác minh (2)</span><span>Đã xác minh</span><span>Từ chối</span></div>
+          <span class="f">status</span>
+          <span class="grow"></span>
+          <div class="input" style="width:280px"><span class="ico sm"></span>Tìm theo tên, SĐT, sân</div>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 400px;gap:20px;align-items:start">
+          <table class="tbl">
+            <thead><tr><th>Người đăng ký</th><th>Sân xin quản lý</th><th>Vai trò tại sân</th><th>Gửi lúc</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              <tr class="sel"><td><strong>Nguyễn Lan</strong><br><span class="muted">0904 xxx 123</span></td><td>Sân golf Long Biên</td><td>Trưởng bộ phận đặt sân</td><td>09:10, 03/12</td><td><span class="tag warn">Chờ xác minh</span></td></tr>
+              <tr><td><strong>Trần Bình</strong><br><span class="muted">0988 xxx 456</span></td><td>Sân golf Sky Lake</td><td>Quản lý vận hành</td><td>14:30, 03/12</td><td><span class="tag warn">Chờ xác minh</span></td></tr>
+            </tbody>
+          </table>
+          <div class="card">
+            <span class="h">Nguyễn Lan</span>
+            <span class="cap">0904 xxx 123 · lan@longbien… <span class="f">applicant.phone</span> <span class="f">applicant.email</span></span>
+            <div class="sep"></div>
+            <div class="row between cap"><span class="muted">Sân</span><span>Sân golf Long Biên <span class="f">course.name</span></span></div>
+            <div class="row between cap"><span class="muted">Vai trò tại sân</span><span>Trưởng bộ phận đặt sân <span class="f">positionAtCourse</span></span></div>
+            <div class="row between cap"><span class="muted">SĐT sân để gọi xác minh</span><span>024 3xxx xxxx <span class="f">course.contactPhone</span></span></div>
+            <span class="cap">"Tôi phụ trách nhận đặt sân, muốn cập nhật giá cho FlyGolf." <span class="f">message</span></span>
+            <div class="card soft cap">Xác minh bằng cách gọi số chính thức của sân. Không thu giấy tờ tuỳ thân (BRD mục 2).</div>
+            <div class="field"><span class="lbl">Ghi chú xác minh</span><div class="input">Ví dụ: đã gọi lễ tân 10:30, xác nhận đúng người</div><span class="f">verificationNote</span></div>
+            <span class="btn primary sm">Xác minh và cấp quyền sân</span>
+            <span class="btn danger sm">Từ chối</span>
+            <div class="sep"></div>
+            <span class="strong cap">Nhật ký</span>
+            <span class="cap muted">09:10, 03/12 · Nguyễn Lan gửi yêu cầu <span class="f">auditLog[]</span></span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Hộp xác nhận thao tác<small>Xác minh = cấp quyền quản lý sân; ghi audit log, không xoá được (FR-52).</small></div>
+    <div class="desktop" style="position:relative">
+      <div class="sidebar"><span class="brand">FlyGolf · Admin</span><span class="item on">Xác minh đối tác</span></div>
+      <div class="main"><div class="web-head"><h2>Xác minh đối tác</h2></div></div>
+      <div class="dialog-wrap">
+        <div class="dialog">
+          <span class="h">Cấp quyền quản lý Sân golf Long Biên cho Nguyễn Lan?</span>
+          <span class="cap">Nguyễn Lan sẽ sửa được thông tin, giá tham khảo, tình trạng sân và xử lý yêu cầu sân. Thao tác được ghi vào audit log.</span>
+          <div class="card soft cap">Sân này chưa có đối tác nào. <span class="f">course.partnerCount = 0</span></div>
+          <div class="row" style="justify-content:flex-end"><span class="btn ghost sm" style="width:120px">Huỷ</span><span class="btn primary sm loading" style="width:200px">Đang cấp quyền…</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Từ chối (bắt buộc lý do)</div>
+    <div class="desktop" style="position:relative;min-height:520px">
+      <div class="sidebar"><span class="brand">FlyGolf · Admin</span><span class="item on">Xác minh đối tác</span></div>
+      <div class="main"><div class="web-head"><h2>Xác minh đối tác</h2></div></div>
+      <div class="dialog-wrap">
+        <div class="dialog">
+          <span class="h">Từ chối yêu cầu của Trần Bình?</span>
+          <div class="field"><span class="lbl">Lý do (gửi cho người đăng ký)</span><div class="input filled invalid">&nbsp;</div><span class="error">Nhập lý do từ chối</span><span class="f">reason</span></div>
+          <div class="row" style="justify-content:flex-end"><span class="btn ghost sm" style="width:120px">Huỷ</span><span class="btn danger sm" style="width:160px">Từ chối</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Rỗng</div>
+    <div class="desktop" style="min-height:420px">
+      <div class="sidebar"><span class="brand">FlyGolf · Admin</span><span class="item on">Xác minh đối tác</span></div>
+      <div class="main">
+        <div class="web-head"><h2>Xác minh đối tác</h2></div>
+        <div class="segment" style="width:440px"><span class="on">Chờ xác minh (0)</span><span>Đã xác minh</span><span>Từ chối</span></div>
+        <div class="state"><span class="ico"></span><span class="h">Không có yêu cầu nào chờ xác minh</span><span class="cap muted">Yêu cầu mới từ Portal đối tác sẽ hiện ở đây.</span></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Lỗi</div>
+    <div class="desktop" style="min-height:420px">
+      <div class="sidebar"><span class="brand">FlyGolf · Admin</span><span class="item on">Xác minh đối tác</span></div>
+      <div class="main">
+        <div class="web-head"><h2>Xác minh đối tác</h2></div>
+        <div class="card err"><span class="strong">Không tải được danh sách yêu cầu</span><span class="cap">Thử tải lại trang. Nếu vẫn lỗi, báo SE1.</span><span class="btn primary sm" style="width:140px">Thử lại</span></div>
+        <div class="card err"><span class="strong">Yêu cầu này đã được xử lý</span><span class="cap">Nguyễn Hà đã xác minh lúc 10:32. <span class="f">409 INVALID_STATE</span></span></div>
+        <div class="card err"><span class="strong">Bạn không có quyền thao tác này</span><span class="cap"><span class="f">403 FORBIDDEN</span></span></div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <strong>Ghi chú</strong>
+  <ul>
+    <li>Hai vai trò admin (FR-53): Quản trị và Vận hành. <strong>Câu hỏi mở cho PO</strong>: Vận hành có được xác minh đối tác không, hay chỉ Quản trị? Wireframe giả định cả hai được, nút ẩn theo <code>allowedActions</code>.</li>
+    <li>Một sân có thể có nhiều đối tác (nhiều nhân viên). Dialog hiển thị số đối tác hiện có để admin cân nhắc.</li>
+    <li>Không có màn thu hồi quyền ở T01; danh mục sân và thu hồi quyền vẽ ở T21.</li>
+    <li>Admin đăng nhập 2 lớp (NFR-04), màn 2FA chưa có chủ (xem <code>EP0.4.T01.S9</code>).</li>
+    <li>Admin cũng cần tối thiểu dùng được trên điện thoại, nhưng ưu tiên desktop.</li>
+  </ul>
+</div>
+</body>
+</html>
