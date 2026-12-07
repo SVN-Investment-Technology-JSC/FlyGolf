@@ -36,15 +36,17 @@ Mọi tài khoản (golfer, đối tác, admin). Đăng nhập bằng số đi�
 | `email` | `text` | có |  |  |
 | `display_name` | `text` | không |  | UserBrief.displayName, dùng cho mọi vai trò |
 | `avatar_url` | `text` | có |  |  |
-| `role` | `text` | không |  | golfer \| partner \| admin_manager \| admin_operator (FR-53) |
 | `status` | `text` | không | `'active'::text` | active \| blocked \| deleted (ẩn danh hóa) |
 | `is_test` | `boolean` | không | `false` | kế thừa xuống Flight và Event (D6) |
 | `totp_secret` | `text` | có |  | mã hóa ở tầng ứng dụng; chỉ admin |
 | `created_at` | `timestamp with time zone` | không | `now()` |  |
 | `updated_at` | `timestamp with time zone` | không | `now()` |  |
+| `roles` | `text[]` | không |  | golfer \| partner \| admin_manager \| admin_operator; nhiều giá trị, Quản trị và Vận hành loại trừ nhau (0002) |
 
 **Ràng buộc**
 
+- `users_roles_not_empty`: `CHECK ((cardinality(roles) >= 1))`
+- `users_roles_one_admin`: `CHECK ((NOT (roles @> ARRAY['admin_manager'::text, 'admin_operator'::text])))`
 - `users_phone_key`: `UNIQUE (phone)`
 
 **Chỉ mục**
@@ -111,18 +113,24 @@ Mã OTP đã gửi (chỉ lưu băm), để giới hạn số lần thử và g�
 
 ### sessions
 
-Phiên đăng nhập; đổi vai trò thì thu hồi.
+Phiên đăng nhập web và mobile. Refresh token và mã CSRF chỉ lưu băm; vai trò không nằm trong token nên đổi vai trò không đụng tới phiên.
 
 | Cột | Kiểu | Null | Mặc định | Ghi chú |
 |---|---|---|---|---|
 | `id` | `uuid` | không | `gen_random_uuid()` | PK |
 | `user_id` | `uuid` | không |  | FK → users.id |
 | `expires_at` | `timestamp with time zone` | không |  |  |
-| `revoked_at` | `timestamp with time zone` | có |  | đổi vai trò thì thu hồi phiên |
+| `revoked_at` | `timestamp with time zone` | có |  | đăng xuất, tài khoản bị khóa hoặc bị thu hồi |
 | `created_at` | `timestamp with time zone` | không | `now()` |  |
+| `channel` | `text` | không |  | web \| mobile (0002) |
+| `refresh_token_hash` | `text` | không |  | băm refresh token hiện hành, xoay mỗi lần làm mới (0002) |
+| `csrf_token_hash` | `text` | có |  | băm mã CSRF, chỉ phiên web (0002) |
+| `rotated_at` | `timestamp with time zone` | có |  | lần xoay refresh token gần nhất (0002) |
+| `last_used_at` | `timestamp with time zone` | không | `now()` | lần làm mới gần nhất (0002) |
 
 **Chỉ mục**
 
+- `sessions_refresh_token_hash_key`: `UNIQUE USING btree (refresh_token_hash)`
 - `sessions_user_idx`: `USING btree (user_id) WHERE (revoked_at IS NULL)`
 
 ---

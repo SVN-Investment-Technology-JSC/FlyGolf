@@ -8,6 +8,7 @@ Chuẩn chung là `openapi.yaml` và `conventions.md` trong thư mục này. Sch
 |---|---|---|
 | Đối tượng | `le_ghep`, `nhom_du`, `doan` | `single_join`, `full_group`, `team` |
 | Vai trò admin | `admin_quan_tri`, `admin_van_hanh` | `admin_manager`, `admin_operator` |
+| Vai trò tài khoản | Một vai trò mỗi người (`users.role`) | Nhiều vai trò: `users.roles text[]`, API trả `roles[]` (PO 07/12/2026; migration `0002`) |
 | Tình trạng sân | `open`, `limited`, `closed` | `active`, `limited`, `closed` |
 | Nguồn xác nhận | `partner_portal`, `admin_manual` | `partner`, `admin_external` |
 | Rút sau Confirmed (A13) | cờ `below_min_flag` | **PO chốt 04/12/2026:** giữ `confirmed` + cờ `below_min_flag`, không nhận thêm người; Host quyết định mở tuyển lại (nhả giờ sân, `confirmed → recruiting`) hoặc huỷ. Hợp đồng API (`confirmed → recruiting` ngay khi rút) cần sửa theo |
@@ -57,7 +58,7 @@ Các mục này là đề xuất của SE1, cần PO xác nhận. Đổi quyết
 
 Cần bổ sung vào `openapi.yaml` ở các task sau:
 
-- Đăng nhập OTP, phiên, thu hồi phiên: `otp_challenges`, `sessions`.
+- ~~Đăng nhập OTP, phiên, thu hồi phiên~~: đã có từ T06 (`/auth/otp/request`, `/auth/otp/verify`, `/auth/refresh`, `/auth/logout`, `/me`) trên `otp_challenges`, `sessions`, `users.roles`. Xem `docs/decisions/0003-se1-phien-dang-nhap-web.md`.
 - Hồ sơ golfer, đồng ý điều khoản và chia sẻ số điện thoại: `golfer_profiles`, `consents`. `phoneHiddenReason` suy ra từ `consents` (loại `phone_share`).
 - Gửi yêu cầu nhận quyền sân của đối tác (`POST /partner-claims`): `partner_claims`.
 - Admin tạo và sửa sân, nhập danh bạ, cấu hình đối tượng (Q8, T12): `courses`, `audience_configs`.

@@ -31,7 +31,7 @@ const DESC = {
   consents: 'Lịch sử đồng ý điều khoản và chia sẻ số điện thoại (BR-10). Mỗi lần đổi là một dòng mới.',
   golfer_profiles: 'Hồ sơ golfer: handicap tự khai, nhóm trình độ.',
   otp_challenges: 'Mã OTP đã gửi (chỉ lưu băm), để giới hạn số lần thử và gửi.',
-  sessions: 'Phiên đăng nhập; đổi vai trò thì thu hồi.',
+  sessions: 'Phiên đăng nhập web và mobile. Refresh token và mã CSRF chỉ lưu băm; vai trò không nằm trong token nên đổi vai trò không đụng tới phiên.',
   areas: 'Khu vực của sân, dữ liệu cấu hình (GET /areas).',
   courses: 'Danh bạ sân. `status` là công bố, `operating_status` là tình trạng hoạt động (hai trục riêng).',
   course_photos: 'Ảnh sân; ảnh có `sort_order` nhỏ nhất là ảnh bìa.',
@@ -98,6 +98,16 @@ const STATES = {
   rejected --> [*]`,
 };
 
+const LATER_NOTES = {
+  'users.roles': 'golfer | partner | admin_manager | admin_operator; nhiều giá trị, Quản trị và Vận hành loại trừ nhau (0002)',
+  'sessions.revoked_at': 'đăng xuất, tài khoản bị khóa hoặc bị thu hồi',
+  'sessions.channel': 'web | mobile (0002)',
+  'sessions.refresh_token_hash': 'băm refresh token hiện hành, xoay mỗi lần làm mới (0002)',
+  'sessions.csrf_token_hash': 'băm mã CSRF, chỉ phiên web (0002)',
+  'sessions.rotated_at': 'lần xoay refresh token gần nhất (0002)',
+  'sessions.last_used_at': 'lần làm mới gần nhất (0002)',
+};
+
 // ---------------------------------------------------------------- Đọc comment cột từ SQL
 async function parseComments() {
   const dir = path.join(here, '..', 'migrations');
@@ -114,6 +124,12 @@ async function parseComments() {
       const m = line.match(/^\s{2}(\w+)\s+[^-]*?--\s*(.+)$/);
       if (m && !['CONSTRAINT', 'PRIMARY', 'UNIQUE', 'CHECK'].includes(m[1])) notes[table][m[1]] = m[2].trim();
     }
+  }
+  // Cột thêm ở migration sau (ALTER TABLE) và ghi chú của 0001 đã lỗi thời: khai báo ở đây.
+  for (const [k, v] of Object.entries(LATER_NOTES)) {
+    const [t, c] = k.split('.');
+    notes[t] ??= {};
+    notes[t][c] = v;
   }
   return notes;
 }
@@ -271,7 +287,7 @@ ${GROUPS.map(([g, t]) => `- **${g}**: ${t.map((x) => `[${x}](#${x})`).join(', ')
       const isPk = pkCols.has(`${t}.${c.col}`);
       const isFk = !!fkByCol[`${t}.${c.col}`];
       const key = isPk && isFk ? 'PK, FK' : isPk ? 'PK' : isFk ? 'FK' : '';
-      const keep = mode === 'all' || isPk || isFk || /^(status|role|audience|kind|type|operating_status|segment|purpose)$/.test(c.col);
+      const keep = mode === 'all' || isPk || isFk || /^(status|roles?|audience|kind|type|operating_status|segment|purpose)$/.test(c.col);
       if (keep) lines.push(`    ${mmType(c.type)} ${c.col}${key ? ' ' + key : ''}`);
     }
     return `  ${t} {\n${lines.join('\n')}\n  }`;
