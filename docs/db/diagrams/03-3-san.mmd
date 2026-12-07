@@ -1,0 +1,42 @@
+erDiagram
+  areas {
+    uuid id PK
+  }
+  courses {
+    uuid id PK
+    uuid area_id FK
+    text status
+    text operating_status
+    uuid updated_by FK
+  }
+  course_photos {
+    uuid id PK
+    uuid course_id FK
+  }
+  course_time_windows {
+    uuid id PK
+    uuid course_id FK
+    text kind
+  }
+  course_notices {
+    uuid id PK
+    uuid course_id FK
+  }
+  audience_configs {
+    uuid id PK
+    uuid course_id FK
+    text audience
+    uuid updated_by FK
+  }
+  users {
+    uuid id PK
+    text role
+    text status
+  }
+  courses |o--o{ audience_configs : "course_id"
+  users |o--o{ audience_configs : "updated_by"
+  courses ||--o{ course_notices : "course_id"
+  courses ||--o{ course_photos : "course_id"
+  courses ||--o{ course_time_windows : "course_id"
+  areas |o--o{ courses : "area_id"
+  users |o--o{ courses : "updated_by"

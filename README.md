@@ -4,13 +4,28 @@ Monorepo pnpm cho FlyGolf MVP (kế hoạch v4, BRD v4).
 
 ```
 apps/
-  api/        ← SE1, NestJS (chưa có, SE1 thêm ở T02)
+  api/        ← SE1, NestJS + PostgreSQL: khung API, migrations/ (schema T04)
   mobile/     ← SE2, Expo SDK 58: app golfer và Host
   web/        ← SE2, Next.js 16: Portal đối tác (/portal) và Admin (/admin)
 packages/
   tokens/     ← màu, chữ, bo góc, khoảng cách dùng chung
   api-client/ ← type sinh từ OpenAPI của SE1
 ```
+
+Tài liệu kiến trúc (BRD, Workflow, Dataflow): [docs/Kiến trúc hệ thống](docs/Kiến%20trúc%20hệ%20thống).
+
+## Chạy bằng Docker
+
+```bash
+cp .env.example .env
+docker compose -f infrastructure/docker/compose.local.yml up --build
+# db -> migrate (một lần) -> api http://localhost:3333/api/health, web http://localhost:3000
+```
+
+Chỉ cần DB khi dev api: `docker compose -f infrastructure/docker/compose.local.yml up -d db`, rồi
+`DATABASE_URL=postgresql://flygolf:flygolf_local@localhost:55432/flygolf pnpm --dir apps/api db:migrate`.
+
+Test schema (cần Postgres cho phép CREATE DATABASE): `DATABASE_URL=... pnpm --dir apps/api test`.
 
 Quy ước, quyết định thiết kế và Definition of Done: xem [AGENTS.md](AGENTS.md).
 
