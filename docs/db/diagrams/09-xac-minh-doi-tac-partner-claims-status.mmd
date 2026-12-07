@@ -1,0 +1,6 @@
+stateDiagram-v2
+  [*] --> pending: đối tác gửi yêu cầu nhận quyền
+  pending --> verified: admin xác minh, cấp quyền sân
+  pending --> rejected: admin từ chối kèm lý do
+  verified --> [*]
+  rejected --> [*]
