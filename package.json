@@ -8,9 +8,21 @@
   "scripts": {
     "mobile": "pnpm --filter @flygolf/mobile start",
     "web": "pnpm --filter @flygolf/web dev",
+    "dev": "node tools/dev.mjs",
+    "dev:api": "node tools/dev.mjs api",
+    "dev:web": "node tools/dev.mjs web",
+    "dev:infra": "node tools/dev.mjs infra",
+    "dev:seed": "node tools/dev.mjs seed",
+    "dev:down": "node tools/dev.mjs down",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "pnpm -r --if-present lint",
     "ui:check": "npx -y unslop-anything@3.4.1 detect apps/mobile --platform mobile --fail-on critical && npx -y unslop-anything@3.4.1 detect apps/web --platform web --fail-on critical",
-    "test": "pnpm -r --if-present test"
+    "test": "pnpm -r --if-present test",
+    "stack:up": "docker compose -f infrastructure/docker/compose.local.yml up -d --build --wait",
+    "stack:db": "docker compose -f infrastructure/docker/compose.local.yml up -d --wait db",
+    "stack:api": "docker compose -f infrastructure/docker/compose.local.yml up -d --build --wait api",
+    "stack:down": "docker compose -f infrastructure/docker/compose.local.yml down",
+    "stack:reset": "docker compose -f infrastructure/docker/compose.local.yml down -v",
+    "stack:logs": "docker compose -f infrastructure/docker/compose.local.yml logs -f --tail 100"
   }
 }
