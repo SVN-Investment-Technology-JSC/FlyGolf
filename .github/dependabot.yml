@@ -1,20 +1,42 @@
 version: 2
 updates:
+  # Thư viện npm: mỗi tháng một PR gộp, tối đa 2 PR mở. Cập nhật bảo mật (CVE) vẫn do Dependabot mở riêng, ngay khi có.
   - package-ecosystem: npm
     directory: /
     schedule:
-      interval: weekly
-    open-pull-requests-limit: 5
+      interval: monthly
+    open-pull-requests-limit: 2
     groups:
       minor-and-patch:
         update-types: [minor, patch]
-    # Expo SDK và Next.js được ghim có chủ đích (xem README); nâng bản lớn làm tay.
     ignore:
-      - dependency-name: expo
+      # Bản major phải nâng cả nhóm cùng lúc và thử tay; Dependabot nâng từng gói sẽ làm API không chạy
+      # (PR #12, #14, #15 và #13 đã lỗi vì lý do này). Nâng khi có kế hoạch riêng.
+      - dependency-name: '@nestjs/*'
+        update-types: [version-update:semver-major]
+      - dependency-name: eslint
         update-types: [version-update:semver-major]
       - dependency-name: next
         update-types: [version-update:semver-major]
+      - dependency-name: eslint-config-next
+        update-types: [version-update:semver-major]
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
+      # Expo SDK quyết định phiên bản các gói này: đổi bằng `npx expo install --fix` khi nâng SDK, không để bot nâng lẻ.
+      - dependency-name: expo
+      - dependency-name: 'expo-*'
+      - dependency-name: 'react-native'
+      - dependency-name: 'react-native-*'
+      - dependency-name: react
+      - dependency-name: react-dom
+      - dependency-name: '@types/react'
+
+  # GitHub Actions: hằng tháng, gộp thành một PR.
   - package-ecosystem: github-actions
     directory: /
     schedule:
-      interval: weekly
+      interval: monthly
+    open-pull-requests-limit: 2
+    groups:
+      actions:
+        patterns: ['*']
