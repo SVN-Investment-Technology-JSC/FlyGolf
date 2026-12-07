@@ -23,8 +23,8 @@ erDiagram
   }
   users {
     uuid id PK
-    text role
     text status
+    text_arr roles
   }
   partner_claims |o--o{ course_permissions : "claim_id"
   courses ||--o{ course_permissions : "course_id"

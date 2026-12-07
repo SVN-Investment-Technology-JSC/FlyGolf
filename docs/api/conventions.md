@@ -48,7 +48,7 @@ Mọi dữ liệu giá và tình trạng sân đi kèm:
 |---|---|---|
 | 400 | Sai định dạng request | `BAD_REQUEST` |
 | 401 | Chưa đăng nhập, token hết hạn | `UNAUTHENTICATED` |
-| 403 | Không có quyền | `FORBIDDEN` |
+| 403 | Không có quyền; sai `X-CSRF-Token` khi dùng cookie | `FORBIDDEN` |
 | 404 | Không tồn tại hoặc không được xem (không phân biệt, chống dò ID) | `NOT_FOUND` |
 | 409 | Xung đột trạng thái nghiệp vụ | `FLIGHT_FULL`, `ALREADY_REQUESTED`, `HOST_CANNOT_JOIN`, `RECRUITMENT_CLOSED`, `COURSE_UNAVAILABLE`, `INVALID_STATE` |
 | 422 | Kiểm tra dữ liệu không qua | `VALIDATION_FAILED`, `OUT_OF_COURSE_LIMITS` |
@@ -65,9 +65,16 @@ Quy tắc áp dụng:
 
 ## 7. Xác thực và quyền
 
-- Header `Authorization: Bearer <token>` **[chờ EP0.4.T01.S2]** (web có thể dùng cookie httpOnly).
+Chi tiết quyết định: `docs/decisions/0003-se1-phien-dang-nhap-web.md`.
+
+- **Mobile:** `Authorization: Bearer <access token>`; refresh token lưu bằng `expo-secure-store`. Access khoảng 30 phút, refresh khoảng 30 ngày, xoay vòng (dùng lại token cũ trả 401).
+- **Web (Portal, Admin):** cookie do API đặt, web không tự đặt. Bốn cookie, đều `SameSite=Lax`: `fg_session` (access, httpOnly), `fg_refresh` (httpOnly, `Path=/api/v1/auth`), `fg_csrf` và `fg_session_exp` (JS đọc được). `Secure` theo biến `AUTH_COOKIE_SECURE`, mặc định bật ở production.
+- **CSRF (web):** `POST /auth/refresh` và `POST /auth/logout` bắt buộc header `X-CSRF-Token` bằng giá trị cookie `fg_csrf`; thiếu hoặc sai trả 403 `FORBIDDEN`. Request dùng Bearer được miễn. Các POST đổi dữ liệu khác dựa vào `SameSite=Lax` và API kiểm `Origin`.
+- **Phiên:** `GET /me` không tự làm mới. Nhận 401 thì gọi `POST /auth/refresh`; thất bại mới chuyển về đăng nhập. Đăng xuất `POST /auth/logout` trả 204, idempotent, xóa cả bốn cookie.
+- Có cả Bearer và cookie thì ưu tiên Bearer.
 - Mọi quyền kiểm ở server (NFR-01). Endpoint đọc danh bạ sân và danh sách Flight cũng yêu cầu đăng nhập (MVP không có khách vãng lai).
-- Vai trò tài khoản: `golfer`, `partner`, `admin_manager` (Quản trị), `admin_operator` (Vận hành) (FR-53).
+- **Vai trò tài khoản:** `golfer`, `partner`, `admin_manager` (Quản trị), `admin_operator` (Vận hành) (FR-53). Một tài khoản có thể có **nhiều vai trò** (ví dụ `golfer` và `partner`); Quản trị và Vận hành loại trừ nhau. `GET /me` trả `roles[]`. Vai trò đọc từ DB ở mỗi request, không nằm trong token: thêm hay bớt vai trò có hiệu lực ngay, không cần đăng nhập lại hay làm mới token.
+- **Khu vực web theo vai trò:** `/portal/*` cho `partner` (gọi `/partner/*`); `/admin/*` cho `admin_manager` và `admin_operator` (gọi `/admin/*`). `golfer` không vào web. `partner` chưa được cấp quyền sân nào vẫn vào `/portal` để gửi yêu cầu nhận quyền. Quyền từng sân do API kiểm bằng quyền sân còn hiệu lực: sai vai trò hoặc sân không được cấp trả 403.
 
 ## 8. Vai trò theo Flight và hành động cho phép
 

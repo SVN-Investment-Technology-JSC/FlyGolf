@@ -49,7 +49,7 @@ async function rejects(sql, params, code) {
 
 async function user(role = 'golfer') {
   const phone = `+8490${String(1000000 + ++seq)}`;
-  const r = await q(`INSERT INTO users (phone, role, display_name) VALUES ($1, $2, $3) RETURNING id`, [phone, role, `Người ${seq}`]);
+  const r = await q(`INSERT INTO users (phone, roles, display_name) VALUES ($1, $2, $3) RETURNING id`, [phone, [role], `Người ${seq}`]);
   return r.rows[0].id;
 }
 async function area() {
@@ -126,11 +126,33 @@ describe('ràng buộc D10', () => {
 
   test('User: số điện thoại duy nhất; email duy nhất (không phân biệt hoa thường) khi có', async () => {
     const phone = '+84911111111';
-    await q(`INSERT INTO users (phone, role, display_name, email) VALUES ($1, 'golfer', 'A', 'A@x.vn')`, [phone]);
-    await rejects(`INSERT INTO users (phone, role, display_name) VALUES ($1, 'golfer', 'B')`, [phone], '23505');
-    await rejects(`INSERT INTO users (phone, role, display_name, email) VALUES ('+84922222222', 'golfer', 'C', 'a@X.vn')`, [], '23505');
+    await q(`INSERT INTO users (phone, roles, display_name, email) VALUES ($1, '{golfer}', 'A', 'A@x.vn')`, [phone]);
+    await rejects(`INSERT INTO users (phone, roles, display_name) VALUES ($1, '{golfer}', 'B')`, [phone], '23505');
+    await rejects(`INSERT INTO users (phone, roles, display_name, email) VALUES ('+84922222222', '{golfer}', 'C', 'a@X.vn')`, [], '23505');
     // nhiều user không có email thì được
-    await q(`INSERT INTO users (phone, role, display_name) VALUES ('+84933333333', 'golfer', 'D'), ('+84944444444', 'golfer', 'E')`);
+    await q(`INSERT INTO users (phone, roles, display_name) VALUES ('+84933333333', '{golfer}', 'D'), ('+84944444444', '{golfer}', 'E')`);
+  });
+
+  test('User (PO 07/12): một người có nhiều vai trò; không rỗng; Quản trị và Vận hành loại trừ nhau', async () => {
+    const ins = `INSERT INTO users (phone, roles, display_name) VALUES ($1, $2, 'X')`;
+    await q(ins, ['+84955000001', ['golfer', 'partner']]);
+    await q(ins, ['+84955000002', ['admin_manager', 'golfer']]);
+    await rejects(ins, ['+84955000003', []], '23514');
+    await rejects(ins, ['+84955000004', ['admin_manager', 'admin_operator']], '23514');
+    // thêm vai trò vào người đã có: không cần đụng tới phiên
+    await q(`UPDATE users SET roles = array_append(roles, 'partner') WHERE phone = '+84955000002'`);
+    const r = await q(`SELECT roles FROM users WHERE phone = '+84955000002'`);
+    assert.deepEqual(r.rows[0].roles, ['admin_manager', 'golfer', 'partner']);
+  });
+
+  test('Session: băm refresh token duy nhất; web có CSRF, kênh bắt buộc', async () => {
+    const u = await user();
+    const ins = `INSERT INTO sessions (user_id, expires_at, channel, refresh_token_hash, csrf_token_hash)
+                 VALUES ($1, now() + interval '30 days', $2, $3, $4)`;
+    await q(ins, [u, 'web', 'hash-a', 'csrf-a']);
+    await rejects(ins, [u, 'mobile', 'hash-a', null], '23505');
+    await q(ins, [u, 'mobile', 'hash-b', null]);
+    await rejects(`INSERT INTO sessions (user_id, expires_at, refresh_token_hash) VALUES ($1, now(), 'h')`, [u], '23502');
   });
 
   test('AudienceConfig: min <= max; giá không âm; duy nhất (sân, đối tượng); mặc định duy nhất và gắn platform_default', async () => {

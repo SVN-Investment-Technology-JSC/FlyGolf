@@ -1,0 +1,89 @@
+import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
+import { ApiError } from '../common/api-error';
+import { AUTH_CONFIG, AuthConfig } from './auth.config';
+import { AuthedRequest, Public } from './auth.guard';
+import { AuthService, IssuedSession } from './auth.service';
+import { clearSessionCookies, COOKIE, CookieResponse, parseCookies, writeSessionCookies } from './cookies';
+
+type Req_ = AuthedRequest & { ip?: string };
+type Res_ = CookieResponse;
+
+const first = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v);
+const bearerOf = (req: Req_) => {
+  const h = first(req.headers.authorization);
+  return h?.startsWith('Bearer ') ? h.slice(7).trim() || undefined : undefined;
+};
+
+@Controller('v1')
+export class AuthController {
+  constructor(private readonly auth: AuthService, @Inject(AUTH_CONFIG) private readonly cfg: AuthConfig) {}
+
+  @Public()
+  @Post('auth/otp/request')
+  @HttpCode(200)
+  requestOtp(@Body() body: Record<string, unknown> | undefined, @Req() req: Req_) {
+    return this.auth.requestOtp(body?.phone, req.ip ?? 'unknown');
+  }
+
+  @Public()
+  @Post('auth/otp/verify')
+  @HttpCode(200)
+  async verifyOtp(@Body() body: Record<string, unknown> | undefined, @Req() req: Req_, @Res({ passthrough: true }) res: Res_) {
+    const issued = await this.auth.verifyOtp(body ?? {}, req.ip ?? 'unknown');
+    return this.respond(issued, res);
+  }
+
+  @Public()
+  @Post('auth/refresh')
+  @HttpCode(200)
+  async refresh(@Body() body: { refreshToken?: unknown } | undefined, @Req() req: Req_, @Res({ passthrough: true }) res: Res_) {
+    const cookies = parseCookies(first(req.headers.cookie));
+    const fromBody = typeof body?.refreshToken === 'string' ? body.refreshToken : undefined;
+    const issued = await this.auth.refresh({
+      refreshToken: fromBody ?? cookies[COOKIE.refresh],
+      source: fromBody ? 'body' : 'cookie',
+      csrfHeader: first(req.headers['x-csrf-token']),
+      csrfCookie: cookies[COOKIE.csrf],
+      ip: req.ip ?? 'unknown',
+    });
+    return this.respond(issued, res);
+  }
+
+  // Idempotent: đã đăng xuất hoặc token hết hạn vẫn 204 và vẫn xóa cookie.
+  @Public()
+  @Post('auth/logout')
+  @HttpCode(204)
+  async logout(@Req() req: Req_, @Res({ passthrough: true }) res: Res_) {
+    const cookies = parseCookies(first(req.headers.cookie));
+    const bearer = bearerOf(req);
+    const viaCookie = !bearer && Boolean(cookies[COOKIE.session] || cookies[COOKIE.refresh]);
+    const session = await this.auth.findSessionForLogout(bearer ?? cookies[COOKIE.session], cookies[COOKIE.refresh]);
+
+    if (viaCookie) {
+      const header = first(req.headers['x-csrf-token']);
+      const ok = session ? this.auth.csrfValid(header, cookies[COOKIE.csrf], session.csrf_token_hash) : Boolean(header) && header === cookies[COOKIE.csrf];
+      if (!ok) throw ApiError.forbidden('Mã CSRF không hợp lệ.');
+    }
+    if (session) await this.auth.revoke(session.id);
+    clearSessionCookies(res, this.cfg);
+  }
+
+  @Get('me')
+  async me(@Req() req: Req_) {
+    return this.auth.getMe((req.auth as NonNullable<Req_['auth']>).userId);
+  }
+
+  /** Web nhận cookie (tokens = null); mobile nhận tokens trong body. */
+  private respond(s: IssuedSession, res: Res_) {
+    if (s.csrfToken) {
+      writeSessionCookies(res, this.cfg, {
+        accessToken: s.accessToken, accessExpEpochMs: s.accessExpEpochMs, refreshToken: s.refreshToken, csrfToken: s.csrfToken,
+      });
+      return { user: s.user, tokens: null };
+    }
+    return {
+      user: s.user,
+      tokens: { accessToken: s.accessToken, refreshToken: s.refreshToken, expiresInSeconds: this.cfg.accessTtlSeconds },
+    };
+  }
+}

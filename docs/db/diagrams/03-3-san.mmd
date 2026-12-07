@@ -30,8 +30,8 @@ erDiagram
   }
   users {
     uuid id PK
-    text role
     text status
+    text_arr roles
   }
   courses |o--o{ audience_configs : "course_id"
   users |o--o{ audience_configs : "updated_by"

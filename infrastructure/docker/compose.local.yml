@@ -1,5 +1,12 @@
-# Chạy toàn bộ FlyGolf trên máy: docker compose -f infrastructure/docker/compose.local.yml up --build
-# Chỉ chạy DB (khi dev api bằng pnpm): ... up -d db
+# File compose CHUNG của API và web (SE1 và SE2 dùng cùng file này; môi trường triển khai sẽ dùng cùng tên service và cổng).
+#
+#   Cả stack, vào http://localhost:8080 (gateway, giống staging):  pnpm stack:up
+#   Dev API bằng pnpm (chỉ DB):                                    pnpm stack:db      rồi  pnpm --dir apps/api start:dev
+#   Dev web bằng pnpm (DB + API trong container):                  pnpm stack:api     rồi  pnpm web   (web gọi API ở localhost:3333)
+#   Dừng / xoá dữ liệu:                                            pnpm stack:down / pnpm stack:reset
+#
+# Quy ước cổng (đổi trong .env, xem .env.example): gateway 8080, web 3000, api 3333, db 55432.
+# Trình duyệt luôn vào gateway: /api/* tới api, còn lại tới web, nên web gọi API bằng đường dẫn tương đối /api/v1/...
 name: flygolf
 
 services:
@@ -37,6 +44,12 @@ services:
     environment:
       DATABASE_URL: postgresql://flygolf:${DB_PASSWORD:-flygolf_local}@db:5432/flygolf
       PORT: '3333'
+      # Chỉ cho máy local: Dockerfile đặt NODE_ENV=production nên ở đây ghi đè để dùng OTP cố định và cookie không Secure
+      # (local chạy http). Staging và pilot không dùng các biến này: cần AUTH_JWT_SECRET (>= 32 ký tự), OTP thật và HTTPS.
+      NODE_ENV: development
+      AUTH_DEV_FIXED_OTP: '123456'
+      AUTH_COOKIE_SECURE: 'false'
+      TRUST_PROXY: '1'
     ports: ['${API_PORT:-3333}:3333']
     depends_on:
       migrate:
@@ -46,7 +59,25 @@ services:
     build:
       context: ../..
       dockerfile: apps/web/Dockerfile
+    environment:
+      # Cùng giá trị ở staging: tên service `api` và cổng 3333 là hợp đồng giữa hai bên.
+      API_BASE_URL: http://api:3333
     ports: ['${WEB_PORT:-3000}:3000']
+    depends_on:
+      api:
+        condition: service_healthy
+
+  # Cổng vào duy nhất (cùng image nginx với staging): /api/ tới api, còn lại tới web.
+  gateway:
+    build:
+      context: ../..
+      dockerfile: infrastructure/nginx/Dockerfile
+    ports: ['${GATEWAY_PORT:-8080}:80']
+    depends_on:
+      web:
+        condition: service_started
+      api:
+        condition: service_started
 
 volumes:
   db:

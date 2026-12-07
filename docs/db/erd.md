@@ -43,8 +43,8 @@ erDiagram
 erDiagram
   users {
     uuid id PK
-    text role
     text status
+    text_arr roles
   }
   consents {
     uuid id PK
@@ -109,8 +109,8 @@ erDiagram
   }
   users {
     uuid id PK
-    text role
     text status
+    text_arr roles
   }
   courses |o--o{ audience_configs : "course_id"
   users |o--o{ audience_configs : "updated_by"
@@ -155,8 +155,8 @@ erDiagram
   }
   users {
     uuid id PK
-    text role
     text status
+    text_arr roles
   }
   partner_claims |o--o{ course_permissions : "claim_id"
   courses ||--o{ course_permissions : "course_id"
@@ -213,8 +213,8 @@ erDiagram
   }
   users {
     uuid id PK
-    text role
     text status
+    text_arr roles
   }
   courses {
     uuid id PK

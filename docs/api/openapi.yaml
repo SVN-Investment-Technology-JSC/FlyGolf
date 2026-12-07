@@ -19,7 +19,10 @@ servers:
     description: Staging (SE1 cung cấp URL thật ở T02)
 security:
   - bearerAuth: []
+  - cookieAuth: []
 tags:
+  - name: Auth
+    description: Đăng nhập OTP, phiên, người dùng hiện tại (T06, quyết định docs/decisions/0003)
   - name: Courses
     description: Danh bạ sân (FR-10 đến FR-14)
   - name: Flights
@@ -33,6 +36,149 @@ tags:
     description: Xác minh đối tác (FR-30, FR-50, FR-52). Phác thảo, chốt ở T12
 
 paths:
+  /auth/otp/request:
+    post:
+      tags: [Auth]
+      operationId: requestOtp
+      summary: Gửi mã OTP tới số điện thoại
+      description: |
+        Không cần đăng nhập. Số điện thoại nhận dạng `+84…` hoặc `0…`; server chuẩn hóa về E.164.
+        Luôn trả 200 dù số đã có tài khoản hay chưa (không lộ số nào đã đăng ký).
+        Giới hạn số lần gửi và số lần thử (NFR-01); vượt giới hạn trả 429 `RATE_LIMITED`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone]
+              properties:
+                phone: { type: string, examples: ['0912345678'] }
+      responses:
+        '200':
+          description: Đã gửi (hoặc đã ghi nhận)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [expiresInSeconds, resendAfterSeconds]
+                properties:
+                  expiresInSeconds: { type: integer, examples: [300] }
+                  resendAfterSeconds: { type: integer, examples: [60] }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /auth/otp/verify:
+    post:
+      tags: [Auth]
+      operationId: verifyOtp
+      summary: Xác nhận OTP và đăng nhập
+      description: |
+        Không cần đăng nhập. `client` quyết định cách trả phiên:
+        - `web`: API đặt bốn cookie (`fg_session`, `fg_refresh`, `fg_csrf`, `fg_session_exp`) bằng `Set-Cookie`; `tokens` là `null`.
+        - `mobile`: trả `tokens` trong body; app lưu bằng `expo-secure-store` và gửi `Authorization: Bearer`.
+
+        Số điện thoại chưa có tài khoản: tạo tài khoản `golfer`; bắt buộc `displayName` và `termsVersion`
+        (thiếu thì 422 `VALIDATION_FAILED` với `field: displayName` hoặc `termsVersion`, `code: REQUIRED`).
+        Mã sai hoặc hết hạn: 422 `VALIDATION_FAILED` với `field: code` và `code: INVALID` hoặc `EXPIRED`.
+        Tài khoản bị khóa hoặc đã xóa: 403 `FORBIDDEN`.
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [phone, code, client]
+              properties:
+                phone: { type: string }
+                code: { type: string, pattern: '^[0-9]{6}$' }
+                client: { type: string, enum: [web, mobile] }
+                displayName: { type: string, minLength: 1, maxLength: 60, description: Bắt buộc khi tạo tài khoản mới }
+                termsVersion: { type: string, description: Phiên bản điều khoản đã đồng ý; bắt buộc khi tạo tài khoản mới }
+      responses:
+        '200':
+          description: Đã đăng nhập
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/SessionCookies' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthSession' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /auth/refresh:
+    post:
+      tags: [Auth]
+      operationId: refreshSession
+      summary: Làm mới phiên (xoay refresh token)
+      description: |
+        - Web: dùng cookie `fg_refresh`; bắt buộc header `X-CSRF-Token` bằng giá trị cookie `fg_csrf` (double-submit).
+          Thành công: API đặt lại bốn cookie; `tokens` là `null`.
+        - Mobile: gửi `refreshToken` trong body; không cần `X-CSRF-Token`; thành công trả `tokens` mới.
+
+        Refresh token chỉ dùng được một lần; dùng lại token cũ trả 401. Sai CSRF trả 403 `FORBIDDEN`.
+        `GET /me` không tự làm mới phiên: client nhận 401 ở `/me` thì gọi endpoint này.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      requestBody:
+        required: false
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                refreshToken: { type: string, description: Chỉ mobile }
+      responses:
+        '200':
+          description: Phiên mới
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/SessionCookies' }
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AuthSession' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /auth/logout:
+    post:
+      tags: [Auth]
+      operationId: logout
+      summary: Đăng xuất, hủy phiên ở server
+      description: |
+        Idempotent: đã đăng xuất hoặc token hết hạn vẫn trả 204 và vẫn xóa cookie.
+        Web: cần `X-CSRF-Token`; Bearer thì không cần. Xóa cả bốn cookie bằng `Max-Age=0` cùng `Path` lúc đặt.
+        Mobile gọi kèm `DELETE /me/devices/{expoPushToken}` (0002-S4, làm ở T16).
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/CsrfToken'
+      responses:
+        '204':
+          description: Đã đăng xuất
+          headers:
+            Set-Cookie: { $ref: '#/components/headers/SessionCookies' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /me:
+    get:
+      tags: [Auth]
+      operationId: getMe
+      summary: Người dùng hiện tại và vai trò
+      description: |
+        `roles` đọc từ DB ở mỗi request, không nằm trong token: thêm hay bớt vai trò có hiệu lực ngay,
+        không cần đăng nhập lại. Không tự làm mới phiên (xem `POST /auth/refresh`).
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/Me' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
   /areas:
     get:
       tags: [Courses]
@@ -794,9 +940,29 @@ components:
     bearerAuth:
       type: http
       scheme: bearer
-      description: Chờ chốt ở EP0.4.T01.S2 (web có thể dùng cookie httpOnly)
+      description: Mobile (0002-S2). Có cả Bearer và cookie thì ưu tiên Bearer.
+    cookieAuth:
+      type: apiKey
+      in: cookie
+      name: fg_session
+      description: |
+        Web (Portal, Admin), 0002-S2 và 0003. API đặt cookie, web không tự đặt. Bốn cookie, đều `SameSite=Lax`:
+        `fg_session` (access token, httpOnly, Path `/`, 30 phút), `fg_refresh` (httpOnly, Path `/api/v1/auth`, 30 ngày, xoay vòng),
+        `fg_csrf` (JS đọc được, Path `/`, 30 ngày), `fg_session_exp` (thời điểm hết hạn access, epoch ms, Path `/`, 30 ngày).
+        `Secure` theo biến `AUTH_COOKIE_SECURE`, mặc định bật ở production.
+
+  headers:
+    SessionCookies:
+      description: Bốn cookie phiên (xem `cookieAuth`); khi đăng xuất là bốn `Set-Cookie` với `Max-Age=0`
+      schema: { type: string }
 
   parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: false
+      description: Bắt buộc khi dùng cookie (web); giá trị bằng cookie `fg_csrf`. Bearer (mobile) được miễn.
+      schema: { type: string }
     Page:
       name: page
       in: query
@@ -937,6 +1103,38 @@ components:
         Nguồn dữ liệu giá/tình trạng (BR-09): `partner` đối tác sân, `admin` FlyGolf nhập,
         `directory` nhập bằng script danh bạ, `platform_default` mặc định nền tảng khi sân chưa cấu hình.
 
+    AccountRole:
+      type: string
+      enum: [golfer, partner, admin_manager, admin_operator]
+      description: Một tài khoản có thể có nhiều vai trò (golfer + partner, admin + golfer); Quản trị và Vận hành loại trừ nhau (FR-53)
+    Me:
+      type: object
+      required: [id, displayName, avatarUrl, roles]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        displayName: { type: string }
+        avatarUrl: { type: [string, 'null'], format: uri }
+        roles:
+          type: array
+          minItems: 1
+          items: { $ref: '#/components/schemas/AccountRole' }
+    AuthTokens:
+      type: object
+      required: [accessToken, refreshToken, expiresInSeconds]
+      properties:
+        accessToken: { type: string }
+        refreshToken: { type: string }
+        expiresInSeconds: { type: integer, examples: [1800] }
+    AuthSession:
+      type: object
+      required: [user, tokens]
+      properties:
+        user: { $ref: '#/components/schemas/Me' }
+        tokens:
+          oneOf:
+            - $ref: '#/components/schemas/AuthTokens'
+            - type: 'null'
+          description: Chỉ mobile; web nhận cookie nên là `null`
     UserBrief:
       type: object
       required: [id, displayName, avatarUrl]

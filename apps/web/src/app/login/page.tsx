@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { SignOutButton } from "@/components/app-shell/user-menu";
 import { Button } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
+import { LoginForm } from "./login-form";
 import { signInAsDev } from "@/lib/auth/actions";
 import { ROLE_LABEL, homeFor, safeNext, type Role } from "@/lib/auth/roles";
 import { devAuthEnabled, getViewer } from "@/lib/auth/session";
@@ -13,7 +14,7 @@ export const metadata: Metadata = { title: "Đăng nhập · FlyGolf" };
 
 const DEV_ROLES: Role[] = ["partner", "admin_manager", "admin_operator", "golfer"];
 
-// Trang đăng nhập tạm của T05. Đăng nhập bằng số điện thoại và OTP làm ở T07 (cần D06).
+// Đăng nhập bằng số điện thoại và OTP (API T06). Các nút vai trò giả chỉ có ở bản dev.
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
     <main className="flex flex-1 items-center justify-center p-4">
@@ -46,14 +47,21 @@ async function LoginBody({ searchParams }: Pick<PageProps<"/login">, "searchPara
     );
   }
 
-  if (!devAuthEnabled) {
-    return <p className="text-muted-foreground">Đăng nhập bằng số điện thoại sẽ có ở bản tiếp theo.</p>;
-  }
-
   return (
-    <div className="space-y-4">
-      <p className="text-muted-foreground">
-        Bản dev: chọn vai trò để vào thử. Chưa có đăng nhập thật vì chờ API đăng nhập.
+    <div className="space-y-6">
+      <LoginForm next={next} />
+      {devAuthEnabled ? <DevRoles next={next} /> : null}
+    </div>
+  );
+}
+
+// Chỉ ở bản dev: vào nhanh bằng cookie giả, không qua API.
+function DevRoles({ next }: { next: string | null }) {
+  return (
+    <div className="space-y-4 border-t border-line pt-4">
+      <p className="text-sm text-muted-foreground">
+        Bản dev: vào nhanh với vai trò giả (không qua API). Đăng nhập thật dùng OTP 123456 và số 0900000002 (đối tác),
+        0900000004 (quản trị), 0900000005 (vận hành).
       </p>
       <div className="flex flex-col gap-2">
         {DEV_ROLES.map((role) => (
