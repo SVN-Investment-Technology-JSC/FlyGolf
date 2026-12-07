@@ -1,0 +1,115 @@
+﻿Issue id,Issue Type,Summary,Parent id,Description,Labels,Priority,Start date,Due date,Original estimate,Assignee note
+1,Epic,Khởi đầu và hạ tầng (M1),,"Chốt thiết kế chung, repo, CI/CD, môi trường, sao lưu, giám sát, schema và migration.
+Cửa sổ: 03/12–07/12. Mốc: M1.",MVP,High,,,,
+2,Epic,Danh tính và API sân (M1),,"Đăng nhập OTP, phiên, vai trò; API danh bạ sân, giá, trạng thái, quyền theo sân.
+Cửa sổ: 08/12–10/12. Mốc: M1.",MVP,High,,,,
+3,Epic,API Flight (M1),,"Vòng đời Flight, xin vào, duyệt, rút, duyệt suất cuối nguyên tử, test đồng thời; chia sẻ liên hệ.
+Cửa sổ: 11/12–16/12. Mốc: M1.",MVP,High,,,,
+4,Epic,Đối tác và yêu cầu sân (M1-M2),,"Nhận quyền sân và xác minh; yêu cầu sân, xác nhận, từ chối, đề xuất giờ; xác nhận ngoài.
+Cửa sổ: 15/12–17/12. Mốc: M1-M2.",MVP,High,,,,
+5,Epic,"Thông báo, an toàn và đo lường (M2)",,"Thông báo và việc nền, báo cáo và chặn, funnel, kiểm thử phân quyền, IDOR, 2FA.
+Cửa sổ: 18/12–23/12. Mốc: M2.",MVP,High,,,,
+6,Epic,"Mở pilot, vận hành và nghiệm thu (M2-M4)",,"UAT, hỗ trợ pilot, hồi quy, khôi phục dữ liệu, go/no-go.
+Cửa sổ: 24/12–06/01. Mốc: M2-M4.",MVP,High,,,,
+7,Epic,Mở rộng P1 (cắt được khi trễ) (P1),,"Flight đoàn; bảo trì có khoảng thời gian và đề xuất đổi giờ.
+Cửa sổ: 29/12–31/12. Mốc: P1.",MVP,Low,,,,
+101,Task,"T01 Khởi động: chốt vòng đời trạng thái, schema, hợp đồng API, wireframe 8 màn chính, các quyết định mục 6",1,"Khởi động: chốt vòng đời trạng thái, schema, hợp đồng API, wireframe 8 màn chính, các quyết định mục 6
+Mã kế hoạch: T01
+Phụ thuộc: không (dấu * = song song theo hợp đồng API)
+Công: 1 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M1 ca-doi,High,2026-12-03,2026-12-03,8h,Cả đội
+102,Task,"T02 Repo, CI/CD, môi trường staging và pilot; sao lưu DB hằng ngày; giám sát lỗi và uptime có cảnh báo",1,"Repo, CI/CD, môi trường staging và pilot; sao lưu DB hằng ngày; giám sát lỗi và uptime có cảnh báo
+Mã kế hoạch: T02
+Phụ thuộc: T01 (dấu * = song song theo hợp đồng API)
+Công: 1 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M1 SE1,High,2026-12-04,2026-12-04,8h,SE1
+104,Task,"T04 Schema và migration, dữ liệu mẫu",1,"Schema và migration, dữ liệu mẫu
+Mã kế hoạch: T04
+Phụ thuộc: T02 (dấu * = song song theo hợp đồng API)
+Công: 1 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M1 SE1,High,2026-12-07,2026-12-07,8h,SE1
+106,Task,"T06 Đăng nhập OTP số điện thoại (email dự phòng), phiên, vai trò, giới hạn OTP, lưu phiên bản điều khoản",2,"Đăng nhập OTP số điện thoại (email dự phòng), phiên, vai trò, giới hạn OTP, lưu phiên bản điều khoản
+Mã kế hoạch: T06
+Phụ thuộc: T04 (dấu * = song song theo hợp đồng API)
+Công: 1.5 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M1 SE1,High,2026-12-08,2026-12-09,12h,SE1
+108,Task,"T08 API sân: danh bạ, tìm theo tên và khu vực, chi tiết, trạng thái, bảo trì, giá tham khảo, quyền theo sân",2,"API sân: danh bạ, tìm theo tên và khu vực, chi tiết, trạng thái, bảo trì, giá tham khảo, quyền theo sân
+Mã kế hoạch: T08
+Phụ thuộc: T06 (dấu * = song song theo hợp đồng API)
+Công: 1.5 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M1 SE1,High,2026-12-09,2026-12-10,12h,SE1
+110,Task,"T10 API Flight: tạo, sửa, đóng tuyển, hủy; xin vào, duyệt, từ chối, rút; duyệt suất cuối nguyên tử; test đồng thời",3,"API Flight: tạo, sửa, đóng tuyển, hủy; xin vào, duyệt, từ chối, rút; duyệt suất cuối nguyên tử; test đồng thời
+Mã kế hoạch: T10
+Phụ thuộc: T08 (dấu * = song song theo hợp đồng API)
+Công: 2 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M1 SE1,High,2026-12-11,2026-12-14,16h,SE1
+112,Task,"T12 API đối tác: đăng ký nhận quyền sân, admin xác minh và cấp quyền; audit log",4,"API đối tác: đăng ký nhận quyền sân, admin xác minh và cấp quyền; audit log
+Mã kế hoạch: T12
+Phụ thuộc: T08 (dấu * = song song theo hợp đồng API)
+Công: 1 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M1 SE1,High,2026-12-15,2026-12-15,8h,SE1
+113,Task,T13 Chia sẻ liên hệ theo đồng ý và quyền thành viên; ẩn số điện thoại trong danh sách,3,"Chia sẻ liên hệ theo đồng ý và quyền thành viên; ẩn số điện thoại trong danh sách
+Mã kế hoạch: T13
+Phụ thuộc: T10 (dấu * = song song theo hợp đồng API)
+Công: 0.5 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M1 SE1,High,2026-12-16,2026-12-16,4h,SE1
+114,Task,"T14 API yêu cầu sân: gửi, xác nhận, từ chối, đề xuất giờ; admin ghi nhận xác nhận ngoài; Flight sang Confirmed",4,"API yêu cầu sân: gửi, xác nhận, từ chối, đề xuất giờ; admin ghi nhận xác nhận ngoài; Flight sang Confirmed
+Mã kế hoạch: T14
+Phụ thuộc: T10, T12 (dấu * = song song theo hợp đồng API)
+Công: 1.5 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M2 SE1,High,2026-12-16,2026-12-17,12h,SE1
+116,Task,"T16 Thông báo trong app, đẩy và email; job nhắc lịch và hết hạn tuyển chạy lại an toàn",5,"Thông báo trong app, đẩy và email; job nhắc lịch và hết hạn tuyển chạy lại an toàn
+Mã kế hoạch: T16
+Phụ thuộc: T14 (dấu * = song song theo hợp đồng API)
+Công: 1.5 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M2 SE1,High,2026-12-18,2026-12-21,12h,SE1
+119,Task,"T19 API báo cáo và chặn người dùng, giới hạn spam",5,"API báo cáo và chặn người dùng, giới hạn spam
+Mã kế hoạch: T19
+Phụ thuộc: T10 (dấu * = song song theo hợp đồng API)
+Công: 0.5 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M2 SE1,High,2026-12-21,2026-12-21,4h,SE1
+120,Task,"T20 Ghi sự kiện funnel (tạo, xin vào, duyệt, gửi yêu cầu sân, xác nhận, đã chơi, hủy và lý do)",5,"Ghi sự kiện funnel (tạo, xin vào, duyệt, gửi yêu cầu sân, xác nhận, đã chơi, hủy và lý do)
+Mã kế hoạch: T20
+Phụ thuộc: T14 (dấu * = song song theo hợp đồng API)
+Công: 0.5 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M2 SE1,High,2026-12-22,2026-12-22,4h,SE1
+122,Task,"T22 Test phân quyền chéo và IDOR, giới hạn thao tác, 2FA cho admin, đo thời gian tải màn chính",5,"Test phân quyền chéo và IDOR, giới hạn thao tác, 2FA cho admin, đo thời gian tải màn chính
+Mã kế hoạch: T22
+Phụ thuộc: T16, T19 (dấu * = song song theo hợp đồng API)
+Công: 1 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M2 SE1,High,2026-12-22,2026-12-23,8h,SE1
+125,Task,T25 UAT với 5–10 golfer và đầu mối sân; sửa lỗi nghiêm trọng; quyết định mở pilot,6,"UAT với 5–10 golfer và đầu mối sân; sửa lỗi nghiêm trọng; quyết định mở pilot
+Mã kế hoạch: T25
+Phụ thuộc: T24, T22, T23, T20 (dấu * = song song theo hợp đồng API)
+Công: 1 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M2 ca-doi,High,2026-12-24,2026-12-25,8h,Cả đội
+126,Task,"T26 Hỗ trợ pilot tuần 1: theo dõi Flight thật, sửa lỗi, trả lời đối tác",6,"Hỗ trợ pilot tuần 1: theo dõi Flight thật, sửa lỗi, trả lời đối tác
+Mã kế hoạch: T26
+Phụ thuộc: T25 (dấu * = song song theo hợp đồng API)
+Công: 1.5 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M3 ca-doi,Medium,2026-12-25,2026-12-28,12h,Cả đội
+127,Task,"T27 Đối tượng đoàn: Flight loại Đoàn, yêu cầu sân cho đoàn, áp cấu hình theo đối tượng",7,"Đối tượng đoàn: Flight loại Đoàn, yêu cầu sân cho đoàn, áp cấu hình theo đối tượng
+Mã kế hoạch: T27
+Phụ thuộc: T25 (dấu * = song song theo hợp đồng API)
+Công: 1.5 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP P1 SE1,Low,2026-12-29,2026-12-30,12h,SE1
+130,Task,"T30 Bảo trì có khoảng thời gian: tìm Flight bị ảnh hưởng, đề xuất đổi giờ, Host xác nhận",7,"Bảo trì có khoảng thời gian: tìm Flight bị ảnh hưởng, đề xuất đổi giờ, Host xác nhận
+Mã kế hoạch: T30
+Phụ thuộc: T25 (dấu * = song song theo hợp đồng API)
+Công: 1 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP P1 SE1,Low,2026-12-30,2026-12-31,8h,SE1
+132,Task,"T32 Hỗ trợ pilot tuần 2: theo dõi, sửa lỗi, phỏng vấn người dùng cùng PO",6,"Hỗ trợ pilot tuần 2: theo dõi, sửa lỗi, phỏng vấn người dùng cùng PO
+Mã kế hoạch: T32
+Phụ thuộc: T26, T31 (dấu * = song song theo hợp đồng API)
+Công: 1.5 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M4 ca-doi,Medium,2026-12-31,2027-01-04,12h,Cả đội
+133,Task,"T33 Kiểm thử hồi quy, truy cập chéo, diễn tập khôi phục dữ liệu từ bản sao lưu",6,"Kiểm thử hồi quy, truy cập chéo, diễn tập khôi phục dữ liệu từ bản sao lưu
+Mã kế hoạch: T33
+Phụ thuộc: T32 (dấu * = song song theo hợp đồng API)
+Công: 1 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M4 ca-doi,Medium,2027-01-05,2027-01-05,8h,Cả đội
+134,Task,"T34 Nghiệm thu, báo cáo chỉ số pilot, họp go/no-go",6,"Nghiệm thu, báo cáo chỉ số pilot, họp go/no-go
+Mã kế hoạch: T34
+Phụ thuộc: T33 (dấu * = song song theo hợp đồng API)
+Công: 0.5 ngày
+DoD: review chéo, test (phân quyền, số chỗ, trạng thái nếu chạm tới), chạy staging với dữ liệu thật, lỗi tiếng Việt có dấu.",MVP M4 ca-doi,Medium,2027-01-06,2027-01-06,4h,Cả đội
