@@ -10,6 +10,7 @@
     "web": "pnpm --filter @flygolf/web dev",
     "typecheck": "pnpm -r --if-present typecheck",
     "lint": "pnpm -r --if-present lint",
-    "ui:check": "npx -y unslop-anything@3.4.1 detect apps/mobile --platform mobile --fail-on critical && npx -y unslop-anything@3.4.1 detect apps/web --platform web --fail-on critical"
+    "ui:check": "npx -y unslop-anything@3.4.1 detect apps/mobile --platform mobile --fail-on critical && npx -y unslop-anything@3.4.1 detect apps/web --platform web --fail-on critical",
+    "test": "pnpm -r --if-present test"
   }
 }

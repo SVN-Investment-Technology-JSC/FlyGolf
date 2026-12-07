@@ -1,0 +1,82 @@
+import { Suspense, type ReactNode } from 'react';
+
+import { Skeleton } from '@/components/ui/skeleton';
+import { canAccess, type Area } from '@/lib/auth/roles';
+import { getViewer } from '@/lib/auth/session';
+
+import { MobileNav } from './mobile-nav';
+import { AREA_TITLE } from './nav';
+import { NavLinks } from './nav-links';
+import { RoleGate } from './role-gate';
+import { UserMenu } from './user-menu';
+
+/**
+ * Khung Portal và Admin. Khung, tên khu vực và thanh trên hiện ngay. Menu, tên người dùng và
+ * nội dung trang đọc phiên nên nằm sau `<Suspense>` (cacheComponents). Menu chỉ hiện cho đúng
+ * vai trò, để người sai vai trò không thấy danh mục của khu vực khác.
+ */
+export function AppShell({ area, children }: { area: Area; children: ReactNode }) {
+  const brand = `FlyGolf · ${AREA_TITLE[area]}`;
+
+  return (
+    <div className="flex min-h-dvh flex-1">
+      <aside className="hidden w-60 shrink-0 flex-col gap-4 bg-sidebar p-4 text-sidebar-foreground md:flex">
+        <p className="flex min-h-11 items-center px-3 text-base font-semibold text-white">{brand}</p>
+        <Suspense fallback={<NavSkeleton />}>
+          <GatedNav area={area} />
+        </Suspense>
+      </aside>
+
+      <div className="flex min-w-0 flex-1 flex-col">
+        <header className="sticky top-0 z-30 flex h-16 items-center gap-2 border-b border-line bg-card px-2 sm:px-4 md:px-8">
+          <Suspense fallback={<div className="size-11 md:hidden" />}>
+            <GatedNav area={area} mobile />
+          </Suspense>
+          <p className="text-base font-semibold md:hidden">{brand}</p>
+          {/* Chỗ cho bộ chọn sân khi đối tác quản lý nhiều sân (T17). */}
+          <div className="ml-auto">
+            <Suspense fallback={<Skeleton className="h-11 w-40" />}>
+              <UserMenu area={area} />
+            </Suspense>
+          </div>
+        </header>
+
+        <main className="flex-1 p-4 md:p-8">
+          <Suspense fallback={<PageSkeleton />}>
+            <RoleGate area={area}>{children}</RoleGate>
+          </Suspense>
+        </main>
+      </div>
+    </div>
+  );
+}
+
+async function GatedNav({ area, mobile = false }: { area: Area; mobile?: boolean }) {
+  const viewer = await getViewer();
+  if (!viewer || !canAccess(viewer.roles, area)) return null;
+  if (mobile) return <MobileNav area={area} />;
+  return (
+    <nav aria-label="Menu chính">
+      <NavLinks area={area} />
+    </nav>
+  );
+}
+
+function NavSkeleton() {
+  return (
+    <div className="flex flex-col gap-2 px-3" aria-hidden>
+      {[0, 1, 2, 3].map((i) => (
+        <Skeleton key={i} className="h-8 bg-sidebar-accent" />
+      ))}
+    </div>
+  );
+}
+
+export function PageSkeleton() {
+  return (
+    <div className="max-w-2xl space-y-4" aria-busy="true" aria-label="Đang tải">
+      <Skeleton className="h-8 w-56" />
+      <Skeleton className="h-32 w-full" />
+    </div>
+  );
+}
