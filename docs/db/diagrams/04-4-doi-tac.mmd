@@ -1,0 +1,35 @@
+erDiagram
+  partner_claims {
+    uuid id PK
+    uuid applicant_id FK
+    uuid course_id FK
+    text status
+    uuid decided_by FK
+  }
+  course_permissions {
+    uuid id PK
+    uuid course_id FK
+    uuid user_id FK
+    text role
+    uuid claim_id FK
+    uuid granted_by FK
+  }
+  courses {
+    uuid id PK
+    uuid area_id FK
+    text status
+    text operating_status
+    uuid updated_by FK
+  }
+  users {
+    uuid id PK
+    text role
+    text status
+  }
+  partner_claims |o--o{ course_permissions : "claim_id"
+  courses ||--o{ course_permissions : "course_id"
+  users ||--o{ course_permissions : "granted_by"
+  users ||--o{ course_permissions : "user_id"
+  users ||--o{ partner_claims : "applicant_id"
+  courses ||--o{ partner_claims : "course_id"
+  users |o--o{ partner_claims : "decided_by"
