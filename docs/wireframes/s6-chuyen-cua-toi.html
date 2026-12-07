@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>S6 Chuyến của tôi · Wireframe T01</title>
+<style id="wireframe-css">
+/* Sinh từ wireframe.css bằng sync-css.py, không sửa tay */
+/* Wireframe FlyGolf T01: low-fi, thang xám + màu chính.
+   Màu lấy theo packages/tokens/src/index.ts, không thêm mã màu khác. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap&subset=vietnamese');
+
+:root {
+  --primary: #0F7B4F;          /* colors.primary */
+  --primary-soft: #E8F5EE;     /* colors.primarySoft */
+  --text: #14231C;             /* colors.text */
+  --text-muted: #5F6D66;       /* colors.textMuted */
+  --on-primary: #FFFFFF;       /* colors.textOnPrimary */
+  --surface: #FFFFFF;          /* colors.surface */
+  --surface-muted: #F4F6F5;    /* colors.surfaceMuted */
+  --surface-input: #FAFBFA;    /* colors.surfaceInput */
+  --border: #E6EBE8;           /* colors.border */
+  --warning-soft: #FFF3DC;     /* colors.warningSoft */
+  --warning-text: #8A5A00;     /* colors.warningText */
+  --danger: #C0392B;           /* colors.danger */
+  --danger-soft: #FBEAEA;      /* statusTag Cancelled bg */
+  --sidebar-bg: #14231C;       /* colors.sidebarBg */
+  --sidebar-text: #CCEEEE;     /* colors.sidebarText */
+  --r-tag: 8px; --r-input: 12px; --r-button: 14px; --r-card: 16px; --r-web: 12px; --r-pill: 999px;
+  --wf: #D5DBD8;               /* khối giữ chỗ (ảnh, avatar): biến thể của border */
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px; background: var(--surface-muted); color: var(--text);
+  font-family: Inter, system-ui, sans-serif; font-size: 16px; line-height: 22px;
+}
+a { color: var(--primary); }
+h1 { font-size: 24px; line-height: 30px; margin: 0 0 4px; }
+h2 { font-size: 18px; line-height: 24px; margin: 0 0 8px; }
+.page-head { max-width: 1400px; margin: 0 auto 20px; }
+.page-head p { margin: 4px 0; color: var(--text-muted); font-size: 14px; }
+.nav { font-size: 14px; margin-bottom: 8px; }
+
+/* Dải biến thể: các khung đặt cạnh nhau */
+.variants { display: flex; flex-wrap: wrap; gap: 28px; max-width: 1400px; margin: 0 auto 32px; align-items: flex-start; }
+.variant { display: flex; flex-direction: column; gap: 8px; }
+.variant > .label { font-size: 14px; font-weight: 600; }
+.variant > .label small { display: block; font-weight: 400; color: var(--text-muted); max-width: 390px; }
+
+/* Khung điện thoại 390×844 */
+.phone {
+  width: 390px; height: 844px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; position: relative;
+}
+.statusbar { height: 44px; flex: none; }
+.appbar { display: flex; align-items: center; gap: 12px; padding: 4px 16px 12px; flex: none; }
+.appbar .title { font-size: 24px; line-height: 30px; font-weight: 700; flex: 1; }
+.appbar .title.sm { font-size: 18px; line-height: 24px; font-weight: 600; }
+.content { flex: 1; overflow: hidden; padding: 0 16px 16px; display: flex; flex-direction: column; gap: 12px; }
+.bottom { flex: none; padding: 12px 16px 28px; border-top: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+.tabbar { flex: none; height: 64px; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(5, 1fr); font-size: 12px; font-weight: 500; color: var(--text-muted); padding-bottom: 8px; }
+.tabbar span { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; }
+.tabbar span::before { content: ''; width: 22px; height: 22px; border-radius: 6px; border: 2px solid currentColor; }
+.tabbar .on { color: var(--primary); }
+
+/* Khung desktop 1280 */
+.desktop { width: 1280px; min-height: 760px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; overflow: hidden; display: grid; grid-template-columns: 232px 1fr; }
+.sidebar { background: var(--sidebar-bg); color: var(--sidebar-text); padding: 20px 16px; display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.sidebar .brand { font-weight: 700; font-size: 18px; margin-bottom: 16px; color: var(--on-primary); }
+.sidebar .item { padding: 10px 12px; border-radius: 10px; }
+.sidebar .item.on { background: rgba(255,255,255,.12); color: var(--on-primary); font-weight: 600; }
+.main { padding: 24px 28px; display: flex; flex-direction: column; gap: 16px; }
+.web-head { display: flex; align-items: center; gap: 12px; }
+.web-head h2 { flex: 1; margin: 0; font-size: 24px; line-height: 30px; }
+.web-mobilebar { display: flex; align-items: center; gap: 12px; padding: 4px 16px 12px; font-weight: 600; }
+
+/* Thành phần */
+.card { border: 1px solid var(--border); border-radius: var(--r-card); padding: 14px; display: flex; flex-direction: column; gap: 8px; background: var(--surface); }
+.card.soft { background: var(--surface-muted); border-color: transparent; }
+.card.warn { background: var(--warning-soft); border-color: transparent; color: var(--warning-text); }
+.card.err { background: var(--danger-soft); border-color: transparent; color: var(--danger); }
+.row { display: flex; align-items: center; gap: 8px; }
+.row.between { justify-content: space-between; }
+.row.wrap { flex-wrap: wrap; }
+.col { display: flex; flex-direction: column; gap: 4px; }
+.grow { flex: 1; min-width: 0; }
+.muted { color: var(--text-muted); }
+.cap { font-size: 14px; line-height: 20px; }
+.strong { font-weight: 600; }
+.h { font-size: 18px; line-height: 24px; font-weight: 600; }
+.sep { height: 1px; background: var(--border); }
+
+.img { background: var(--wf); border-radius: 12px; display: flex; align-items: center; justify-content: center; color: var(--text-muted); font-size: 12px; flex: none; }
+.img::after { content: 'Ảnh'; }
+.avatar { width: 36px; height: 36px; border-radius: 50%; background: var(--wf); flex: none; }
+.ico { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--text-muted); flex: none; display: inline-block; }
+.ico.sm { width: 16px; height: 16px; border-radius: 4px; }
+
+.input { height: 48px; border: 1px solid var(--border); background: var(--surface-input); border-radius: var(--r-input); padding: 0 14px; display: flex; align-items: center; gap: 8px; color: var(--text-muted); }
+.input.filled { color: var(--text); }
+.input.invalid { border-color: var(--danger); }
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > .lbl { font-size: 14px; font-weight: 600; }
+.field > .help { font-size: 14px; color: var(--text-muted); }
+.field > .error { font-size: 14px; color: var(--danger); }
+
+.btn { height: 52px; border-radius: var(--r-button); display: flex; align-items: center; justify-content: center; gap: 8px; font-weight: 600; border: 1px solid transparent; padding: 0 16px; }
+.btn.primary { background: var(--primary); color: var(--on-primary); }
+.btn.secondary { background: var(--surface); color: var(--primary); border-color: var(--primary); }
+.btn.ghost { background: transparent; color: var(--text); border-color: var(--border); }
+.btn.danger { background: var(--surface); color: var(--danger); border-color: var(--danger); }
+.btn.disabled { background: var(--surface-muted); color: var(--text-muted); }
+.btn.sm { height: 40px; font-size: 14px; border-radius: 12px; }
+.btn.loading::before { content: ''; width: 16px; height: 16px; border-radius: 50%; border: 2px solid currentColor; border-right-color: transparent; }
+
+.chip { height: 36px; padding: 0 14px; border-radius: var(--r-pill); border: 1px solid var(--border); display: inline-flex; align-items: center; font-size: 14px; white-space: nowrap; }
+.chip.on { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); font-weight: 600; }
+.segment { background: var(--surface-muted); border-radius: 12px; padding: 4px; display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; font-size: 14px; }
+.segment span { text-align: center; padding: 8px 4px; border-radius: 10px; color: var(--text-muted); }
+.segment .on { background: var(--surface); color: var(--text); font-weight: 600; }
+
+/* Tag trạng thái: luôn có chữ (statusTag trong tokens) */
+.tag { display: inline-flex; align-items: center; height: 24px; padding: 0 8px; border-radius: var(--r-tag); font-size: 12px; font-weight: 600; white-space: nowrap; }
+.tag.neutral { background: var(--surface-muted); color: var(--text); }
+.tag.muted { background: var(--surface-muted); color: var(--text-muted); }
+.tag.ready { background: var(--primary-soft); color: var(--primary); }
+.tag.confirmed { background: var(--primary); color: var(--on-primary); }
+.tag.warn { background: var(--warning-soft); color: var(--warning-text); }
+.tag.danger { background: var(--danger-soft); color: var(--danger); }
+.tag.outline { border: 1px solid var(--border); color: var(--text-muted); }
+
+/* Bộ khung đang tải */
+.sk { background: var(--surface-muted); border-radius: 8px; }
+.sk.line { height: 14px; }
+
+/* Trạng thái rỗng / lỗi giữa màn */
+.state { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; gap: 10px; padding: 24px; }
+.state .ico { width: 48px; height: 48px; border-radius: 14px; }
+.state .h { margin-top: 4px; }
+
+/* Lớp phủ: bottom sheet, hộp xác nhận */
+.scrim { position: absolute; inset: 0; background: rgba(20,35,28,.45); display: flex; flex-direction: column; justify-content: flex-end; }
+.sheet { background: var(--surface); border-radius: 20px 20px 0 0; padding: 20px 16px 28px; display: flex; flex-direction: column; gap: 12px; }
+.dialog-wrap { position: absolute; inset: 0; background: rgba(20,35,28,.45); display: flex; align-items: center; justify-content: center; }
+.dialog { width: 460px; background: var(--surface); border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 12px; }
+
+/* Bảng web */
+table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+.tbl th { text-align: left; color: var(--text-muted); font-weight: 600; padding: 10px 12px; border-bottom: 1px solid var(--border); }
+.tbl td { padding: 12px; border-bottom: 1px solid var(--border); vertical-align: top; }
+.tbl tr.sel td { background: var(--primary-soft); }
+
+/* Chú thích trường API: ‹field› */
+.f { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 11px; line-height: 14px; color: var(--primary); background: var(--primary-soft); border-radius: 4px; padding: 1px 4px; white-space: normal; overflow-wrap: anywhere; font-weight: 500; }
+body.hide-fields .f { display: none; }
+.toggle { font-size: 14px; display: inline-flex; gap: 6px; align-items: center; }
+
+/* Ghi chú thiết kế cạnh màn */
+.notes { max-width: 1400px; margin: 0 auto 32px; background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; font-size: 14px; line-height: 20px; }
+.notes ul { margin: 6px 0 0; padding-left: 18px; }
+.notes code { font-size: 12px; }
+</style>
+</head>
+<body>
+<div class="page-head">
+  <div class="nav"><a href="s5-tao-flight.html">← S5 Tạo Flight</a> · <a href="index.html">Mục lục</a> · <a href="s7-portal-yeu-cau-san.html">S7 Portal: Yêu cầu sân →</a></div>
+  <h1>S6 · Chuyến của tôi</h1>
+  <p>Tab Chuyến. FR-25, BR-12. Đầu việc T18. API: <code>GET /me/trips?tab=upcoming|played|cancelled</code>, <code>POST /flights/{flightId}/attendance</code>.</p>
+  <label class="toggle"><input type="checkbox" checked onchange="document.body.classList.toggle('hide-fields', !this.checked)"> Hiện chú thích trường API</label>
+</div>
+
+<div class="variants">
+
+  <div class="variant">
+    <div class="label">Sắp tới<small>Flight mình là Host hoặc thành viên đã duyệt, và yêu cầu đang chờ duyệt. Sắp theo giờ chơi gần nhất.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Chuyến của tôi</span></div>
+      <div class="content">
+        <div class="segment"><span class="on">Sắp tới</span><span>Đã chơi</span><span>Đã huỷ</span></div>
+        <span class="f" style="align-self:flex-start">tab</span>
+
+        <div class="card warn" style="padding:10px 12px">
+          <span class="cap strong">Cần bạn xử lý</span>
+          <span class="cap">Flight 06/12: sân đề xuất giờ khác. <span class="f">needsAction = course_change_proposed</span></span>
+        </div>
+
+        <div class="card">
+          <div class="row between"><span class="strong">T7, 06/12 · 06:30</span><span class="tag outline">Host</span></div>
+          <span class="f" style="align-self:flex-end">myRole</span>
+          <span class="cap">Sân golf Long Biên <span class="f">flight.course.name</span></span>
+          <div class="row wrap"><span class="tag ready">Đủ người</span><span class="tag warn">Sân đề xuất giờ khác</span></div>
+          <span class="cap muted">4/4 người</span>
+        </div>
+
+        <div class="card">
+          <div class="row between"><span class="strong">T2, 08/12 · 13:00</span><span class="tag outline">Thành viên</span></div>
+          <span class="cap">Sân golf Sky Lake</span>
+          <div class="row wrap"><span class="tag confirmed">Sân đã xác nhận</span></div>
+          <span class="cap muted">3/4 người · Host Hà</span>
+        </div>
+
+        <div class="card">
+          <div class="row between"><span class="strong">T4, 10/12 · 07:00</span><span class="tag outline">Chờ duyệt</span></div>
+          <span class="f" style="align-self:flex-end">myMemberStatus = requested</span>
+          <span class="cap">Sân golf Long Biên</span>
+          <div class="row wrap"><span class="tag neutral">Đang tuyển</span><span class="tag muted">Chưa gửi yêu cầu sân</span></div>
+          <span class="cap muted">Bạn đã xin vào, chờ Host Minh Anh duyệt</span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span>Flight</span><span class="on">Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Đã chơi · Host cần ghi nhận<small>Sau giờ chơi, Flight chưa ghi nhận. Không tự coi là đã chơi (BR-12).</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Chuyến của tôi</span></div>
+      <div class="content">
+        <div class="segment"><span>Sắp tới</span><span class="on">Đã chơi</span><span>Đã huỷ</span></div>
+        <div class="card">
+          <div class="row between"><span class="strong">CN, 30/11 · 06:30</span><span class="tag outline">Host</span></div>
+          <span class="cap">Sân golf Long Biên</span>
+          <div class="row wrap"><span class="tag confirmed">Sân đã xác nhận</span><span class="tag warn">Chưa ghi nhận</span></div>
+          <span class="f" style="align-self:flex-start">needsAction = record_attendance</span>
+          <span class="btn primary sm">Ghi nhận ai đã chơi</span>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="strong">T7, 22/11 · 07:00</span><span class="tag outline">Thành viên</span></div>
+          <span class="cap">Sân golf Sky Lake</span>
+          <div class="row wrap"><span class="tag muted">Đã chơi</span><span class="tag outline">Bạn: Đã chơi</span></div>
+          <span class="cap muted">Host Hà ghi nhận lúc 12:30, 22/11 <span class="f">attendanceRecordedBy</span> <span class="f">attendanceRecordedAt</span></span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span>Flight</span><span class="on">Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Host ghi nhận đã chơi / vắng mặt<small>Màn con. Mỗi thành viên đã duyệt chọn một trong hai. Gửi một lần cho cả Flight.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="ico"></span><span class="title sm grow">Ghi nhận buổi chơi</span></div>
+      <div class="content">
+        <span class="cap muted">CN, 30/11 · 06:30 · Sân golf Long Biên</span>
+        <div class="card">
+          <div class="row"><div class="avatar"></div><span class="strong grow">Bạn (Host)</span></div>
+          <div class="segment"><span class="on">Đã chơi</span><span>Vắng mặt</span></div>
+        </div>
+        <div class="card">
+          <div class="row"><div class="avatar"></div><span class="strong grow">Quang</span></div>
+          <div class="segment"><span class="on">Đã chơi</span><span>Vắng mặt</span></div>
+        </div>
+        <div class="card">
+          <div class="row"><div class="avatar"></div><span class="strong grow">Hoàng Long</span></div>
+          <div class="segment"><span>Đã chơi</span><span class="on">Vắng mặt</span></div>
+        </div>
+        <span class="f" style="align-self:flex-start">items[]: { memberId, status: attended | no_show }</span>
+        <span class="cap muted">Sau khi lưu, Flight chuyển "Đã chơi". Có thể sửa trong 7 ngày.</span>
+      </div>
+      <div class="bottom"><span class="btn primary">Lưu ghi nhận</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Đã huỷ<small>Flight bị huỷ, mình rút, hoặc bị từ chối.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Chuyến của tôi</span></div>
+      <div class="content">
+        <div class="segment"><span>Sắp tới</span><span>Đã chơi</span><span class="on">Đã huỷ</span></div>
+        <div class="card">
+          <div class="row between"><span class="strong">T7, 29/11 · 06:30</span><span class="tag danger">Đã hủy</span></div>
+          <span class="cap">Sân golf Long Biên</span>
+          <span class="cap muted">Host huỷ: "Trời mưa to" <span class="f">flight.cancelReason</span></span>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="strong">T5, 27/11 · 13:00</span><span class="tag muted">Bạn đã rút</span></div>
+          <span class="cap">Sân golf Sky Lake</span>
+          <span class="f" style="align-self:flex-start">myMemberStatus = withdrawn</span>
+        </div>
+        <div class="card">
+          <div class="row between"><span class="strong">T3, 25/11 · 07:00</span><span class="tag muted">Không được duyệt</span></div>
+          <span class="cap">Sân golf Long Biên</span>
+          <span class="f" style="align-self:flex-start">myMemberStatus = declined</span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span>Flight</span><span class="on">Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Rỗng (từng tab)<small>Mỗi tab có câu riêng. Sắp tới có nút sang tab Flight.</small></div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Chuyến của tôi</span></div>
+      <div class="content">
+        <div class="segment"><span class="on">Sắp tới</span><span>Đã chơi</span><span>Đã huỷ</span></div>
+        <div class="state">
+          <span class="ico"></span>
+          <span class="h">Bạn chưa có chuyến nào sắp tới</span>
+          <span class="cap muted">Tìm một Flight đang tuyển hoặc tự tạo Flight.</span>
+          <span class="btn primary sm" style="width:200px">Tìm Flight</span>
+          <div class="sep" style="width:100%;margin:12px 0"></div>
+          <span class="cap muted">Đã chơi: "Chưa có buổi chơi nào được ghi nhận."</span>
+          <span class="cap muted">Đã huỷ: "Không có chuyến nào bị huỷ."</span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span>Flight</span><span class="on">Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+  <div class="variant">
+    <div class="label">Đang tải / lỗi</div>
+    <div class="phone">
+      <div class="statusbar"></div>
+      <div class="appbar"><span class="title">Chuyến của tôi</span></div>
+      <div class="content">
+        <div class="segment"><span class="on">Sắp tới</span><span>Đã chơi</span><span>Đã huỷ</span></div>
+        <div class="card" style="gap:10px"><div class="sk line" style="width:55%"></div><div class="sk line" style="width:40%"></div><div class="sk line" style="width:70%"></div></div>
+        <div class="card err">
+          <span class="strong">Không tải được chuyến của bạn</span>
+          <span class="cap">Kiểm tra kết nối mạng rồi thử lại.</span>
+          <span class="btn primary sm" style="width:140px">Thử lại</span>
+        </div>
+      </div>
+      <div class="tabbar"><span>Khám phá</span><span>Flight</span><span class="on">Chuyến</span><span>Thông báo</span><span>Hồ sơ</span></div>
+    </div>
+  </div>
+
+</div>
+
+<div class="notes">
+  <strong>Ghi chú</strong>
+  <ul>
+    <li>Phân tab ở server theo <code>tab</code>: <em>upcoming</em> = Flight chưa tới giờ, chưa huỷ, mình là Host/accepted/requested; <em>played</em> = đã qua giờ chơi hoặc <code>completed</code>, mình là Host/accepted/attended/no_show; <em>cancelled</em> = Flight huỷ, hoặc mình <code>withdrawn</code>/<code>declined</code>.</li>
+    <li><code>needsAction</code> giúp đưa việc cần làm lên đầu: <code>course_change_proposed</code>, <code>record_attendance</code>, <code>reconfirm_change</code> (Host đổi giờ/sân, BR-08).</li>
+    <li>Ghi nhận đã chơi do Host (hoặc sân, qua Portal về sau). Lưu người ghi nhận và thời điểm (BR-12).</li>
+    <li>Hủy hoặc rút thao tác ở S4 (mở thẻ), không đặt trên thẻ để tránh bấm nhầm.</li>
+  </ul>
+</div>
+</body>
+</html>
