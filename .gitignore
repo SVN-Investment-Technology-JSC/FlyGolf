@@ -14,3 +14,5 @@ android/
 !.env.example
 .DS_Store
 coverage/
+
+.env
