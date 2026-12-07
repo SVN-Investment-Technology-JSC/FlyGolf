@@ -48,7 +48,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4 # đọc phiên bản từ packageManager trong package.json
+      - uses: pnpm/action-setup@v6 # đọc phiên bản từ packageManager trong package.json
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
@@ -84,7 +84,7 @@ jobs:
       DATABASE_URL: postgresql://flygolf:flygolf_ci@localhost:5432/flygolf_test
     steps:
       - uses: actions/checkout@v4
-      - uses: pnpm/action-setup@v4
+      - uses: pnpm/action-setup@v6
       - uses: actions/setup-node@v4
         with:
           node-version-file: .nvmrc
