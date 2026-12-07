@@ -9,6 +9,11 @@ const nextConfig: NextConfig = {
   transpilePackages: ["@flygolf/tokens"],
   cacheComponents: true,
   // Vào khu vực thì mở mục đầu của menu (redirect chạy trước proxy.ts).
+  // Chạy web riêng ở :3000 (không qua gateway): chuyển /api/* sang API. Qua gateway thì nginx đã tách trước.
+  async rewrites() {
+    const api = process.env.API_BASE_URL ?? "http://localhost:3333";
+    return [{ source: "/api/:path*", destination: `${api}/api/:path*` }];
+  },
   async redirects() {
     return [
       { source: "/portal", destination: "/portal/requests", permanent: false },

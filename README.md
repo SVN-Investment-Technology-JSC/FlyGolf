@@ -33,7 +33,7 @@ Nếu `pnpm` báo `... is not recognized as an internal or external command` v�
 ```bash
 git clone https://github.com/SVN-Investment-Technology-JSC/FlyGolf.git
 cd FlyGolf
-git checkout main              # hoặc nhánh được giao
+git checkout feat/t06-auth       # đổi thành main sau khi PR T06 được merge
 pnpm install
 ```
 
@@ -50,12 +50,13 @@ Lần đầu tải image và build mất vài phút. Khi terminal hiện `Ready`
 
 **5. Nạp dữ liệu mẫu** (một lần, ở terminal khác): `pnpm dev:seed`.
 
-**6. Kiểm tra.** Mở http://localhost:8080 (web qua gateway) và http://localhost:8080/api/dev/login. Đăng nhập thử bằng `0900000001`, OTP `123456`. Nếu cả hai mở được là môi trường đã chạy.
+**6. Kiểm tra.** Mở http://localhost:8080/login (form đăng nhập của web) và http://localhost:8080/api/dev/login (form thử API). Đăng nhập web bằng `0900000002` (đối tác, vào được Portal), OTP `123456`; `0900000004` vào Admin. Golfer (`0900000001`) đăng nhập được nhưng web chỉ báo dùng app điện thoại. Nếu cả hai trang mở được là môi trường đã chạy.
 
 **7. Kiểm tra code trước khi tạo PR.**
 
 ```bash
 pnpm typecheck
+pnpm test
 pnpm ui:check
 ```
 
@@ -70,7 +71,7 @@ Dừng: Ctrl+C dừng api và web; `pnpm dev:down` dừng db và gateway.
 | `Docker chưa chạy` | Mở Docker Desktop, đợi biểu tượng xanh rồi chạy lại |
 | `port is already allocated` hoặc `EADDRINUSE` (3000, 3333, 8080) | Còn tiến trình cũ: tắt terminal `pnpm dev` cũ, hoặc đổi cổng trong `.env` |
 | `localhost:8080` trả trang bảo trì (503) | api hoặc web chưa lên xong; đợi vài giây hoặc xem log trong terminal |
-| Web gọi `/api/...` ở `localhost:3000` báo 404 | Chưa có rewrites; vào qua `localhost:8080` |
+| Nút Đăng xuất báo `Invalid Server Actions request` | Gateway cũ gửi sai `X-Forwarded-Host`: `pnpm dev:down` rồi `pnpm dev` để nạp cấu hình nginx mới |
 | Muốn làm lại từ đầu | `pnpm dev:down`, rồi `pnpm stack:reset` (xoá dữ liệu DB local) |
 
 ## Dev hằng ngày: `pnpm dev`
@@ -88,7 +89,7 @@ pnpm dev:seed       # (một lần) nạp 6 tài khoản mẫu, ở terminal kh�
 | Docker | `db` PostgreSQL 17 (cổng 55432), `gateway` nginx (cổng 8080) | giữ nguyên khi tắt `pnpm dev` |
 | Máy host | migration, `api` (cổng 3333), `web` (cổng 3000) | sửa code là tự build và khởi động lại |
 
-Vào **http://localhost:8080** (gateway chuyển `/api/*` tới api, còn lại tới web) hoặc form thử đăng nhập **http://localhost:8080/api/dev/login** (OTP `123456`). Ctrl+C dừng api và web.
+Vào **http://localhost:8080** (gateway chuyển `/api/*` tới api, còn lại tới web). Đăng nhập web ở **/login** (số điện thoại và OTP `123456`; ở bản dev còn các nút vào nhanh bằng vai trò giả). Form thử API: **/api/dev/login**. Ctrl+C dừng api và web.
 
 | Lệnh | Việc |
 |---|---|
@@ -105,7 +106,7 @@ Không chạy `pnpm dev` và `pnpm stack:up` cùng lúc (cùng cổng 8080, 3333
 
 Dùng để kiểm thử gần với staging (không hot-reload): chạy API và web cùng lúc bằng một file compose chung, [infrastructure/docker/compose.local.yml](infrastructure/docker/compose.local.yml). Tên service và cổng nội bộ được giữ cố định để staging dùng lại về sau.
 
-Máy cần Git và Docker Desktop (Windows/macOS) hoặc Docker Engine kèm Compose v2. Lệnh `pnpm stack:*` cần thêm Node 22 và pnpm 12; nếu chưa cài thì dùng lệnh `docker compose` ở mục "Không có pnpm".
+Máy cần Git và Docker Desktop (Windows/macOS) hoặc Docker Engine kèm Compose v2. Lệnh `pnpm stack:*` cần thêm Node 24 và pnpm 12; nếu chưa cài thì dùng lệnh `docker compose` ở mục "Không có pnpm".
 
 Stack gồm các service sau:
 
@@ -185,7 +186,7 @@ Chưa đăng nhập mà gọi `GET /api/v1/me` thì nhận 401 đúng định d�
 | Dừng, giữ dữ liệu | `pnpm stack:down` |
 | Dừng và xoá dữ liệu DB | `pnpm stack:reset` |
 
-Khi chạy `pnpm web` riêng, web gọi `/api/...` chỉ tới được API nếu `next.config.ts` có rewrites `/api/*` tới `http://localhost:3333` (việc của SE2). Qua gateway thì không cần.
+Khi chạy `pnpm web` riêng, `next.config.ts` chuyển `/api/*` tới `API_BASE_URL` (mặc định `http://localhost:3333`); qua gateway thì nginx đã tách trước.
 
 Cổng: gateway 8080, web 3000, api 3333, db 55432. Đổi trong `.env` (`GATEWAY_PORT`, `WEB_PORT`, `API_PORT`, `DB_PORT`).
 
@@ -219,7 +220,7 @@ pnpm --dir apps/api test        # schema và đăng nhập, khoảng 54 test
 
 ## Cài đặt (làm app mobile và web bằng pnpm)
 
-Cần Node 22 trở lên (xem `.nvmrc`), pnpm 12, Xcode có iOS Simulator, Android Studio với JDK 17.
+Cần Node 24 (xem `.nvmrc`; `engines` cho phép từ 22), pnpm 12, Xcode có iOS Simulator, Android Studio với JDK 17.
 
 ```bash
 pnpm install
@@ -236,6 +237,6 @@ Push notification không chạy trên Expo Go: test T16/T18 bằng development b
 ## Quy ước
 
 - `nodeLinker: hoisted` trong `pnpm-workspace.yaml` (Metro cần node_modules phẳng).
-- pnpm chặn gói phát hành dưới 24 giờ (minimumReleaseAge). Vì vậy Next đang ghim ở 16.4.6.
+- pnpm chặn gói phát hành dưới 24 giờ (minimumReleaseAge). Gói mới phải đợi đủ thời gian này mới cài được. Next hiện ghim ở 16.5.0.
 - Token: sửa ở `packages/tokens/src/index.ts`, rồi cập nhật khối `@theme` trong `apps/web/src/app/globals.css`.
 - Thiết kế: quyết định thiết kế nằm trong `AGENTS.md`. `pnpm ui:check` chạy unslop-anything 3.4.1 qua npx; cảnh báo có chủ đích được tắt bằng comment `unslop-anything-ignore <rule-id>` ngay trong code.

@@ -21,6 +21,8 @@ export type Viewer = {
   roles: Role[];
 };
 
+export const API_BASE_URL = process.env.API_BASE_URL ?? 'http://localhost:3333';
+
 export const devAuthEnabled = process.env.NODE_ENV !== 'production';
 
 const DEV_VIEWERS: Record<Role, Viewer> = {
@@ -34,11 +36,27 @@ const DEV_VIEWERS: Record<Role, Viewer> = {
 export const getViewer = cache(async (): Promise<Viewer | null> => {
   const jar = await cookies();
 
+  // Phiên thật: gọi GET /me kèm cookie. 401 hoặc lỗi mạng thì coi như chưa đăng nhập.
+  const session = jar.get(SESSION_COOKIE)?.value;
+  if (session) {
+    try {
+      const res = await fetch(`${API_BASE_URL}/api/v1/me`, {
+        headers: { cookie: `${SESSION_COOKIE}=${session}` },
+        cache: 'no-store',
+      });
+      if (res.ok) {
+        const me = (await res.json()) as { id: string; displayName: string; roles: Role[] };
+        return { id: me.id, displayName: me.displayName, roles: me.roles.filter(isRole) };
+      }
+    } catch {
+      // API không trả lời: xử lý như chưa có phiên
+    }
+  }
+
   if (devAuthEnabled) {
     const role = jar.get(DEV_ROLE_COOKIE)?.value;
     if (isRole(role)) return DEV_VIEWERS[role];
   }
 
-  // Chưa có API đăng nhập (D06): chưa có phiên thật.
   return null;
 });
