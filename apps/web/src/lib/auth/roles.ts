@@ -13,9 +13,11 @@ const AREA_ROLES: Record<Area, readonly Role[]> = {
   admin: ['admin_manager', 'admin_operator'],
 };
 
+// Mục đầu của menu. Trỏ thẳng, không qua `/portal` hay `/admin`: redirect trong next.config
+// không chạy khi Server Action chuyển trang, URL sẽ dừng ở `/portal` và menu không tô mục nào.
 export const AREA_HOME: Record<Area, string> = {
-  portal: '/portal',
-  admin: '/admin',
+  portal: '/portal/requests',
+  admin: '/admin/partners',
 };
 
 export const ROLE_LABEL: Record<Role, string> = {
