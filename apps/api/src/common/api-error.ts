@@ -41,19 +41,21 @@ export class ApiErrorFilter implements ExceptionFilter {
   catch(exception: unknown, host: ArgumentsHost) {
     const res = host.switchToHttp().getResponse<Res>();
     if (exception instanceof ApiError) {
-      return res.status(exception.getStatus()).json({ code: exception.code, message: exception.message, details: exception.details });
+      const status = exception.getStatus();
+      return res.status(status).json({ status, code: exception.code, message: exception.message, details: exception.details });
     }
     if (exception instanceof HttpException) {
       const status = exception.getStatus();
       const body = exception.getResponse();
       const message = typeof body === 'string' ? body : (body as { message?: string | string[] }).message;
       return res.status(status).json({
+        status,
         code: BY_STATUS[status] ?? (status >= 500 ? 'INTERNAL_ERROR' : 'BAD_REQUEST'),
         message: Array.isArray(message) ? message.join('; ') : (message ?? 'Yêu cầu không hợp lệ.'),
         details: null,
       });
     }
     this.log.error(exception instanceof Error ? exception.stack : String(exception));
-    return res.status(500).json({ code: 'INTERNAL_ERROR', message: 'Hệ thống đang gặp sự cố, vui lòng thử lại sau.', details: null });
+    return res.status(500).json({ status: 500, code: 'INTERNAL_ERROR', message: 'Hệ thống đang gặp sự cố, vui lòng thử lại sau.', details: null });
   }
 }
