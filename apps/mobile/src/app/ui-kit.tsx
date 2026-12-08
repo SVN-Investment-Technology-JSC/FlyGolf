@@ -7,11 +7,13 @@ import {
   BottomBar,
   Button,
   Card,
+  Checkbox,
   Chip,
   Input,
   Segmented,
   StatusTag,
 } from '@/components/ui';
+import { InlineError } from '@/components/screen-state';
 import {
   colors,
   spacing,
@@ -45,6 +47,8 @@ export default function UiKitScreen() {
   const [cardTaps, setCardTaps] = useState(0);
   const [joinCount, setJoinCount] = useState(0);
   const [disabledTaps, setDisabledTaps] = useState(0);
+  const [terms, setTerms] = useState(false);
+  const [privacy, setPrivacy] = useState(true);
 
   return (
     <View style={styles.screen}>
@@ -91,6 +95,17 @@ export default function UiKitScreen() {
             errorText="Sân cho tối đa 4 người"
           />
           <Input label="Khu vực" value="Hà Nội" editable={false} helperText="Lấy từ hồ sơ của bạn" />
+        </Section>
+
+        <Section title="Checkbox">
+          <Checkbox label="Tôi đồng ý Điều khoản sử dụng" description="Bắt buộc" checked={terms} onChange={setTerms} />
+          <Checkbox label="Tôi đồng ý Chính sách riêng tư" description="Bắt buộc" checked={privacy} onChange={setPrivacy} />
+          <Checkbox label="Ô không bấm được" checked={false} onChange={() => undefined} disabled />
+        </Section>
+
+        <Section title="InlineError">
+          <InlineError message="Mã OTP không đúng." />
+          <Text style={styles.caption}>Màn LoadingScreen và ErrorScreen dùng cả trang, xem ở màn hồ sơ lần đầu.</Text>
         </Section>
 
         <Section title="Card">
