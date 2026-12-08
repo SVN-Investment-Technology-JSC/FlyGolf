@@ -321,3 +321,76 @@ describe('phiên mobile và vai trò', () => {
     await assert.rejects(stub(['golfer']).canActivate(make()), (e) => e.getStatus() === 403);
   });
 });
+
+describe('hồ sơ golfer (/me, /me/profile, /me/avatar)', () => {
+  test('GET /me trả profile null ban đầu; PATCH /me/profile hỗ trợ areaId FK và validate 0..54', async () => {
+    const phone = newPhone();
+    await otp(phone);
+    const v = await verify(phone, { client: 'mobile' });
+    assert.equal(v.status, 200);
+    const auth = { authorization: `Bearer ${v.json.tokens.accessToken}` };
+
+    const areaId = (await db.query(`INSERT INTO areas (name, city) VALUES ('Quận 7', 'TP. Hồ Chí Minh') RETURNING id`)).rows[0].id;
+
+    const me0 = await call('GET', '/v1/me', { headers: auth });
+    assert.equal(me0.status, 200);
+    assert.equal(me0.json.profile, null);
+
+    const badHcp = await call('PATCH', '/v1/me/profile', { headers: auth, body: { handicap: 55 } });
+    assert.equal(badHcp.status, 422);
+    assert.equal(badHcp.json.code, 'VALIDATION_FAILED');
+
+    const badArea = await call('PATCH', '/v1/me/profile', {
+      headers: auth,
+      body: { areaId: '00000000-0000-0000-0000-000000000000' },
+    });
+    assert.equal(badArea.status, 422);
+
+    const p1 = await call('PATCH', '/v1/me/profile', {
+      headers: auth,
+      body: { areaId, handicap: 18.5 },
+    });
+    assert.equal(p1.status, 200);
+    assert.deepEqual(p1.json, { areaId, region: 'Quận 7', handicap: 18.5 });
+
+    // Cập nhật riêng handicap giữ nguyên areaId & region
+    const p2 = await call('PATCH', '/v1/me/profile', { headers: auth, body: { handicap: 16.0 } });
+    assert.equal(p2.status, 200);
+    assert.deepEqual(p2.json, { areaId, region: 'Quận 7', handicap: 16 });
+
+    const me1 = await call('GET', '/v1/me', { headers: auth });
+    assert.equal(me1.status, 200);
+    assert.deepEqual(me1.json.profile, { areaId, region: 'Quận 7', handicap: 16 });
+  });
+
+  test('POST /me/avatar tải ảnh PNG hợp lệ và từ chối file không phải ảnh', async () => {
+    const phone = newPhone();
+    await otp(phone);
+    const v = await verify(phone, { client: 'mobile' });
+    const token = v.json.tokens.accessToken;
+
+    const badForm = new FormData();
+    badForm.append('file', new Blob(['not-an-image'], { type: 'text/plain' }), 'bad.txt');
+    const badRes = await fetch(`${origin}/api/v1/me/avatar`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+      body: badForm,
+    });
+    assert.equal(badRes.status, 422);
+
+    const pngBytes = new Uint8Array([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00]);
+    const okForm = new FormData();
+    okForm.append('file', new Blob([pngBytes], { type: 'image/png' }), 'avatar.png');
+    const okRes = await fetch(`${origin}/api/v1/me/avatar`, {
+      method: 'POST',
+      headers: { authorization: `Bearer ${token}` },
+      body: okForm,
+    });
+    assert.equal(okRes.status, 200);
+    const okJson = await okRes.json();
+    assert.match(okJson.avatarUrl, /^\/api\/v1\/uploads\/avatars\/[0-9a-f-]+\.png$/);
+
+    const imgRes = await fetch(`${origin}${okJson.avatarUrl}`);
+    assert.equal(imgRes.status, 200);
+  });
+});

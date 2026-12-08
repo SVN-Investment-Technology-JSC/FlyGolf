@@ -27,6 +27,7 @@ erDiagram
   flights ||--o{ flight_members : "flight_id"
   courses ||--o{ flights : "course_id"
   flight_purposes ||--o{ flights : "purpose"
+  areas |o--o{ golfer_profiles : "area_id"
   flights |o--o{ idempotency_keys : "flight_id"
   courses ||--o{ partner_claims : "course_id"
 ```
@@ -53,6 +54,7 @@ erDiagram
   }
   golfer_profiles {
     uuid user_id PK, FK
+    uuid area_id FK
   }
   otp_challenges {
     uuid id PK
@@ -62,7 +64,11 @@ erDiagram
     uuid id PK
     uuid user_id FK
   }
+  areas {
+    uuid id PK
+  }
   users ||--o{ consents : "user_id"
+  areas |o--o{ golfer_profiles : "area_id"
   users ||--o| golfer_profiles : "user_id"
   users |o--o{ otp_challenges : "user_id"
   users ||--o{ sessions : "user_id"

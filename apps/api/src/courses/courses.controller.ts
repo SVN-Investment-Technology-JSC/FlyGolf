@@ -6,8 +6,8 @@ export class CoursesController {
   constructor(private readonly courses: CoursesService) {}
 
   @Get('areas')
-  listAreas() {
-    return this.courses.listAreas();
+  listAreas(@Query('all') all?: string) {
+    return this.courses.listAreas(all === 'true');
   }
 
   @Get('courses')

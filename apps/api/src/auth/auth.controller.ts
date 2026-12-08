@@ -1,4 +1,10 @@
-import { Body, Controller, Get, HttpCode, Inject, Post, Req, Res } from '@nestjs/common';
+import {
+  Body, Controller, Get, HttpCode, Inject, NotFoundException, Param,
+  Patch, Post, Req, Res, UploadedFile, UseInterceptors,
+} from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
+import { existsSync } from 'node:fs';
+import path from 'node:path';
 import { ApiError } from '../common/api-error';
 import { AUTH_CONFIG, AuthConfig } from './auth.config';
 import { AuthedRequest, Public } from './auth.guard';
@@ -71,6 +77,34 @@ export class AuthController {
   @Get('me')
   async me(@Req() req: Req_) {
     return this.auth.getMe((req.auth as NonNullable<Req_['auth']>).userId);
+  }
+
+  @Patch('me/profile')
+  async updateProfile(@Body() body: Record<string, unknown> | undefined, @Req() req: Req_) {
+    return this.auth.updateProfile((req.auth as NonNullable<Req_['auth']>).userId, body ?? {});
+  }
+
+  @Post('me/avatar')
+  @HttpCode(200)
+  @UseInterceptors(FileInterceptor('file', { limits: { fileSize: 2 * 1024 * 1024 } }))
+  async uploadAvatar(
+    @UploadedFile() file: { buffer: Buffer; mimetype: string; size: number } | undefined,
+    @Req() req: Req_,
+  ) {
+    return this.auth.uploadAvatar((req.auth as NonNullable<Req_['auth']>).userId, file);
+  }
+
+  @Public()
+  @Get('uploads/avatars/:filename')
+  getAvatar(
+    @Param('filename') filename: string,
+    @Res() res: { setHeader(k: string, v: string): void; sendFile(p: string): void },
+  ) {
+    if (!/^[0-9a-f-]+\.(jpg|png|webp)$/.test(filename)) throw new NotFoundException();
+    const filePath = path.join(this.auth.avatarDir(), filename);
+    if (!existsSync(filePath)) throw new NotFoundException();
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.sendFile(filePath);
   }
 
   /** Web nhận cookie (tokens = null); mobile nhận tokens trong body. */

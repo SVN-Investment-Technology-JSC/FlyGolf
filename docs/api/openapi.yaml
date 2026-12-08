@@ -179,12 +179,67 @@ paths:
               schema: { $ref: '#/components/schemas/Me' }
         '401': { $ref: '#/components/responses/Unauthenticated' }
 
+  /me/profile:
+    patch:
+      tags: [Auth]
+      operationId: updateMyProfile
+      summary: Cập nhật hồ sơ golfer cơ bản (T07, FR-02)
+      description: Hỗ trợ cập nhật từng phần `areaId` (hoặc `region`) và `handicap`.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/GolferProfileUpdate' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/GolferProfile' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /me/avatar:
+    post:
+      tags: [Auth]
+      operationId: uploadMyAvatar
+      summary: Tải lên ảnh đại diện (T07, FR-02)
+      description: Nhận `multipart/form-data` với trường `file` (JPG, PNG, WebP; tối đa 2MB).
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [avatarUrl]
+                properties:
+                  avatarUrl: { type: string }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
   /areas:
     get:
       tags: [Courses]
       operationId: listAreas
-      summary: Danh sách khu vực có sân đã công bố
-      description: Dùng cho chip khu vực ở S1. Thành phố/khu vực là dữ liệu cấu hình (NFR-12).
+      summary: Danh sách khu vực
+      description: Mặc định chỉ trả khu vực có sân đã công bố (chip lọc sân S1). Truyền `all=true` để lấy toàn bộ khu vực đang bật (màn hồ sơ golfer).
+      parameters:
+        - name: all
+          in: query
+          description: Khi `true`, trả toàn bộ khu vực đang bật kể cả nơi chưa có sân công bố
+          schema: { type: boolean, default: false }
       responses:
         '200':
           description: OK
@@ -1107,6 +1162,25 @@ components:
       type: string
       enum: [golfer, partner, admin_manager, admin_operator]
       description: Một tài khoản có thể có nhiều vai trò (golfer + partner, admin + golfer); Quản trị và Vận hành loại trừ nhau (FR-53)
+    GolferProfile:
+      type: object
+      required: [areaId, region, handicap]
+      properties:
+        areaId:
+          oneOf:
+            - $ref: '#/components/schemas/Uuid'
+            - type: 'null'
+        region: { type: [string, 'null'] }
+        handicap: { type: [number, 'null'], minimum: 0, maximum: 54 }
+    GolferProfileUpdate:
+      type: object
+      properties:
+        areaId:
+          oneOf:
+            - $ref: '#/components/schemas/Uuid'
+            - type: 'null'
+        region: { type: [string, 'null'], maxLength: 100 }
+        handicap: { type: [number, 'null'], minimum: 0, maximum: 54, multipleOf: 0.1 }
     Me:
       type: object
       required: [id, displayName, avatarUrl, roles]
@@ -1118,6 +1192,11 @@ components:
           type: array
           minItems: 1
           items: { $ref: '#/components/schemas/AccountRole' }
+        profile:
+          oneOf:
+            - $ref: '#/components/schemas/GolferProfile'
+            - type: 'null'
+          description: Có trong `GET /me` (`null` nếu chưa thiết lập hồ sơ)
     AuthTokens:
       type: object
       required: [accessToken, refreshToken, expiresInSeconds]

@@ -1,7 +1,11 @@
 import { Inject, Injectable } from '@nestjs/common';
+import { randomUUID } from 'node:crypto';
+import { mkdir, unlink, writeFile } from 'node:fs/promises';
+import path from 'node:path';
 import type { PoolClient } from 'pg';
 import { DbService } from '../database/db.service';
 import { ApiError, FieldError } from '../common/api-error';
+import { isUuid } from '../common/time';
 import { AUTH_CONFIG, AuthConfig } from './auth.config';
 import { OTP_SENDER, OtpSender } from './otp-sender';
 import { RateLimiter } from './rate-limiter';
@@ -11,7 +15,8 @@ export type ClientKind = 'web' | 'mobile';
 export const ROLES = ['golfer', 'partner', 'admin_manager', 'admin_operator'] as const;
 export type Role = (typeof ROLES)[number];
 
-export interface Me { id: string; displayName: string; avatarUrl: string | null; roles: Role[] }
+export interface GolferProfile { areaId: string | null; region: string | null; handicap: number | null }
+export interface Me { id: string; displayName: string; avatarUrl: string | null; roles: Role[]; profile?: GolferProfile | null }
 
 export interface IssuedSession {
   user: Me;
@@ -39,6 +44,19 @@ const ME_SQL = `SELECT id, display_name, avatar_url, roles, status FROM users WH
 const toMe = (r: { id: string; display_name: string; avatar_url: string | null; roles: string[] }): Me => ({
   id: r.id, displayName: r.display_name, avatarUrl: r.avatar_url, roles: r.roles as Role[],
 });
+
+function detectImageExt(buf: Buffer): 'jpg' | 'png' | 'webp' | null {
+  if (buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return 'jpg';
+  if (buf.length >= 8 && buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47) return 'png';
+  if (
+    buf.length >= 12 &&
+    buf.subarray(0, 4).toString('ascii') === 'RIFF' &&
+    buf.subarray(8, 12).toString('ascii') === 'WEBP'
+  ) {
+    return 'webp';
+  }
+  return null;
+}
 
 @Injectable()
 export class AuthService {
@@ -254,9 +272,155 @@ export class AuthService {
     return { userId: claims.sub, sessionId: r.id, roles: r.roles as Role[], channel: r.channel };
   }
 
-  async getMe(userId: string): Promise<Me> {
-    const r = (await this.db.pool.query(ME_SQL, [userId])).rows[0];
+  async getMe(userId: string): Promise<Me & { profile: GolferProfile | null }> {
+    const r = (
+      await this.db.pool.query<{
+        id: string;
+        display_name: string;
+        avatar_url: string | null;
+        roles: string[];
+        has_profile: boolean;
+        area_id: string | null;
+        region: string | null;
+        handicap: string | null;
+      }>(
+        `SELECT u.id, u.display_name, u.avatar_url, u.roles,
+                (gp.user_id IS NOT NULL) AS has_profile, gp.area_id, gp.region, gp.handicap
+           FROM users u
+           LEFT JOIN golfer_profiles gp ON gp.user_id = u.id
+          WHERE u.id = $1`,
+        [userId],
+      )
+    ).rows[0];
     if (!r) throw ApiError.unauthenticated();
-    return toMe(r);
+    return {
+      ...toMe(r),
+      profile: r.has_profile
+        ? { areaId: r.area_id, region: r.region, handicap: r.handicap === null ? null : Number(r.handicap) }
+        : null,
+    };
+  }
+
+  async updateProfile(userId: string, body: Record<string, unknown>): Promise<GolferProfile> {
+    const errors: FieldError[] = [];
+    const hasAreaId = Object.prototype.hasOwnProperty.call(body, 'areaId');
+    const hasRegion = Object.prototype.hasOwnProperty.call(body, 'region');
+    const hasHandicap = Object.prototype.hasOwnProperty.call(body, 'handicap');
+
+    // Hỗ trợ nhận areaId (UUID tham chiếu areas.id) hoặc region (chuỗi hoặc UUID).
+    let areaId: string | null | undefined;
+    let region: string | null | undefined;
+    let updateArea = false;
+    let updateRegion = false;
+
+    const candidateAreaId = hasAreaId ? body.areaId : hasRegion && isUuid(body.region) ? body.region : undefined;
+    if (hasAreaId || (hasRegion && isUuid(body.region))) {
+      updateArea = true;
+      if (candidateAreaId === null) {
+        areaId = null;
+        region = null;
+        updateRegion = true;
+      } else if (isUuid(candidateAreaId)) {
+        const area = (
+          await this.db.pool.query<{ id: string; name: string }>(
+            `SELECT id, name FROM areas WHERE id = $1 AND is_active = true`,
+            [candidateAreaId],
+          )
+        ).rows[0];
+        if (!area) {
+          errors.push({ field: 'areaId', code: 'NOT_FOUND', message: 'Khu vực không tồn tại hoặc đã ngưng hoạt động.' });
+        } else {
+          areaId = area.id;
+          region = area.name;
+          updateRegion = true;
+        }
+      } else {
+        errors.push({ field: 'areaId', code: 'INVALID', message: 'areaId phải là UUID hợp lệ hoặc null.' });
+      }
+    } else if (hasRegion) {
+      updateRegion = true;
+      if (body.region === null) {
+        region = null;
+        areaId = null;
+        updateArea = true;
+      } else if (typeof body.region === 'string') {
+        const trimmed = body.region.trim();
+        if (trimmed.length > 100) {
+          errors.push({ field: 'region', code: 'MAX', message: 'Khu vực tối đa 100 ký tự.' });
+        } else {
+          region = trimmed || null;
+        }
+      } else {
+        errors.push({ field: 'region', code: 'INVALID', message: 'Khu vực phải là chuỗi hoặc null.' });
+      }
+    }
+
+    let handicap: number | null | undefined;
+    if (hasHandicap) {
+      if (body.handicap === null) {
+        handicap = null;
+      } else if (typeof body.handicap === 'number' && Number.isFinite(body.handicap)) {
+        if (body.handicap < 0 || body.handicap > 54) {
+          errors.push({ field: 'handicap', code: 'RANGE', message: 'Handicap phải từ 0 đến 54.' });
+        } else if (Math.abs(Math.round(body.handicap * 10) - body.handicap * 10) > 1e-9) {
+          errors.push({ field: 'handicap', code: 'PRECISION', message: 'Handicap chỉ nhận tối đa 1 chữ số thập phân.' });
+        } else {
+          handicap = Math.round(body.handicap * 10) / 10;
+        }
+      } else {
+        errors.push({ field: 'handicap', code: 'INVALID', message: 'Handicap phải là số hoặc null.' });
+      }
+    }
+
+    if (errors.length) throw ApiError.validation(errors);
+
+    const { rows } = await this.db.pool.query<{ area_id: string | null; region: string | null; handicap: string | null }>(
+      `INSERT INTO golfer_profiles (user_id, area_id, region, handicap)
+       VALUES ($1, $2, $3, $4)
+       ON CONFLICT (user_id) DO UPDATE SET
+         area_id = CASE WHEN $5 THEN EXCLUDED.area_id ELSE golfer_profiles.area_id END,
+         region = CASE WHEN $6 THEN EXCLUDED.region ELSE golfer_profiles.region END,
+         handicap = CASE WHEN $7 THEN EXCLUDED.handicap ELSE golfer_profiles.handicap END
+       RETURNING area_id, region, handicap`,
+      [userId, areaId ?? null, region ?? null, handicap ?? null, updateArea, updateRegion, hasHandicap],
+    );
+    const p = rows[0];
+    return { areaId: p.area_id, region: p.region, handicap: p.handicap === null ? null : Number(p.handicap) };
+  }
+
+  // ------------------------------------------------------------ Ảnh đại diện
+
+  avatarDir(): string {
+    return path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads'), 'avatars');
+  }
+
+  async uploadAvatar(userId: string, file: { buffer: Buffer; mimetype: string; size: number } | undefined): Promise<{ avatarUrl: string }> {
+    if (!file || !file.buffer?.length) {
+      throw ApiError.validation([{ field: 'file', code: 'REQUIRED', message: 'Vui lòng chọn ảnh đại diện.' }]);
+    }
+    if (file.size > 2 * 1024 * 1024) {
+      throw ApiError.validation([{ field: 'file', code: 'MAX_SIZE', message: 'Ảnh tối đa 2MB.' }]);
+    }
+
+    const ext = detectImageExt(file.buffer);
+    if (!ext) {
+      throw ApiError.validation([{ field: 'file', code: 'INVALID_TYPE', message: 'Chỉ hỗ trợ ảnh JPG, PNG hoặc WebP.' }]);
+    }
+
+    const dir = this.avatarDir();
+    await mkdir(dir, { recursive: true });
+    const filename = `${randomUUID()}.${ext}`;
+    await writeFile(path.join(dir, filename), file.buffer);
+
+    const avatarUrl = `/api/v1/uploads/avatars/${filename}`;
+    const prev = (await this.db.pool.query<{ avatar_url: string | null }>(`SELECT avatar_url FROM users WHERE id = $1`, [userId])).rows[0];
+    await this.db.pool.query(`UPDATE users SET avatar_url = $2 WHERE id = $1`, [userId, avatarUrl]);
+
+    const prefix = '/api/v1/uploads/avatars/';
+    if (prev?.avatar_url?.startsWith(prefix)) {
+      const oldName = path.basename(prev.avatar_url);
+      await unlink(path.join(dir, oldName)).catch(() => undefined);
+    }
+    return { avatarUrl };
   }
 }
