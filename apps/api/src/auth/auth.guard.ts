@@ -28,7 +28,7 @@ export class AuthGuard implements CanActivate {
     private readonly reflector: Reflector,
     private readonly auth: AuthService,
     @Inject(AUTH_CONFIG) private readonly cfg: AuthConfig,
-  ) {}
+  ) { }
 
   async canActivate(context: ExecutionContext): Promise<boolean> {
     const targets = [context.getHandler(), context.getClass()];
@@ -44,7 +44,13 @@ export class AuthGuard implements CanActivate {
       token = parseCookies(first(req.headers.cookie))[COOKIE.session];
       viaCookie = true;
     }
-    if (!token) throw ApiError.unauthenticated();
+    if (!token) {
+      // các môi trường khác (test, production, release...) luôn bắt buộc đăng nhập bình thường.
+      if (process.env.NODE_ENV === 'development' && process.env.AUTH_DEV_BYPASS === 'true') {
+        return true;
+      }
+      throw ApiError.unauthenticated();
+    }
 
     // Chống CSRF cho request đổi dữ liệu dùng cookie: nguồn gốc (Origin) phải nằm trong AUTH_ALLOWED_ORIGINS (nếu đã cấu hình).
     if (viaCookie && !SAFE_METHODS.has(req.method) && this.cfg.allowedOrigins.length) {

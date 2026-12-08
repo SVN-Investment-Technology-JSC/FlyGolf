@@ -1,6 +1,6 @@
 import { Controller, Get, ServiceUnavailableException } from '@nestjs/common';
 import { Public } from './auth/auth.guard';
-import { DbService } from './db.service';
+import { DbService } from './database/db.service';
 
 @Public()
 @Controller('health')

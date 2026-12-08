@@ -18,6 +18,7 @@ const apiEnv = {
   PORT: '3333',
   NODE_ENV: 'development',
   AUTH_DEV_FIXED_OTP: '123456',
+  AUTH_DEV_BYPASS: 'true',
   AUTH_COOKIE_SECURE: 'false',
   TRUST_PROXY: '1',
 };

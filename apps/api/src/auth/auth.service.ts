@@ -1,6 +1,6 @@
 import { Inject, Injectable } from '@nestjs/common';
 import type { PoolClient } from 'pg';
-import { DbService } from '../db.service';
+import { DbService } from '../database/db.service';
 import { ApiError, FieldError } from '../common/api-error';
 import { AUTH_CONFIG, AuthConfig } from './auth.config';
 import { OTP_SENDER, OtpSender } from './otp-sender';
