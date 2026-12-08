@@ -66,14 +66,18 @@ export class CoursesService {
 
   // ------------------------------------------------------------ Danh bạ công khai (đã đăng nhập)
 
-  async listAreas(): Promise<{ items: AreaDto[] }> {
-    const { rows } = await this.db.pool.query<AreaDto>(
-      `SELECT DISTINCT a.id, a.name, a.city, a.sort_order
-         FROM areas a
-         JOIN courses c ON c.area_id = a.id
-        WHERE a.is_active = true AND c.status = 'published'
-        ORDER BY a.sort_order ASC, a.name ASC`,
-    );
+  async listAreas(includeAll = false): Promise<{ items: AreaDto[] }> {
+    const sql = includeAll
+      ? `SELECT a.id, a.name, a.city, a.sort_order
+           FROM areas a
+          WHERE a.is_active = true
+          ORDER BY a.sort_order ASC, a.name ASC`
+      : `SELECT DISTINCT a.id, a.name, a.city, a.sort_order
+           FROM areas a
+           JOIN courses c ON c.area_id = a.id
+          WHERE a.is_active = true AND c.status = 'published'
+          ORDER BY a.sort_order ASC, a.name ASC`;
+    const { rows } = await this.db.pool.query<AreaDto>(sql);
     return { items: rows.map((r) => ({ id: r.id, name: r.name, city: r.city })) };
   }
 

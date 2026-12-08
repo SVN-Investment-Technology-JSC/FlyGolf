@@ -139,12 +139,19 @@ describe('API Sân và Quyền theo sân', () => {
     );
   });
 
-  test('GET /v1/areas chỉ trả khu vực có sân published theo sort_order', async () => {
+  test('GET /v1/areas chỉ trả khu vực có sân published theo sort_order; ?all=true trả tất cả khu vực active', async () => {
     const r = await call('GET', '/v1/areas', { token: golfer.token });
     assert.equal(r.status, 200);
     assert.deepEqual(
       r.json.items.map((a) => a.name),
       ['Long Biên', 'Gò Vấp'],
+    );
+
+    const all = await call('GET', '/v1/areas?all=true', { token: golfer.token });
+    assert.equal(all.status, 200);
+    assert.deepEqual(
+      all.json.items.map((a) => a.name),
+      ['Long Biên', 'Gò Vấp', 'Chưa có sân'],
     );
   });
 

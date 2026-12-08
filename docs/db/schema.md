@@ -85,6 +85,11 @@ Hồ sơ golfer: handicap tự khai, nhóm trình độ.
 | `language` | `text` | có |  | chừa cho WF-19 |
 | `nationality` | `text` | có |  |  |
 | `updated_at` | `timestamp with time zone` | không | `now()` |  |
+| `area_id` | `uuid` | có |  | FK → areas.id |
+
+**Chỉ mục**
+
+- `golfer_profiles_area_idx`: `USING btree (area_id) WHERE (area_id IS NOT NULL)`
 
 **Trigger**: `golfer_profiles_set_updated_at`
 

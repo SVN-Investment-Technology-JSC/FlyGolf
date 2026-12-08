@@ -11,5 +11,6 @@ erDiagram
   flights ||--o{ flight_members : "flight_id"
   courses ||--o{ flights : "course_id"
   flight_purposes ||--o{ flights : "purpose"
+  areas |o--o{ golfer_profiles : "area_id"
   flights |o--o{ idempotency_keys : "flight_id"
   courses ||--o{ partner_claims : "course_id"
