@@ -12,8 +12,7 @@ import { LogOtpSender, OTP_SENDER } from './otp-sender';
     AuthService,
     { provide: AUTH_CONFIG, useFactory: () => loadAuthConfig() },
     { provide: OTP_SENDER, useClass: LogOtpSender },
-    // Tạm tắt AuthGuard toàn cục để dev/test không cần gửi token. Bật lại khi xong:
-    // { provide: APP_GUARD, useClass: AuthGuard },
+    { provide: APP_GUARD, useClass: AuthGuard },
   ],
   exports: [AuthService],
 })
