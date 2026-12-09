@@ -1,3 +1,5 @@
+import { Platform } from 'react-native';
+
 import type { Area, AuthSession, GolferProfile, GolferProfileUpdate, Me } from '@flygolf/api-client';
 
 import { tokenStore } from '@/lib/auth/token-store';
@@ -56,12 +58,18 @@ export const profileApi = {
 
   update: (body: GolferProfileUpdate) => api.request<GolferProfile>('/me/profile', { method: 'PATCH', body }),
 
-  uploadAvatar: (image: PickedImage) => {
+  uploadAvatar: async (image: PickedImage) => {
     const type = image.mimeType ?? 'image/jpeg';
     const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
+    const name = image.fileName ?? `avatar.${ext}`;
     const form = new FormData();
-    // React Native nhận object { uri, name, type } làm file trong FormData.
-    form.append('file', { uri: image.uri, name: image.fileName ?? `avatar.${ext}`, type } as unknown as Blob);
+    if (Platform.OS === 'web') {
+      // Web: `uri` là blob:/data: URL; FormData của trình duyệt chỉ nhận Blob.
+      form.append('file', await (await fetch(image.uri)).blob(), name);
+    } else {
+      // React Native nhận object { uri, name, type } làm file trong FormData.
+      form.append('file', { uri: image.uri, name, type } as unknown as Blob);
+    }
     return api.request<{ avatarUrl: string }>('/me/avatar', { method: 'POST', form });
   },
 };
