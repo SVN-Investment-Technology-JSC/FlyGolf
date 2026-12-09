@@ -2,6 +2,9 @@ import { Stack } from 'expo-router';
 
 import { colors, typography } from '@/theme';
 
+// Nhóm không có index: không đặt thì Expo Router mở màn có tên ngắn nhất (otp) khi chưa đăng nhập.
+export const unstable_settings = { initialRouteName: 'login' };
+
 export default function AuthLayout() {
   return (
     <Stack

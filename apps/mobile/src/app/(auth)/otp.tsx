@@ -1,4 +1,4 @@
-import { router, useFocusEffect, useLocalSearchParams } from 'expo-router';
+import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
@@ -85,6 +85,9 @@ export default function OtpScreen() {
       setError(messageFor(e));
     }
   }
+
+  // Vào màn này không có số (mở thẳng link, khôi phục lịch sử): quay về nhập số.
+  if (!phone) return <Redirect href="/login" />;
 
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">

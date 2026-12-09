@@ -29,6 +29,7 @@ export function Checkbox({ label, checked, onChange, description, children, disa
         accessibilityLabel={label}
         accessibilityHint={description}
         accessibilityState={{ checked, disabled }}
+        aria-checked={checked}
         style={({ pressed }) => [styles.row, pressed && styles.pressed, disabled && styles.disabled]}>
         <View style={[styles.box, checked ? styles.boxOn : styles.boxOff]}>
           {checked ? <Ionicons name="checkmark" size={18} color={colors.textOnPrimary} /> : null}
