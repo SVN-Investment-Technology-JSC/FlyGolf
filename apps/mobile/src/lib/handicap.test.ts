@@ -16,10 +16,11 @@ describe('parseHandicap (BE-10)', () => {
   });
 
   it('từ chối số ngoài khoảng, âm, nhiều chữ số thập phân, chữ', () => {
-    for (const input of ['54.1', '60', '-1', '18.55', 'abc', '1e2']) {
-      const r = parseHandicap(input);
-      expect(r.ok).toBe(false);
-      if (!r.ok) expect(r.message).not.toBe('');
-    }
+    expect(parseHandicap('54.1')).toEqual({ ok: false, error: 'RANGE' });
+    expect(parseHandicap('60')).toEqual({ ok: false, error: 'RANGE' });
+    expect(parseHandicap('-1')).toEqual({ ok: false, error: 'NOT_NUMBER' });
+    expect(parseHandicap('18.55')).toEqual({ ok: false, error: 'PRECISION' });
+    expect(parseHandicap('abc')).toEqual({ ok: false, error: 'NOT_NUMBER' });
+    expect(parseHandicap('1e2')).toEqual({ ok: false, error: 'NOT_NUMBER' });
   });
 });

@@ -1,4 +1,5 @@
 import { Stack } from 'expo-router';
+import { useTranslation } from 'react-i18next';
 
 import { colors, typography } from '@/theme';
 
@@ -6,13 +7,14 @@ import { colors, typography } from '@/theme';
 export const unstable_settings = { anchor: 'login' };
 
 export default function AuthLayout() {
+  const { t } = useTranslation();
   return (
     <Stack
       screenOptions={{
         headerTitle: '',
         headerShadowVisible: false,
         headerTintColor: colors.primary,
-        headerBackTitle: 'Quay lại',
+        headerBackTitle: t('common.back'),
         headerTitleStyle: { fontFamily: typography.heading.fontFamily },
         headerStyle: { backgroundColor: colors.surface },
         contentStyle: { backgroundColor: colors.surface },

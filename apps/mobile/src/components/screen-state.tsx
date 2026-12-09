@@ -1,4 +1,5 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -6,7 +7,9 @@ import { Button } from '@/components/ui';
 import { colors, radius, spacing, typography } from '@/theme';
 
 /** Màn đang tải: vòng xoay kèm chữ để người dùng biết app đang làm gì. */
-export function LoadingScreen({ label = 'Đang tải…' }: { label?: string }) {
+export function LoadingScreen({ label: labelProp }: { label?: string }) {
+  const { t } = useTranslation();
+  const label = labelProp ?? t('common.loading');
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.center} accessibilityRole="progressbar" accessibilityLabel={label} accessibilityLiveRegion="polite">
@@ -25,7 +28,9 @@ type ErrorProps = {
 };
 
 /** Màn lỗi cả trang (mất mạng, server lỗi) có nút thử lại. */
-export function ErrorScreen({ title = 'Chưa tải được', message, onRetry }: ErrorProps) {
+export function ErrorScreen({ title: titleProp, message, onRetry }: ErrorProps) {
+  const { t } = useTranslation();
+  const title = titleProp ?? t('screenState.errorTitle');
   return (
     <SafeAreaView style={styles.screen}>
       <View style={styles.center}>
@@ -39,7 +44,7 @@ export function ErrorScreen({ title = 'Chưa tải được', message, onRetry }
         {onRetry ? (
           // Button mặc định alignSelf flex-start; bọc View để nút nằm giữa như chữ phía trên.
           <View>
-            <Button title="Thử lại" icon="refresh" onPress={onRetry} loadingTitle="Đang thử lại…" />
+            <Button title={t('common.retry')} icon="refresh" onPress={onRetry} loadingTitle={t('common.retrying')} />
           </View>
         ) : null}
       </View>

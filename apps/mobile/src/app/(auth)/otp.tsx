@@ -1,10 +1,11 @@
 import { Redirect, router, useFocusEffect, useLocalSearchParams } from 'expo-router';
 import { useCallback, useEffect, useRef, useState, type ComponentRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 
 import { InlineError } from '@/components/screen-state';
 import { Button } from '@/components/ui';
-import { ApiError, authApi, messageFor } from '@/lib/api';
+import { ApiError, authApi, messageFor, type ErrorContext } from '@/lib/api';
 import { useSession } from '@/lib/auth/session';
 import { signupDraft } from '@/lib/auth/signup-draft';
 import { formatPhone } from '@/lib/phone';
@@ -27,7 +28,9 @@ export default function OtpScreen() {
 
   const inputRef = useRef<ComponentRef<typeof TextInput>>(null);
   const [code, setCode] = useState('');
-  const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
+  // Lưu lỗi gốc kèm ngữ cảnh, dịch lúc render.
+  const [error, setError] = useState<{ error: unknown; context: ErrorContext } | null>(null);
   const [verifying, setVerifying] = useState(false);
   const [secondsLeft, setSecondsLeft] = useState(() => Number(params.resendAfter) || 60);
 
@@ -42,7 +45,7 @@ export default function OtpScreen() {
     useCallback(() => {
       const notice = signupDraft.takeNotice(phone);
       if (notice) {
-        setError(notice);
+        setError({ error: notice, context: 'otpVerify' });
         setCode('');
       }
     }, [phone]),
@@ -59,7 +62,7 @@ export default function OtpScreen() {
         router.push({ pathname: '/register', params: { phone, code: value } });
         return;
       }
-      setError(messageFor(e));
+      setError({ error: e, context: 'otpVerify' });
       setCode('');
       inputRef.current?.focus();
     } finally {
@@ -84,7 +87,7 @@ export default function OtpScreen() {
       setSecondsLeft(r.resendAfterSeconds);
       inputRef.current?.focus();
     } catch (e) {
-      setError(messageFor(e));
+      setError({ error: e, context: 'otpRequest' });
     }
   }
 
@@ -94,9 +97,9 @@ export default function OtpScreen() {
   return (
     <ScrollView style={styles.screen} contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
       <Text style={styles.title} accessibilityRole="header">
-        Nhập mã xác nhận
+        {t('auth.otp.title')}
       </Text>
-      <Text style={styles.lead}>Mã 6 số đã gửi đến {formatPhone(phone)}.</Text>
+      <Text style={styles.lead}>{t('auth.otp.sentTo', { phone: formatPhone(phone) })}</Text>
 
       <Pressable onPress={() => inputRef.current?.focus()} accessible={false}>
         <View style={styles.cells} accessible={false} importantForAccessibility="no-hide-descendants">
@@ -119,7 +122,7 @@ export default function OtpScreen() {
           autoComplete="sms-otp"
           maxLength={LENGTH}
           caretHidden
-          accessibilityLabel={`Mã OTP 6 số, đã nhập ${code.length} số`}
+          accessibilityLabel={t('auth.otp.a11yInput', { count: code.length })}
           style={styles.hiddenInput}
         />
       </Pressable>
@@ -127,20 +130,26 @@ export default function OtpScreen() {
       {verifying ? (
         <View style={styles.row} accessibilityLiveRegion="polite">
           <ActivityIndicator color={colors.primary} />
-          <Text style={styles.lead}>Đang xác nhận…</Text>
+          <Text style={styles.lead}>{t('auth.otp.verifying')}</Text>
         </View>
       ) : null}
-      <InlineError message={error} />
+      <InlineError message={error ? messageFor(error.error, error.context) : null} />
 
       <View style={styles.actions}>
         {secondsLeft > 0 ? (
           <Text style={styles.lead} accessibilityLiveRegion="polite">
-            Gửi lại mã sau {mmss(secondsLeft)}
+            {t('auth.otp.resendIn', { time: mmss(secondsLeft) })}
           </Text>
         ) : (
-          <Button title="Gửi lại mã" variant="secondary" icon="refresh" onPress={resend} loadingTitle="Đang gửi…" />
+          <Button
+            title={t('auth.otp.resend')}
+            variant="secondary"
+            icon="refresh"
+            onPress={resend}
+            loadingTitle={t('auth.otp.resending')}
+          />
         )}
-        <Button title="Đổi số điện thoại" variant="ghost" onPress={() => router.back()} />
+        <Button title={t('auth.otp.changePhone')} variant="ghost" onPress={() => router.back()} />
       </View>
     </ScrollView>
   );

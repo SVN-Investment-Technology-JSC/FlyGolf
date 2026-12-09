@@ -1,11 +1,14 @@
+import { useTranslation } from 'react-i18next';
+
 import { PlaceholderScreen } from '@/components/placeholder-screen';
 
 export default function ExploreScreen() {
+  const { t } = useTranslation();
   return (
     <PlaceholderScreen
-      title="Khám phá sân"
-      task="T09 · chiều 09/12 – 10/12"
-      items={['Tìm sân', 'Nhãn "Cập nhật lúc"', 'Huy hiệu đối tác xác minh', 'Flight gần đây']}
+      title={t('placeholder.explore.title')}
+      task={t('placeholder.explore.task')}
+      items={t('placeholder.explore.items', { returnObjects: true })}
     />
   );
 }

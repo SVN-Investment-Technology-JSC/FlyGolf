@@ -110,6 +110,6 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 
 export function useSession(): SessionValue {
   const value = useContext(SessionContext);
-  if (!value) throw new Error('useSession phải nằm trong SessionProvider');
+  if (!value) throw new Error('useSession must be used inside SessionProvider');
   return value;
 }

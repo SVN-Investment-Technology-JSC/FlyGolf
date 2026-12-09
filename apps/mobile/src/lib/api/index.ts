@@ -9,7 +9,7 @@ import { createApiClient } from './client';
 import { API_URL } from './config';
 import { assetUrl } from './url';
 
-export { ApiError, messageFor, NETWORK_MESSAGE } from './errors';
+export { ApiError, fieldMessage, messageFor, type ErrorContext } from './errors';
 export { API_URL };
 
 let sessionExpiredListener: (() => void) | null = null;

@@ -2,6 +2,7 @@ import Ionicons from '@expo/vector-icons/Ionicons';
 import { useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import { useTranslation } from 'react-i18next';
 
 import { colors, radius, size, spacing, typography } from '@/theme';
 
@@ -40,13 +41,15 @@ export function Button({
   variant = 'primary',
   size: sizeName = 'md',
   loading = false,
-  loadingTitle = 'Đang xử lý…',
+  loadingTitle,
   disabled = false,
   icon,
   fullWidth = false,
   accessibilityHint,
 }: Props) {
   const v = VARIANT[variant];
+  const { t } = useTranslation();
+  const busyTitle = loadingTitle ?? t('common.processing');
   // Khoá đồng bộ: chặn lượt bấm thứ hai trước khi state kịp render lại.
   const lock = useRef(false);
   const [pending, setPending] = useState(false);
@@ -75,7 +78,7 @@ export function Button({
       disabled={inactive}
       hitSlop={slop}
       accessibilityRole="button"
-      accessibilityLabel={busy ? loadingTitle : title}
+      accessibilityLabel={busy ? busyTitle : title}
       accessibilityHint={accessibilityHint}
       accessibilityState={{ disabled: inactive, busy }}
       style={({ pressed }) => [
@@ -95,7 +98,7 @@ export function Button({
         <Ionicons name={icon} size={20} color={v.fg} />
       ) : null}
       <Text style={[styles.label, { color: v.fg }]} numberOfLines={1}>
-        {busy ? loadingTitle : title}
+        {busy ? busyTitle : title}
       </Text>
     </Pressable>
   );

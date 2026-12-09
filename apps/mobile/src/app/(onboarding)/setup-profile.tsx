@@ -1,14 +1,16 @@
 import type { Area } from '@flygolf/api-client';
 import * as ImagePicker from 'expo-image-picker';
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { ErrorScreen, InlineError, LoadingScreen } from '@/components/screen-state';
 import { Avatar, BottomBar, Button, Chip, Input } from '@/components/ui';
-import { ApiError, fullAssetUrl, messageFor, profileApi, type PickedImage } from '@/lib/api';
+import { ApiError, fieldMessage, fullAssetUrl, messageFor, profileApi, type PickedImage } from '@/lib/api';
+import type { FieldErrorItem } from '@/lib/api/errors';
 import { useSession } from '@/lib/auth/session';
-import { parseHandicap } from '@/lib/handicap';
+import { parseHandicap, type HandicapError } from '@/lib/handicap';
 import { colors, spacing, typography } from '@/theme';
 
 const MAX_AVATAR_BYTES = 2 * 1024 * 1024; // khớp giới hạn của POST /me/avatar
@@ -28,9 +30,11 @@ export default function OnboardingProfileScreen() {
   const [image, setImage] = useState<PickedImage | null>(null);
   const [uploadedUri, setUploadedUri] = useState<string | null>(null);
 
-  const [handicapError, setHandicapError] = useState<string | undefined>();
-  const [avatarError, setAvatarError] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
+  // Lưu mã hoặc lỗi gốc, dịch lúc render: đổi ngôn ngữ thì câu đổi theo.
+  const [handicapIssue, setHandicapIssue] = useState<HandicapError | FieldErrorItem | null>(null);
+  const [avatarIssue, setAvatarIssue] = useState<'MAX_SIZE' | 'INVALID_TYPE' | { error: unknown } | null>(null);
+  const [error, setError] = useState<unknown>(null);
 
   const [attempt, setAttempt] = useState(0);
 
@@ -59,12 +63,24 @@ export default function OnboardingProfileScreen() {
   if (loadError) {
     return <ErrorScreen message={messageFor(loadError)} onRetry={retryAreas} />;
   }
-  if (!areas || !me) return <LoadingScreen label="Đang tải danh sách khu vực…" />;
+  if (!areas || !me) return <LoadingScreen label={t('onboarding.profile.loadingAreas')} />;
 
   const handicap = parseHandicap(handicapText);
+  const handicapError =
+    handicapIssue == null
+      ? undefined
+      : typeof handicapIssue === 'string'
+        ? t(`validation.handicap.${handicapIssue}`)
+        : fieldMessage(handicapIssue);
+  const avatarError =
+    avatarIssue == null
+      ? null
+      : typeof avatarIssue === 'string'
+        ? t(`validation.avatar.${avatarIssue}`)
+        : messageFor(avatarIssue.error);
 
   async function pickImage() {
-    setAvatarError(null);
+    setAvatarIssue(null);
     const result = await ImagePicker.launchImageLibraryAsync({
       mediaTypes: ['images'],
       allowsEditing: true,
@@ -74,11 +90,11 @@ export default function OnboardingProfileScreen() {
     if (result.canceled) return;
     const asset = result.assets[0];
     if (asset.fileSize && asset.fileSize > MAX_AVATAR_BYTES) {
-      setAvatarError('Ảnh tối đa 2 MB. Chọn ảnh khác hoặc cắt nhỏ hơn.');
+      setAvatarIssue('MAX_SIZE');
       return;
     }
     if (asset.mimeType && !AVATAR_TYPES.includes(asset.mimeType)) {
-      setAvatarError('Chỉ nhận ảnh JPG, PNG hoặc WebP.');
+      setAvatarIssue('INVALID_TYPE');
       return;
     }
     setImage({ uri: asset.uri, mimeType: asset.mimeType, fileName: asset.fileName });
@@ -86,11 +102,11 @@ export default function OnboardingProfileScreen() {
 
   async function finish() {
     if (!handicap.ok) {
-      setHandicapError(handicap.message);
+      setHandicapIssue(handicap.error);
       return;
     }
     setError(null);
-    setAvatarError(null);
+    setAvatarIssue(null);
 
     // Tải ảnh trước; lỗi ảnh không làm mất khu vực và handicap đã chọn.
     if (image && uploadedUri !== image.uri) {
@@ -98,7 +114,8 @@ export default function OnboardingProfileScreen() {
         await profileApi.uploadAvatar(image);
         setUploadedUri(image.uri);
       } catch (e) {
-        setAvatarError((e instanceof ApiError && e.fieldError('file')?.message) || messageFor(e));
+        // Lỗi trường `file` (MAX_SIZE, INVALID_TYPE) được messageFor dịch theo `errors.field.file.*`.
+        setAvatarIssue({ error: e });
         return;
       }
     }
@@ -109,8 +126,8 @@ export default function OnboardingProfileScreen() {
       // `profile` đã có: Router chuyển sang 5 tab.
     } catch (e) {
       const handicapField = e instanceof ApiError ? e.fieldError('handicap') : undefined;
-      if (handicapField) setHandicapError(handicapField.message);
-      else setError(messageFor(e));
+      if (handicapField) setHandicapIssue(handicapField);
+      else setError(e);
     }
   }
 
@@ -121,16 +138,16 @@ export default function OnboardingProfileScreen() {
       <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
         <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
           <Text style={styles.title} accessibilityRole="header">
-            Hoàn thiện hồ sơ
+            {t('onboarding.profile.title')}
           </Text>
-          <Text style={styles.lead}>Thông tin này giúp người chơi khác biết bạn trước khi vào cùng Flight.</Text>
+          <Text style={styles.lead}>{t('onboarding.profile.lead')}</Text>
 
           <View style={styles.identity}>
             <Avatar name={me.displayName} image={avatarSource} size={72} />
             <View style={styles.identityText}>
               <Text style={styles.name}>{me.displayName}</Text>
               <Button
-                title={avatarSource ? 'Đổi ảnh' : 'Chọn ảnh đại diện'}
+                title={avatarSource ? t('onboarding.profile.changeAvatar') : t('onboarding.profile.pickAvatar')}
                 variant="secondary"
                 size="sm"
                 icon="image-outline"
@@ -138,14 +155,14 @@ export default function OnboardingProfileScreen() {
               />
             </View>
           </View>
-          <Text style={styles.hint}>Ảnh không bắt buộc. JPG, PNG hoặc WebP, tối đa 2 MB.</Text>
+          <Text style={styles.hint}>{t('onboarding.profile.avatarHint')}</Text>
           <InlineError message={avatarError} />
 
           <View style={styles.block}>
             <Text style={styles.section} accessibilityRole="header">
-              Khu vực bạn hay chơi
+              {t('onboarding.profile.areaSection')}
             </Text>
-            {byCity.length === 0 ? <Text style={styles.hint}>Chưa có khu vực nào. Bạn có thể bỏ trống và chọn sau.</Text> : null}
+            {byCity.length === 0 ? <Text style={styles.hint}>{t('onboarding.profile.noAreas')}</Text> : null}
             {byCity.map(([city, items]) => (
               <View key={city} style={styles.cityGroup}>
                 <Text style={styles.city}>{city}</Text>
@@ -164,34 +181,40 @@ export default function OnboardingProfileScreen() {
           </View>
 
           <Input
-            label="Handicap (không bắt buộc)"
+            label={t('onboarding.profile.handicapLabel')}
             value={handicapText}
             onChangeText={(v) => {
               setHandicapText(v);
-              setHandicapError(undefined);
+              setHandicapIssue(null);
             }}
             onBlur={() => {
-              if (!handicap.ok) setHandicapError(handicap.message);
+              if (!handicap.ok) setHandicapIssue(handicap.error);
             }}
-            placeholder="Ví dụ: 18.5"
+            placeholder={t('onboarding.profile.handicapPlaceholder')}
             keyboardType="decimal-pad"
             maxLength={4}
             errorText={handicapError}
-            helperText="Tự khai, không phải chỉ số chính thức. Từ 0 đến 54."
+            helperText={t('onboarding.profile.handicapHelper')}
           />
 
-          <InlineError message={error} />
-          <Button title="Đăng xuất" variant="ghost" icon="log-out-outline" onPress={signOut} loadingTitle="Đang đăng xuất…" />
+          <InlineError message={error ? messageFor(error) : null} />
+          <Button
+            title={t('common.signOut')}
+            variant="ghost"
+            icon="log-out-outline"
+            onPress={signOut}
+            loadingTitle={t('common.signingOut')}
+          />
         </ScrollView>
 
         <BottomBar>
           <Button
-            title="Hoàn tất"
+            title={t('onboarding.profile.submit')}
             fullWidth
             disabled={(byCity.length > 0 && !areaId) || !handicap.ok}
             onPress={finish}
-            loadingTitle="Đang lưu…"
-            accessibilityHint={areaId ? undefined : 'Chọn khu vực để tiếp tục'}
+            loadingTitle={t('onboarding.profile.submitting')}
+            accessibilityHint={areaId ? undefined : t('onboarding.profile.submitHint')}
           />
         </BottomBar>
       </KeyboardAvoidingView>

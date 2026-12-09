@@ -1,10 +1,12 @@
 import { router, useLocalSearchParams } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text } from 'react-native';
 
 import { InlineError } from '@/components/screen-state';
 import { BottomBar, Button, Checkbox, Input } from '@/components/ui';
-import { ApiError, authApi, messageFor } from '@/lib/api';
+import { ApiError, authApi, fieldMessage, messageFor } from '@/lib/api';
+import type { FieldErrorItem } from '@/lib/api/errors';
 import { useSession } from '@/lib/auth/session';
 import { signupDraft } from '@/lib/auth/signup-draft';
 import { TERMS_VERSION } from '@/lib/legal';
@@ -21,8 +23,12 @@ export default function RegisterScreen() {
   const { phone = '', code = '' } = useLocalSearchParams<{ phone: string; code: string }>();
   const { signIn } = useSession();
   const [draft, setDraft] = useState(() => signupDraft.get(phone));
-  const [nameError, setNameError] = useState<string | undefined>();
-  const [error, setError] = useState<string | null>(null);
+  const { t } = useTranslation();
+  // Lưu lỗi gốc, dịch lúc render.
+  const [nameIssue, setNameIssue] = useState<'tooLong' | FieldErrorItem | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const nameError =
+    nameIssue === 'tooLong' ? t('auth.register.nameTooLong', { max: NAME_MAX }) : nameIssue ? fieldMessage(nameIssue) : undefined;
 
   const update = (patch: Partial<typeof draft>) => {
     const next = { ...draft, ...patch };
@@ -35,24 +41,24 @@ export default function RegisterScreen() {
 
   async function createAccount() {
     if (name.length > NAME_MAX) {
-      setNameError(`Tên tối đa ${NAME_MAX} ký tự.`);
+      setNameIssue('tooLong');
       return;
     }
     setError(null);
-    setNameError(undefined);
+    setNameIssue(null);
     try {
       await signIn(await authApi.verifyOtp({ phone, code, displayName: name, termsVersion: TERMS_VERSION }));
       signupDraft.clear(phone);
     } catch (e) {
       if (e instanceof ApiError && (e.fieldError('code') || e.code === 'RATE_LIMITED')) {
         // Mã hết hạn, sai hoặc đã thử quá số lần: về màn OTP để gửi mã mới; tên và lựa chọn vẫn giữ.
-        signupDraft.setNotice(phone, messageFor(e));
+        signupDraft.setNotice(phone, e);
         router.back();
         return;
       }
       const field = e instanceof ApiError ? e.fieldError('displayName') : undefined;
-      if (field) setNameError(field.message);
-      else setError(messageFor(e));
+      if (field) setNameIssue(field);
+      else setError(e);
     }
   }
 
@@ -60,63 +66,63 @@ export default function RegisterScreen() {
     <KeyboardAvoidingView style={styles.screen} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <ScrollView contentContainerStyle={styles.content} keyboardShouldPersistTaps="handled">
         <Text style={styles.title} accessibilityRole="header">
-          Tạo tài khoản
+          {t('auth.register.title')}
         </Text>
-        <Text style={styles.lead}>Số này chưa có tài khoản FlyGolf. Cho chúng tôi biết tên của bạn để tạo tài khoản.</Text>
+        <Text style={styles.lead}>{t('auth.register.lead')}</Text>
 
         <Input
-          label="Tên hiển thị"
+          label={t('auth.register.nameLabel')}
           value={draft.name}
           onChangeText={(v) => {
             update({ name: v });
-            setNameError(undefined);
+            setNameIssue(null);
           }}
-          placeholder="Ví dụ: Nguyễn Văn An"
+          placeholder={t('auth.register.namePlaceholder')}
           textContentType="name"
           autoComplete="name"
           autoCapitalize="words"
           maxLength={NAME_MAX}
           errorText={nameError}
-          helperText="Thành viên trong Flight thấy tên này."
+          helperText={t('auth.register.nameHelper')}
         />
 
-        <Text style={styles.section}>Điều khoản</Text>
+        <Text style={styles.section}>{t('auth.register.termsSection')}</Text>
         <Checkbox
-          label="Tôi đồng ý Điều khoản sử dụng"
-          description="Bắt buộc"
+          label={t('auth.register.agreeTerms')}
+          description={t('common.required')}
           checked={draft.terms}
           onChange={(v) => update({ terms: v })}>
           <Button
-            title="Xem điều khoản"
+            title={t('auth.register.viewTerms')}
             variant="ghost"
             size="sm"
             onPress={() => router.push({ pathname: '/legal', params: { doc: 'terms' } })}
           />
         </Checkbox>
         <Checkbox
-          label="Tôi đồng ý Chính sách riêng tư"
-          description="Bắt buộc"
+          label={t('auth.register.agreePrivacy')}
+          description={t('common.required')}
           checked={draft.privacy}
           onChange={(v) => update({ privacy: v })}>
           <Button
-            title="Xem chính sách"
+            title={t('auth.register.viewPrivacy')}
             variant="ghost"
             size="sm"
             onPress={() => router.push({ pathname: '/legal', params: { doc: 'privacy' } })}
           />
         </Checkbox>
 
-        <InlineError message={error} />
+        <InlineError message={error ? messageFor(error) : null} />
       </ScrollView>
 
       <BottomBar>
         <Button
-          title="Tạo tài khoản"
+          title={t('auth.register.submit')}
           fullWidth
           disabled={!canSubmit}
           onPress={createAccount}
-          loadingTitle="Đang tạo tài khoản…"
-          accessibilityHint={canSubmit ? undefined : 'Nhập tên và đồng ý cả hai văn bản để tiếp tục'}
+          loadingTitle={t('auth.register.submitting')}
+          accessibilityHint={canSubmit ? undefined : t('auth.register.submitHint')}
         />
       </BottomBar>
     </KeyboardAvoidingView>

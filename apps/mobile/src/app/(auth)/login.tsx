@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { router } from 'expo-router';
 import { useState } from 'react';
+import { useTranslation } from 'react-i18next';
 import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
@@ -12,12 +13,14 @@ import { colors, radius, spacing, typography } from '@/theme';
 
 /** S2: đăng nhập bằng số điện thoại (FR-01). Không có Apple, Google; chưa có OTP email (PO-3). */
 export default function LoginScreen() {
+  const { t } = useTranslation();
   const [phone, setPhone] = useState('');
   const [touched, setTouched] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  // Lưu lỗi gốc, dịch lúc render: đổi ngôn ngữ thì câu đổi theo.
+  const [error, setError] = useState<unknown>(null);
 
   const normalized = normalizePhone(phone);
-  const formatError = touched && phone.trim() !== '' && !normalized ? 'Số chưa đúng. Nhập số di động 10 số, ví dụ 0912 345 678.' : undefined;
+  const formatError = touched && phone.trim() !== '' && !normalized ? t('validation.phone.INVALID') : undefined;
 
   async function requestCode() {
     if (!normalized) {
@@ -29,7 +32,7 @@ export default function LoginScreen() {
       const r = await authApi.requestOtp(normalized);
       router.push({ pathname: '/otp', params: { phone: normalized, resendAfter: String(r.resendAfterSeconds) } });
     } catch (e) {
-      setError(messageFor(e));
+      setError(e);
     }
   }
 
@@ -41,12 +44,12 @@ export default function LoginScreen() {
             <Ionicons name="golf" size={32} color={colors.primary} />
           </View>
           <Text style={styles.title} accessibilityRole="header">
-            Chào mừng đến FlyGolf
+            {t('auth.login.title')}
           </Text>
-          <Text style={styles.lead}>Đăng nhập bằng số điện thoại. Chúng tôi gửi mã 6 số để xác nhận, không cần mật khẩu.</Text>
+          <Text style={styles.lead}>{t('auth.login.lead')}</Text>
 
           <Input
-            label="Số điện thoại"
+            label={t('auth.login.phoneLabel')}
             prefix="+84"
             value={phone}
             onChangeText={(v) => {
@@ -62,18 +65,18 @@ export default function LoginScreen() {
             onSubmitEditing={requestCode}
             maxLength={16}
             errorText={formatError}
-            helperText="Số di động Việt Nam"
+            helperText={t('auth.login.phoneHelper')}
           />
-          <InlineError message={error} />
+          <InlineError message={error ? messageFor(error, 'otpRequest') : null} />
         </ScrollView>
 
         <BottomBar>
           <Button
-            title="Nhận mã OTP"
+            title={t('auth.login.submit')}
             fullWidth
             disabled={!normalized}
             onPress={requestCode}
-            loadingTitle="Đang gửi mã…"
+            loadingTitle={t('auth.login.submitting')}
           />
         </BottomBar>
       </KeyboardAvoidingView>

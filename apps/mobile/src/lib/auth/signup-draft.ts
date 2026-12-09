@@ -5,7 +5,7 @@
 export type SignupDraft = { name: string; terms: boolean; privacy: boolean };
 
 const drafts = new Map<string, SignupDraft>();
-const notices = new Map<string, string>();
+const notices = new Map<string, unknown>();
 
 export const signupDraft = {
   get(phone: string): SignupDraft {
@@ -18,11 +18,11 @@ export const signupDraft = {
     drafts.delete(phone);
     notices.delete(phone);
   },
-  /** Lời nhắn cho màn OTP, ví dụ mã đã hết hạn ở bước tạo tài khoản. */
-  setNotice(phone: string, message: string) {
-    notices.set(phone, message);
+  /** Lỗi cần báo ở màn OTP, ví dụ mã đã hết hạn ở bước tạo tài khoản. Lưu lỗi gốc, màn OTP dịch lúc hiện. */
+  setNotice(phone: string, error: unknown) {
+    notices.set(phone, error);
   },
-  takeNotice(phone: string): string | null {
+  takeNotice(phone: string): unknown {
     const m = notices.get(phone) ?? null;
     notices.delete(phone);
     return m;

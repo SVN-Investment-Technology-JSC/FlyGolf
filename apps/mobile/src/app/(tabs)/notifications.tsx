@@ -1,11 +1,14 @@
+import { useTranslation } from 'react-i18next';
+
 import { PlaceholderScreen } from '@/components/placeholder-screen';
 
 export default function NotificationsScreen() {
+  const { t } = useTranslation();
   return (
     <PlaceholderScreen
-      title="Thông báo"
-      task="T18 · 21/12"
-      items={['Hộp thông báo', 'Đăng ký push token (cần development build)']}
+      title={t('placeholder.notifications.title')}
+      task={t('placeholder.notifications.task')}
+      items={t('placeholder.notifications.items', { returnObjects: true })}
     />
   );
 }
