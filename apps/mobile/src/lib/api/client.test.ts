@@ -128,4 +128,23 @@ describe('createApiClient', () => {
     const client = createApiClient({ baseUrl: BASE, store: memoryStore(tokens(1)), fetchImpl: vi.fn<FetchFn>(async () => json(204, undefined)) });
     await expect(client.request('/auth/logout', { method: 'POST' })).resolves.toBeUndefined();
   });
+
+  it('quá thời gian chờ thì huỷ request và báo lỗi mạng', async () => {
+    vi.useFakeTimers();
+    try {
+      let signal: AbortSignal | undefined;
+      const fetchImpl = vi.fn<FetchFn>((_url, init) => {
+        signal = init?.signal ?? undefined;
+        return new Promise<Response>(() => {});
+      });
+      const client = createApiClient({ baseUrl: BASE, store: memoryStore(null), fetchImpl, timeoutMs: 1000 });
+      const pending = client.request('/auth/otp/request', { method: 'POST', body: { phone: '+84900000001' }, auth: false });
+      const assertion = expect(pending).rejects.toMatchObject({ status: 0, code: 'NETWORK' });
+      await vi.advanceTimersByTimeAsync(1000);
+      await assertion;
+      expect(signal?.aborted).toBe(true);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
 });

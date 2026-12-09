@@ -1,3 +1,4 @@
+import { File } from 'expo-file-system';
 import { Platform } from 'react-native';
 
 import type { Area, AuthSession, GolferProfile, GolferProfileUpdate, Me } from '@flygolf/api-client';
@@ -67,8 +68,9 @@ export const profileApi = {
       // Web: `uri` là blob:/data: URL; FormData của trình duyệt chỉ nhận Blob.
       form.append('file', await (await fetch(image.uri)).blob(), name);
     } else {
-      // React Native nhận object { uri, name, type } làm file trong FormData.
-      form.append('file', { uri: image.uri, name, type } as unknown as Blob);
+      // `fetch` của Expo SDK 58 (expo/fetch) không nhận object { uri, name, type }; nó đọc
+      // file qua `bytes()`, `name`, `type` nên dùng File của expo-file-system (tên, loại lấy từ file đã chọn).
+      form.append('file', new File(image.uri) as unknown as Blob);
     }
     return api.request<{ avatarUrl: string }>('/me/avatar', { method: 'POST', form });
   },

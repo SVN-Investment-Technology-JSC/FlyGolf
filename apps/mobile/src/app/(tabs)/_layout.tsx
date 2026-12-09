@@ -1,6 +1,7 @@
 import Ionicons from '@expo/vector-icons/Ionicons';
 import { Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
+import { Text } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { colors, size, spacing, typography } from '@/theme';
@@ -40,6 +41,14 @@ export default function TabLayout() {
           name={tab.name}
           options={{
             title: tab.title,
+            tabBarAccessibilityLabel: tab.title,
+            // Chữ lớn: nhãn tab giữ cỡ `typography.tabLabel` (đã lớn hơn mockup) để không bị cắt trong ô tab;
+            // trình đọc màn hình vẫn đọc đủ tên tab.
+            tabBarLabel: ({ color }) => (
+              <Text style={[typography.tabLabel, { color }]} numberOfLines={1} maxFontSizeMultiplier={1}>
+                {tab.title}
+              </Text>
+            ),
             tabBarIcon: ({ color, focused }) => (
               <Ionicons name={focused ? tab.icon : tab.iconOutline} color={color as string} size={24} />
             ),

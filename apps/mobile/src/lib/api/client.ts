@@ -31,7 +31,11 @@ type Deps = {
   now?: () => number;
   /** Gọi khi refresh thất bại và token đã bị xoá: phiên đã hết, về màn đăng nhập. */
   onSessionExpired?: () => void;
+  /** Quá thời gian này mà chưa có phản hồi thì huỷ và coi như lỗi mạng (mặc định 15 giây). */
+  timeoutMs?: number;
 };
+
+export const REQUEST_TIMEOUT_MS = 15_000;
 
 export function toStoredTokens(tokens: AuthTokens, now: number): StoredTokens {
   return {
@@ -50,7 +54,14 @@ export type ApiClient = ReturnType<typeof createApiClient>;
  * Refresh token xoay vòng và chỉ dùng được một lần: hai request cùng làm mới sẽ khiến lần sau nhận 401
  * và đăng xuất nhầm. Vì vậy mọi request gặp 401 cùng lúc chờ chung một lần làm mới.
  */
-export function createApiClient({ baseUrl, store, fetchImpl = fetch, now = Date.now, onSessionExpired }: Deps) {
+export function createApiClient({
+  baseUrl,
+  store,
+  fetchImpl = fetch,
+  now = Date.now,
+  onSessionExpired,
+  timeoutMs = REQUEST_TIMEOUT_MS,
+}: Deps) {
   let refreshing: Promise<StoredTokens | null> | null = null;
 
   async function send(path: string, opts: RequestOptions, accessToken: string | null): Promise<Response> {
@@ -68,10 +79,26 @@ export function createApiClient({ baseUrl, store, fetchImpl = fetch, now = Date.
       headers['content-type'] = 'application/json';
       body = JSON.stringify(opts.body);
     }
+    // Mạng treo không trả lỗi thì nút không được kẹt mãi ở trạng thái đang gửi.
+    // Gửi file (ảnh tới 2 MB) được chờ lâu hơn.
+    const limit = opts.form ? timeoutMs * 4 : timeoutMs;
+    const controller = new AbortController();
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const timeout = new Promise<never>((_, reject) => {
+      timer = setTimeout(() => {
+        controller.abort();
+        reject(new Error('timeout'));
+      }, limit);
+    });
     try {
-      return await fetchImpl(url, { method: opts.method ?? 'GET', headers, body });
+      return await Promise.race([
+        fetchImpl(url, { method: opts.method ?? 'GET', headers, body, signal: controller.signal }),
+        timeout,
+      ]);
     } catch {
       throw new ApiError(0, 'NETWORK', '');
+    } finally {
+      clearTimeout(timer);
     }
   }
 
