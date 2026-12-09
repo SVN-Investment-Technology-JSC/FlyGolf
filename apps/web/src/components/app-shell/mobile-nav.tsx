@@ -12,7 +12,7 @@ import type { Area } from '@/lib/auth/roles';
 import { NavLinks } from './nav-links';
 
 /** Trên điện thoại: nút menu mở drawer từ trái. Bấm một mục thì drawer đóng. */
-export function MobileNav({ area }: { area: Area }) {
+export function MobileNav({ area, labels }: { area: Area; labels: Record<string, string> }) {
   const [open, setOpen] = useState(false);
   const t = useTranslations('shell');
 
@@ -32,7 +32,7 @@ export function MobileNav({ area }: { area: Area }) {
         </SheetTitle>
         <SheetDescription className="sr-only">{t('navDescription')}</SheetDescription>
         <nav aria-label={t('mainMenu')}>
-          <NavLinks area={area} onNavigate={() => setOpen(false)} />
+          <NavLinks area={area} labels={labels} onNavigate={() => setOpen(false)} />
         </nav>
         {/* Thanh trên điện thoại hẹp: chọn ngôn ngữ đặt trong drawer. */}
         <LanguageSwitch tone="dark" className="mt-auto self-start" />

@@ -2,19 +2,26 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
-import { useTranslations } from 'next-intl';
 
 import type { Area } from '@/lib/auth/roles';
 
 import { NAV, isActive } from './nav';
 
-export function NavLinks({ area, onNavigate }: { area: Area; onNavigate?: () => void }) {
+/** `labels`: tên mục theo `href`, dịch ở server (không gửi chữ menu của khu khác xuống trình duyệt). */
+export function NavLinks({
+  area,
+  labels,
+  onNavigate,
+}: {
+  area: Area;
+  labels: Record<string, string>;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
-  const t = useTranslations('nav');
-  const items: readonly { href: string; label: string; icon: (typeof NAV)[Area][number]['icon'] }[] =
-    area === 'portal'
-      ? NAV.portal.map((i) => ({ ...i, label: t(`portal.${i.key}`) }))
-      : NAV.admin.map((i) => ({ ...i, label: t(`admin.${i.key}`) }));
+  const items = (NAV[area] as readonly { href: string; icon: (typeof NAV)[Area][number]['icon'] }[]).map((i) => ({
+    ...i,
+    label: labels[i.href] ?? '',
+  }));
 
   return (
     <ul className="flex flex-col gap-1">
