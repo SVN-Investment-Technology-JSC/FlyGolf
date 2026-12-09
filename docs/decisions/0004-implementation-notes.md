@@ -18,6 +18,7 @@ Cách ghi:
 | N2 | 2026-12-07 | T05 | Bản dev: dữ liệu gửi cho người sai vai trò còn chữ của trang Portal/Admin | Kiểm lại trên bản production với phiên thật | Khi có tài khoản test (08/12) và `API_URL`; làm ở T07 | Mở |
 | N3 | 2026-12-08 | T07 | App tạm không lưu và không gửi token sau khi đăng nhập; API bản dev cho qua request không có token (`AUTH_DEV_BYPASS`, SE1) | Lưu token bằng `expo-secure-store`, gửi Bearer, làm mới khi `401` | T07 | Bỏ (08/12: giữ token, staging tắt cách cho qua) |
 | N4 | 2026-12-08 | T07 | Tạm bỏ OTP thực tế (SMS thật); local và staging dùng OTP cố định `123456`, phiên và token vẫn thật | Đổi sang SMS (hoặc OTP email) khi PO chốt nhà cung cấp; kiểm gợi ý mã từ SMS | Khi có nhà cung cấp SMS (PO-3) | Mở |
+| N5 | 2026-12-09 | T07 (EP1.10) | App và web có hai ngôn ngữ; điều khoản và chính sách riêng tư hiện là văn bản tạm, có bản tiếng Anh do SE2 dịch | Khi PO giao văn bản thật (PO-7, D13) phải có cả bản tiếng Anh, hoặc PO chốt bản tiếng Anh chỉ dẫn về bản tiếng Việt | 18/12 (hạn D13) | Mở |
 
 ---
 
@@ -148,5 +149,28 @@ Cách ghi:
 **Việc cần làm.**
 - Khi có URL staging: chạy S8 (UI-19) trên iPhone và Android thật với OTP cố định.
 - Khi PO chọn nhà cung cấp SMS (hoặc OTP email dự phòng): bỏ OTP cố định ở staging, chạy UI-16 với SMS thật.
+
+**Kết quả:** (điền khi xử lý)
+
+---
+
+## N5. Văn bản điều khoản cần cả bản tiếng Anh
+
+- **Trạng thái:** Mở
+- **Task:** T07 (`EP1.4.T07.S4`), EP1.10 (đa ngôn ngữ) · phụ thuộc D13 (PO-7)
+- **Tệp:** `apps/mobile/src/i18n/locales/vi.json`, `en.json` (`legal.terms`, `legal.privacy`); `apps/mobile/src/lib/legal.ts` (`TERMS_VERSION`)
+
+**Bối cảnh.**
+- Từ 09/12 app và web có tiếng Việt và tiếng Anh (`docs/decisions/0005-i18n-vi-en.md`). Màn Điều khoản và Chính sách riêng tư hiện theo ngôn ngữ người dùng chọn.
+- Văn bản hiện tại là bản tạm của T07. Bản tiếng Anh do SE2 dịch từ bản tạm, chưa qua PO hay pháp chế.
+- PO giao văn bản thật trước 18/12 (D13). Nếu chỉ có tiếng Việt, người chọn English sẽ thấy bản tạm tiếng Anh, khác nội dung đã đồng ý.
+
+**Yêu cầu gửi PO.**
+- Giao văn bản thật ở cả hai ngôn ngữ, cùng số phiên bản.
+- Hoặc chốt: bản tiếng Anh chỉ là bản dịch tham khảo, bản tiếng Việt có hiệu lực; khi đó màn tiếng Anh ghi rõ câu này và dẫn tới bản tiếng Việt.
+
+**Việc cần làm khi nhận văn bản.**
+- Thay `legal.*` trong cả `vi.json` và `en.json` (cùng số đoạn), tăng `TERMS_VERSION`.
+- Test bộ khoá (`i18n.test.ts`) bắt lỗi nếu hai bản lệch số đoạn.
 
 **Kết quả:** (điền khi xử lý)
