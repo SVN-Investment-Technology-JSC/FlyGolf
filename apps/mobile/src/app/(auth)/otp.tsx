@@ -68,10 +68,12 @@ export default function OtpScreen() {
   }
 
   function onChange(text: string) {
+    // Không khoá ô bằng editable khi đang kiểm mã: iOS sẽ bỏ focus và đóng bàn phím (F10).
+    if (verifying) return;
     const digits = text.replace(/\D/g, '').slice(0, LENGTH);
     setCode(digits);
     if (error) setError(null);
-    if (digits.length === LENGTH && !verifying) verify(digits);
+    if (digits.length === LENGTH) verify(digits);
   }
 
   async function resend() {
@@ -111,7 +113,6 @@ export default function OtpScreen() {
           ref={inputRef}
           value={code}
           onChangeText={onChange}
-          editable={!verifying}
           autoFocus
           keyboardType="number-pad"
           textContentType="oneTimeCode"
