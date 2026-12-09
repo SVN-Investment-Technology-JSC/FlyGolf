@@ -36,7 +36,12 @@ export function ErrorScreen({ title = 'Chưa tải được', message, onRetry }
         <Text style={[styles.body, styles.message]} accessibilityLiveRegion="polite">
           {message}
         </Text>
-        {onRetry ? <Button title="Thử lại" icon="refresh" onPress={onRetry} loadingTitle="Đang thử lại…" /> : null}
+        {onRetry ? (
+          // Button mặc định alignSelf flex-start; bọc View để nút nằm giữa như chữ phía trên.
+          <View>
+            <Button title="Thử lại" icon="refresh" onPress={onRetry} loadingTitle="Đang thử lại…" />
+          </View>
+        ) : null}
       </View>
     </SafeAreaView>
   );
