@@ -466,6 +466,26 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  /flights/{flightId}/reopen-recruitment:
+    post:
+      tags: [Flights]
+      operationId: reopenRecruitment
+      summary: Host mở tuyển lại khi Flight đang confirmed (đề nghị sửa #2)
+      description: |
+        Chỉ Host, khi Flight `confirmed`. Chuyển Flight về `recruiting`, tắt `belowMinimum`,
+        huỷ yêu cầu sân đang `confirmed` (nhả giờ sân), báo sân và thành viên.
+      parameters:
+        - $ref: '#/components/parameters/FlightId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlightDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
   /flights/{flightId}/cancel:
     post:
       tags: [Flights]
@@ -585,7 +605,8 @@ paths:
       summary: Thành viên đã duyệt rút khỏi Flight
       description: |
         `accepted → withdrawn`. Host không rút được (phải huỷ Flight). Dưới `minPlayers` thì
-        `ready → recruiting`, hoặc `confirmed → recruiting` và báo sân (BR-06). Còn đủ `minPlayers` thì giữ nguyên trạng thái.
+        `ready → recruiting`; với Flight `confirmed` thì giữ `confirmed`, bật `belowMinimum = true`,
+        báo Host và sân (đề nghị sửa #1). Còn đủ `minPlayers` thì giữ nguyên trạng thái.
       parameters:
         - $ref: '#/components/parameters/FlightId'
       requestBody:
@@ -1123,6 +1144,7 @@ components:
         - RECRUITMENT_CLOSED
         - COURSE_UNAVAILABLE
         - INVALID_STATE
+        - STALE_VERSION
         - RATE_LIMITED
         - INTERNAL_ERROR
     Error:
@@ -1401,7 +1423,7 @@ components:
 
     FlightAction:
       type: string
-      enum: [request_join, cancel_join_request, withdraw, accept_member, decline_member, edit, close_recruitment, cancel_flight, send_course_request, respond_course_proposal, record_attendance]
+      enum: [request_join, cancel_join_request, withdraw, accept_member, decline_member, edit, close_recruitment, reopen_recruitment, cancel_flight, send_course_request, respond_course_proposal, record_attendance]
 
     CourseRequestStatus:
       type: string
@@ -1409,7 +1431,7 @@ components:
 
     FlightSummary:
       type: object
-      required: [id, course, teeTime, audience, capacity, minPlayers, acceptedCount, openSlots, status, recruitDeadline, host, courseRequestStatus, viewerRole]
+      required: [id, course, teeTime, audience, capacity, minPlayers, companionsCount, acceptedCount, openSlots, status, belowMinimum, recruitDeadline, host, courseRequestStatus, viewerRole]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         course: { $ref: '#/components/schemas/CourseBrief' }
@@ -1419,9 +1441,11 @@ components:
         audience: { $ref: '#/components/schemas/Audience' }
         capacity: { type: integer, minimum: 1, description: Số chỗ tối đa kể cả Host }
         minPlayers: { type: integer, minimum: 1 }
+        companionsCount: { type: integer, minimum: 0, description: Số người đi cùng do Host khai (chỉ nhóm đủ người) }
         acceptedCount: { type: integer, minimum: 1, description: Số thành viên `accepted` kể cả Host (BR-02) }
-        openSlots: { type: integer, minimum: 0 }
+        openSlots: { type: integer, minimum: 0, description: '`capacity - acceptedCount - companionsCount`' }
         status: { $ref: '#/components/schemas/FlightStatus' }
+        belowMinimum: { type: boolean, description: '`true` khi Flight `confirmed` tụt dưới `minPlayers` (đề nghị sửa #1, #3)' }
         recruitDeadline: { $ref: '#/components/schemas/DateTime' }
         host: { $ref: '#/components/schemas/UserBrief' }
         courseRequestStatus:
@@ -1489,10 +1513,12 @@ components:
       allOf:
         - $ref: '#/components/schemas/FlightSummary'
         - type: object
-          required: [purpose, description, members, pendingRequestCount, courseRequest, cancelReason, cancelledAt, viewer, allowedActions, attendanceRecordedBy, attendanceRecordedAt, createdAt, updatedAt]
+          required: [purpose, description, rowVersion, scheduleVersion, members, pendingRequestCount, courseRequest, cancelReason, cancelledAt, viewer, allowedActions, attendanceRecordedBy, attendanceRecordedAt, createdAt, updatedAt]
           properties:
             purpose: { $ref: '#/components/schemas/FlightPurpose' }
             description: { type: [string, 'null'], maxLength: 500 }
+            rowVersion: { type: integer, minimum: 1, description: Phiên bản khóa lạc quan khi sửa Flight }
+            scheduleVersion: { type: integer, minimum: 1, description: Phiên bản lịch (tăng khi đổi sân/ngày/giờ quan trọng) }
             members:
               type: array
               description: |
@@ -1540,6 +1566,7 @@ components:
           enum: [single_join, full_group]
         capacity: { type: integer, minimum: 2 }
         minPlayers: { type: integer, minimum: 2 }
+        companionsCount: { type: integer, minimum: 0, default: 0, description: 'Chỉ nhận với `audience = full_group`' }
         recruitDeadline:
           $ref: '#/components/schemas/DateTime'
           description: |
@@ -1550,12 +1577,15 @@ components:
 
     UpdateFlightInput:
       type: object
-      minProperties: 1
+      required: [rowVersion]
+      minProperties: 2
       properties:
+        rowVersion: { type: integer, minimum: 1, description: Khóa lạc quan; lệch trả 409 `STALE_VERSION` }
         courseId: { $ref: '#/components/schemas/Uuid' }
         teeTime: { $ref: '#/components/schemas/DateTime' }
         capacity: { type: integer, minimum: 2 }
         minPlayers: { type: integer, minimum: 2 }
+        companionsCount: { type: integer, minimum: 0, description: 'Chỉ nhận với `audience = full_group`' }
         recruitDeadline: { $ref: '#/components/schemas/DateTime' }
         purpose: { $ref: '#/components/schemas/FlightPurpose' }
         description: { type: [string, 'null'], maxLength: 500 }

@@ -179,6 +179,48 @@ describe('API Flight: vòng đời, thành viên, khóa nguyên tử & đồng t
 
     const detailBlocked = await call('GET', `/v1/flights/${r1.json.id}`, { token: blockedUser.token });
     assert.equal(detailBlocked.status, 404);
+
+    // single_join không nhận companionsCount > 0; recruitDeadline quá khứ bị 422; Idempotency-Key khác recruitDeadline bị 422
+    const badComp = await call('POST', '/v1/flights', {
+      token: host.token,
+      body: { ...payload, companionsCount: 1 },
+    });
+    assert.equal(badComp.status, 422);
+
+    const pastDeadline = await call('POST', '/v1/flights', {
+      token: host.token,
+      body: { ...payload, recruitDeadline: new Date(Date.now() - 60000).toISOString() },
+    });
+    assert.equal(pastDeadline.status, 422);
+
+    const diffDeadline = await call('POST', '/v1/flights', {
+      token: host.token,
+      headers: { 'Idempotency-Key': 'idem-flight-1' },
+      body: { ...payload, recruitDeadline: futureIso(10) },
+    });
+    assert.equal(diffDeadline.status, 422);
+
+    // Idempotency-Key gửi đồng thời cùng lúc -> cả 2 trả 201 cùng 1 Flight, không bị 500
+    const [idemA, idemB] = await Promise.all([
+      call('POST', '/v1/flights', { token: host.token, headers: { 'Idempotency-Key': 'idem-race-1' }, body: payload }),
+      call('POST', '/v1/flights', { token: host.token, headers: { 'Idempotency-Key': 'idem-race-1' }, body: payload }),
+    ]);
+    assert.equal(idemA.status, 201);
+    assert.equal(idemB.status, 201);
+    assert.equal(idemA.json.id, idemB.json.id);
+
+    // full_group ẩn khỏi GET /flights và từ chối POST /join-requests (409 RECRUITMENT_CLOSED)
+    const fg = await call('POST', '/v1/flights', {
+      token: host.token,
+      body: { courseId: courseOpen, audience: 'full_group', teeTime: futureIso(48), capacity: 4, minPlayers: 3, companionsCount: 2, purpose: 'social' },
+    });
+    assert.equal(fg.status, 201);
+    assert.equal(fg.json.status, 'recruiting');
+    const listAll = await call('GET', '/v1/flights', { token: g1.token });
+    assert.equal(listAll.json.items.some((x) => x.id === fg.json.id), false);
+    const joinFg = await call('POST', `/v1/flights/${fg.json.id}/join-requests`, { token: g1.token, body: {} });
+    assert.equal(joinFg.status, 409);
+    assert.equal(joinFg.json.code, 'RECRUITMENT_CLOSED');
   });
 
   test('vòng đời sửa Flight (khóa lạc quan rowVersion, tăng scheduleVersion), đóng tuyển và hủy', async () => {
@@ -189,9 +231,16 @@ describe('API Flight: vòng đời, thành viên, khóa nguyên tử & đồng t
       })
     ).json;
 
-    // Người không phải Host sửa -> 403
-    const forbidden = await call('PATCH', `/v1/flights/${f.id}`, { token: g1.token, body: { description: 'Hack' } });
+    // Người không phải Host sửa, đóng tuyển, hủy -> 403 FORBIDDEN
+    const forbidden = await call('PATCH', `/v1/flights/${f.id}`, { token: g1.token, body: { description: 'Hack', rowVersion: f.rowVersion } });
     assert.equal(forbidden.status, 403);
+    assert.equal((await call('POST', `/v1/flights/${f.id}/close-recruitment`, { token: g1.token })).status, 403);
+    assert.equal((await call('POST', `/v1/flights/${f.id}/cancel`, { token: g1.token, body: { reason: 'Hack' } })).status, 403);
+
+    // PATCH body rỗng hoặc thiếu rowVersion -> 422
+    assert.equal((await call('PATCH', `/v1/flights/${f.id}`, { token: host.token, body: {} })).status, 422);
+    assert.equal((await call('PATCH', `/v1/flights/${f.id}`, { token: host.token, body: { rowVersion: f.rowVersion } })).status, 422);
+    assert.equal((await call('PATCH', `/v1/flights/${f.id}`, { token: host.token, body: { description: 'Thiếu version' } })).status, 422);
 
     // Đổi giờ lệch > 60 phút -> tăng scheduleVersion và rowVersion
     const upd = await call('PATCH', `/v1/flights/${f.id}`, {
@@ -202,12 +251,13 @@ describe('API Flight: vòng đời, thành viên, khóa nguyên tử & đồng t
     assert.equal(upd.json.scheduleVersion, 2);
     assert.equal(upd.json.rowVersion, f.rowVersion + 1);
 
-    // Gửi rowVersion cũ -> 409 INVALID_STATE
+    // Gửi rowVersion cũ -> 409 STALE_VERSION
     const stale = await call('PATCH', `/v1/flights/${f.id}`, {
       token: host.token,
       body: { description: 'Cũ', rowVersion: f.rowVersion },
     });
     assert.equal(stale.status, 409);
+    assert.equal(stale.json.code, 'STALE_VERSION');
 
     // g1 xin vào rồi Host đóng tuyển -> đơn g1 bị chuyển thành declined
     const join = await call('POST', `/v1/flights/${f.id}/join-requests`, { token: g1.token, body: { message: 'Cho vào nhé' } });
@@ -327,5 +377,81 @@ describe('API Flight: vòng đời, thành viên, khóa nguyên tử & đồng t
     assert.equal(finalFlight.json.acceptedCount, 2);
     assert.equal(finalFlight.json.openSlots, 0);
     assert.equal(finalFlight.json.status, 'ready');
+  });
+
+  test('rút khỏi Flight confirmed (bật belowMinimum), reopen-recruitment, 403 không phải Host, quá hạn tuyển & 429', async () => {
+    const f = (
+      await call('POST', '/v1/flights', {
+        token: host.token,
+        body: { courseId: courseOpen, audience: 'single_join', teeTime: futureIso(72), capacity: 4, minPlayers: 2, purpose: 'social' },
+      })
+    ).json;
+
+    // g1 đồng ý chia sẻ SĐT nhưng khi đang requested thì Host vẫn KHÔNG thấy SĐT (BR-10)
+    await db.query(`INSERT INTO consents (user_id, type, version) VALUES ($1, 'phone_share', '1')`, [g1.userId]);
+    const j1 = await call('POST', `/v1/flights/${f.id}/join-requests`, { token: g1.token, body: {} });
+    const j2 = await call('POST', `/v1/flights/${f.id}/join-requests`, { token: g2.token, body: {} });
+    const m1Id = j1.json.viewer.memberId;
+    const m2Id = j2.json.viewer.memberId;
+
+    const hostViewPending = await call('GET', `/v1/flights/${f.id}`, { token: host.token });
+    const pendingM1 = hostViewPending.json.members.find((m) => m.id === m1Id);
+    assert.equal(pendingM1.phone, null);
+    assert.equal(pendingM1.phoneHiddenReason, 'not_member');
+
+    // Người không phải Host gọi accept / decline / reopen -> 403
+    assert.equal((await call('POST', `/v1/flights/${f.id}/members/${m1Id}/accept`, { token: g2.token })).status, 403);
+    assert.equal((await call('POST', `/v1/flights/${f.id}/members/${m1Id}/decline`, { token: g2.token })).status, 403);
+    assert.equal((await call('POST', `/v1/flights/${f.id}/reopen-recruitment`, { token: g2.token })).status, 403);
+
+    // Giả lập đã có yêu cầu sân confirmed -> khi Host accept g1 đủ minPlayers, Flight chuyển confirmed và tự decline g2 (Q9)
+    await db.query(
+      `INSERT INTO course_requests (flight_id, course_id, schedule_version, requested_tee_time, player_count, status, confirmed_via, host_phone_consent_at, responded_by, responded_at, reply_due_at)
+       VALUES ($1, $2, 1, now() + interval '3 days', 2, 'confirmed', 'partner', now(), $3, now(), now() + interval '1 day')`,
+      [f.id, courseOpen, host.userId],
+    );
+    const acc = await call('POST', `/v1/flights/${f.id}/members/${m1Id}/accept`, { token: host.token });
+    assert.equal(acc.status, 200);
+    assert.equal(acc.json.status, 'confirmed');
+    assert.equal(acc.json.pendingRequestCount, 0);
+
+    // Xin vào Flight đã confirmed -> 409 RECRUITMENT_CLOSED
+    const joinConfirmed = await call('POST', `/v1/flights/${f.id}/join-requests`, { token: g3.token, body: {} });
+    assert.equal(joinConfirmed.status, 409);
+    assert.equal(joinConfirmed.json.code, 'RECRUITMENT_CLOSED');
+
+    // g1 rút khỏi Flight confirmed -> giữ confirmed, bật belowMinimum = true
+    const wd = await call('POST', `/v1/flights/${f.id}/withdraw`, { token: g1.token, body: { reason: 'Ốm' } });
+    assert.equal(wd.status, 200);
+    assert.equal(wd.json.status, 'confirmed');
+    assert.equal(wd.json.belowMinimum, true);
+    const hostAfterWd = await call('GET', `/v1/flights/${f.id}`, { token: host.token });
+    assert.ok(hostAfterWd.json.allowedActions.includes('reopen_recruitment'));
+
+    // Host gọi reopen-recruitment -> về recruiting, tắt belowMinimum, yêu cầu sân thành cancelled
+    const reopened = await call('POST', `/v1/flights/${f.id}/reopen-recruitment`, { token: host.token });
+    assert.equal(reopened.status, 200);
+    assert.equal(reopened.json.status, 'recruiting');
+    assert.equal(reopened.json.belowMinimum, false);
+    assert.equal(reopened.json.courseRequestStatus, 'cancelled');
+
+    // Quá hạn tuyển -> 409 RECRUITMENT_CLOSED
+    await db.query(`UPDATE flights SET recruit_deadline = now() - interval '1 minute' WHERE id = $1`, [f.id]);
+    const expiredJoin = await call('POST', `/v1/flights/${f.id}/join-requests`, { token: g3.token, body: {} });
+    assert.equal(expiredJoin.status, 409);
+    assert.equal(expiredJoin.json.code, 'RECRUITMENT_CLOSED');
+
+    // Giới hạn số lần xin vào mỗi ngày (NFR-03 -> 429 RATE_LIMITED)
+    await db.query(`UPDATE flights SET recruit_deadline = now() + interval '2 days' WHERE id = $1`, [f.id]);
+    for (let i = 0; i < 20; i++) {
+      await db.query(
+        `INSERT INTO flight_members (flight_id, user_id, status, is_host, requested_at)
+         VALUES ($1, $2, 'withdrawn', false, now())`,
+        [f.id, g3.userId],
+      );
+    }
+    const rateLimited = await call('POST', `/v1/flights/${f.id}/join-requests`, { token: g3.token, body: {} });
+    assert.equal(rateLimited.status, 429);
+    assert.equal(rateLimited.json.code, 'RATE_LIMITED');
   });
 });

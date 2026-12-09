@@ -13,10 +13,8 @@ export type FlightAction =
   | 'decline_member'
   | 'edit'
   | 'close_recruitment'
-  | 'cancel_flight'
-  | 'send_course_request'
-  | 'respond_course_proposal'
-  | 'record_attendance';
+  | 'reopen_recruitment'
+  | 'cancel_flight';
 
 export interface UserBriefDto {
   id: string;
@@ -48,9 +46,11 @@ export interface FlightSummaryDto {
   audience: Audience;
   capacity: number;
   minPlayers: number;
+  companionsCount: number;
   acceptedCount: number;
   openSlots: number;
   status: FlightStatus;
+  belowMinimum: boolean;
   recruitDeadline: string;
   host: UserBriefDto;
   courseRequestStatus: CourseRequestStatus | null;
@@ -88,10 +88,8 @@ export interface FlightViewerDto {
 export interface FlightDetailDto extends FlightSummaryDto {
   purpose: string;
   description: string | null;
-  companionsCount: number;
   rowVersion: number;
   scheduleVersion: number;
-  belowMinFlag: boolean;
   members: FlightMemberDto[];
   pendingRequestCount: number;
   courseRequest: CourseRequestBriefDto | null;

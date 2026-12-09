@@ -59,6 +59,13 @@ export class FlightsController {
     return this.flights.closeRecruitment(flightId, req.auth.userId);
   }
 
+  @Post('flights/:flightId/reopen-recruitment')
+  @HttpCode(200)
+  reopenRecruitment(@Param('flightId') flightId: string, @Req() req: AuthedRequest) {
+    if (!req.auth) throw ApiError.unauthenticated();
+    return this.flights.reopenRecruitment(flightId, req.auth.userId);
+  }
+
   @Post('flights/:flightId/cancel')
   @HttpCode(200)
   cancelFlight(

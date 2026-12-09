@@ -4,7 +4,7 @@ import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logge
 export type ErrorCode =
   | 'BAD_REQUEST' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'VALIDATION_FAILED'
   | 'OUT_OF_COURSE_LIMITS' | 'FLIGHT_FULL' | 'ALREADY_REQUESTED' | 'HOST_CANNOT_JOIN'
-  | 'RECRUITMENT_CLOSED' | 'COURSE_UNAVAILABLE' | 'INVALID_STATE' | 'RATE_LIMITED' | 'INTERNAL_ERROR';
+  | 'RECRUITMENT_CLOSED' | 'COURSE_UNAVAILABLE' | 'INVALID_STATE' | 'STALE_VERSION' | 'RATE_LIMITED' | 'INTERNAL_ERROR';
 
 export interface FieldError { field: string; code: string; message: string }
 

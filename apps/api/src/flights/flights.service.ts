@@ -25,6 +25,7 @@ export interface InternalFlightRules extends FlightRulesDto {
 }
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+const MAX_JOIN_REQUESTS_PER_DAY = 20;
 
 interface FlightSummaryRow {
   id: string;
@@ -34,6 +35,7 @@ interface FlightSummaryRow {
   min_players: number;
   companions_count: number;
   status: FlightStatus;
+  below_min_flag: boolean;
   recruit_deadline: Date;
   course_id: string;
   course_name: string;
@@ -69,9 +71,11 @@ function mapFlightSummary(r: FlightSummaryRow, viewerId: string): FlightSummaryD
     audience: r.audience,
     capacity: r.capacity,
     minPlayers: r.min_players,
+    companionsCount: r.companions_count,
     acceptedCount,
     openSlots,
     status: r.status,
+    belowMinimum: r.below_min_flag,
     recruitDeadline: toVnIso(r.recruit_deadline)!,
     host: { id: r.host_id, displayName: r.host_name, avatarUrl: r.host_avatar },
     courseRequestStatus: r.course_request_status,
@@ -156,6 +160,7 @@ export class FlightsService {
     const params: unknown[] = [viewerId];
     const conditions = [
       `f.status IN ('recruiting', 'ready')`,
+      `f.audience <> 'full_group'`,
       `f.recruiting_closed = false`,
       `f.tee_time >= now()`,
       `f.recruit_deadline > now()`,
@@ -197,7 +202,7 @@ export class FlightsService {
 
     const { rows } = await this.db.pool.query<FlightSummaryRow>(
       `SELECT f.id, f.tee_time, f.audience, f.capacity, f.min_players, f.companions_count,
-              f.status, f.recruit_deadline,
+              f.status, f.below_min_flag, f.recruit_deadline,
               c.id AS course_id, c.name AS course_name,
               a.id AS area_id, a.name AS area_name, a.city AS area_city,
               h.id AS host_id, h.display_name AS host_name, h.avatar_url AS host_avatar,
@@ -341,7 +346,10 @@ export class FlightsService {
       .map((m) => {
         let phone: string | null = null;
         let phoneHiddenReason: 'not_member' | 'not_consented' | null = null;
-        if (!viewerIsOfficialMember) {
+        if (m.status === 'requested' && m.user_id !== viewerId) {
+          // BR-10: chỉ chia sẻ SĐT giữa Host và thành viên đã duyệt (accepted).
+          phoneHiddenReason = 'not_member';
+        } else if (!viewerIsOfficialMember) {
           phoneHiddenReason = 'not_member';
         } else if (!m.phone_consented && m.user_id !== viewerId) {
           phoneHiddenReason = 'not_consented';
@@ -390,10 +398,8 @@ export class FlightsService {
       ...summary,
       purpose: f.purpose,
       description: f.description,
-      companionsCount: f.companions_count,
       rowVersion: f.row_version,
       scheduleVersion: f.schedule_version,
-      belowMinFlag: f.below_min_flag,
       members: visibleMembers,
       pendingRequestCount,
       courseRequest,
@@ -435,21 +441,12 @@ export class FlightsService {
     if (ctx.role === 'host') {
       if (isRecruitingState) actions.push('edit');
       if (isRecruitingState && !ctx.recruitingClosed) actions.push('close_recruitment');
+      if (ctx.status === 'confirmed') actions.push('reopen_recruitment');
       if (ctx.status === 'recruiting' || ctx.status === 'ready' || ctx.status === 'confirmed') {
         actions.push('cancel_flight');
       }
       if (isRecruitingOpen && ctx.openSlots > 0 && ctx.pendingRequestCount > 0) actions.push('accept_member');
       if (isRecruitingState && ctx.pendingRequestCount > 0) actions.push('decline_member');
-      if (ctx.status === 'ready' && !hasActiveCourseReq) actions.push('send_course_request');
-      if (ctx.courseRequestStatus === 'change_requested') actions.push('respond_course_proposal');
-      const within7Days =
-        ctx.attendanceRecordedAt !== null && now - ctx.attendanceRecordedAt.getTime() <= 7 * 24 * 60 * 60 * 1000;
-      if (
-        ((ctx.status === 'confirmed' || ctx.status === 'ready') && ctx.teeTime.getTime() <= now) ||
-        (ctx.status === 'completed' && within7Days)
-      ) {
-        actions.push('record_attendance');
-      }
     } else if (ctx.role === 'member') {
       if (ctx.status === 'recruiting' || ctx.status === 'ready' || ctx.status === 'confirmed') {
         actions.push('withdraw');
@@ -515,6 +512,9 @@ export class FlightsService {
     if (!Number.isInteger(companionsCount) || companionsCount < 0 || (Number.isInteger(capacity) && companionsCount >= capacity)) {
       errors.push({ field: 'companionsCount', code: 'INVALID', message: 'companionsCount phải >= 0 và nhỏ hơn capacity.' });
     }
+    if (audience === 'single_join' && Number.isInteger(companionsCount) && companionsCount > 0) {
+      errors.push({ field: 'companionsCount', code: 'INVALID', message: 'Chỉ nhóm đủ người (full_group) mới khai báo companionsCount.' });
+    }
 
     const purpose = typeof body.purpose === 'string' ? body.purpose.trim() : '';
     if (!purpose) errors.push({ field: 'purpose', code: 'REQUIRED', message: 'Vui lòng chọn mục đích chơi.' });
@@ -556,6 +556,11 @@ export class FlightsService {
           { field: 'recruitDeadline', code: 'INVALID', message: 'Hạn tuyển phải hợp lệ và trước giờ chơi.' },
         ]);
       }
+      if (recruitDeadline.getTime() <= Date.now()) {
+        throw ApiError.validation([
+          { field: 'recruitDeadline', code: 'TOO_SOON', message: 'Hạn tuyển phải ở tương lai.' },
+        ]);
+      }
     } else {
       const candidate = teeTime.getTime() - rules.defaultRecruitDeadlineHoursBefore * 60 * 60 * 1000;
       recruitDeadline = new Date(Math.max(candidate, Date.now() + 60 * 1000));
@@ -567,6 +572,7 @@ export class FlightsService {
         courseId,
         audience,
         teeTime: teeTime.toISOString(),
+        recruitDeadline: body.recruitDeadline ?? null,
         capacity,
         minPlayers,
         companionsCount,
@@ -582,6 +588,12 @@ export class FlightsService {
 
       if (key) {
         await c.query(`DELETE FROM idempotency_keys WHERE user_id = $1 AND key = $2 AND expires_at <= now()`, [userId, key]);
+        // Dùng ON CONFLICT DO NOTHING rồi SELECT FOR UPDATE để tránh 23505 (500) khi 2 request gửi trùng key cùng lúc.
+        await c.query(
+          `INSERT INTO idempotency_keys (user_id, key, request_hash) VALUES ($1, $2, $3)
+           ON CONFLICT (user_id, key) DO NOTHING`,
+          [userId, key, requestHash],
+        );
         const existing = (
           await c.query<{ request_hash: string; flight_id: string | null }>(
             `SELECT request_hash, flight_id FROM idempotency_keys WHERE user_id = $1 AND key = $2 FOR UPDATE`,
@@ -598,11 +610,6 @@ export class FlightsService {
             await c.query('COMMIT');
             return this.getFlight(existing.flight_id, userId);
           }
-        } else {
-          await c.query(
-            `INSERT INTO idempotency_keys (user_id, key, request_hash) VALUES ($1, $2, $3)`,
-            [userId, key, requestHash],
-          );
         }
       }
 
@@ -635,7 +642,8 @@ export class FlightsService {
       }
 
       const hostRow = (await c.query<{ is_test: boolean }>(`SELECT is_test FROM users WHERE id = $1`, [userId])).rows[0];
-      const initialStatus: FlightStatus = 1 + companionsCount >= minPlayers ? 'ready' : 'recruiting';
+      // Hợp đồng API: tạo Flight luôn vào thẳng trạng thái recruiting.
+      const initialStatus: FlightStatus = 'recruiting';
 
       const inserted = (
         await c.query<{ id: string }>(
@@ -695,6 +703,15 @@ export class FlightsService {
 
   async updateFlight(flightId: string, userId: string, body: Record<string, unknown>): Promise<FlightDetailDto> {
     if (!isUuid(flightId)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+
+    const patchFields = ['courseId', 'teeTime', 'capacity', 'minPlayers', 'companionsCount', 'recruitDeadline', 'purpose', 'description'];
+    if (!patchFields.some((k) => Object.prototype.hasOwnProperty.call(body, k))) {
+      throw ApiError.validation([{ field: 'body', code: 'MIN_PROPERTIES', message: 'Cần ít nhất một trường cần cập nhật.' }]);
+    }
+    if (body.rowVersion === undefined || body.rowVersion === null || !Number.isInteger(Number(body.rowVersion))) {
+      throw ApiError.validation([{ field: 'rowVersion', code: 'REQUIRED', message: 'Vui lòng gửi kèm rowVersion hiện tại.' }]);
+    }
+
     const rules = await this.loadFlightRules();
 
     const c = await this.db.pool.connect();
@@ -726,8 +743,8 @@ export class FlightsService {
           currentStatus: f.status,
         });
       }
-      if (body.rowVersion !== undefined && Number(body.rowVersion) !== f.row_version) {
-        throw new ApiError(409, 'INVALID_STATE', 'Flight đã được thay đổi ở nơi khác, vui lòng tải lại.', {
+      if (Number(body.rowVersion) !== f.row_version) {
+        throw new ApiError(409, 'STALE_VERSION', 'Flight đã được thay đổi ở nơi khác, vui lòng tải lại.', {
           currentRowVersion: f.row_version,
         });
       }
@@ -775,6 +792,11 @@ export class FlightsService {
       if (!Number.isInteger(newCompanions) || newCompanions < 0 || newCompanions >= newCapacity) {
         throw ApiError.validation([{ field: 'companionsCount', code: 'INVALID', message: 'companionsCount không hợp lệ.' }]);
       }
+      if (f.audience === 'single_join' && newCompanions > 0) {
+        throw ApiError.validation([
+          { field: 'companionsCount', code: 'INVALID', message: 'Chỉ nhóm đủ người (full_group) mới khai báo companionsCount.' },
+        ]);
+      }
 
       const limits = await this.getAudienceLimits(c, newCourseId, f.audience);
       if (newMinPlayers < limits.minPlayers || newCapacity > limits.maxPlayers) {
@@ -810,6 +832,9 @@ export class FlightsService {
       if (Number.isNaN(newDeadline.getTime()) || newDeadline >= newTeeTime) {
         throw ApiError.validation([{ field: 'recruitDeadline', code: 'INVALID', message: 'Hạn tuyển phải trước giờ chơi.' }]);
       }
+      if (body.recruitDeadline !== undefined && newDeadline.getTime() <= Date.now()) {
+        throw ApiError.validation([{ field: 'recruitDeadline', code: 'TOO_SOON', message: 'Hạn tuyển phải ở tương lai.' }]);
+      }
 
       const oldVnDate = toVnIso(f.tee_time)!.slice(0, 10);
       const newVnDate = toVnIso(newTeeTime)!.slice(0, 10);
@@ -842,13 +867,14 @@ export class FlightsService {
         ],
       );
       if (upd.rowCount !== 1) {
-        throw new ApiError(409, 'INVALID_STATE', 'Flight vừa bị cập nhật đồng thời, vui lòng thử lại.');
+        throw new ApiError(409, 'STALE_VERSION', 'Flight vừa bị cập nhật đồng thời, vui lòng thử lại.');
       }
 
       if (isImportantChange) {
-        await c.query(
+        const affected = await c.query<{ id: string; user_id: string }>(
           `UPDATE flight_members SET confirmed_schedule_version = NULL
-            WHERE flight_id = $1 AND is_host = false AND status = 'accepted'`,
+            WHERE flight_id = $1 AND is_host = false AND status = 'accepted'
+           RETURNING id, user_id`,
           [flightId],
         );
         await c.query(
@@ -860,6 +886,19 @@ export class FlightsService {
           `UPDATE course_requests SET status = 'cancelled'
             WHERE flight_id = $1 AND status IN ('pending', 'change_requested')`,
           [flightId],
+        );
+        await c.query(
+          `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+           VALUES ('flight.schedule_changed', 'flight', $1, $2, 'golfer', $3, $4)`,
+          [
+            flightId,
+            userId,
+            JSON.stringify({
+              scheduleVersion: nextScheduleVersion,
+              affectedUserIds: affected.rows.map((r) => r.user_id),
+            }),
+            f.is_test,
+          ],
         );
       }
 
@@ -902,18 +941,77 @@ export class FlightsService {
 
       if (!f.recruiting_closed) {
         await c.query(`UPDATE flights SET recruiting_closed = true WHERE id = $1`, [flightId]);
-        await c.query(
+        const declined = await c.query<{ id: string; user_id: string }>(
           `UPDATE flight_members
               SET status = 'declined', decided_at = now(), decided_by = $2
-            WHERE flight_id = $1 AND status = 'requested'`,
+            WHERE flight_id = $1 AND status = 'requested'
+           RETURNING id, user_id`,
           [flightId, userId],
         );
+        for (const row of declined.rows) {
+          await c.query(
+            `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+             VALUES ('flight.member_declined', 'flight', $1, $2, 'golfer', $3, $4)`,
+            [flightId, userId, JSON.stringify({ memberId: row.id, userId: row.user_id, reason: 'close_recruitment' }), f.is_test],
+          );
+        }
         await c.query(
           `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, is_test)
            VALUES ('flight.recruitment_closed', 'flight', $1, $2, 'golfer', $3)`,
           [flightId, userId, f.is_test],
         );
       }
+
+      await c.query('COMMIT');
+    } catch (e) {
+      await c.query('ROLLBACK').catch(() => undefined);
+      throw e;
+    } finally {
+      c.release();
+    }
+
+    return this.getFlight(flightId, userId);
+  }
+
+  /** Đề nghị sửa #2: Host mở tuyển lại khi Flight đang confirmed -> recruiting, nhả yêu cầu sân. */
+  async reopenRecruitment(flightId: string, userId: string): Promise<FlightDetailDto> {
+    if (!isUuid(flightId)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+
+    const c = await this.db.pool.connect();
+    try {
+      await c.query('BEGIN');
+      const f = (
+        await c.query<{ host_id: string; status: FlightStatus; is_test: boolean }>(
+          `SELECT host_id, status, is_test FROM flights WHERE id = $1 FOR UPDATE`,
+          [flightId],
+        )
+      ).rows[0];
+      if (!f) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+      if (f.host_id !== userId) throw ApiError.forbidden('Chỉ Host mới được mở tuyển lại.');
+      if (f.status !== 'confirmed') {
+        throw new ApiError(409, 'INVALID_STATE', 'Chỉ mở tuyển lại được khi Flight đang ở trạng thái sân đã xác nhận.', {
+          currentStatus: f.status,
+        });
+      }
+
+      await c.query(
+        `UPDATE flights SET status = 'recruiting', below_min_flag = false, recruiting_closed = false WHERE id = $1`,
+        [flightId],
+      );
+      await c.query(
+        `UPDATE course_requests
+            SET status = 'cancelled',
+                revoked_by = $2,
+                revoked_at = now(),
+                revoke_reason = 'Host mở tuyển lại'
+          WHERE flight_id = $1 AND status = 'confirmed'`,
+        [flightId, userId],
+      );
+      await c.query(
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, is_test)
+         VALUES ('flight.reopened', 'flight', $1, $2, 'golfer', $3)`,
+        [flightId, userId, f.is_test],
+      );
 
       await c.query('COMMIT');
     } catch (e) {
@@ -962,12 +1060,20 @@ export class FlightsService {
           WHERE id = $1`,
         [flightId, reason, userId],
       );
-      await c.query(
+      const declined = await c.query<{ id: string; user_id: string }>(
         `UPDATE flight_members
             SET status = 'declined', decided_at = now(), decided_by = $2
-          WHERE flight_id = $1 AND status = 'requested'`,
+          WHERE flight_id = $1 AND status = 'requested'
+         RETURNING id, user_id`,
         [flightId, userId],
       );
+      for (const row of declined.rows) {
+        await c.query(
+          `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+           VALUES ('flight.member_declined', 'flight', $1, $2, 'golfer', $3, $4)`,
+          [flightId, userId, JSON.stringify({ memberId: row.id, userId: row.user_id, reason: 'flight_cancelled' }), f.is_test],
+        );
+      }
       await c.query(
         `UPDATE course_requests
             SET status = 'cancelled',
@@ -1014,13 +1120,14 @@ export class FlightsService {
         await c.query<{
           id: string;
           host_id: string;
+          audience: Audience;
           capacity: number;
           companions_count: number;
           status: FlightStatus;
           recruiting_closed: boolean;
           recruit_deadline: Date;
           is_test: boolean;
-        }>(`SELECT id, host_id, capacity, companions_count, status, recruiting_closed, recruit_deadline, is_test FROM flights WHERE id = $1 FOR UPDATE`, [
+        }>(`SELECT id, host_id, audience, capacity, companions_count, status, recruiting_closed, recruit_deadline, is_test FROM flights WHERE id = $1 FOR UPDATE`, [
           flightId,
         ])
       ).rows[0];
@@ -1039,11 +1146,24 @@ export class FlightsService {
 
       // Thứ tự lỗi theo conventions mục 6: kiểm RECRUITMENT_CLOSED trước FLIGHT_FULL.
       const recruitmentClosed =
+        f.audience === 'full_group' ||
         (f.status !== 'recruiting' && f.status !== 'ready') ||
         f.recruiting_closed ||
         f.recruit_deadline.getTime() <= Date.now();
       if (recruitmentClosed) {
-        throw new ApiError(409, 'RECRUITMENT_CLOSED', 'Flight đã đóng tuyển hoặc quá hạn tuyển.');
+        throw new ApiError(409, 'RECRUITMENT_CLOSED', 'Flight đã đóng tuyển, không mở tuyển công khai hoặc quá hạn tuyển.');
+      }
+
+      const dailyCount = Number(
+        (
+          await c.query<{ cnt: string }>(
+            `SELECT count(*) AS cnt FROM flight_members WHERE user_id = $1 AND requested_at > now() - interval '1 day'`,
+            [userId],
+          )
+        ).rows[0].cnt,
+      );
+      if (dailyCount >= MAX_JOIN_REQUESTS_PER_DAY) {
+        throw ApiError.rateLimited('Bạn đã gửi quá nhiều yêu cầu xin vào trong ngày, vui lòng thử lại sau.');
       }
 
       const acceptedCount = Number(
@@ -1093,8 +1213,8 @@ export class FlightsService {
     const c = await this.db.pool.connect();
     try {
       await c.query('BEGIN');
-      const exists = await c.query(`SELECT 1 FROM flights WHERE id = $1`, [flightId]);
-      if (exists.rowCount === 0) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+      const fRow = (await c.query<{ is_test: boolean }>(`SELECT is_test FROM flights WHERE id = $1`, [flightId])).rows[0];
+      if (!fRow) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
 
       const m = (
         await c.query<{ id: string }>(
@@ -1107,6 +1227,11 @@ export class FlightsService {
       }
 
       await c.query(`UPDATE flight_members SET status = 'withdrawn' WHERE id = $1`, [m.id]);
+      await c.query(
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+         VALUES ('flight.join_request_cancelled', 'flight', $1, $2, 'golfer', $3, $4)`,
+        [flightId, userId, JSON.stringify({ memberId: m.id }), fRow.is_test],
+      );
       await c.query('COMMIT');
     } catch (e) {
       await c.query('ROLLBACK').catch(() => undefined);
@@ -1205,6 +1330,22 @@ export class FlightsService {
         );
         const nextStatus: FlightStatus = hasConfirmedReq.rowCount ? 'confirmed' : 'ready';
         await c.query(`UPDATE flights SET status = $2 WHERE id = $1`, [flightId, nextStatus]);
+        if (nextStatus === 'confirmed') {
+          const declined = await c.query<{ id: string; user_id: string }>(
+            `UPDATE flight_members
+                SET status = 'declined', decided_at = now(), decided_by = $2
+              WHERE flight_id = $1 AND status = 'requested'
+             RETURNING id, user_id`,
+            [flightId, hostId],
+          );
+          for (const row of declined.rows) {
+            await c.query(
+              `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+               VALUES ('flight.member_declined', 'flight', $1, $2, 'golfer', $3, $4)`,
+              [flightId, hostId, JSON.stringify({ memberId: row.id, userId: row.user_id, reason: 'flight_confirmed' }), f.is_test],
+            );
+          }
+        }
       }
 
       await c.query(
@@ -1342,6 +1483,11 @@ export class FlightsService {
         } else if (f.status === 'confirmed') {
           // PO chốt 04/12/2026 (schema-mapping.md): giữ confirmed + bật below_min_flag để Host quyết định.
           await c.query(`UPDATE flights SET below_min_flag = true WHERE id = $1`, [flightId]);
+          await c.query(
+            `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+             VALUES ('flight.below_minimum', 'flight', $1, $2, 'golfer', $3, $4)`,
+            [flightId, userId, JSON.stringify({ remainingTotal, minPlayers: f.min_players }), f.is_test],
+          );
         }
       }
 
