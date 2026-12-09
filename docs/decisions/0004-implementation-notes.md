@@ -15,7 +15,7 @@ Cách ghi:
 | Mã | Ngày | Task | Lưu ý | Việc cần làm | Khi nào | Trạng thái |
 |---|---|---|---|---|---|---|
 | N1 | 2026-12-07 | T05 | 9 trang giữ chỗ Portal/Admin tắt kiểm tra điều hướng tức thì (`instant = false`) | Hỏi SE1 proxy có biết vai trò từ cookie không; bỏ dòng này và kiểm lại khi làm màn thật | Hỏi trước trưa 09/12; bỏ ở T15, T17, T21 và các màn Admin | Mở |
-| N2 | 2026-12-07 | T05 | Bản dev: dữ liệu gửi cho người sai vai trò còn chữ của trang Portal/Admin | Kiểm lại trên bản production với phiên thật | Khi có tài khoản test (08/12) và `API_URL`; làm ở T07 | Mở |
+| N2 | 2026-12-07 | T05 | Dữ liệu gửi cho người sai vai trò còn chữ của trang Portal/Admin (đã xác nhận cả trên bản production, 09/12) | Gỡ hẳn khi proxy biết vai trò (N1); màn thật không đưa dữ liệu nhạy cảm vào phần tĩnh | Theo N1; kiểm lại ở T15, T17, T21 | Mở |
 | N3 | 2026-12-08 | T07 | App tạm không lưu và không gửi token sau khi đăng nhập; API bản dev cho qua request không có token (`AUTH_DEV_BYPASS`, SE1) | Lưu token bằng `expo-secure-store`, gửi Bearer, làm mới khi `401` | T07 | Bỏ (08/12: giữ token, staging tắt cách cho qua) |
 | N4 | 2026-12-08 | T07 | Tạm bỏ OTP thực tế (SMS thật); local và staging dùng OTP cố định `123456`, phiên và token vẫn thật | Đổi sang SMS (hoặc OTP email) khi PO chốt nhà cung cấp; kiểm gợi ý mã từ SMS | Khi có nhà cung cấp SMS (PO-3) | Mở |
 | N5 | 2026-12-09 | T07 (EP1.10) | App và web có hai ngôn ngữ; điều khoản và chính sách riêng tư hiện là văn bản tạm, có bản tiếng Anh do SE2 dịch | Khi PO giao văn bản thật (PO-7, D13) phải có cả bản tiếng Anh, hoặc PO chốt bản tiếng Anh chỉ dẫn về bản tiếng Việt | 18/12 (hạn D13) | Mở |
@@ -85,6 +85,13 @@ Cách ghi:
 **Việc cần làm.**
 - Khi có tài khoản test và `API_URL` (T07), chạy bản production, vào bằng tài khoản sai vai trò và kiểm dữ liệu trả về có chữ hoặc dữ liệu của trang không.
 - Màn thật không đưa dữ liệu nhạy cảm vào phần tĩnh của trang. Dữ liệu luôn lấy qua API bằng phiên của người dùng.
+
+**Kết quả kiểm trên bản production (2026-12-09, T07).**
+- Cách kiểm: `next build` + `next start`, đăng nhập thật bằng OTP với đối tác chưa có sân (0900000003), vận hành (0900000005), golfer (0911000018); mở khu không thuộc vai trò, đọc HTML và dữ liệu RSC khi chuyển trang (`RSC: 1`).
+- Trang không hiện ra: HTML không có tiêu đề, danh sách hay menu của khu đó; chuyển trang phía client trả 307. Đúng vai trò thì thấy đủ.
+- Nhưng HTML vẫn có chữ của trang giữ chỗ trong dữ liệu RSC gửi kèm (tiêu đề, đầu việc, các dòng mô tả). Hiện tượng của bản dev có cả ở production.
+- Lúc kiểm phát hiện thêm một chỗ lộ do đa ngôn ngữ (PR #30): mọi trang, kể cả `/login` công khai, gửi cả file `messages/vi.json` xuống trình duyệt (chữ mọi màn Portal/Admin, câu gợi ý dev có số điện thoại test). Đã sửa trong PR #30: chỉ gửi khoá của component client (`src/i18n/client-messages.ts`), tên menu dịch ở server; có test chặn.
+- Giữ **Mở**: phần còn lại chỉ là chữ tĩnh, dữ liệu thật vẫn qua API với phiên của người dùng (sai vai trò trả 403). Gỡ hẳn khi proxy biết vai trò (N1).
 
 **Kết quả:** (điền khi xử lý)
 
