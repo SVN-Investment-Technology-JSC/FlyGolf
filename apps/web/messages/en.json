@@ -179,6 +179,7 @@
       "RECRUITMENT_CLOSED": "This Flight is no longer taking players.",
       "COURSE_UNAVAILABLE": "This course isn't taking requests right now.",
       "INVALID_STATE": "The status has changed. Pull to refresh and try again.",
+      "STALE_VERSION": "This Flight was just changed by someone else. Reload and try again.",
       "RATE_LIMITED": "You're going too fast. Please try again later.",
       "INTERNAL_ERROR": "The system is having problems. Please try again later."
     },

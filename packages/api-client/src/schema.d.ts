@@ -330,6 +330,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/flights/{flightId}/reopen-recruitment": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Host mở tuyển lại khi Flight đang confirmed (đề nghị sửa
+         * @description Chỉ Host, khi Flight `confirmed`. Chuyển Flight về `recruiting`, tắt `belowMinimum`,
+         *     huỷ yêu cầu sân đang `confirmed` (nhả giờ sân), báo sân và thành viên.
+         */
+        post: operations["reopenRecruitment"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/flights/{flightId}/cancel": {
         parameters: {
             query?: never;
@@ -443,7 +464,8 @@ export interface paths {
         /**
          * Thành viên đã duyệt rút khỏi Flight
          * @description `accepted → withdrawn`. Host không rút được (phải huỷ Flight). Dưới `minPlayers` thì
-         *     `ready → recruiting`, hoặc `confirmed → recruiting` và báo sân (BR-06). Còn đủ `minPlayers` thì giữ nguyên trạng thái.
+         *     `ready → recruiting`; với Flight `confirmed` thì giữ `confirmed`, bật `belowMinimum = true`,
+         *     báo Host và sân (đề nghị sửa #1). Còn đủ `minPlayers` thì giữ nguyên trạng thái.
          */
         post: operations["withdrawFromFlight"];
         delete?: never;
@@ -747,7 +769,7 @@ export interface components {
             total: number;
         };
         /** @enum {string} */
-        ErrorCode: "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "VALIDATION_FAILED" | "OUT_OF_COURSE_LIMITS" | "FLIGHT_FULL" | "ALREADY_REQUESTED" | "HOST_CANNOT_JOIN" | "RECRUITMENT_CLOSED" | "COURSE_UNAVAILABLE" | "INVALID_STATE" | "RATE_LIMITED" | "INTERNAL_ERROR";
+        ErrorCode: "BAD_REQUEST" | "UNAUTHENTICATED" | "FORBIDDEN" | "NOT_FOUND" | "VALIDATION_FAILED" | "OUT_OF_COURSE_LIMITS" | "FLIGHT_FULL" | "ALREADY_REQUESTED" | "HOST_CANNOT_JOIN" | "RECRUITMENT_CLOSED" | "COURSE_UNAVAILABLE" | "INVALID_STATE" | "STALE_VERSION" | "RATE_LIMITED" | "INTERNAL_ERROR";
         Error: {
             code: components["schemas"]["ErrorCode"];
             /** @description Tiếng Việt có dấu, dự phòng khi client chưa biết `code` */
@@ -937,7 +959,7 @@ export interface components {
         /** @enum {string} */
         FlightViewerRole: "host" | "member" | "requested" | "none";
         /** @enum {string} */
-        FlightAction: "request_join" | "cancel_join_request" | "withdraw" | "accept_member" | "decline_member" | "edit" | "close_recruitment" | "cancel_flight" | "send_course_request" | "respond_course_proposal" | "record_attendance";
+        FlightAction: "request_join" | "cancel_join_request" | "withdraw" | "accept_member" | "decline_member" | "edit" | "close_recruitment" | "reopen_recruitment" | "cancel_flight" | "send_course_request" | "respond_course_proposal" | "record_attendance";
         /** @enum {string} */
         CourseRequestStatus: "pending" | "confirmed" | "rejected" | "change_requested" | "cancelled";
         FlightSummary: {
@@ -949,10 +971,15 @@ export interface components {
             /** @description Số chỗ tối đa kể cả Host */
             capacity: number;
             minPlayers: number;
+            /** @description Số người đi cùng do Host khai (chỉ nhóm đủ người) */
+            companionsCount: number;
             /** @description Số thành viên `accepted` kể cả Host (BR-02) */
             acceptedCount: number;
+            /** @description `capacity - acceptedCount - companionsCount` */
             openSlots: number;
             status: components["schemas"]["FlightStatus"];
+            /** @description `true` khi Flight `confirmed` tụt dưới `minPlayers` (đề nghị sửa #1, #3) */
+            belowMinimum: boolean;
             recruitDeadline: components["schemas"]["DateTime"];
             host: components["schemas"]["UserBrief"];
             /** @description Trạng thái yêu cầu sân gần nhất; `null` nếu chưa gửi */
@@ -999,6 +1026,10 @@ export interface components {
         FlightDetail: components["schemas"]["FlightSummary"] & {
             purpose: components["schemas"]["FlightPurpose"];
             description: string | null;
+            /** @description Phiên bản khóa lạc quan khi sửa Flight */
+            rowVersion: number;
+            /** @description Phiên bản lịch (tăng khi đổi sân/ngày/giờ quan trọng) */
+            scheduleVersion: number;
             /**
              * @description Host và thành viên `accepted`/`attended`/`no_show`. Host thấy thêm `requested`.
              *     Người khác không thấy `declined`, `withdrawn`.
@@ -1029,6 +1060,11 @@ export interface components {
             capacity: number;
             minPlayers: number;
             /**
+             * @description Chỉ nhận với `audience = full_group`
+             * @default 0
+             */
+            companionsCount: number;
+            /**
              * @description Trước `teeTime`; client mặc định lùi `defaultRecruitDeadlineHoursBefore` giờ (cấu hình hệ thống, mặc định 12)
              *     từ giờ chơi, lấy ở `GET /settings/flight-rules`.
              */
@@ -1037,10 +1073,14 @@ export interface components {
             description?: string | null;
         };
         UpdateFlightInput: {
+            /** @description Khóa lạc quan; lệch trả 409 `STALE_VERSION` */
+            rowVersion: number;
             courseId?: components["schemas"]["Uuid"];
             teeTime?: components["schemas"]["DateTime"];
             capacity?: number;
             minPlayers?: number;
+            /** @description Chỉ nhận với `audience = full_group` */
+            companionsCount?: number;
             recruitDeadline?: components["schemas"]["DateTime"];
             purpose?: components["schemas"]["FlightPurpose"];
             description?: string | null;
@@ -1662,6 +1702,31 @@ export interface operations {
         };
     };
     closeRecruitment: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flightId: components["parameters"]["FlightId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlightDetail"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    reopenRecruitment: {
         parameters: {
             query?: never;
             header?: never;

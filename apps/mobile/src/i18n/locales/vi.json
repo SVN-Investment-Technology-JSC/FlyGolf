@@ -204,6 +204,7 @@
       "RECRUITMENT_CLOSED": "Flight đã ngừng nhận người.",
       "COURSE_UNAVAILABLE": "Sân hiện không nhận yêu cầu.",
       "INVALID_STATE": "Trạng thái đã thay đổi. Kéo để tải lại rồi thử lại.",
+      "STALE_VERSION": "Flight vừa được người khác sửa. Tải lại rồi thử lại.",
       "RATE_LIMITED": "Bạn thao tác quá nhanh. Vui lòng thử lại sau.",
       "INTERNAL_ERROR": "Hệ thống đang gặp sự cố. Vui lòng thử lại sau."
     },
