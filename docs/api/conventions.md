@@ -50,7 +50,7 @@ Mọi dữ liệu giá và tình trạng sân đi kèm:
 | 401 | Chưa đăng nhập, token hết hạn | `UNAUTHENTICATED` |
 | 403 | Không có quyền; sai `X-CSRF-Token` khi dùng cookie | `FORBIDDEN` |
 | 404 | Không tồn tại hoặc không được xem (không phân biệt, chống dò ID) | `NOT_FOUND` |
-| 409 | Xung đột trạng thái nghiệp vụ | `FLIGHT_FULL`, `ALREADY_REQUESTED`, `HOST_CANNOT_JOIN`, `RECRUITMENT_CLOSED`, `COURSE_UNAVAILABLE`, `INVALID_STATE` |
+| 409 | Xung đột trạng thái nghiệp vụ | `FLIGHT_FULL`, `ALREADY_REQUESTED`, `HOST_CANNOT_JOIN`, `RECRUITMENT_CLOSED`, `COURSE_UNAVAILABLE`, `INVALID_STATE`, `STALE_VERSION` |
 | 422 | Kiểm tra dữ liệu không qua | `VALIDATION_FAILED`, `OUT_OF_COURSE_LIMITS` |
 | 429 | Vượt giới hạn thao tác (NFR-03) | `RATE_LIMITED` |
 | 500 | Lỗi hệ thống | `INTERNAL_ERROR` |
@@ -107,7 +107,7 @@ Giá trị `allowedActions`: `request_join`, `cancel_join_request`, `withdraw`, 
 | `PartnerVerificationStatus` | `pending`, `verified`, `rejected` |
 | `Audience` | `single_join` (lẻ ghép flight), `full_group` (nhóm đủ người), `team` (đoàn, P1) |
 
-Chuyển trạng thái Flight: `draft → recruiting → ready → confirmed → completed`; `cancelled` từ `recruiting`, `ready`, `confirmed`; `ready → recruiting` khi có người rút làm dưới `minPlayers`; `confirmed → recruiting` khi có người rút làm dưới `minPlayers` (báo sân); còn đủ `minPlayers` thì giữ nguyên trạng thái; `confirmed → ready` khi sân thu hồi xác nhận mà còn đủ người, ngược lại `confirmed → recruiting` (BR-06).
+Chuyển trạng thái Flight: `draft → recruiting → ready → confirmed → completed`; `cancelled` từ `recruiting`, `ready`, `confirmed`; `ready → recruiting` khi có người rút làm dưới `minPlayers`; rút khi `confirmed` làm dưới `minPlayers` thì giữ `confirmed` và bật cờ `belowMinimum` (Host mở tuyển lại qua `reopen-recruitment`: `confirmed → recruiting`, nhả giờ sân, báo sân và thành viên); còn đủ `minPlayers` thì giữ nguyên trạng thái; `confirmed → ready` khi sân thu hồi xác nhận mà còn đủ người, ngược lại `confirmed → recruiting` (BR-06).
 
 ## 12. Giá trị cấu hình động
 
