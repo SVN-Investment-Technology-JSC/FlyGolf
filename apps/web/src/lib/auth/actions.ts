@@ -9,11 +9,11 @@ import { API_BASE_URL, DEV_ROLE_COOKIE, SESSION_COOKIE, devAuthEnabled } from '.
 /** Chỉ ở bản dev: vào với một vai trò để test phân quyền trước khi có API đăng nhập. */
 export async function signInAsDev(formData: FormData): Promise<void> {
   if (!devAuthEnabled) {
-    throw new Error('Không có đăng nhập giả ở bản production.');
+    throw new Error('Dev sign-in is not available in production.');
   }
   const role = formData.get('role');
   if (!isRole(role)) {
-    throw new Error('Vai trò không hợp lệ.');
+    throw new Error('Invalid role.');
   }
 
   const jar = await cookies();

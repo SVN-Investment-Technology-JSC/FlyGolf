@@ -1,3 +1,5 @@
+import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 import { Suspense, type ReactNode } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
@@ -5,7 +7,6 @@ import { canAccess, type Area } from '@/lib/auth/roles';
 import { getViewer } from '@/lib/auth/session';
 
 import { MobileNav } from './mobile-nav';
-import { AREA_TITLE } from './nav';
 import { NavLinks } from './nav-links';
 import { RoleGate } from './role-gate';
 import { UserMenu } from './user-menu';
@@ -16,7 +17,8 @@ import { UserMenu } from './user-menu';
  * vai trò, để người sai vai trò không thấy danh mục của khu vực khác.
  */
 export function AppShell({ area, children }: { area: Area; children: ReactNode }) {
-  const brand = `FlyGolf · ${AREA_TITLE[area]}`;
+  const t = useTranslations('shell');
+  const brand = `FlyGolf · ${t(`area.${area}`)}`;
 
   return (
     <div className="flex min-h-dvh flex-1">
@@ -55,8 +57,9 @@ async function GatedNav({ area, mobile = false }: { area: Area; mobile?: boolean
   const viewer = await getViewer();
   if (!viewer || !canAccess(viewer.roles, area)) return null;
   if (mobile) return <MobileNav area={area} />;
+  const t = await getTranslations('shell');
   return (
-    <nav aria-label="Menu chính">
+    <nav aria-label={t('mainMenu')}>
       <NavLinks area={area} />
     </nav>
   );
@@ -73,8 +76,9 @@ function NavSkeleton() {
 }
 
 export function PageSkeleton() {
+  const t = useTranslations('common');
   return (
-    <div className="max-w-2xl space-y-4" aria-busy="true" aria-label="Đang tải">
+    <div className="max-w-2xl space-y-4" aria-busy="true" aria-label={t('loading')}>
       <Skeleton className="h-8 w-56" />
       <Skeleton className="h-32 w-full" />
     </div>

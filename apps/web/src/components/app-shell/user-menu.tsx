@@ -1,15 +1,20 @@
 import { LogOut } from 'lucide-react';
+import { useTranslations } from 'next-intl';
+import { getTranslations } from 'next-intl/server';
 
 import { Button } from '@/components/ui/button';
 import { signOut } from '@/lib/auth/actions';
-import { roleLabelFor, type Area } from '@/lib/auth/roles';
+import { LanguageSwitch } from '@/i18n/language-switch';
+import { roleFor, type Area } from '@/lib/auth/roles';
 import { getViewer } from '@/lib/auth/session';
 
-/** Tên, vai trò và nút đăng xuất. Đọc phiên nên phải nằm trong `<Suspense>`. */
+/** Tên, vai trò, chọn ngôn ngữ và nút đăng xuất. Đọc phiên nên phải nằm trong `<Suspense>`. */
 export async function UserMenu({ area }: { area: Area }) {
   const viewer = await getViewer();
   if (!viewer) return null;
-  const role = roleLabelFor(viewer.roles, area);
+  const t = await getTranslations('roles');
+  const roleKey = roleFor(viewer.roles, area);
+  const role = roleKey ? t(roleKey) : null;
 
   return (
     <div className="flex items-center gap-3">
@@ -17,17 +22,19 @@ export async function UserMenu({ area }: { area: Area }) {
         <p className="truncate text-sm font-semibold">{viewer.displayName}</p>
         {role ? <p className="text-sm text-muted-foreground">{role}</p> : null}
       </div>
+      <LanguageSwitch className="hidden sm:inline-flex" />
       <SignOutButton />
     </div>
   );
 }
 
 export function SignOutButton({ variant = 'outline' }: { variant?: 'outline' | 'ghost' }) {
+  const t = useTranslations('common');
   return (
     <form action={signOut}>
       <Button type="submit" variant={variant}>
         <LogOut aria-hidden data-icon="inline-start" />
-        Đăng xuất
+        {t('signOut')}
       </Button>
     </form>
   );

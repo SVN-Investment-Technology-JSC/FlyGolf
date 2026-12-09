@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
+import { getTranslations } from "next-intl/server";
 import { Suspense } from "react";
 
 import { SignOutButton } from "@/components/app-shell/user-menu";
@@ -8,18 +10,19 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { homeFor } from "@/lib/auth/roles";
 import { getViewer } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Không có quyền · FlyGolf" };
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations("forbidden"))("metaTitle") };
+}
 
 // RoleGate chuyển người sai vai trò tới đây. Trang riêng ngoài khung Portal/Admin, vì hiện
 // nội dung khác thay cho trang làm Next bản dev báo lỗi kiểm tra điều hướng tức thì.
 export default function ForbiddenPage() {
+  const t = useTranslations("forbidden");
   return (
     <main className="flex flex-1 items-center justify-center p-4">
       <section className="w-full max-w-xl space-y-4 rounded-card border border-line bg-card p-6">
-        <h1 className="text-2xl font-bold">Bạn không có quyền vào trang này</h1>
-        <p className="text-muted-foreground">
-          Tài khoản đang đăng nhập không thuộc khu vực này. Nếu cần quyền, liên hệ quản trị FlyGolf.
-        </p>
+        <h1 className="text-2xl font-bold">{t("title")}</h1>
+        <p className="text-muted-foreground">{t("lead")}</p>
         <Suspense fallback={<Skeleton className="h-11 w-64" />}>
           <ForbiddenActions />
         </Suspense>
@@ -29,11 +32,12 @@ export default function ForbiddenPage() {
 }
 
 async function ForbiddenActions() {
+  const t = await getTranslations("forbidden");
   const viewer = await getViewer();
   if (!viewer) {
     return (
       <Button asChild>
-        <Link href="/login">Đăng nhập</Link>
+        <Link href="/login">{t("signIn")}</Link>
       </Button>
     );
   }
@@ -42,7 +46,7 @@ async function ForbiddenActions() {
     <div className="flex flex-wrap gap-2">
       {home ? (
         <Button asChild>
-          <Link href={home}>Về trang của bạn</Link>
+          <Link href={home}>{t("home")}</Link>
         </Button>
       ) : null}
       <SignOutButton />

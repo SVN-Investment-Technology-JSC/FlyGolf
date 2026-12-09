@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
+import { useTranslations } from 'next-intl';
 
 import type { Area } from '@/lib/auth/roles';
 
@@ -9,10 +10,15 @@ import { NAV, isActive } from './nav';
 
 export function NavLinks({ area, onNavigate }: { area: Area; onNavigate?: () => void }) {
   const pathname = usePathname();
+  const t = useTranslations('nav');
+  const items: readonly { href: string; label: string; icon: (typeof NAV)[Area][number]['icon'] }[] =
+    area === 'portal'
+      ? NAV.portal.map((i) => ({ ...i, label: t(`portal.${i.key}`) }))
+      : NAV.admin.map((i) => ({ ...i, label: t(`admin.${i.key}`) }));
 
   return (
     <ul className="flex flex-col gap-1">
-      {NAV[area].map(({ href, label, icon: Icon }) => {
+      {items.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
         return (
           <li key={href}>

@@ -1,23 +1,25 @@
 'use client';
 
 import { Menu } from 'lucide-react';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { LanguageSwitch } from '@/i18n/language-switch';
 import type { Area } from '@/lib/auth/roles';
 
-import { AREA_TITLE } from './nav';
 import { NavLinks } from './nav-links';
 
 /** Trên điện thoại: nút menu mở drawer từ trái. Bấm một mục thì drawer đóng. */
 export function MobileNav({ area }: { area: Area }) {
   const [open, setOpen] = useState(false);
+  const t = useTranslations('shell');
 
   return (
     <Sheet open={open} onOpenChange={setOpen}>
       <SheetTrigger asChild>
-        <Button variant="ghost" size="icon" className="md:hidden" aria-label="Mở menu">
+        <Button variant="ghost" size="icon" className="md:hidden" aria-label={t('openMenu')}>
           <Menu aria-hidden className="size-6" />
         </Button>
       </SheetTrigger>
@@ -26,12 +28,14 @@ export function MobileNav({ area }: { area: Area }) {
         className="w-72 border-sidebar-border bg-sidebar p-4 text-sidebar-foreground [&>[data-slot=sheet-close]]:text-sidebar-foreground [&>[data-slot=sheet-close]]:hover:bg-sidebar-accent [&>[data-slot=sheet-close]]:hover:text-sidebar-accent-foreground"
       >
         <SheetTitle className="flex min-h-11 items-center text-base font-semibold text-white">
-          FlyGolf · {AREA_TITLE[area]}
+          FlyGolf · {t(`area.${area}`)}
         </SheetTitle>
-        <SheetDescription className="sr-only">Menu điều hướng</SheetDescription>
-        <nav aria-label="Menu chính">
+        <SheetDescription className="sr-only">{t('navDescription')}</SheetDescription>
+        <nav aria-label={t('mainMenu')}>
           <NavLinks area={area} onNavigate={() => setOpen(false)} />
         </nav>
+        {/* Thanh trên điện thoại hẹp: chọn ngôn ngữ đặt trong drawer. */}
+        <LanguageSwitch tone="dark" className="mt-auto self-start" />
       </SheetContent>
     </Sheet>
   );
