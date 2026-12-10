@@ -1,4 +1,4 @@
-// Lỗi API dịch theo `code` (0005), cùng cách với app mobile (`apps/mobile/src/lib/api/errors.ts`).
+// Lỗi API dịch theo `code` (0005), cùng cách với app mobile (`apps/mobile/lib/api/api_error.dart`).
 
 export type ApiFieldError = { field: string; code: string; message?: string };
 export type ApiErrorBody = { code?: string; message?: string; details?: { fields?: ApiFieldError[] } | null };

@@ -4,8 +4,6 @@ dist/
 build/
 .next/
 out/
-.expo/
-expo-env.d.ts
 *.tsbuildinfo
 .env
 .env.*
