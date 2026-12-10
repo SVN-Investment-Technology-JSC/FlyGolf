@@ -1,0 +1,81 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../../theme/theme.dart';
+
+class SegmentOption<T> {
+  const SegmentOption(this.value, this.label);
+  final T value;
+  final String label;
+}
+
+/// Thanh chọn một trong vài lựa chọn, ví dụ Tiếng Việt / English.
+class AppSegmented<T> extends StatelessWidget {
+  const AppSegmented({
+    super.key,
+    required this.options,
+    required this.value,
+    required this.onChanged,
+    this.semanticsLabel,
+  });
+
+  final List<SegmentOption<T>> options;
+  final T value;
+  final ValueChanged<T> onChanged;
+  final String? semanticsLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    return Semantics(
+      label: semanticsLabel,
+      container: true,
+      child: Container(
+        padding: const EdgeInsets.all(AppSpacing.xs),
+        decoration: BoxDecoration(
+          color: AppColors.surfaceMuted,
+          borderRadius: BorderRadius.circular(AppRadius.segment),
+        ),
+        child: Row(
+          spacing: AppSpacing.xs,
+          children: [
+            for (final opt in options)
+              Expanded(child: _item(opt, opt.value == value)),
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _item(SegmentOption<T> opt, bool selected) {
+    return Semantics(
+      button: true,
+      selected: selected,
+      label: opt.label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: () => onChanged(opt.value),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: AppSize.hitSlopMin),
+          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          alignment: Alignment.center,
+          decoration: selected
+              ? BoxDecoration(
+                  color: AppColors.surface,
+                  borderRadius: BorderRadius.circular(AppRadius.segmentItem),
+                  border: Border.all(color: AppColors.border),
+                )
+              : null,
+          child: Text(
+            opt.label,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: AppTypography.caption.copyWith(
+              fontWeight: AppTypography.bodyStrong.fontWeight,
+              color: selected ? AppColors.text : AppColors.textMuted,
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
