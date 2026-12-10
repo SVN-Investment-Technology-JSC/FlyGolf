@@ -1,6 +1,3 @@
-import 'dart:convert';
-import 'dart:typed_data';
-
 import 'package:dio/dio.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flygolf/api/api_client.dart';
@@ -9,35 +6,7 @@ import 'package:flygolf/api/generated/fly_golf_api.dart';
 import 'package:flygolf/api/token_store.dart';
 import 'package:flygolf/storage/key_value_store.dart';
 
-typedef Handler = Future<(int, Object?)> Function(RequestOptions o);
-
-/// Thay mạng thật: trả phản hồi theo từng request và ghi lại các request đã gửi.
-class FakeAdapter implements HttpClientAdapter {
-  FakeAdapter(this.handler);
-
-  final Handler handler;
-  final List<RequestOptions> requests = [];
-
-  @override
-  Future<ResponseBody> fetch(
-    RequestOptions options,
-    Stream<Uint8List>? requestStream,
-    Future<void>? cancelFuture,
-  ) async {
-    requests.add(options);
-    final (status, body) = await handler(options);
-    return ResponseBody.fromString(
-      body == null ? '' : jsonEncode(body),
-      status,
-      headers: {
-        Headers.contentTypeHeader: [Headers.jsonContentType],
-      },
-    );
-  }
-
-  @override
-  void close({bool force = false}) {}
-}
+import '../support/fake_adapter.dart';
 
 const meJson = {
   'id': '00000000-0000-4000-8000-000000000001',
@@ -98,6 +67,13 @@ void main() {
     },
   );
 
+  test('đăng xuất gửi Bearer để server hủy đúng phiên', () async {
+    final (client, _, adapter) = await setup((o) async => (204, null));
+    await client.call((api) => api.auth.logout());
+    expect(adapter.requests.single.path, '/auth/logout');
+    expect(bearer(adapter.requests.single), 'Bearer A');
+  });
+
   test(
     '3 request cùng gặp 401 chỉ làm mới một lần rồi gọi lại (BE-05)',
     () async {
@@ -127,8 +103,9 @@ void main() {
   test('refresh bị từ chối thì xoá token, báo hết phiên, trả UNAUTHENTICATED (BE-06)', () async {
     var expired = 0;
     final (client, store, _) = await setup((o) async {
-      if (o.path == '/auth/refresh')
+      if (o.path == '/auth/refresh') {
         return (401, {'code': 'UNAUTHENTICATED', 'message': ''});
+      }
       return (401, {'code': 'UNAUTHENTICATED', 'message': 'Hết phiên'});
     });
     client.onSessionExpired = () => expired++;

@@ -69,11 +69,15 @@ class ApiClient {
     }
   }
 
-  /// Endpoint công khai (đăng nhập) có `security: []` trong hợp đồng: không gửi Bearer, không làm mới.
-  static bool _needsAuth(RequestOptions o) {
-    final security = o.extra['openapi.security'];
-    return security is! List || security.isNotEmpty;
-  }
+  /// Endpoint đăng nhập không gửi Bearer và không làm mới khi 401. Các endpoint khác đều gửi, kể cả
+  /// `POST /auth/logout` (hợp đồng ghi `security: []` nhưng server cần Bearer để biết phiên nào cần hủy).
+  static const publicPaths = {
+    '/auth/otp/request',
+    '/auth/otp/verify',
+    '/auth/refresh',
+  };
+
+  static bool _needsAuth(RequestOptions o) => !publicPaths.contains(o.path);
 
   Future<void> _onRequest(
     RequestOptions options,
