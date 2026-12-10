@@ -1,0 +1,23 @@
+include: package:flutter_lints/flutter.yaml
+
+analyzer:
+  exclude:
+    # File sinh tự động: sửa nguồn (packages/tokens, docs/api/openapi.yaml, lib/i18n/*.json), không sửa file này.
+    - "**/*.g.dart"
+    - "**/*.freezed.dart"
+    - "lib/api/generated/**"
+    - build/**
+    - android/**
+    - ios/**
+  language:
+    strict-casts: true
+    strict-raw-types: true
+
+linter:
+  rules:
+    - prefer_single_quotes
+    - always_declare_return_types
+    - avoid_print
+    - prefer_final_locals
+    - require_trailing_commas
+    - unawaited_futures

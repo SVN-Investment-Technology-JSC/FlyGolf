@@ -6,8 +6,6 @@ build/
 out/
 .expo/
 expo-env.d.ts
-ios/
-android/
 *.tsbuildinfo
 .env
 .env.*
@@ -18,3 +16,6 @@ coverage/
 .env
 graphify-out/
 uploads/
+
+# FVM Version Cache
+.fvm/
