@@ -11,3 +11,5 @@ flat_map: true
 translate_var: t
 timestamp: false
 statistics: false
+# Nạp sẵn cả hai ngôn ngữ (file nhỏ), để đổi ngôn ngữ đồng bộ không phải chờ.
+lazy: false
