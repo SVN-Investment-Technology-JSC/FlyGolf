@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "description": "FlyGolf course partner portal and admin"
+  },
+  "language": {
+    "label": "Language",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "common": {
+    "retry": "Try again",
+    "signOut": "Sign out",
+    "loading": "Loading",
+    "close": "Close"
+  },
+  "home": {
+    "lead": "Choose where to work.",
+    "portal": "Course partner portal",
+    "admin": "Admin"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "lead": "The link is wrong or the page has moved.",
+    "home": "Go to the home page"
+  },
+  "pageError": {
+    "title": "Couldn't load the page",
+    "lead": "Something went wrong while loading. Try again; if it keeps failing, tell the FlyGolf admins."
+  },
+  "shell": {
+    "area": {
+      "portal": "Partner",
+      "admin": "Admin"
+    },
+    "mainMenu": "Main menu",
+    "openMenu": "Open menu",
+    "navDescription": "Navigation menu"
+  },
+  "nav": {
+    "portal": {
+      "requests": "Course requests",
+      "course": "Course info",
+      "pricing": "Pricing and settings",
+      "status": "Status and maintenance"
+    },
+    "admin": {
+      "partners": "Partner verification",
+      "courses": "Courses",
+      "courseRequests": "Course requests",
+      "reports": "Reports and blocks",
+      "auditLog": "Audit log"
+    }
+  },
+  "roles": {
+    "golfer": "Golfer",
+    "partner": "Course partner",
+    "admin_manager": "Manager",
+    "admin_operator": "Operator"
+  },
+  "pages": {
+    "portal": {
+      "requests": {
+        "title": "Course requests",
+        "task": "T17 · 18/12 · wireframe S7",
+        "items": [
+          "Pending, Proposed and Handled tabs; oldest first",
+          "Confirm, decline (reason required), propose another time",
+          "History of who handled what and when; revoke a confirmation (BR-07)"
+        ]
+      },
+      "course": {
+        "title": "Course info",
+        "task": "T15 · 16/12 afternoon – 17/12",
+        "items": [
+          "Name, address, number of holes, opening hours",
+          "Contact phone number",
+          "No photo uploads in the MVP (0002-S6)"
+        ]
+      },
+      "pricing": {
+        "title": "Pricing and settings",
+        "task": "T15 · 16/12 afternoon – 17/12",
+        "items": [
+          "Reference prices, with an “Updated at” label",
+          "Settings by player type: single joining a flight, full group",
+          "No payments or deposits (BR-11)"
+        ]
+      },
+      "status": {
+        "title": "Status and maintenance",
+        "task": "T15 · 16/12 afternoon – 17/12",
+        "items": [
+          "Course status, with an “Updated at” label",
+          "Maintenance schedule"
+        ]
+      }
+    },
+    "admin": {
+      "partners": {
+        "title": "Partner verification",
+        "task": "T21 · 22/12 · wireframe S8",
+        "items": [
+          "Queue awaiting verification, oldest first",
+          "Verify by calling the course's official number; add verification notes",
+          "Grant course access, write to the audit log (FR-52)"
+        ]
+      },
+      "courses": {
+        "title": "Courses",
+        "task": "T21 · 22/12",
+        "items": [
+          "Course list, source of price and status data (BR-09)",
+          "Import from the course directory spreadsheet (T23)"
+        ]
+      },
+      "courseRequests": {
+        "title": "Course requests",
+        "task": "T21 · 22/12",
+        "items": [
+          "Requests for courses without a partner",
+          "Record confirmations made outside the app (FR-41)",
+          "Long-pending requests"
+        ]
+      },
+      "reports": {
+        "title": "Reports and blocks",
+        "task": "T21 · 22/12",
+        "items": [
+          "Unhandled report queue (FR-51)",
+          "Handle reports and block accounts"
+        ]
+      },
+      "auditLog": {
+        "title": "Audit log",
+        "task": "T21 · 22/12",
+        "items": [
+          "View only, no editing or deleting (FR-52)",
+          "Filter by who acted, action type, time"
+        ]
+      }
+    }
+  },
+  "forbidden": {
+    "metaTitle": "No access · FlyGolf",
+    "title": "You don't have access to this page",
+    "lead": "The signed-in account doesn't belong to this area. If you need access, contact the FlyGolf admins.",
+    "signIn": "Sign in",
+    "home": "Go to your page"
+  },
+  "login": {
+    "metaTitle": "Sign in · FlyGolf",
+    "title": "Sign in to FlyGolf",
+    "golferOnly": "<strong>{name}</strong> is a golfer account; use the FlyGolf app on your phone. The portal and admin pages are only for course partners and FlyGolf admins.",
+    "devHint": "Dev build: sign in quickly with a fake role (no API). Real sign-in uses OTP 123456 with 0900000002 (partner), 0900000004 (manager), 0900000005 (operator).",
+    "devRole": "Sign in as {role}",
+    "phone": "Phone number",
+    "otp": "OTP code (6 digits)",
+    "name": "Display name",
+    "agree": "I agree to the terms and privacy policy",
+    "sendCode": "Send OTP code",
+    "createAndSignIn": "Create account and sign in",
+    "signIn": "Sign in",
+    "changePhone": "Change phone number",
+    "newUser": "This number has no account yet. Enter your name and agree to the terms to create one."
+  },
+  "errors": {
+    "unknown": "Something went wrong. Please try again.",
+    "code": {
+      "NETWORK": "Can't connect. Check your connection and try again.",
+      "BAD_REQUEST": "The request wasn't valid. Please try again.",
+      "UNAUTHENTICATED": "Your session has expired. Please sign in again.",
+      "FORBIDDEN": "You don't have permission to do this.",
+      "NOT_FOUND": "Not found. It may have been deleted.",
+      "VALIDATION_FAILED": "Some details aren't valid. Check the fields you entered.",
+      "OUT_OF_COURSE_LIMITS": "Outside the limits this course allows.",
+      "FLIGHT_FULL": "This Flight is full.",
+      "ALREADY_REQUESTED": "You've already sent this request.",
+      "HOST_CANNOT_JOIN": "Hosts can't request to join their own Flight.",
+      "RECRUITMENT_CLOSED": "This Flight is no longer taking players.",
+      "COURSE_UNAVAILABLE": "This course isn't taking requests right now.",
+      "INVALID_STATE": "The status has changed. Pull to refresh and try again.",
+      "STALE_VERSION": "This Flight was just changed by someone else. Reload and try again.",
+      "RATE_LIMITED": "You're going too fast. Please try again later.",
+      "INTERNAL_ERROR": "The system is having problems. Please try again later."
+    },
+    "rateLimited": {
+      "otpRequest": "You've requested too many codes. Please try again later.",
+      "otpVerify": "Too many wrong attempts. Please request a new code."
+    },
+    "field": {
+      "code": {
+        "INVALID": "That code is incorrect.",
+        "EXPIRED": "That code has expired. Please request a new one."
+      },
+      "phone": {
+        "INVALID": "That number doesn't look right. Enter a 10-digit mobile number, e.g. 0912 345 678."
+      },
+      "displayName": {
+        "REQUIRED": "Enter a display name.",
+        "MAX": "That name is too long."
+      },
+      "termsVersion": {
+        "REQUIRED": "Agree to the terms and privacy policy to continue."
+      }
+    }
+  }
+}

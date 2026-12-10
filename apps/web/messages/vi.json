@@ -1,0 +1,207 @@
+{
+  "meta": {
+    "description": "Portal đối tác sân và trang quản trị FlyGolf"
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "common": {
+    "retry": "Thử lại",
+    "signOut": "Đăng xuất",
+    "loading": "Đang tải",
+    "close": "Đóng"
+  },
+  "home": {
+    "lead": "Chọn khu vực làm việc.",
+    "portal": "Portal đối tác sân",
+    "admin": "Quản trị"
+  },
+  "notFound": {
+    "title": "Không tìm thấy trang",
+    "lead": "Đường dẫn không đúng hoặc trang đã được chuyển đi.",
+    "home": "Về trang đầu"
+  },
+  "pageError": {
+    "title": "Không tải được trang",
+    "lead": "Có lỗi khi tải nội dung. Thử lại, nếu vẫn lỗi thì báo quản trị FlyGolf."
+  },
+  "shell": {
+    "area": {
+      "portal": "Đối tác",
+      "admin": "Admin"
+    },
+    "mainMenu": "Menu chính",
+    "openMenu": "Mở menu",
+    "navDescription": "Menu điều hướng"
+  },
+  "nav": {
+    "portal": {
+      "requests": "Yêu cầu sân",
+      "course": "Thông tin sân",
+      "pricing": "Giá và cấu hình",
+      "status": "Tình trạng, bảo trì"
+    },
+    "admin": {
+      "partners": "Xác minh đối tác",
+      "courses": "Danh mục sân",
+      "courseRequests": "Yêu cầu sân",
+      "reports": "Báo cáo, chặn",
+      "auditLog": "Audit log"
+    }
+  },
+  "roles": {
+    "golfer": "Golfer",
+    "partner": "Đối tác sân",
+    "admin_manager": "Quản trị",
+    "admin_operator": "Vận hành"
+  },
+  "pages": {
+    "portal": {
+      "requests": {
+        "title": "Yêu cầu sân",
+        "task": "T17 · 18/12 · wireframe S7",
+        "items": [
+          "Tab Đang chờ, Đề xuất, Đã xử lý; cũ nhất lên đầu",
+          "Xác nhận, từ chối (bắt buộc lý do), đề xuất giờ khác",
+          "Lịch sử ai xử lý, lúc nào; thu hồi xác nhận (BR-07)"
+        ]
+      },
+      "course": {
+        "title": "Thông tin sân",
+        "task": "T15 · chiều 16/12 – 17/12",
+        "items": [
+          "Tên, địa chỉ, số hố, giờ hoạt động",
+          "Số điện thoại đầu mối",
+          "MVP không tải ảnh lên (0002-S6)"
+        ]
+      },
+      "pricing": {
+        "title": "Giá và cấu hình",
+        "task": "T15 · chiều 16/12 – 17/12",
+        "items": [
+          "Giá tham khảo, có nhãn “Cập nhật lúc”",
+          "Cấu hình theo đối tượng: lẻ ghép flight, nhóm đủ người",
+          "Không có thanh toán hay đặt cọc (BR-11)"
+        ]
+      },
+      "status": {
+        "title": "Tình trạng, bảo trì",
+        "task": "T15 · chiều 16/12 – 17/12",
+        "items": [
+          "Tình trạng sân, có nhãn “Cập nhật lúc”",
+          "Lịch bảo trì"
+        ]
+      }
+    },
+    "admin": {
+      "partners": {
+        "title": "Xác minh đối tác",
+        "task": "T21 · 22/12 · wireframe S8",
+        "items": [
+          "Danh sách chờ xác minh, cũ nhất trước",
+          "Xác minh bằng cách gọi số chính thức của sân, ghi chú xác minh",
+          "Cấp quyền sân, ghi audit log (FR-52)"
+        ]
+      },
+      "courses": {
+        "title": "Danh mục sân",
+        "task": "T21 · 22/12",
+        "items": [
+          "Danh sách sân, nguồn dữ liệu giá và tình trạng (BR-09)",
+          "Nhập từ bảng tính danh bạ sân (T23)"
+        ]
+      },
+      "courseRequests": {
+        "title": "Yêu cầu sân",
+        "task": "T21 · 22/12",
+        "items": [
+          "Yêu cầu của sân chưa có đối tác",
+          "Ghi nhận xác nhận ngoài app (FR-41)",
+          "Yêu cầu Pending lâu"
+        ]
+      },
+      "reports": {
+        "title": "Báo cáo, chặn",
+        "task": "T21 · 22/12",
+        "items": [
+          "Hàng báo cáo chưa xử lý (FR-51)",
+          "Xử lý báo cáo và chặn tài khoản"
+        ]
+      },
+      "auditLog": {
+        "title": "Audit log",
+        "task": "T21 · 22/12",
+        "items": [
+          "Chỉ xem, không sửa hay xoá (FR-52)",
+          "Lọc theo người thao tác, loại thao tác, thời gian"
+        ]
+      }
+    }
+  },
+  "forbidden": {
+    "metaTitle": "Không có quyền · FlyGolf",
+    "title": "Bạn không có quyền vào trang này",
+    "lead": "Tài khoản đang đăng nhập không thuộc khu vực này. Nếu cần quyền, liên hệ quản trị FlyGolf.",
+    "signIn": "Đăng nhập",
+    "home": "Về trang của bạn"
+  },
+  "login": {
+    "metaTitle": "Đăng nhập · FlyGolf",
+    "title": "Đăng nhập FlyGolf",
+    "golferOnly": "Tài khoản <strong>{name}</strong> là golfer, dùng app FlyGolf trên điện thoại. Portal và trang quản trị chỉ dành cho đối tác sân và quản trị FlyGolf.",
+    "devHint": "Bản dev: vào nhanh với vai trò giả (không qua API). Đăng nhập thật dùng OTP 123456 và số 0900000002 (đối tác), 0900000004 (quản trị), 0900000005 (vận hành).",
+    "devRole": "Vào với vai trò {role}",
+    "phone": "Số điện thoại",
+    "otp": "Mã OTP (6 số)",
+    "name": "Tên hiển thị",
+    "agree": "Đồng ý điều khoản và chính sách riêng tư",
+    "sendCode": "Gửi mã OTP",
+    "createAndSignIn": "Tạo tài khoản và đăng nhập",
+    "signIn": "Đăng nhập",
+    "changePhone": "Đổi số điện thoại",
+    "newUser": "Số này chưa có tài khoản. Nhập tên và đồng ý điều khoản để tạo."
+  },
+  "errors": {
+    "unknown": "Có lỗi xảy ra. Vui lòng thử lại.",
+    "code": {
+      "NETWORK": "Không kết nối được. Kiểm tra mạng rồi thử lại.",
+      "BAD_REQUEST": "Yêu cầu chưa hợp lệ. Vui lòng thử lại.",
+      "UNAUTHENTICATED": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
+      "NOT_FOUND": "Không tìm thấy dữ liệu. Có thể nó đã bị xoá.",
+      "VALIDATION_FAILED": "Thông tin chưa hợp lệ. Kiểm tra lại các ô đã nhập.",
+      "OUT_OF_COURSE_LIMITS": "Ngoài giới hạn sân cho phép.",
+      "FLIGHT_FULL": "Flight đã đủ người.",
+      "ALREADY_REQUESTED": "Bạn đã gửi yêu cầu này rồi.",
+      "HOST_CANNOT_JOIN": "Host không thể xin vào Flight của chính mình.",
+      "RECRUITMENT_CLOSED": "Flight đã ngừng nhận người.",
+      "COURSE_UNAVAILABLE": "Sân hiện không nhận yêu cầu.",
+      "INVALID_STATE": "Trạng thái đã thay đổi. Kéo để tải lại rồi thử lại.",
+      "STALE_VERSION": "Flight vừa được người khác sửa. Tải lại rồi thử lại.",
+      "RATE_LIMITED": "Bạn thao tác quá nhanh. Vui lòng thử lại sau.",
+      "INTERNAL_ERROR": "Hệ thống đang gặp sự cố. Vui lòng thử lại sau."
+    },
+    "rateLimited": {
+      "otpRequest": "Bạn đã yêu cầu mã quá nhiều lần. Vui lòng thử lại sau.",
+      "otpVerify": "Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới."
+    },
+    "field": {
+      "code": {
+        "INVALID": "Mã OTP không đúng.",
+        "EXPIRED": "Mã OTP đã hết hạn. Vui lòng gửi lại mã."
+      },
+      "phone": {
+        "INVALID": "Số chưa đúng. Nhập số di động 10 số, ví dụ 0912 345 678."
+      },
+      "displayName": {
+        "REQUIRED": "Nhập tên hiển thị.",
+        "MAX": "Tên quá dài."
+      },
+      "termsVersion": {
+        "REQUIRED": "Đồng ý điều khoản và chính sách riêng tư để tiếp tục."
+      }
+    }
+  }
+}

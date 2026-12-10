@@ -1,6 +1,12 @@
 import type { Metadata } from "next";
+import { NextIntlClientProvider } from "next-intl";
+import { getMessages, getTranslations } from "next-intl/server";
 // Inter là font thương hiệu (mockup, PRD mục 10), xem AGENTS.md. unslop-anything-ignore default-font
 import { Inter } from "next/font/google";
+import { Suspense, type ReactNode } from "react";
+
+import { pickMessages } from "@/i18n/client-messages";
+import { HtmlLang } from "@/i18n/html-lang";
 import "./globals.css";
 
 const inter = Inter({
@@ -8,15 +14,31 @@ const inter = Inter({
   subsets: ["latin", "vietnamese"],
 });
 
-export const metadata: Metadata = {
-  title: "FlyGolf",
-  description: "Portal đối tác sân và trang quản trị FlyGolf",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("meta");
+  return { title: "FlyGolf", description: t("description") };
+}
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" className={`${inter.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col font-sans">{children}</body>
+      <body className="min-h-full flex flex-col font-sans">
+        {/* Ngôn ngữ đọc từ cookie nên phần dưới nằm trong <Suspense> (cacheComponents, 0005). */}
+        <Suspense>
+          <I18n>{children}</I18n>
+        </Suspense>
+      </body>
     </html>
+  );
+}
+
+async function I18n({ children }: { children: ReactNode }) {
+  // Không gửi cả file ngôn ngữ xuống trình duyệt, chỉ khoá của component client (0004-N2).
+  const messages = pickMessages((await getMessages()) as Record<string, unknown>);
+  return (
+    <NextIntlClientProvider messages={messages}>
+      <HtmlLang />
+      {children}
+    </NextIntlClientProvider>
   );
 }

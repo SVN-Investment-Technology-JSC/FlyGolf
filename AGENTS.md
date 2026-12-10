@@ -26,7 +26,8 @@ Lệnh: `pnpm install`, `pnpm mobile`, `pnpm web`, `pnpm typecheck`, `pnpm ui:ch
 
 - **Màu chủ đạo** #0F7B4F. Mọi màu lấy từ `packages/tokens`, không viết mã màu trực tiếp trong màn hình. Ba màu đã được chỉnh để đạt tương phản WCAG AA (xem ghi chú trong tokens).
 - **Font Inter** cho mọi bề mặt, vì có đủ dấu tiếng Việt. Web dùng subset `vietnamese`.
-- **Chỉ chế độ sáng, chỉ tiếng Việt, chỉ VNĐ** (BRD v4 mục 2). Không thêm dark mode hay i18n.
+- **Chỉ chế độ sáng, chỉ VNĐ** (BRD v4 mục 2). Không thêm dark mode.
+- **Hai ngôn ngữ vi và en, mặc định tiếng Việt** (`docs/decisions/0005-i18n-vi-en.md`). Không viết cứng chữ giao diện: chữ nằm trong file JSON, khoá lồng theo màn; lỗi API dịch theo `code`.
 - **Chữ lớn:** cỡ chữ trong tokens đã nhân khoảng 1,25 so với mockup. Không hạ dưới các cỡ trong `typography`.
 - **Thẻ bo 16px, nút chính ở đáy màn,** cao 52, nằm trong tầm ngón cái.
 - **Bắt buộc theo BRD:** nhãn "Cập nhật lúc" trên giá và tình trạng sân; tag trạng thái Flight và yêu cầu sân luôn có chữ, không chỉ dùng màu. Phải tách rõ "Đủ người" với "Sân đã xác nhận" (BR-06).
@@ -41,7 +42,7 @@ Lệnh: `pnpm install`, `pnpm mobile`, `pnpm web`, `pnpm typecheck`, `pnpm ui:ch
 - Người còn lại đã review và merge.
 - Có test cho phân quyền, số chỗ, chuyển trạng thái nếu PR chạm tới.
 - Chạy trên staging và trên điện thoại thật với dữ liệu từ API, không còn mock.
-- Thông báo lỗi bằng tiếng Việt có dấu.
+- Chữ giao diện và thông báo lỗi có ở cả `vi` và `en` (bản tiếng Việt có dấu), không viết cứng trong code.
 - Có đủ các trạng thái đang tải, rỗng và lỗi.
 - Nút thao tác quan trọng (duyệt, gửi yêu cầu, xác nhận) chống bấm lặp.
 - `pnpm ui:check` không còn lỗi critical.

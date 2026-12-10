@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { canAccess, homeFor, isRole, roleLabelFor, safeNext } from './roles';
+import { canAccess, homeFor, isRole, roleFor, safeNext } from './roles';
 
 describe('canAccess', () => {
   it('cho đúng vai trò vào đúng khu vực', () => {
@@ -31,12 +31,12 @@ describe('homeFor', () => {
   });
 });
 
-describe('roleLabelFor', () => {
+describe('roleFor', () => {
   it('lấy nhãn vai trò theo khu vực', () => {
-    expect(roleLabelFor(['admin_manager'], 'admin')).toBe('Quản trị');
-    expect(roleLabelFor(['admin_operator'], 'admin')).toBe('Vận hành');
-    expect(roleLabelFor(['golfer', 'partner'], 'portal')).toBe('Đối tác sân');
-    expect(roleLabelFor(['golfer'], 'portal')).toBeNull();
+    expect(roleFor(['admin_manager'], 'admin')).toBe('admin_manager');
+    expect(roleFor(['admin_operator'], 'admin')).toBe('admin_operator');
+    expect(roleFor(['golfer', 'partner'], 'portal')).toBe('partner');
+    expect(roleFor(['golfer'], 'portal')).toBeNull();
   });
 });
 

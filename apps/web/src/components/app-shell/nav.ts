@@ -13,29 +13,25 @@ import {
 
 import type { Area } from '@/lib/auth/roles';
 
-export type NavItem = { href: string; label: string; icon: LucideIcon };
+// Tên mục dịch lúc render theo `nav.<khu>.<key>`.
+export type NavItem = { href: string; key: string; icon: LucideIcon };
 
 // Menu theo wireframe S7 (Portal) và S8 (Admin). Không có mục thanh toán (BR-11).
-export const NAV: Record<Area, NavItem[]> = {
+export const NAV = {
   portal: [
-    { href: '/portal/requests', label: 'Yêu cầu sân', icon: Inbox },
-    { href: '/portal/course', label: 'Thông tin sân', icon: Info },
-    { href: '/portal/pricing', label: 'Giá và cấu hình', icon: SlidersHorizontal },
-    { href: '/portal/status', label: 'Tình trạng, bảo trì', icon: Wrench },
+    { href: '/portal/requests', key: 'requests', icon: Inbox },
+    { href: '/portal/course', key: 'course', icon: Info },
+    { href: '/portal/pricing', key: 'pricing', icon: SlidersHorizontal },
+    { href: '/portal/status', key: 'status', icon: Wrench },
   ],
   admin: [
-    { href: '/admin/partners', label: 'Xác minh đối tác', icon: ShieldCheck },
-    { href: '/admin/courses', label: 'Danh mục sân', icon: Map },
-    { href: '/admin/course-requests', label: 'Yêu cầu sân', icon: ClipboardList },
-    { href: '/admin/reports', label: 'Báo cáo, chặn', icon: Flag },
-    { href: '/admin/audit-log', label: 'Audit log', icon: ScrollText },
+    { href: '/admin/partners', key: 'partners', icon: ShieldCheck },
+    { href: '/admin/courses', key: 'courses', icon: Map },
+    { href: '/admin/course-requests', key: 'courseRequests', icon: ClipboardList },
+    { href: '/admin/reports', key: 'reports', icon: Flag },
+    { href: '/admin/audit-log', key: 'auditLog', icon: ScrollText },
   ],
-};
-
-export const AREA_TITLE: Record<Area, string> = {
-  portal: 'Đối tác',
-  admin: 'Admin',
-};
+} as const satisfies Record<Area, readonly NavItem[]>;
 
 export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);

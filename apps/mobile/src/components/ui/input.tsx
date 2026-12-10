@@ -12,9 +12,11 @@ type Props = Omit<TextInputProps, 'style' | 'placeholderTextColor'> & {
   /** Lỗi bằng tiếng Việt, hiện dưới ô (không chỉ đổi màu viền). */
   errorText?: string;
   leftIcon?: IconName;
+  /** Chữ cố định đứng trước ô nhập, ví dụ mã nước `+84`. */
+  prefix?: string;
 };
 
-export function Input({ label, helperText, errorText, leftIcon, onFocus, onBlur, editable = true, ...rest }: Props) {
+export function Input({ label, helperText, errorText, leftIcon, prefix, onFocus, onBlur, editable = true, ...rest }: Props) {
   const [focused, setFocused] = useState(false);
   const hasError = Boolean(errorText);
   const borderColor = hasError ? colors.danger : focused ? colors.primary : colors.border;
@@ -24,6 +26,11 @@ export function Input({ label, helperText, errorText, leftIcon, onFocus, onBlur,
       <Text style={styles.label}>{label}</Text>
       <View style={[styles.field, { borderColor }, focused && styles.fieldFocused, !editable && styles.fieldDisabled]}>
         {leftIcon ? <Ionicons name={leftIcon} size={20} color={colors.textMuted} /> : null}
+        {prefix ? (
+          <Text style={styles.prefix} accessible={false}>
+            {prefix}
+          </Text>
+        ) : null}
         <TextInput
           {...rest}
           editable={editable}
@@ -74,6 +81,7 @@ const styles = StyleSheet.create({
     color: colors.text,
     paddingVertical: spacing.sm,
   },
+  prefix: { ...typography.body, color: colors.text, paddingRight: spacing.sm, borderRightWidth: 1, borderRightColor: colors.border },
   messageRow: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs },
   message: { ...typography.caption, color: colors.textMuted },
   error: { color: colors.danger, flexShrink: 1 },

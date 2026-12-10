@@ -7,6 +7,8 @@ nodeLinker: hoisted
 
 # pnpm chỉ chạy build script của các gói được liệt kê ở đây
 allowBuilds:
+  "@parcel/watcher": false
+  "@swc/core": false
   sharp: false
   unrs-resolver: false
 

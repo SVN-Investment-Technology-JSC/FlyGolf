@@ -7,12 +7,25 @@ import type { Area } from '@/lib/auth/roles';
 
 import { NAV, isActive } from './nav';
 
-export function NavLinks({ area, onNavigate }: { area: Area; onNavigate?: () => void }) {
+/** `labels`: tên mục theo `href`, dịch ở server (không gửi chữ menu của khu khác xuống trình duyệt). */
+export function NavLinks({
+  area,
+  labels,
+  onNavigate,
+}: {
+  area: Area;
+  labels: Record<string, string>;
+  onNavigate?: () => void;
+}) {
   const pathname = usePathname();
+  const items = (NAV[area] as readonly { href: string; icon: (typeof NAV)[Area][number]['icon'] }[]).map((i) => ({
+    ...i,
+    label: labels[i.href] ?? '',
+  }));
 
   return (
     <ul className="flex flex-col gap-1">
-      {NAV[area].map(({ href, label, icon: Icon }) => {
+      {items.map(({ href, label, icon: Icon }) => {
         const active = isActive(pathname, href);
         return (
           <li key={href}>

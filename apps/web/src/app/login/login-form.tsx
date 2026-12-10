@@ -1,12 +1,13 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { apiErrorMessage, type ApiErrorBody, type ErrorContext, type ErrorTranslator } from '@/lib/api-error';
 
 type Step = 'phone' | 'code';
-type ApiError = { message?: string; details?: { fields?: { field: string; code: string }[] } };
 
 const TERMS_VERSION = '1';
 const inputClass =
@@ -19,13 +20,19 @@ const cookie = (name: string) =>
     ?.split('=')[1];
 
 async function api<T>(path: string, body?: unknown, headers: Record<string, string> = {}) {
-  const res = await fetch(`/api/v1${path}`, {
-    method: 'POST',
-    headers: { 'content-type': 'application/json', ...headers },
-    body: body ? JSON.stringify(body) : undefined,
-    credentials: 'same-origin',
-  });
-  const json = (await res.json().catch(() => null)) as (T & ApiError) | null;
+  let res: Response;
+  try {
+    res = await fetch(`/api/v1${path}`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', ...headers },
+      body: body ? JSON.stringify(body) : undefined,
+      credentials: 'same-origin',
+    });
+  } catch {
+    // Mất mạng: status 0, hiện câu "Không kết nối được" thay vì treo nút.
+    return { ok: false, status: 0, json: null };
+  }
+  const json = (await res.json().catch(() => null)) as (T & ApiErrorBody) | null;
   return { ok: res.ok, status: res.status, json };
 }
 
@@ -38,7 +45,20 @@ export function LoginForm({ next }: { next: string | null }) {
   const [newUser, setNewUser] = useState(false);
   const [name, setName] = useState('');
   const [agree, setAgree] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const t = useTranslations('login');
+  const te = useTranslations('errors') as unknown as ErrorTranslator;
+  const locale = useLocale();
+  // Lưu lỗi gốc, dịch lúc render: đổi ngôn ngữ thì câu đổi theo.
+  type FormError =
+    | { kind: 'api'; status: number; body: ApiErrorBody | null; context?: ErrorContext }
+    | { kind: 'newUser' };
+  const [error, setError] = useState<FormError | null>(null);
+  const errorText =
+    error?.kind === 'newUser'
+      ? t('newUser')
+      : error
+        ? apiErrorMessage(te, locale, error.status, error.body, error.context)
+        : null;
   const [busy, setBusy] = useState(false);
 
   // Access token hết hạn (30 phút) nhưng còn refresh: làm mới im lặng thay vì bắt nhập lại OTP.
@@ -56,7 +76,7 @@ export function LoginForm({ next }: { next: string | null }) {
     const r = await api('/auth/otp/request', { phone });
     setBusy(false);
     if (r.ok) setStep('code');
-    else setError(r.json?.message ?? 'Không gửi được mã. Thử lại sau.');
+    else setError({ kind: 'api', status: r.status, body: r.json, context: 'otpRequest' });
   }
 
   async function verify(e: React.FormEvent) {
@@ -78,16 +98,16 @@ export function LoginForm({ next }: { next: string | null }) {
     const fields = r.json?.details?.fields ?? [];
     if (fields.some((f) => f.field === 'displayName' || f.field === 'termsVersion')) {
       setNewUser(true);
-      setError(newUser ? (r.json?.message ?? 'Thiếu thông tin.') : 'Số này chưa có tài khoản. Nhập tên và đồng ý điều khoản để tạo.');
+      setError(newUser ? { kind: 'api', status: r.status, body: r.json } : { kind: 'newUser' });
     } else {
-      setError(r.json?.message ?? 'Đăng nhập không thành công.');
+      setError({ kind: 'api', status: r.status, body: r.json, context: 'otpVerify' });
     }
   }
 
   return (
     <form onSubmit={step === 'phone' ? requestOtp : verify} className="space-y-4">
       <label className="block space-y-1 text-sm font-medium">
-        Số điện thoại
+        {t('phone')}
         <input
           className={inputClass}
           type="tel"
@@ -104,7 +124,7 @@ export function LoginForm({ next }: { next: string | null }) {
       {step === 'code' ? (
         <>
           <label className="block space-y-1 text-sm font-medium">
-            Mã OTP (6 số)
+            {t('otp')}
             <input
               className={inputClass}
               inputMode="numeric"
@@ -120,30 +140,30 @@ export function LoginForm({ next }: { next: string | null }) {
           {newUser ? (
             <>
               <label className="block space-y-1 text-sm font-medium">
-                Tên hiển thị
+                {t('name')}
                 <input className={inputClass} value={name} maxLength={60} onChange={(e) => setName(e.target.value)} required />
               </label>
               <label className="flex items-center gap-2 text-sm">
                 <input type="checkbox" checked={agree} onChange={(e) => setAgree(e.target.checked)} />
-                Đồng ý điều khoản và chính sách riêng tư
+                {t('agree')}
               </label>
             </>
           ) : null}
         </>
       ) : null}
 
-      {error ? (
+      {errorText ? (
         <p role="alert" className="text-sm text-destructive">
-          {error}
+          {errorText}
         </p>
       ) : null}
 
       <Button type="submit" className="w-full" disabled={busy}>
-        {step === 'phone' ? 'Gửi mã OTP' : newUser ? 'Tạo tài khoản và đăng nhập' : 'Đăng nhập'}
+        {step === 'phone' ? t('sendCode') : newUser ? t('createAndSignIn') : t('signIn')}
       </Button>
       {step === 'code' ? (
         <Button type="button" variant="ghost" className="w-full" onClick={() => { setStep('phone'); setCode(''); setNewUser(false); setError(null); }}>
-          Đổi số điện thoại
+          {t('changePhone')}
         </Button>
       ) : null}
     </form>

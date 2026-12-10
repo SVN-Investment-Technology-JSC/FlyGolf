@@ -39,3 +39,13 @@ Docs: https://docs.expo.dev/eas/index.md
 - If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
 - Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
 - Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+
+## Language (i18n)
+
+See `docs/decisions/0005-i18n-vi-en.md`.
+
+- UI text lives in `src/i18n/locales/vi.json` and `en.json`, keys nested by screen. Add every key to both files. `vi.json` is the source for typed keys (`src/i18n/i18next.d.ts`).
+- Translate at render time with `const { t } = useTranslation()`. Do not store translated strings in state, module-level constants or navigator options built outside a component; store the error object or a code and translate when showing it.
+- API errors: `messageFor(error, context?)` and `fieldMessage(field)` in `src/lib/api/errors.ts` translate by `code`.
+- Default language is `vi`, not the device language. The choice is saved by `src/i18n/language.ts`.
+- `src/i18n/i18n.test.ts` fails on Vietnamese text outside the locale files (comments, tests and `app/ui-kit.tsx` are skipped).

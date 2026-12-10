@@ -20,13 +20,6 @@ export const AREA_HOME: Record<Area, string> = {
   admin: '/admin/partners',
 };
 
-export const ROLE_LABEL: Record<Role, string> = {
-  golfer: 'Golfer',
-  partner: 'Đối tác sân',
-  admin_manager: 'Quản trị',
-  admin_operator: 'Vận hành',
-};
-
 export function isRole(value: unknown): value is Role {
   return typeof value === 'string' && (ROLES as readonly string[]).includes(value);
 }
@@ -42,10 +35,9 @@ export function homeFor(roles: readonly Role[]): string | null {
   return null;
 }
 
-/** Vai trò để hiện trên thanh trên của một khu vực. */
-export function roleLabelFor(roles: readonly Role[], area: Area): string | null {
-  const role = roles.find((r) => AREA_ROLES[area].includes(r));
-  return role ? ROLE_LABEL[role] : null;
+/** Vai trò để hiện trên thanh trên của một khu vực. Tên vai trò dịch theo `roles.<role>`. */
+export function roleFor(roles: readonly Role[], area: Area): Role | null {
+  return roles.find((r) => AREA_ROLES[area].includes(r)) ?? null;
 }
 
 /**
