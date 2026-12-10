@@ -349,6 +349,9 @@ class _Translations$onboarding$profile$en extends Translations$onboarding$profil
 	@override String get loadingAreas => 'Loading areas…';
 	@override String get pickAvatar => 'Choose a photo';
 	@override String get changeAvatar => 'Change photo';
+	@override String get cropTitle => 'Crop photo';
+	@override String get cropDone => 'Done';
+	@override String get cropCancel => 'Cancel';
 	@override String get avatarHint => 'Photo is optional. JPG, PNG or WebP, up to 2 MB.';
 	@override String get areaSection => 'Where you usually play';
 	@override String get noAreas => 'No areas yet. You can leave this empty and choose later.';
@@ -756,6 +759,9 @@ extension on TranslationsEn {
 			'onboarding.profile.loadingAreas' => 'Loading areas…',
 			'onboarding.profile.pickAvatar' => 'Choose a photo',
 			'onboarding.profile.changeAvatar' => 'Change photo',
+			'onboarding.profile.cropTitle' => 'Crop photo',
+			'onboarding.profile.cropDone' => 'Done',
+			'onboarding.profile.cropCancel' => 'Cancel',
 			'onboarding.profile.avatarHint' => 'Photo is optional. JPG, PNG or WebP, up to 2 MB.',
 			'onboarding.profile.areaSection' => 'Where you usually play',
 			'onboarding.profile.noAreas' => 'No areas yet. You can leave this empty and choose later.',

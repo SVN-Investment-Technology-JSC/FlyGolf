@@ -502,6 +502,15 @@ class Translations$onboarding$profile$vi {
 	/// vi: 'Đổi ảnh'
 	String get changeAvatar => 'Đổi ảnh';
 
+	/// vi: 'Cắt ảnh đại diện'
+	String get cropTitle => 'Cắt ảnh đại diện';
+
+	/// vi: 'Xong'
+	String get cropDone => 'Xong';
+
+	/// vi: 'Hủy'
+	String get cropCancel => 'Hủy';
+
 	/// vi: 'Ảnh không bắt buộc. JPG, PNG hoặc WebP, tối đa 2 MB.'
 	String get avatarHint => 'Ảnh không bắt buộc. JPG, PNG hoặc WebP, tối đa 2 MB.';
 
@@ -1052,6 +1061,9 @@ extension on Translations {
 			'onboarding.profile.loadingAreas' => 'Đang tải danh sách khu vực…',
 			'onboarding.profile.pickAvatar' => 'Chọn ảnh đại diện',
 			'onboarding.profile.changeAvatar' => 'Đổi ảnh',
+			'onboarding.profile.cropTitle' => 'Cắt ảnh đại diện',
+			'onboarding.profile.cropDone' => 'Xong',
+			'onboarding.profile.cropCancel' => 'Hủy',
 			'onboarding.profile.avatarHint' => 'Ảnh không bắt buộc. JPG, PNG hoặc WebP, tối đa 2 MB.',
 			'onboarding.profile.areaSection' => 'Khu vực bạn hay chơi',
 			'onboarding.profile.noAreas' => 'Chưa có khu vực nào. Bạn có thể bỏ trống và chọn sau.',

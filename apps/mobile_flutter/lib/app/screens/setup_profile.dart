@@ -2,7 +2,6 @@ import 'dart:io';
 
 import 'package:dio/dio.dart' show DioMediaType, MultipartFile;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:image_picker/image_picker.dart';
 import 'package:ionicons/ionicons.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -15,17 +14,12 @@ import '../../components/screen_state.dart';
 import '../../components/ui/ui.dart';
 import '../../i18n/strings.g.dart';
 import '../../theme/theme.dart';
+import '../../profile/avatar_picker.dart';
 import '../../util/handicap.dart';
 import '../providers.dart';
 
 /// Khớp giới hạn của `POST /me/avatar`.
 const maxAvatarBytes = 2 * 1024 * 1024;
-const _avatarTypes = {
-  'jpg': 'image/jpeg',
-  'jpeg': 'image/jpeg',
-  'png': 'image/png',
-  'webp': 'image/webp',
-};
 
 /// S5: hồ sơ lần đầu của golfer (FR-02): ảnh, khu vực, handicap tự khai. Tên đã có từ bước tạo tài khoản.
 /// Hiện khi `GET /me` trả `profile: null`; lưu xong thì `profile` có giá trị và router chuyển sang 5 tab.
@@ -41,7 +35,7 @@ class _SetupProfileState extends ConsumerState<SetupProfileScreen> {
   List<Area>? _areas;
   Object? _loadError;
   String? _areaId;
-  XFile? _image;
+  PickedAvatar? _image;
   String? _uploadedPath;
 
   // Lưu mã hoặc lỗi gốc, dịch lúc vẽ.
@@ -75,27 +69,17 @@ class _SetupProfileState extends ConsumerState<SetupProfileScreen> {
 
   Future<void> _pickImage() async {
     setState(() => _avatarIssue = null);
-    final file = await ImagePicker().pickImage(
-      source: ImageSource.gallery,
-      imageQuality: 70,
-      maxWidth: 1024,
-      maxHeight: 1024,
-    );
-    if (file == null) return;
-    if (await file.length() > maxAvatarBytes) {
-      setState(() => _avatarIssue = 'MAX_SIZE');
-      return;
-    }
-    if (_mimeOf(file) == null) {
+    final picked = await ref.read(avatarPickerProvider)(t);
+    if (picked == null || !mounted) return;
+    if (picked.mimeType == null) {
       setState(() => _avatarIssue = 'INVALID_TYPE');
       return;
     }
-    setState(() => _image = file);
-  }
-
-  String? _mimeOf(XFile f) {
-    final ext = f.path.split('.').last.toLowerCase();
-    return f.mimeType ?? _avatarTypes[ext];
+    if (picked.bytes > maxAvatarBytes) {
+      setState(() => _avatarIssue = 'MAX_SIZE');
+      return;
+    }
+    setState(() => _image = picked);
   }
 
   Future<void> _finish() async {
@@ -113,11 +97,10 @@ class _SetupProfileState extends ConsumerState<SetupProfileScreen> {
     final image = _image;
     if (image != null && _uploadedPath != image.path) {
       try {
-        final type = _mimeOf(image)!;
         final file = await MultipartFile.fromFile(
           image.path,
-          filename: image.name,
-          contentType: DioMediaType.parse(type),
+          filename: image.path.split('/').last,
+          contentType: DioMediaType.parse(image.mimeType!),
         );
         await client.call((api) => api.auth.uploadMyAvatar(file: file));
         _uploadedPath = image.path;
