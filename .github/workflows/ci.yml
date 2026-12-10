@@ -93,7 +93,7 @@ jobs:
       # File sinh (token, chữ slang, model API) phải khớp nguồn: sinh lại rồi so với bản trong repo.
       - name: Generated files are up to date
         run: |
-          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../../tools/gen-tokens-dart.mjs lib/theme/tokens.g.dart
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../../tools/gen-tokens-dart.mjs apps/mobile/lib/theme/tokens.g.dart
           dart run slang
           dart run swagger_parser
           git status --porcelain .
