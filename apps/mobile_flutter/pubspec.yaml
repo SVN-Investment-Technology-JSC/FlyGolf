@@ -28,6 +28,8 @@ dev_dependencies:
   flutter_native_splash: ^2.4.8
   flutter_launcher_icons: ^0.14.4
   mocktail: ^1.0.5
+  integration_test:
+    sdk: flutter
 
 flutter:
   uses-material-design: true

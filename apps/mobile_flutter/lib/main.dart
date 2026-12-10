@@ -1,17 +1,14 @@
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
-void main() {
-  runApp(const FlyGolfApp());
-}
+import 'app/app.dart';
+import 'i18n/language.dart';
+import 'i18n/strings.g.dart';
+import 'storage/key_value_store.dart';
 
-class FlyGolfApp extends StatelessWidget {
-  const FlyGolfApp({super.key});
-
-  @override
-  Widget build(BuildContext context) {
-    return const MaterialApp(
-      title: 'FlyGolf',
-      home: Scaffold(body: SizedBox.shrink()),
-    );
-  }
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  // Đọc ngôn ngữ đã chọn trước màn đầu, để màn không đổi chữ ngay sau khi hiện.
+  await loadSavedLanguage(const SecureKeyValueStore());
+  runApp(ProviderScope(child: TranslationProvider(child: const FlyGolfApp())));
 }
