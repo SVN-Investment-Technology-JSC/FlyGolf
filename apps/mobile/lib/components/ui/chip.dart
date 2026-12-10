@@ -41,14 +41,17 @@ class AppChip extends StatelessWidget {
             child: Container(
               height: 40,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              alignment: Alignment.center,
-              child: Text(
-                label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: AppTypography.caption.copyWith(
-                  fontWeight: AppTypography.bodyStrong.fontWeight,
-                  color: selected ? AppColors.primary : AppColors.text,
+              // Co theo chữ: `alignment` của Container làm chip giãn hết hàng trong Wrap.
+              child: Align(
+                widthFactor: 1,
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: AppTypography.caption.copyWith(
+                    fontWeight: AppTypography.bodyStrong.fontWeight,
+                    color: selected ? AppColors.primary : AppColors.text,
+                  ),
                 ),
               ),
             ),
