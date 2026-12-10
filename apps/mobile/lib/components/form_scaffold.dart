@@ -27,8 +27,10 @@ class FormScaffold extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
+            // Form ngắn: dựng hết các ô (không lười như ListView) để câu lỗi ở dưới
+            // luôn có mặt và tự cuộn tới được khi bàn phím đang mở.
             Expanded(
-              child: ListView(
+              child: SingleChildScrollView(
                 keyboardDismissBehavior:
                     ScrollViewKeyboardDismissBehavior.onDrag,
                 padding: EdgeInsets.fromLTRB(
@@ -37,12 +39,11 @@ class FormScaffold extends StatelessWidget {
                   AppSpacing.lg,
                   AppSpacing.lg,
                 ),
-                children: [
-                  for (final (i, c) in fields.indexed) ...[
-                    if (i > 0) const SizedBox(height: AppSpacing.lg),
-                    c,
-                  ],
-                ],
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  spacing: AppSpacing.lg,
+                  children: fields,
+                ),
               ),
             ),
             if (bottom.isNotEmpty) BottomBar(children: bottom),

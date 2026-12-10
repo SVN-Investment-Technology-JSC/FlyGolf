@@ -115,14 +115,47 @@ class ErrorScreen extends StatelessWidget {
 }
 
 /// Lỗi trong form, đặt ngay trên nút gửi hoặc dưới khối liên quan. Không có nội dung thì không hiện gì.
-class InlineError extends StatelessWidget {
+/// Câu lỗi trong form. Khi lỗi mới hiện, tự cuộn tới để không bị bàn phím che
+/// (chữ lớn, màn nhỏ: phần nhìn thấy trên bàn phím chỉ đủ cho ô nhập và nút).
+class InlineError extends StatefulWidget {
   const InlineError({super.key, this.message});
 
   final String? message;
 
   @override
+  State<InlineError> createState() => _InlineErrorState();
+}
+
+class _InlineErrorState extends State<InlineError> {
+  bool get _shown => widget.message?.isNotEmpty ?? false;
+
+  @override
+  void initState() {
+    super.initState();
+    if (_shown) _reveal();
+  }
+
+  @override
+  void didUpdateWidget(InlineError old) {
+    super.didUpdateWidget(old);
+    if (_shown && widget.message != old.message) _reveal();
+  }
+
+  void _reveal() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted) return;
+      Scrollable.ensureVisible(
+        context,
+        duration: const Duration(milliseconds: 200),
+        alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd,
+      );
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
-    if (message == null || message!.isEmpty) return const SizedBox.shrink();
+    final message = widget.message;
+    if (message == null || message.isEmpty) return const SizedBox.shrink();
     return Semantics(
       liveRegion: true,
       child: Container(
@@ -145,7 +178,7 @@ class InlineError extends StatelessWidget {
             ),
             Expanded(
               child: Text(
-                message!,
+                message,
                 style: AppTypography.caption.copyWith(color: AppColors.danger),
               ),
             ),
