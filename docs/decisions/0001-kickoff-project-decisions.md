@@ -14,7 +14,7 @@ Khi chốt: điền mục **Kết quả**, đổi **Trạng thái** của từng
 | # | Quyết định | Đề xuất | Ai chốt | Trạng thái |
 |---|---|---|---|---|
 | D1 | (*) MVP không thu tiền | Đồng ý | PO | Đã chấp nhận |
-| D2 | (*) Kênh giao diện | App Expo cho golfer, web responsive cho đối tác và admin | PO, SE1, SE2 | Đã chấp nhận |
+| D2 | (*) Kênh giao diện | App Expo cho golfer, web responsive cho đối tác và admin | PO, SE1, SE2 | Đã chấp nhận; phần app Expo thay bởi 0006 |
 | D3 | (*) Sức chứa, tối thiểu, hạn tuyển mặc định | Giữ mặc định BRD; hạn tuyển 12 giờ trước giờ chơi, là cấu hình động | PO | Đã chấp nhận |
 | D4 | (*) Quy tắc chia sẻ liên hệ | Theo BR-10; đối tác thấy số Host khi Host đồng ý | PO | Đã chấp nhận |
 | D5 | Sân pilot và người xác nhận | Chờ PO | PO | Chờ thông tin |
@@ -44,7 +44,7 @@ Khi chốt: điền mục **Kết quả**, đổi **Trạng thái** của từng
 
 ## D2. (*) Kênh giao diện
 
-- **Trạng thái:** Đã chấp nhận (2026-12-04)
+- **Trạng thái:** Đã chấp nhận (2026-12-04). Phần "App Expo" thay bởi 0006 (2026-12-10): app golfer viết bằng Flutter; web responsive cho đối tác, admin giữ nguyên
 
 **Bối cảnh.** Kế hoạch v4 chọn app Expo cho golfer và web Next.js responsive cho đối tác, admin; phương án dự phòng là PWA cho golfer nếu đội chưa có template Expo.
 
