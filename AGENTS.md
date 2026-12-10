@@ -13,12 +13,12 @@ FlyGolf MVP: golfer tìm sân, tạo hoặc xin vào Flight; đối tác sân x�
 | Thư mục | Chủ | Nội dung |
 |---|---|---|
 | `apps/api` | SE1 | NestJS + PostgreSQL. Schema ở `migrations/*.sql` (SQL thuần, chạy bằng `pnpm --dir apps/api db:migrate`); nguồn chuẩn: hợp đồng API `docs/api`, bổ sung bởi `docs/Kiến trúc hệ thống` (Dataflow D7, D10); hai nguồn khác nhau thì theo `docs/api`. Tài liệu DB (`docs/db/schema.md`, `docs/db/erd.md`) sinh bằng `pnpm --dir apps/api db:docs`, sửa migration thì sinh lại |
-| `apps/mobile` | SE2 | Expo SDK 58, app golfer và Host. Xem `apps/mobile/AGENTS.md` |
+| `apps/mobile` | SE2 | Flutter (bản ghim trong `.fvmrc`), app golfer và Host (`docs/decisions/0006-mobile-flutter.md`). Xem `apps/mobile/AGENTS.md` |
 | `apps/web` | SE2 | Next.js 16: `/portal` (đối tác), `/admin`. Xem `apps/web/AGENTS.md` |
-| `packages/tokens` | SE2 | Màu, chữ, bo góc, khoảng cách dùng chung |
-| `packages/api-client` | SE2 | Type sinh từ OpenAPI của SE1, không sửa tay |
+| `packages/tokens` | SE2 | Màu, chữ, bo góc, khoảng cách dùng chung; mobile dùng bản Dart sinh bằng `pnpm tokens:dart` |
+| `packages/api-client` | SE2 | Type TypeScript cho web, sinh từ OpenAPI của SE1, không sửa tay. Mobile sinh model Dart riêng (`apps/mobile/lib/api/generated/`) |
 
-Lệnh: `pnpm install`, `pnpm mobile`, `pnpm web`, `pnpm typecheck`, `pnpm ui:check`. Cài thư viện cho mobile bằng `npx expo install` trong `apps/mobile`.
+Lệnh: `pnpm install`, `pnpm mobile`, `pnpm mobile:gen`, `pnpm mobile:test`, `pnpm web`, `pnpm typecheck`, `pnpm ui:check`. Mobile chạy bằng FVM (`fvm flutter …`); cài thư viện cho mobile bằng `fvm flutter pub add` trong `apps/mobile`.
 
 ## Quyết định thiết kế
 
@@ -33,7 +33,7 @@ Lệnh: `pnpm install`, `pnpm mobile`, `pnpm web`, `pnpm typecheck`, `pnpm ui:ch
 - **Bắt buộc theo BRD:** nhãn "Cập nhật lúc" trên giá và tình trạng sân; tag trạng thái Flight và yêu cầu sân luôn có chữ, không chỉ dùng màu. Phải tách rõ "Đủ người" với "Sân đã xác nhận" (BR-06).
 - **Không có luồng tiền** (BR-11): không thêm nút thanh toán, đặt cọc hay hoàn tiền.
 - **Thanh tab golfer:** Khám phá, Flight, Chuyến, Thông báo, Hồ sơ. Tạo Flight đặt trong tab Flight và trong Chi tiết sân, không có tab riêng.
-- **Icon:** dùng một bộ thống nhất (`@expo/vector-icons` trên mobile), không dùng emoji làm icon.
+- **Icon:** dùng một bộ thống nhất (`ionicons` trên mobile), không dùng emoji làm icon.
 - **Portal đối tác** thiết kế từ khổ điện thoại trước, vì đầu mối sân dùng trên điện thoại.
 - **Không dùng style preset** (material-you, ios-native, monochrome, editorial) của unslop-anything.
 
