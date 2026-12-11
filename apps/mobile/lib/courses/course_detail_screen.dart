@@ -108,51 +108,55 @@ class _Body extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               spacing: AppSpacing.md,
               children: [
-                Semantics(
-                  header: true,
-                  child: Text(c.name, style: AppTypography.title.onSurface),
-                ),
-                Wrap(
-                  spacing: AppSpacing.sm,
-                  runSpacing: AppSpacing.xs,
-                  crossAxisAlignment: WrapCrossAlignment.center,
-                  children: [
-                    StatusTag(
-                      kind: StatusKind.course,
-                      status: c.operatingStatus.toJson(),
+                for (final w in [
+                  Semantics(
+                    header: true,
+                    child: Text(c.name, style: AppTypography.title.onSurface),
+                  ),
+                  Wrap(
+                    spacing: AppSpacing.sm,
+                    runSpacing: AppSpacing.xs,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    children: [
+                      StatusTag(
+                        kind: StatusKind.course,
+                        status: c.operatingStatus.toJson(),
+                      ),
+                      VerificationBadge(verified: c.partnerVerified),
+                    ],
+                  ),
+                  Text(
+                    t.course.statusUpdatedAtSource(
+                      time: formatUpdatedAt(c.statusUpdatedAt.value),
+                      source: sourceLabel(c.statusSource, t),
                     ),
-                    VerificationBadge(verified: c.partnerVerified),
-                  ],
-                ),
-                Text(
-                  t.course.statusUpdatedAtSource(
-                    time: formatUpdatedAt(c.statusUpdatedAt.value),
-                    source: sourceLabel(c.statusSource, t),
+                    style: AppTypography.caption.muted,
                   ),
-                  style: AppTypography.caption.muted,
-                ),
-                if (closed)
-                  _Notice(
-                    icon: Ionicons.closeCircleOutline,
-                    color: AppColors.danger,
-                    background: StatusTagColors.course['closed']!.bg,
-                    title: t.course.detail.closedTitle,
-                    body: note,
-                  )
-                else if (note != null && note.isNotEmpty)
-                  Text(note, style: AppTypography.body.onSurface),
-                for (final m in c.maintenanceNotices)
-                  _MaintenanceNotice(notice: m),
-                if (!c.partnerVerified)
-                  _Notice(
-                    icon: Ionicons.informationCircleOutline,
-                    color: AppColors.textMuted,
-                    background: AppColors.surface,
-                    body: t.course.detail.unverifiedNote,
-                  ),
-                _InfoCard(course: c),
-                _IntakeCard(course: c),
-                _PricesCard(configs: c.audienceConfigs),
+                  if (closed)
+                    _Notice(
+                      icon: Ionicons.closeCircleOutline,
+                      color: AppColors.danger,
+                      background: StatusTagColors.course['closed']!.bg,
+                      title: t.course.detail.closedTitle,
+                      body: note,
+                    )
+                  else if (note != null && note.isNotEmpty)
+                    Text(note, style: AppTypography.body.onSurface),
+                  for (final m in c.maintenanceNotices)
+                    _MaintenanceNotice(notice: m),
+                  if (!c.partnerVerified)
+                    _Notice(
+                      icon: Ionicons.informationCircleOutline,
+                      color: AppColors.textMuted,
+                      background: AppColors.surface,
+                      body: t.course.detail.unverifiedNote,
+                    ),
+                  _InfoCard(course: c),
+                  _IntakeCard(course: c),
+                  _PricesCard(configs: c.audienceConfigs),
+                ])
+                  // Own node per block: plain texts would otherwise merge into one long screen reader item.
+                  Semantics(container: true, child: w),
               ],
             ),
           ),
@@ -373,18 +377,21 @@ class _InfoRow extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => Row(
-    crossAxisAlignment: CrossAxisAlignment.start,
-    spacing: AppSpacing.md,
-    children: [
-      Padding(
-        padding: const EdgeInsets.only(top: 2),
-        child: ExcludeSemantics(
-          child: Icon(icon, size: 20, color: AppColors.textMuted),
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      spacing: AppSpacing.md,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 2),
+          child: ExcludeSemantics(
+            child: Icon(icon, size: 20, color: AppColors.textMuted),
+          ),
         ),
-      ),
-      Expanded(child: child),
-    ],
+        Expanded(child: child),
+      ],
+    ),
   );
 }
 
@@ -507,8 +514,17 @@ class _IntakeCard extends StatelessWidget {
         children: [
           _SectionTitle(t.course.detail.intakeTitle),
           if (windows.isNotEmpty)
-            Text(windows, style: AppTypography.body.onSurface),
-          Text(t.course.detail.intakeNote, style: AppTypography.body.muted),
+            Semantics(
+              container: true,
+              child: Text(windows, style: AppTypography.body.onSurface),
+            ),
+          Semantics(
+            container: true,
+            child: Text(
+              t.course.detail.intakeNote,
+              style: AppTypography.body.muted,
+            ),
+          ),
         ],
       ),
     );

@@ -303,4 +303,21 @@ void main() {
     expect(find.text('2,500,000 ₫/person'), findsOneWidget);
     LocaleSettings.setLocaleSync(AppLocale.vi);
   });
+
+  testWidgets('UI-19: screen reader reads each block separately', (
+    tester,
+  ) async {
+    final handle = tester.ensureSemantics();
+    await pumpDetail(tester, () => (200, courseDetail(1)));
+    expect(tester.getSemantics(find.text('18 hố')).label, '18 hố');
+    expect(
+      tester.getSemantics(find.text('T2–CN 05:30–18:00')).label,
+      'T2–CN 05:30–18:00',
+    );
+    expect(
+      tester.getSemantics(find.textContaining('Tình trạng cập nhật lúc')).label,
+      startsWith('Tình trạng cập nhật lúc'),
+    );
+    handle.dispose();
+  });
 }
