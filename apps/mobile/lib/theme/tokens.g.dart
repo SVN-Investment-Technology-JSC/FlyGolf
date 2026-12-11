@@ -47,6 +47,11 @@ abstract final class StatusTagColors {
     'change_requested': TagColors(Color(0xFFFFF3DC), Color(0xFF8A5A00)),
     'cancelled': TagColors(Color(0xFFF4F6F5), Color(0xFF5F6D66)),
   };
+  static const course = <String, TagColors>{
+    'active': TagColors(Color(0xFFE8F5EE), Color(0xFF0F7B4F)),
+    'limited': TagColors(Color(0xFFFFF3DC), Color(0xFF8A5A00)),
+    'closed': TagColors(Color(0xFFFBEAEA), Color(0xFFC0392B)),
+  };
 }
 
 abstract final class AppRadius {

@@ -44,6 +44,10 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$boot$en boot = _Translations$boot$en._(_root);
 	@override late final _Translations$screenState$en screenState = _Translations$screenState$en._(_root);
 	@override late final _Translations$statusTag$en statusTag = _Translations$statusTag$en._(_root);
+	@override late final _Translations$dataSource$en dataSource = _Translations$dataSource$en._(_root);
+	@override late final _Translations$weekday$en weekday = _Translations$weekday$en._(_root);
+	@override late final _Translations$explore$en explore = _Translations$explore$en._(_root);
+	@override late final _Translations$course$en course = _Translations$course$en._(_root);
 	@override late final _Translations$tabs$en tabs = _Translations$tabs$en._(_root);
 	@override late final _Translations$auth$en auth = _Translations$auth$en._(_root);
 	@override late final _Translations$legal$en legal = _Translations$legal$en._(_root);
@@ -114,6 +118,80 @@ class _Translations$statusTag$en extends Translations$statusTag$vi {
 	@override String a11y({required Object label}) => 'Status: ${label}';
 	@override late final _Translations$statusTag$flight$en flight = _Translations$statusTag$flight$en._(_root);
 	@override late final _Translations$statusTag$courseRequest$en courseRequest = _Translations$statusTag$courseRequest$en._(_root);
+	@override late final _Translations$statusTag$course$en course = _Translations$statusTag$course$en._(_root);
+}
+
+// Path: dataSource
+class _Translations$dataSource$en extends Translations$dataSource$vi {
+	_Translations$dataSource$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get partner => 'Course partner';
+	@override String get admin => 'Entered by FlyGolf';
+	@override String get directory => 'Directory info';
+	@override String get platform_default => 'FlyGolf default';
+}
+
+// Path: weekday
+class _Translations$weekday$en extends Translations$weekday$vi {
+	_Translations$weekday$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get mon => 'Mon';
+	@override String get tue => 'Tue';
+	@override String get wed => 'Wed';
+	@override String get thu => 'Thu';
+	@override String get fri => 'Fri';
+	@override String get sat => 'Sat';
+	@override String get sun => 'Sun';
+}
+
+// Path: explore
+class _Translations$explore$en extends Translations$explore$vi {
+	_Translations$explore$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Explore courses';
+	@override String get searchLabel => 'Search courses';
+	@override String get searchPlaceholder => 'Search by course name';
+	@override String get clearSearch => 'Clear search';
+	@override String get areaFilter => 'Filter by area';
+	@override String get allAreas => 'All';
+	@override String get emptyTitle => 'No matching courses';
+	@override String emptyQueryArea({required Object query, required Object area}) => 'No course named "${query}" in ${area}. Try removing the area filter or another keyword.';
+	@override String emptyQuery({required Object query}) => 'No course named "${query}". Try another keyword.';
+	@override String emptyArea({required Object area}) => 'No courses in ${area} yet.';
+	@override String get emptyAll => 'No courses have been published yet.';
+	@override String get showAllAreas => 'Show all areas';
+	@override String get loadError => 'Couldn\'t load courses';
+	@override String get loadMoreError => 'Couldn\'t load more. Tap to try again.';
+}
+
+// Path: course
+class _Translations$course$en extends Translations$course$vi {
+	_Translations$course$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String areaHoles({required Object area, required Object holes}) => '${area} · ${holes} holes';
+	@override String holes({required Object holes}) => '${holes} holes';
+	@override String get verified => 'Verified partner';
+	@override String get directory => 'Directory info';
+	@override String get maintenanceSoon => 'Maintenance within the next 7 days';
+	@override String get priceFrom => 'Reference price from';
+	@override String get perPerson => '/person';
+	@override String get noPrice => 'No reference price yet';
+	@override String updatedAt({required Object time, required Object source}) => 'Updated ${time} · ${source}';
+	@override String statusUpdatedAt({required Object time}) => 'Status updated ${time}';
+	@override String statusUpdatedAtSource({required Object time, required Object source}) => 'Status updated ${time} · ${source}';
+	@override late final _Translations$course$detail$en detail = _Translations$course$detail$en._(_root);
 }
 
 // Path: tabs
@@ -190,10 +268,10 @@ class _Translations$placeholder$en extends Translations$placeholder$vi {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override late final _Translations$placeholder$explore$en explore = _Translations$placeholder$explore$en._(_root);
 	@override late final _Translations$placeholder$flights$en flights = _Translations$placeholder$flights$en._(_root);
 	@override late final _Translations$placeholder$trips$en trips = _Translations$placeholder$trips$en._(_root);
 	@override late final _Translations$placeholder$notifications$en notifications = _Translations$placeholder$notifications$en._(_root);
+	@override late final _Translations$placeholder$createFlight$en createFlight = _Translations$placeholder$createFlight$en._(_root);
 }
 
 // Path: validation
@@ -248,6 +326,62 @@ class _Translations$statusTag$courseRequest$en extends Translations$statusTag$co
 	@override String get rejected => 'Course declined';
 	@override String get change_requested => 'New time proposed';
 	@override String get cancelled => 'Request cancelled';
+}
+
+// Path: statusTag.course
+class _Translations$statusTag$course$en extends Translations$statusTag$course$vi {
+	_Translations$statusTag$course$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get active => 'Open';
+	@override String get limited => 'Limited';
+	@override String get closed => 'Temporarily closed';
+}
+
+// Path: course.detail
+class _Translations$course$detail$en extends Translations$course$detail$vi {
+	_Translations$course$detail$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Course details';
+	@override String photo({required Object name}) => 'Photo of ${name}';
+	@override String get noPhoto => 'No photos yet';
+	@override String get openingHours => 'Opening hours';
+	@override String get noOpeningHours => 'No opening hours yet';
+	@override String get contact => 'Contact';
+	@override String call({required Object phone}) => 'Call ${phone}';
+	@override String get callError => 'Couldn\'t open the phone app.';
+	@override String get directions => 'Directions';
+	@override String get directionsHint => 'Opens a maps app';
+	@override String get directionsError => 'Couldn\'t open a maps app.';
+	@override String get intakeTitle => 'Request hours';
+	@override String get intakeNote => 'The course confirms each request. This is not an instant booking.';
+	@override String get maintenanceTitle => 'Maintenance';
+	@override String maintenanceRange({required Object from, required Object to}) => '${from} – ${to}';
+	@override String maintenanceFrom({required Object from}) => 'From ${from}';
+	@override String get closedTitle => 'Course temporarily closed';
+	@override String get unverifiedNote => 'This course has no partner on FlyGolf yet. Details may be out of date; FlyGolf will contact the course for your requests.';
+	@override String get pricesTitle => 'Reference prices and conditions';
+	@override String get noPrices => 'This course has no reference prices or conditions yet.';
+	@override late final _Translations$course$detail$audience$en audience = _Translations$course$detail$audience$en._(_root);
+	@override String get price => 'Reference price';
+	@override String pricePerPerson({required Object price}) => '${price}/person';
+	@override String get players => 'Players';
+	@override String playersRange({required Object min, required Object max}) => '${min}–${max} players, including the Host';
+	@override String get eligibility => 'Conditions';
+	@override String get cancellation => 'Cancellation';
+	@override String get none => 'None';
+	@override String configUpdatedAt({required Object time, required Object source}) => 'Updated ${time} · ${source} · Not a committed price';
+	@override String get createFlight => 'Create a Flight here';
+	@override String get closedNoFlight => 'The course is temporarily closed, so you can\'t create a Flight yet.';
+	@override String get notFoundTitle => 'This course is no longer listed';
+	@override String get notFoundBody => 'It may have been hidden from the directory.';
+	@override String get backToExplore => 'Back to Explore';
+	@override String get loadError => 'Couldn\'t load course details';
 }
 
 // Path: auth.login
@@ -363,23 +497,6 @@ class _Translations$onboarding$profile$en extends Translations$onboarding$profil
 	@override String get submitHint => 'Choose an area to continue';
 }
 
-// Path: placeholder.explore
-class _Translations$placeholder$explore$en extends Translations$placeholder$explore$vi {
-	_Translations$placeholder$explore$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Explore courses';
-	@override String get task => 'T09 · Dec 9 (afternoon) – Dec 10';
-	@override List<String> get items => [
-		'Search courses',
-		'"Updated at" label',
-		'Verified partner badge',
-		'Recent Flights',
-	];
-}
-
 // Path: placeholder.flights
 class _Translations$placeholder$flights$en extends Translations$placeholder$flights$vi {
 	_Translations$placeholder$flights$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -426,6 +543,22 @@ class _Translations$placeholder$notifications$en extends Translations$placeholde
 	@override List<String> get items => [
 		'Inbox',
 		'Register push token (needs a development build)',
+	];
+}
+
+// Path: placeholder.createFlight
+class _Translations$placeholder$createFlight$en extends Translations$placeholder$createFlight$vi {
+	_Translations$placeholder$createFlight$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Create a Flight';
+	@override String get task => 'T11 · 14/12 – 16/12';
+	@override List<dynamic> get items => [
+		({required Object course}) => 'Course: ${course}',
+		'Pick date and time, players, audience',
+		'Open the Flight to players',
 	];
 }
 
@@ -511,6 +644,17 @@ class _Translations$errors$field$en extends Translations$errors$field$vi {
 	@override late final _Translations$errors$field$handicap$en handicap = _Translations$errors$field$handicap$en._(_root);
 	@override late final _Translations$errors$field$file$en file = _Translations$errors$field$file$en._(_root);
 	@override late final _Translations$errors$field$areaId$en areaId = _Translations$errors$field$areaId$en._(_root);
+}
+
+// Path: course.detail.audience
+class _Translations$course$detail$audience$en extends Translations$course$detail$audience$vi {
+	_Translations$course$detail$audience$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get single_join => 'Join a flight';
+	@override String get full_group => 'Full group';
 }
 
 // Path: legal.terms.sections.0
@@ -702,6 +846,81 @@ extension on TranslationsEn {
 			'statusTag.courseRequest.rejected' => 'Course declined',
 			'statusTag.courseRequest.change_requested' => 'New time proposed',
 			'statusTag.courseRequest.cancelled' => 'Request cancelled',
+			'statusTag.course.active' => 'Open',
+			'statusTag.course.limited' => 'Limited',
+			'statusTag.course.closed' => 'Temporarily closed',
+			'dataSource.partner' => 'Course partner',
+			'dataSource.admin' => 'Entered by FlyGolf',
+			'dataSource.directory' => 'Directory info',
+			'dataSource.platform_default' => 'FlyGolf default',
+			'weekday.mon' => 'Mon',
+			'weekday.tue' => 'Tue',
+			'weekday.wed' => 'Wed',
+			'weekday.thu' => 'Thu',
+			'weekday.fri' => 'Fri',
+			'weekday.sat' => 'Sat',
+			'weekday.sun' => 'Sun',
+			'explore.title' => 'Explore courses',
+			'explore.searchLabel' => 'Search courses',
+			'explore.searchPlaceholder' => 'Search by course name',
+			'explore.clearSearch' => 'Clear search',
+			'explore.areaFilter' => 'Filter by area',
+			'explore.allAreas' => 'All',
+			'explore.emptyTitle' => 'No matching courses',
+			'explore.emptyQueryArea' => ({required Object query, required Object area}) => 'No course named "${query}" in ${area}. Try removing the area filter or another keyword.',
+			'explore.emptyQuery' => ({required Object query}) => 'No course named "${query}". Try another keyword.',
+			'explore.emptyArea' => ({required Object area}) => 'No courses in ${area} yet.',
+			'explore.emptyAll' => 'No courses have been published yet.',
+			'explore.showAllAreas' => 'Show all areas',
+			'explore.loadError' => 'Couldn\'t load courses',
+			'explore.loadMoreError' => 'Couldn\'t load more. Tap to try again.',
+			'course.areaHoles' => ({required Object area, required Object holes}) => '${area} · ${holes} holes',
+			'course.holes' => ({required Object holes}) => '${holes} holes',
+			'course.verified' => 'Verified partner',
+			'course.directory' => 'Directory info',
+			'course.maintenanceSoon' => 'Maintenance within the next 7 days',
+			'course.priceFrom' => 'Reference price from',
+			'course.perPerson' => '/person',
+			'course.noPrice' => 'No reference price yet',
+			'course.updatedAt' => ({required Object time, required Object source}) => 'Updated ${time} · ${source}',
+			'course.statusUpdatedAt' => ({required Object time}) => 'Status updated ${time}',
+			'course.statusUpdatedAtSource' => ({required Object time, required Object source}) => 'Status updated ${time} · ${source}',
+			'course.detail.title' => 'Course details',
+			'course.detail.photo' => ({required Object name}) => 'Photo of ${name}',
+			'course.detail.noPhoto' => 'No photos yet',
+			'course.detail.openingHours' => 'Opening hours',
+			'course.detail.noOpeningHours' => 'No opening hours yet',
+			'course.detail.contact' => 'Contact',
+			'course.detail.call' => ({required Object phone}) => 'Call ${phone}',
+			'course.detail.callError' => 'Couldn\'t open the phone app.',
+			'course.detail.directions' => 'Directions',
+			'course.detail.directionsHint' => 'Opens a maps app',
+			'course.detail.directionsError' => 'Couldn\'t open a maps app.',
+			'course.detail.intakeTitle' => 'Request hours',
+			'course.detail.intakeNote' => 'The course confirms each request. This is not an instant booking.',
+			'course.detail.maintenanceTitle' => 'Maintenance',
+			'course.detail.maintenanceRange' => ({required Object from, required Object to}) => '${from} – ${to}',
+			'course.detail.maintenanceFrom' => ({required Object from}) => 'From ${from}',
+			'course.detail.closedTitle' => 'Course temporarily closed',
+			'course.detail.unverifiedNote' => 'This course has no partner on FlyGolf yet. Details may be out of date; FlyGolf will contact the course for your requests.',
+			'course.detail.pricesTitle' => 'Reference prices and conditions',
+			'course.detail.noPrices' => 'This course has no reference prices or conditions yet.',
+			'course.detail.audience.single_join' => 'Join a flight',
+			'course.detail.audience.full_group' => 'Full group',
+			'course.detail.price' => 'Reference price',
+			'course.detail.pricePerPerson' => ({required Object price}) => '${price}/person',
+			'course.detail.players' => 'Players',
+			'course.detail.playersRange' => ({required Object min, required Object max}) => '${min}–${max} players, including the Host',
+			'course.detail.eligibility' => 'Conditions',
+			'course.detail.cancellation' => 'Cancellation',
+			'course.detail.none' => 'None',
+			'course.detail.configUpdatedAt' => ({required Object time, required Object source}) => 'Updated ${time} · ${source} · Not a committed price',
+			'course.detail.createFlight' => 'Create a Flight here',
+			'course.detail.closedNoFlight' => 'The course is temporarily closed, so you can\'t create a Flight yet.',
+			'course.detail.notFoundTitle' => 'This course is no longer listed',
+			'course.detail.notFoundBody' => 'It may have been hidden from the directory.',
+			'course.detail.backToExplore' => 'Back to Explore',
+			'course.detail.loadError' => 'Couldn\'t load course details',
 			'tabs.index' => 'Explore',
 			'tabs.flights' => 'Flights',
 			'tabs.trips' => 'Trips',
@@ -779,12 +998,6 @@ extension on TranslationsEn {
 			'profile.todo.1' => 'Share phone number',
 			'profile.todo.2' => 'Blocked list',
 			'profile.todo.3' => 'Request account deletion',
-			'placeholder.explore.title' => 'Explore courses',
-			'placeholder.explore.task' => 'T09 · Dec 9 (afternoon) – Dec 10',
-			'placeholder.explore.items.0' => 'Search courses',
-			'placeholder.explore.items.1' => '"Updated at" label',
-			'placeholder.explore.items.2' => 'Verified partner badge',
-			'placeholder.explore.items.3' => 'Recent Flights',
 			'placeholder.flights.title' => 'Flights',
 			'placeholder.flights.task' => 'T11 · Dec 14 (afternoon) – Dec 16 (noon)',
 			'placeholder.flights.items.0' => 'List and filters (date, course, open spots)',
@@ -801,6 +1014,11 @@ extension on TranslationsEn {
 			'placeholder.notifications.task' => 'T18 · Dec 21',
 			'placeholder.notifications.items.0' => 'Inbox',
 			'placeholder.notifications.items.1' => 'Register push token (needs a development build)',
+			'placeholder.createFlight.title' => 'Create a Flight',
+			'placeholder.createFlight.task' => 'T11 · 14/12 – 16/12',
+			'placeholder.createFlight.items.0' => ({required Object course}) => 'Course: ${course}',
+			'placeholder.createFlight.items.1' => 'Pick date and time, players, audience',
+			'placeholder.createFlight.items.2' => 'Open the Flight to players',
 			'validation.phone.INVALID' => 'That number doesn\'t look right. Enter a 10-digit mobile number, e.g. 0912 345 678.',
 			'validation.handicap.NOT_NUMBER' => 'Handicap must be a number, e.g. 18 or 18.5.',
 			'validation.handicap.PRECISION' => 'Handicap can have at most 1 decimal place.',

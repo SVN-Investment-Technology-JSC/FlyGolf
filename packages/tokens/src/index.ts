@@ -38,7 +38,7 @@ export const colors = {
 
 // Tag colors by business status (BRD v4 section 4). Color is never the only signal:
 // tags always have text; the text lives in each app's language files (`statusTag.flight.<status>`), not here (0005).
-// Keys match the enum values of the API contract (`FlightStatus`, `CourseRequestStatus` in
+// Keys match the enum values of the API contract (`FlightStatus`, `CourseRequestStatus`, `CourseOperatingStatus` in
 // docs/api/openapi.yaml), so clients look up `statusTag.flight[flight.status]` directly.
 export const statusTag = {
   flight: {
@@ -56,10 +56,17 @@ export const statusTag = {
     change_requested: { bg: colors.warningSoft, fg: colors.warningText },
     cancelled: { bg: colors.surfaceMuted, fg: colors.textMuted },
   },
+  // Course operating status (`CourseOperatingStatus`, FR-13).
+  course: {
+    active: { bg: colors.primarySoft, fg: colors.primary },
+    limited: { bg: colors.warningSoft, fg: colors.warningText },
+    closed: { bg: '#FBEAEA', fg: colors.danger },
+  },
 } as const;
 
 export type FlightStatusKey = keyof typeof statusTag.flight;
 export type CourseRequestStatusKey = keyof typeof statusTag.courseRequest;
+export type CourseStatusKey = keyof typeof statusTag.course;
 
 export const radius = {
   tag: 8,

@@ -37,6 +37,95 @@
       "rejected": "Sân từ chối",
       "change_requested": "Sân đề xuất giờ khác",
       "cancelled": "Đã hủy yêu cầu"
+    },
+    "course": {
+      "active": "Hoạt động",
+      "limited": "Hoạt động giới hạn",
+      "closed": "Tạm đóng"
+    }
+  },
+  "dataSource": {
+    "partner": "Đối tác sân",
+    "admin": "FlyGolf nhập",
+    "directory": "Thông tin danh bạ",
+    "platform_default": "Mặc định của FlyGolf"
+  },
+  "weekday": {
+    "mon": "T2",
+    "tue": "T3",
+    "wed": "T4",
+    "thu": "T5",
+    "fri": "T6",
+    "sat": "T7",
+    "sun": "CN"
+  },
+  "explore": {
+    "title": "Khám phá sân",
+    "searchLabel": "Tìm sân",
+    "searchPlaceholder": "Tìm theo tên sân",
+    "clearSearch": "Xoá từ khoá",
+    "areaFilter": "Lọc theo khu vực",
+    "allAreas": "Tất cả",
+    "emptyTitle": "Không tìm thấy sân phù hợp",
+    "emptyQueryArea": "Không có sân nào tên \"{{query}}\" ở {{area}}. Thử bỏ lọc khu vực hoặc đổi từ khoá.",
+    "emptyQuery": "Không có sân nào tên \"{{query}}\". Thử đổi từ khoá.",
+    "emptyArea": "Chưa có sân nào ở {{area}}.",
+    "emptyAll": "Chưa có sân nào được công bố.",
+    "showAllAreas": "Xem tất cả khu vực",
+    "loadError": "Không tải được danh sách sân",
+    "loadMoreError": "Chưa tải thêm được. Chạm để thử lại."
+  },
+  "course": {
+    "areaHoles": "{{area}} · {{holes}} hố",
+    "holes": "{{holes}} hố",
+    "verified": "Đối tác đã xác minh",
+    "directory": "Thông tin danh bạ",
+    "maintenanceSoon": "Có lịch bảo trì trong 7 ngày tới",
+    "priceFrom": "Giá tham khảo từ",
+    "perPerson": "/người",
+    "noPrice": "Chưa có giá tham khảo",
+    "updatedAt": "Cập nhật lúc {{time}} · {{source}}",
+    "statusUpdatedAt": "Tình trạng cập nhật lúc {{time}}",
+    "statusUpdatedAtSource": "Tình trạng cập nhật lúc {{time}} · {{source}}",
+    "detail": {
+      "title": "Chi tiết sân",
+      "photo": "Ảnh sân {{name}}",
+      "noPhoto": "Sân chưa có ảnh",
+      "openingHours": "Giờ hoạt động",
+      "noOpeningHours": "Chưa có giờ hoạt động",
+      "contact": "Liên hệ",
+      "call": "Gọi {{phone}}",
+      "callError": "Không mở được trình gọi điện.",
+      "directions": "Chỉ đường",
+      "directionsHint": "Mở ứng dụng bản đồ",
+      "directionsError": "Không mở được ứng dụng bản đồ.",
+      "intakeTitle": "Khung giờ nhận yêu cầu",
+      "intakeNote": "Sân xác nhận theo yêu cầu, không phải đặt chỗ ngay.",
+      "maintenanceTitle": "Bảo trì",
+      "maintenanceRange": "{{from}} – {{to}}",
+      "maintenanceFrom": "Từ {{from}}",
+      "closedTitle": "Sân tạm đóng cửa",
+      "unverifiedNote": "Sân chưa có đối tác trên FlyGolf. Thông tin có thể chưa mới; yêu cầu sân sẽ được FlyGolf liên hệ giúp.",
+      "pricesTitle": "Giá và điều kiện tham khảo",
+      "noPrices": "Sân chưa có giá và điều kiện tham khảo.",
+      "audience": {
+        "single_join": "Lẻ ghép flight",
+        "full_group": "Nhóm đủ người"
+      },
+      "price": "Giá tham khảo",
+      "pricePerPerson": "{{price}}/người",
+      "players": "Số người",
+      "playersRange": "{{min}}–{{max}} người, kể cả Host",
+      "eligibility": "Điều kiện",
+      "cancellation": "Hủy",
+      "none": "Không có",
+      "configUpdatedAt": "Cập nhật lúc {{time}} · {{source}} · Không phải giá cam kết",
+      "createFlight": "Tạo Flight ở sân này",
+      "closedNoFlight": "Sân đang tạm đóng nên chưa tạo Flight được.",
+      "notFoundTitle": "Sân này không còn hiển thị",
+      "notFoundBody": "Sân có thể đã bị ẩn khỏi danh bạ.",
+      "backToExplore": "Quay lại Khám phá",
+      "loadError": "Không tải được thông tin sân"
     }
   },
   "tabs": {
@@ -156,11 +245,6 @@
     "todo": ["Sửa hồ sơ", "Chia sẻ số điện thoại", "Danh sách đã chặn", "Yêu cầu xóa tài khoản"]
   },
   "placeholder": {
-    "explore": {
-      "title": "Khám phá sân",
-      "task": "T09 · chiều 09/12 – 10/12",
-      "items": ["Tìm sân", "Nhãn \"Cập nhật lúc\"", "Huy hiệu đối tác xác minh", "Flight gần đây"]
-    },
     "flights": {
       "title": "Flight",
       "task": "T11 · chiều 14/12 – trưa 16/12",
@@ -175,6 +259,11 @@
       "title": "Thông báo",
       "task": "T18 · 21/12",
       "items": ["Hộp thông báo", "Đăng ký push token (cần development build)"]
+    },
+    "createFlight": {
+      "title": "Tạo Flight",
+      "task": "T11 · 14/12 – 16/12",
+      "items": ["Sân: {{course}}", "Chọn ngày giờ, số người, đối tượng", "Mở tuyển người chơi"]
     }
   },
   "validation": {
