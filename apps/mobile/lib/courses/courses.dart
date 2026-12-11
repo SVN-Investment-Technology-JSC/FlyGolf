@@ -15,8 +15,14 @@ const coursePageSize = 20;
 /// How long to wait after the last keystroke before searching.
 const searchDebounce = Duration(milliseconds: 300);
 
+/// No automatic retry: the screens show the error with a retry button right away,
+/// and retrying a 404 (course hidden) never helps.
+Duration? _noRetry(int retryCount, Object error) => null;
+
 /// Areas that have published courses (filter chips on Explore).
-final areasProvider = FutureProvider.autoDispose<List<Area>>((ref) async {
+final areasProvider = FutureProvider.autoDispose<List<Area>>(retry: _noRetry, (
+  ref,
+) async {
   final r = await ref
       .watch(apiClientProvider)
       .call((api) => api.courses.listAreas());
@@ -25,7 +31,7 @@ final areasProvider = FutureProvider.autoDispose<List<Area>>((ref) async {
 
 /// One course (S2). 404 means the course was hidden or never existed.
 final courseDetailProvider = FutureProvider.autoDispose
-    .family<CourseDetail, String>((ref, id) {
+    .family<CourseDetail, String>(retry: _noRetry, (ref, id) {
       return ref
           .watch(apiClientProvider)
           .call((api) => api.courses.getCourse(courseId: Uuid(id)));

@@ -37,8 +37,10 @@ class CourseDetailScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t;
     final detail = ref.watch(courseDetailProvider(courseId));
-    Future<void> retry() =>
-        ref.refresh(courseDetailProvider(courseId).future).then((_) {});
+    // Errors are shown by the screen state, so the refresh itself never throws.
+    Future<void> retry() => ref
+        .refresh(courseDetailProvider(courseId).future)
+        .then((_) {}, onError: (_) {});
 
     return Scaffold(
       backgroundColor: AppColors.surfaceMuted,

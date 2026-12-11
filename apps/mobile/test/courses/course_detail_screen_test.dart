@@ -255,6 +255,26 @@ void main() {
     expect(find.text('explore'), findsOneWidget);
   });
 
+  testWidgets(
+    'UI-15: a course hidden while open shows "no longer listed" after pull to refresh',
+    (tester) async {
+      var hidden = false;
+      await pumpDetail(
+        tester,
+        () => hidden
+            ? (404, {'code': 'NOT_FOUND', 'message': 'Không tìm thấy sân.'})
+            : (200, courseDetail(1)),
+      );
+      hidden = true;
+      await tester.fling(scrollable(), const Offset(0, 400), 1000);
+      await tester.pump();
+      await tester.pump(const Duration(seconds: 1));
+      await tester.pump(const Duration(seconds: 1));
+      expect(find.text('Sân này không còn hiển thị'), findsOneWidget);
+      expect(find.text('Tạo Flight ở sân này'), findsNothing);
+    },
+  );
+
   testWidgets('UI-16: network error shows retry', (tester) async {
     var fail = true;
     await pumpDetail(
