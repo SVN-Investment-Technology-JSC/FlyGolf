@@ -58,6 +58,7 @@ fvm flutter test integration_test --dart-define=API_URL=http://10.0.2.2:8080/api
 - Navigation: add routes in `lib/app/router.dart`; redirects follow the session status. The `ui-kit` screen is registered only in debug builds.
 - State: Riverpod (`Notifier`, `Provider`). Inject dependencies through providers so tests can override them.
 - Important actions (send code, verify, save) must block repeated taps; every screen that loads data has loading, empty and error states.
+- Code comments are written in English. Vietnamese belongs only in the locale files.
 
 ## Language (i18n)
 
