@@ -41,13 +41,14 @@ ThemeData buildTheme() {
       labelLarge: AppTypography.button,
       labelSmall: AppTypography.tag,
     ).apply(bodyColor: AppColors.text, displayColor: AppColors.text),
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: AppColors.surface,
       foregroundColor: AppColors.text,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
-      titleTextStyle: AppTypography.heading,
+      // Explicit color: AppBar does not add one to a theme title style, and the text would inherit an unrelated color.
+      titleTextStyle: AppTypography.heading.copyWith(color: AppColors.text),
       systemOverlayStyle: SystemUiOverlayStyle.dark,
     ),
     dividerTheme: const DividerThemeData(color: AppColors.border, space: 1),
