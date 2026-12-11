@@ -1,51 +1,70 @@
-This is an Expo/React Native mobile application. Prioritize mobile-first patterns, performance, and cross-platform compatibility.
+This is the FlyGolf golfer app, written in Flutter (decision `docs/decisions/0006-mobile-flutter.md`). It targets iOS and Android only; there is no Flutter web build.
 
-## Expo has changed — do not trust your training data
+## Flutter changes between releases: check the pinned version
 
-Expo ships breaking changes every SDK release. APIs you remember are likely renamed, moved, or removed. Before writing any code that touches an Expo, EAS, or React Native API:
+The Flutter version is pinned in `.fvmrc` at the repo root. Run every command through FVM (`fvm flutter …`, `fvm dart …`). Before using a Flutter or package API you are not sure about, check the version in `pubspec.lock` and read the docs for that version (api.flutter.dev, pub.dev). Do not answer from memory.
 
-1. Read the major version of the `expo` package in `package.json`.
-2. Fetch the matching versioned docs: `https://docs.expo.dev/versions/v<major>.0.0/`
-3. For anything else, fetch https://docs.expo.dev/llms.txt — an index of all Expo docs with corrections to common LLM misconceptions. Follow its links to the specific page you need; never answer from memory.
+Material widgets come from the `material_ui` package: `import 'package:material_ui/material_ui.dart';`.
 
 ## Commands
 
-Use `bunx` instead of `npx` if the project uses bun (`bun.lock` present).
+Run in `apps/mobile` unless noted.
 
 ```bash
-npx expo install <package>  # ALWAYS use instead of npm/yarn/pnpm/bun add — resolves SDK-compatible versions
-npx expo start              # start the dev server
-npx expo lint               # lint
-npx tsc --noEmit            # typecheck
-npx expo-doctor             # diagnose dependency and config issues
-npx expo install --fix      # fix incompatible package versions
+fvm flutter pub add <package>      # add a dependency (never edit versions by hand without pub get)
+fvm flutter run --dart-define=API_URL=http://127.0.0.1:8080/api/v1
+fvm dart format lib test integration_test
+fvm flutter analyze
+fvm flutter test
+pnpm mobile:gen                    # from the repo root: tokens, slang strings, API models
 ```
 
-Run lint and typecheck before declaring any task done.
+Run format, analyze and test before declaring any task done. CI (job `mobile`) also regenerates tokens, strings and API models and fails if they differ from the repo, then builds a debug APK.
 
-## Navigation & Routing
+Integration test against a running API (`pnpm dev` and `pnpm dev:seed` at the root):
 
-- Use **Expo Router** for all navigation. Routes live in `src/app/` — every file there is a screen, `_layout.tsx` files define navigators. Keep non-route code (components, hooks, utils) outside `src/app/`.
-- Import `Link`, `router`, and `useLocalSearchParams` from `expo-router`.
-- Docs: https://docs.expo.dev/router/introduction.md
+```bash
+fvm flutter test integration_test --dart-define=API_URL=http://127.0.0.1:8080/api/v1   # iOS Simulator
+fvm flutter test integration_test --dart-define=API_URL=http://10.0.2.2:8080/api/v1    # Android emulator
+```
 
-## Building with EAS
+## Layout
 
-Use EAS to build, sign, and submit the app in the cloud (`eas build`, `eas submit`) and to ship over-the-air updates (`eas update`) — no local Xcode or Android Studio required. Run EAS CLI as `bunx eas-cli <command>` in Bun projects, or `npx eas-cli@latest <command>` otherwise; substitute that for bare `eas` in docs examples.
-Docs: https://docs.expo.dev/eas/index.md
+| Folder | Content |
+|---|---|
+| `lib/app/` | `app.dart` (MaterialApp.router), `router.dart` (go_router, session guards), `providers.dart`, `screens/` |
+| `lib/auth/` | Session (`sessionProvider`, Riverpod), status (signed out, onboarding, signed in), sign-up draft |
+| `lib/api/` | Dio client (Bearer, one shared refresh on 401), `ApiError`, token store, `generated/` |
+| `lib/components/` | Shared UI (`ui/`: button, input, card, chip, segmented, status tag, avatar), loading/error states |
+| `lib/i18n/` | `vi.json`, `en.json`, generated `strings*.g.dart`, `language.dart` |
+| `lib/theme/` | `theme.dart`, generated `tokens.g.dart` |
+| `lib/profile/`, `lib/util/`, `lib/storage/` | Avatar picker and crop, phone/handicap/legal helpers, secure key-value store |
+
+## Generated files: never edit by hand
+
+| File | Source | Command |
+|---|---|---|
+| `lib/theme/tokens.g.dart` | `packages/tokens` | `pnpm tokens:dart` (root) |
+| `lib/i18n/strings*.g.dart` | `lib/i18n/vi.json`, `en.json` | `fvm dart run slang` |
+| `lib/api/generated/` | `docs/api/openapi.yaml` | `fvm dart run swagger_parser` |
+| App icon, splash in `ios/`, `android/` | `assets/images/` | `fvm dart run flutter_launcher_icons`, `fvm dart run flutter_native_splash:create` |
+
+`ios/` and `android/` are committed and may be edited (for example `AndroidManifest.xml`, `Info.plist`).
 
 ## Rules
 
-- If `ios/` and `android/` directories do not exist, they are generated (Continuous Native Generation). Never create or edit them by hand — configure native behavior in `app.json` and config plugins.
-- Expo Go only includes its bundled native modules. After adding a library with native code, the app needs a development build: `npx expo run:ios|android` locally, or `eas build --profile development`.
-- Prefer recommended Expo modules over third-party libraries, and check your available skills before adding dependencies. Docs: https://docs.expo.dev/versions/latest/index.md
+- Colors, type sizes, radii and spacing come from `tokens.g.dart` through the theme. No hard-coded color values in screens.
+- Icons: `ionicons` only, no emoji as icons.
+- Navigation: add routes in `lib/app/router.dart`; redirects follow the session status. The `ui-kit` screen is registered only in debug builds.
+- State: Riverpod (`Notifier`, `Provider`). Inject dependencies through providers so tests can override them.
+- Important actions (send code, verify, save) must block repeated taps; every screen that loads data has loading, empty and error states.
 
 ## Language (i18n)
 
 See `docs/decisions/0005-i18n-vi-en.md`.
 
-- UI text lives in `src/i18n/locales/vi.json` and `en.json`, keys nested by screen. Add every key to both files. `vi.json` is the source for typed keys (`src/i18n/i18next.d.ts`).
-- Translate at render time with `const { t } = useTranslation()`. Do not store translated strings in state, module-level constants or navigator options built outside a component; store the error object or a code and translate when showing it.
-- API errors: `messageFor(error, context?)` and `fieldMessage(field)` in `src/lib/api/errors.ts` translate by `code`.
-- Default language is `vi`, not the device language. The choice is saved by `src/i18n/language.ts`.
-- `src/i18n/i18n.test.ts` fails on Vietnamese text outside the locale files (comments, tests and `app/ui-kit.tsx` are skipped).
+- UI text lives in `lib/i18n/vi.json` and `en.json`, keys nested by screen. Add every key to both files, then run `fvm dart run slang`.
+- Translate inside `build` with `final t = context.t;`. Do not store translated strings in state or top-level constants; store the error or a code and translate when showing it.
+- API errors: `messageFor(error, context: …)` and `fieldMessage(field)` in `lib/api/api_error.dart` translate by `code`.
+- Default language is `vi`, not the device language. The choice is saved by `lib/i18n/language.dart`.
+- `test/i18n/i18n_test.dart` checks both files have the same keys and variables, and fails on Vietnamese text in `lib/` outside the locale files (comments, generated files and `ui_kit.dart` are skipped).

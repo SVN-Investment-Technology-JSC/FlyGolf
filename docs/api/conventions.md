@@ -67,7 +67,7 @@ Quy tắc áp dụng:
 
 Chi tiết quyết định: `docs/decisions/0003-se1-phien-dang-nhap-web.md`.
 
-- **Mobile:** `Authorization: Bearer <access token>`; refresh token lưu bằng `expo-secure-store`. Access khoảng 30 phút, refresh khoảng 30 ngày, xoay vòng (dùng lại token cũ trả 401).
+- **Mobile:** `Authorization: Bearer <access token>`; refresh token lưu trong kho bảo mật của máy (Keychain trên iOS, Keystore trên Android; app Flutter dùng `flutter_secure_storage`, 0006). Access khoảng 30 phút, refresh khoảng 30 ngày, xoay vòng (dùng lại token cũ trả 401).
 - **Web (Portal, Admin):** cookie do API đặt, web không tự đặt. Bốn cookie, đều `SameSite=Lax`: `fg_session` (access, httpOnly), `fg_refresh` (httpOnly, `Path=/api/v1/auth`), `fg_csrf` và `fg_session_exp` (JS đọc được). `Secure` theo biến `AUTH_COOKIE_SECURE`, mặc định bật ở production.
 - **CSRF (web):** `POST /auth/refresh` và `POST /auth/logout` bắt buộc header `X-CSRF-Token` bằng giá trị cookie `fg_csrf`; thiếu hoặc sai trả 403 `FORBIDDEN`. Request dùng Bearer được miễn. Các POST đổi dữ liệu khác dựa vào `SameSite=Lax` và API kiểm `Origin`.
 - **Phiên:** `GET /me` không tự làm mới. Nhận 401 thì gọi `POST /auth/refresh`; thất bại mới chuyển về đăng nhập. Đăng xuất `POST /auth/logout` trả 204, idempotent, xóa cả bốn cookie.

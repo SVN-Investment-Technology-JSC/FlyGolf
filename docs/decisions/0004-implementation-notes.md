@@ -101,7 +101,7 @@ Cách ghi:
 
 - **Trạng thái:** Bỏ (2026-12-08), xem **Kết quả**
 - **Task:** T07 (`EP1.4.T07.S7`) · theo quyết định của SE1 (PR #26, commit `a23a9dc`)
-- **Tệp:** `apps/api/src/auth/auth.guard.ts`, `tools/dev.mjs`; phía app: lớp phiên trong `apps/mobile/src/lib/auth`
+- **Tệp:** `apps/api/src/auth/auth.guard.ts`, `tools/dev.mjs`; phía app: lớp phiên trong `apps/mobile/lib/auth`, `apps/mobile/lib/api` (trước 0006: `apps/mobile/src/lib/auth`)
 
 **Bối cảnh.**
 - SE1 thêm cách cho qua ở bản dev: khi `NODE_ENV=development` và `AUTH_DEV_BYPASS=true`, request **không có token** vẫn qua guard. `pnpm dev` bật sẵn biến này.
@@ -125,6 +125,7 @@ Cách ghi:
 
 **Kết quả:** Bỏ, 2026-12-08, chưa làm theo cách tạm này.
 - SE2 quyết: **giữ token** như thiết kế (plan T07 bản 2, mục 3.3): lưu bằng `expo-secure-store`, gửi `Authorization: Bearer`, làm mới một lần dùng chung khi `401`, đăng xuất gọi `POST /auth/logout`.
+- 2026-12-10 (0006): app Flutter giữ cùng cách, token lưu bằng `flutter_secure_storage`.
 - **Staging tắt `AUTH_DEV_BYPASS`.** PR #28 của SE1 (chưa merge lúc ghi) cũng bỏ `AUTH_DEV_BYPASS` khỏi `tools/dev.mjs`, nên `pnpm dev` ở local cũng bắt đăng nhập.
 - Endpoint hồ sơ mới ở PR #28 (`PATCH /me/profile`, `POST /me/avatar`) đọc `req.auth.userId`, nên dù có cho qua vẫn phải có token.
 - Code cho qua vẫn còn trong `auth.guard.ts` (chỉ chạy khi `NODE_ENV=development` và `AUTH_DEV_BYPASS=true`); các lưu ý ở trên vẫn đúng nếu ai bật lại biến này.
@@ -165,7 +166,7 @@ Cách ghi:
 
 - **Trạng thái:** Mở
 - **Task:** T07 (`EP1.4.T07.S4`), EP1.10 (đa ngôn ngữ) · phụ thuộc D13 (PO-7)
-- **Tệp:** `apps/mobile/src/i18n/locales/vi.json`, `en.json` (`legal.terms`, `legal.privacy`); `apps/mobile/src/lib/legal.ts` (`TERMS_VERSION`)
+- **Tệp:** `apps/mobile/lib/i18n/vi.json`, `en.json` (`legal.terms`, `legal.privacy`); `apps/mobile/lib/util/legal.dart` (`termsVersion`). Trước 0006: `apps/mobile/src/i18n/locales/`, `apps/mobile/src/lib/legal.ts`
 
 **Bối cảnh.**
 - Từ 09/12 app và web có tiếng Việt và tiếng Anh (`docs/decisions/0005-i18n-vi-en.md`). Màn Điều khoản và Chính sách riêng tư hiện theo ngôn ngữ người dùng chọn.

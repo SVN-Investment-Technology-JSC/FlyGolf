@@ -1,0 +1,12 @@
+# Model và client Dart sinh từ hợp đồng API (0006). Sinh lại: `fvm dart run swagger_parser`.
+# Sửa docs/api/openapi.yaml rồi sinh lại, không sửa lib/api/generated/.
+swagger_parser:
+  schema_path: ../../docs/api/openapi.yaml
+  output_directory: lib/api/generated
+  generation:
+    root_api_class_name: FlyGolfApi
+    http_client: dio
+    serializer: plain
+    # API thêm giá trị enum mới (ví dụ mã lỗi) thì app không lỗi khi đọc.
+    unknown_enum_values: preserve
+    generate_docs: false

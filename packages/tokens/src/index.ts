@@ -1,5 +1,5 @@
 // FlyGolf design tokens: trích từ golf_app_mockup.html, chỉnh cho MVP (BRD v4)
-// Dùng chung cho apps/mobile (Expo) và apps/web (Next.js, Tailwind).
+// Dùng chung cho apps/web (Next.js, Tailwind) và app Flutter (`pnpm tokens:dart` sinh `lib/theme/tokens.g.dart`, 0006).
 //
 // Ghi chú:
 // - Khung điện thoại trong mockup rộng 290px, màn hình thật khoảng 375–393pt,
@@ -83,7 +83,7 @@ export const spacing = {
 } as const;
 
 // Font: Inter (mockup) có đủ dấu tiếng Việt; Be Vietnam Pro là phương án thay thế.
-// Mobile: @expo-google-fonts/inter. Web: next/font/google với subsets ['latin', 'vietnamese'].
+// Mobile: Inter đóng gói trong app, độ đậm theo tên dưới đây. Web: next/font/google với subsets ['latin', 'vietnamese'].
 export const fontFamily = {
   regular: 'Inter_400Regular',
   medium: 'Inter_500Medium',

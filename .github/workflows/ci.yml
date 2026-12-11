@@ -45,7 +45,7 @@ jobs:
           if [ -f apps/api/package.json ]; then echo "has_api=true" >> "$GITHUB_OUTPUT"; else echo "has_api=false" >> "$GITHUB_OUTPUT"; fi
 
   validate:
-    name: Validate web, mobile, packages
+    name: Validate web, packages
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -61,6 +61,47 @@ jobs:
       - run: pnpm ui:check
       - name: Build web
         run: pnpm --filter @flygolf/web build
+
+  # App Flutter (0006).
+  mobile:
+    name: Validate mobile (Flutter)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: apps/mobile
+    steps:
+      - uses: actions/checkout@v7
+      - name: Read Flutter version from .fvmrc
+        id: fvm
+        working-directory: .
+        run: echo "version=$(jq -r .flutter .fvmrc)" >> "$GITHUB_OUTPUT"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: ${{ steps.fvm.outputs.version }}
+          cache: true
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '21'
+      # Node chỉ để chạy bộ sinh token Dart từ packages/tokens.
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+      - run: flutter pub get
+      # File sinh (token, chữ slang, model API) phải khớp nguồn: sinh lại rồi so với bản trong repo.
+      - name: Generated files are up to date
+        run: |
+          node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../../tools/gen-tokens-dart.mjs apps/mobile/lib/theme/tokens.g.dart
+          dart run slang
+          dart run swagger_parser
+          git status --porcelain .
+          test -z "$(git status --porcelain .)"
+      - run: dart format --set-exit-if-changed lib test integration_test
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter build apk --debug
 
   api:
     name: Validate api
@@ -155,7 +196,7 @@ jobs:
   ci:
     name: PR validation complete
     if: always()
-    needs: [plan, validate, api, docker-verify, compose-smoke]
+    needs: [plan, validate, mobile, api, docker-verify, compose-smoke]
     runs-on: ubuntu-24.04
     steps:
       - name: Fail if any required job failed or was cancelled

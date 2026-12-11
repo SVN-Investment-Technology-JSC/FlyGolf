@@ -6,8 +6,11 @@
     "node": ">=22"
   },
   "scripts": {
-    "mobile": "pnpm --filter @flygolf/mobile start",
+    "mobile": "cd apps/mobile && fvm flutter run",
+    "mobile:gen": "pnpm tokens:dart && cd apps/mobile && fvm dart run slang && fvm dart run swagger_parser",
+    "mobile:test": "cd apps/mobile && fvm flutter analyze && fvm flutter test",
     "web": "pnpm --filter @flygolf/web dev",
+    "tokens:dart": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON tools/gen-tokens-dart.mjs apps/mobile/lib/theme/tokens.g.dart",
     "dev": "node tools/dev.mjs",
     "dev:api": "node tools/dev.mjs api",
     "dev:web": "node tools/dev.mjs web",
