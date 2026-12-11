@@ -899,8 +899,10 @@ class Translations$placeholder$createFlight$vi {
 	/// vi: 'T11 · 14/12 – 16/12'
 	String get task => 'T11 · 14/12 – 16/12';
 
-	List<dynamic> get items => [
-		({required Object course}) => 'Sân: ${course}',
+	/// vi: 'Sân: {{course}}'
+	String course({required Object course}) => 'Sân: ${course}';
+
+	List<String> get items => [
 		'Chọn ngày giờ, số người, đối tượng',
 		'Mở tuyển người chơi',
 	];
@@ -1470,9 +1472,9 @@ extension on Translations {
 			'placeholder.notifications.items.1' => 'Đăng ký push token (cần development build)',
 			'placeholder.createFlight.title' => 'Tạo Flight',
 			'placeholder.createFlight.task' => 'T11 · 14/12 – 16/12',
-			'placeholder.createFlight.items.0' => ({required Object course}) => 'Sân: ${course}',
-			'placeholder.createFlight.items.1' => 'Chọn ngày giờ, số người, đối tượng',
-			'placeholder.createFlight.items.2' => 'Mở tuyển người chơi',
+			'placeholder.createFlight.course' => ({required Object course}) => 'Sân: ${course}',
+			'placeholder.createFlight.items.0' => 'Chọn ngày giờ, số người, đối tượng',
+			'placeholder.createFlight.items.1' => 'Mở tuyển người chơi',
 			'validation.phone.INVALID' => 'Số chưa đúng. Nhập số di động 10 số, ví dụ 0912 345 678.',
 			'validation.handicap.NOT_NUMBER' => 'Handicap phải là số, ví dụ 18 hoặc 18.5.',
 			'validation.handicap.PRECISION' => 'Handicap chỉ có tối đa 1 chữ số thập phân.',

@@ -72,6 +72,7 @@ Map<String, Object?> courseDetail(
     status: status,
     verified: verified,
     maintenance: maintenance.isNotEmpty,
+    priceSource: verified ? 'partner' : 'admin',
   ),
   'photos': photos,
   'latitude': 21.0472,

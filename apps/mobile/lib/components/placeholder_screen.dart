@@ -10,6 +10,7 @@ class PlaceholderScreen extends StatelessWidget {
     required this.task,
     required this.items,
     this.children = const [],
+    this.appBar,
   });
 
   final String title;
@@ -17,10 +18,14 @@ class PlaceholderScreen extends StatelessWidget {
   final List<String> items;
   final List<Widget> children;
 
+  /// Set when the screen is pushed on top of a tab (it then needs a back button).
+  final PreferredSizeWidget? appBar;
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.surfaceMuted,
+      appBar: appBar,
       body: SafeArea(
         bottom: false,
         child: ListView(

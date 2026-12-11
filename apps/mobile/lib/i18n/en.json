@@ -263,7 +263,8 @@
     "createFlight": {
       "title": "Create a Flight",
       "task": "T11 · 14/12 – 16/12",
-      "items": ["Course: {{course}}", "Pick date and time, players, audience", "Open the Flight to players"]
+      "course": "Course: {{course}}",
+      "items": ["Pick date and time, players, audience", "Open the Flight to players"]
     }
   },
   "validation": {

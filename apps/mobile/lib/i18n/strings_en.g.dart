@@ -555,8 +555,8 @@ class _Translations$placeholder$createFlight$en extends Translations$placeholder
 	// Translations
 	@override String get title => 'Create a Flight';
 	@override String get task => 'T11 · 14/12 – 16/12';
-	@override List<dynamic> get items => [
-		({required Object course}) => 'Course: ${course}',
+	@override String course({required Object course}) => 'Course: ${course}';
+	@override List<String> get items => [
 		'Pick date and time, players, audience',
 		'Open the Flight to players',
 	];
@@ -1016,9 +1016,9 @@ extension on TranslationsEn {
 			'placeholder.notifications.items.1' => 'Register push token (needs a development build)',
 			'placeholder.createFlight.title' => 'Create a Flight',
 			'placeholder.createFlight.task' => 'T11 · 14/12 – 16/12',
-			'placeholder.createFlight.items.0' => ({required Object course}) => 'Course: ${course}',
-			'placeholder.createFlight.items.1' => 'Pick date and time, players, audience',
-			'placeholder.createFlight.items.2' => 'Open the Flight to players',
+			'placeholder.createFlight.course' => ({required Object course}) => 'Course: ${course}',
+			'placeholder.createFlight.items.0' => 'Pick date and time, players, audience',
+			'placeholder.createFlight.items.1' => 'Open the Flight to players',
 			'validation.phone.INVALID' => 'That number doesn\'t look right. Enter a 10-digit mobile number, e.g. 0912 345 678.',
 			'validation.handicap.NOT_NUMBER' => 'Handicap must be a number, e.g. 18 or 18.5.',
 			'validation.handicap.PRECISION' => 'Handicap can have at most 1 decimal place.',

@@ -5,6 +5,8 @@ import 'package:go_router/go_router.dart';
 
 import '../auth/session.dart';
 import '../auth/status.dart';
+import '../courses/course_detail_screen.dart';
+import '../courses/create_flight_placeholder.dart';
 import '../courses/explore_screen.dart';
 import '../util/legal.dart';
 import 'screens/auth/legal.dart';
@@ -122,7 +124,29 @@ final routerProvider = Provider<GoRouter>((ref) {
             (Routes.profile, const ProfileScreen()),
           ])
             StatefulShellBranch(
-              routes: [GoRoute(path: path, builder: (_, _) => screen)],
+              routes: [
+                GoRoute(
+                  path: path,
+                  builder: (_, _) => screen,
+                  routes: [
+                    if (path == Routes.explore)
+                      GoRoute(
+                        path: 'courses/:courseId',
+                        builder: (_, s) => CourseDetailScreen(
+                          courseId: s.pathParameters['courseId']!,
+                        ),
+                        routes: [
+                          GoRoute(
+                            path: 'create-flight',
+                            builder: (_, s) => CreateFlightPlaceholder(
+                              courseId: s.pathParameters['courseId']!,
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
             ),
         ],
       ),

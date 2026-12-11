@@ -263,7 +263,8 @@
     "createFlight": {
       "title": "Tạo Flight",
       "task": "T11 · 14/12 – 16/12",
-      "items": ["Sân: {{course}}", "Chọn ngày giờ, số người, đối tượng", "Mở tuyển người chơi"]
+      "course": "Sân: {{course}}",
+      "items": ["Chọn ngày giờ, số người, đối tượng", "Mở tuyển người chơi"]
     }
   },
   "validation": {
