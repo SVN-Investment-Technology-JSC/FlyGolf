@@ -5,8 +5,8 @@ import 'tokens.g.dart';
 
 export 'tokens.g.dart';
 
-/// Theme duy nhất của app: chỉ chế độ sáng (BRD v4 mục 2), font Inter, màu và cỡ chữ từ
-/// `packages/tokens`. Màn hình lấy màu qua `AppColors`, không viết mã màu trực tiếp.
+/// The app's only theme: light mode only (BRD v4 section 2), Inter font, colors and font sizes from
+/// `packages/tokens`. Screens get colors through `AppColors`, never hard-coded color values.
 ThemeData buildTheme() {
   const scheme = ColorScheme.light(
     primary: AppColors.primary,
@@ -57,7 +57,7 @@ ThemeData buildTheme() {
   );
 }
 
-/// Màu chữ của các kiểu chữ trong tokens (tokens chỉ có cỡ, độ đậm).
+/// Text colors for the token text styles (tokens only have size and weight).
 extension AppTextStyle on TextStyle {
   TextStyle get muted => copyWith(color: AppColors.textMuted);
   TextStyle get onSurface => copyWith(color: AppColors.text);

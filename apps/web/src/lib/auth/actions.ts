@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { homeFor, isRole, safeNext } from './roles';
 import { API_BASE_URL, DEV_ROLE_COOKIE, SESSION_COOKIE, devAuthEnabled } from './session';
 
-/** Chỉ ở bản dev: vào với một vai trò để test phân quyền trước khi có API đăng nhập. */
+/** Dev only: sign in as a role to test permissions before the sign-in API exists. */
 export async function signInAsDev(formData: FormData): Promise<void> {
   if (!devAuthEnabled) {
     throw new Error('Dev sign-in is not available in production.');
@@ -27,7 +27,7 @@ export async function signOut(): Promise<void> {
   const jar = await cookies();
   jar.delete(DEV_ROLE_COOKIE);
 
-  // Huỷ phiên ở API (idempotent, 204). Web phải gửi X-CSRF-Token bằng giá trị cookie fg_csrf.
+  // Revoke the session at the API (idempotent, 204). The web must send X-CSRF-Token with the fg_csrf cookie value.
   const cookie = ['fg_session', 'fg_refresh', 'fg_csrf', 'fg_session_exp']
     .flatMap((n) => (jar.get(n) ? [`${n}=${jar.get(n)!.value}`] : []))
     .join('; ');
@@ -39,10 +39,10 @@ export async function signOut(): Promise<void> {
         cache: 'no-store',
       });
     } catch {
-      // API không trả lời: vẫn xoá cookie phía web
+      // API did not respond: still clear the web-side cookies
     }
   }
-  // Server Action không chuyển Set-Cookie của API về trình duyệt, nên xoá bốn cookie ở đây.
+  // A Server Action does not pass the API's Set-Cookie to the browser, so clear the four cookies here.
   jar.delete(SESSION_COOKIE);
   jar.delete('fg_csrf');
   jar.delete('fg_session_exp');

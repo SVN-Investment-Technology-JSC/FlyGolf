@@ -1,27 +1,27 @@
 import '../storage/key_value_store.dart';
 import 'strings.g.dart';
 
-/// Ngôn ngữ người dùng chọn, lưu cùng kho với token (0005).
+/// The language the user picked, stored in the same store as the tokens (0005).
 const languageKey = 'fg.language';
 
-/// Chưa chọn hoặc giá trị hỏng thì dùng tiếng Việt, không theo ngôn ngữ máy.
+/// Not picked yet or an invalid value: use Vietnamese, not the device language.
 AppLocale resolveLanguage(String? saved) => switch (saved) {
   'en' => AppLocale.en,
   _ => AppLocale.vi,
 };
 
-/// Gọi một lần lúc mở app, trước màn đầu. Lỗi đọc thì giữ tiếng Việt.
+/// Call once at app start, before the first screen. On read errors, keep Vietnamese.
 Future<void> loadSavedLanguage(KeyValueStore store) async {
   String? saved;
   try {
     saved = await store.read(languageKey);
   } catch (_) {
-    // Không đọc được: dùng mặc định.
+    // Could not read: use the default.
   }
   LocaleSettings.setLocaleSync(resolveLanguage(saved));
 }
 
-/// Đổi ngôn ngữ: mọi màn đổi ngay, rồi lưu lại.
+/// Changes the language: every screen updates at once, then it is saved.
 Future<void> setLanguage(KeyValueStore store, AppLocale locale) async {
   LocaleSettings.setLocaleSync(locale);
   await store.write(languageKey, locale.languageCode);

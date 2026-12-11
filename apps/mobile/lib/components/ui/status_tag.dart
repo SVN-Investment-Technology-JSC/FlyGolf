@@ -5,8 +5,8 @@ import '../../theme/theme.dart';
 
 enum StatusKind { flight, courseRequest }
 
-/// Tag trạng thái. `status` nhận thẳng giá trị enum từ API (`flight.status`, `courseRequest.status`).
-/// Tag luôn có chữ, không chỉ dùng màu (BRD v4; tách "Đủ người" với "Sân đã xác nhận", BR-06).
+/// Status tag. `status` takes the enum value from the API directly (`flight.status`, `courseRequest.status`).
+/// Tags always have text, not only color (BRD v4; separates "Full" from "Course confirmed", BR-06).
 class StatusTag extends StatelessWidget {
   const StatusTag({super.key, required this.kind, required this.status});
 
@@ -23,8 +23,8 @@ class StatusTag extends StatelessWidget {
     final label = raw is String ? raw : status;
     final bg = colors?.bg ?? AppColors.surfaceMuted;
     final fg = colors?.fg ?? AppColors.textMuted;
-    // Tag nền nhạt cần viền để không lẫn vào thẻ trắng. Tag khác dùng viền cùng màu nền
-    // để mọi tag cao bằng nhau.
+    // Light-background tags need a border so they do not blend into white cards. Other tags use a border the same color as the background
+    // so all tags have the same height.
     final border = bg == AppColors.surfaceMuted ? AppColors.border : bg;
 
     return Semantics(

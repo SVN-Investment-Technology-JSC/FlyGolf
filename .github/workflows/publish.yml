@@ -1,15 +1,15 @@
 name: publish-images
 
-# Merge không deploy: workflow này chỉ build và đẩy image lên GHCR.
-#   dev/release -> tag <service>-sha-<commit> và <service>-staging
-#   main        -> tag <service>-sha-<commit> và <service>-production
+# Merging does not deploy: this workflow only builds and pushes images to GHCR.
+#   dev/release -> tags <service>-sha-<commit> and <service>-staging
+#   main        -> tags <service>-sha-<commit> and <service>-production
 on:
   push:
     branches: [main, dev/release]
   workflow_dispatch:
 
 concurrency:
-  # Không hủy lần chạy đang dở để mọi bản publish đều hoàn tất.
+  # Do not cancel runs in progress, so every publish completes.
   group: publish-${{ github.ref }}
   cancel-in-progress: false
 

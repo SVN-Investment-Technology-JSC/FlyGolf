@@ -36,7 +36,7 @@ void main() {
   testWidgets('lỗi mới hiện thì tự cuộn ra khỏi vùng bàn phím che', (
     tester,
   ) async {
-    // Màn nhỏ và bàn phím chiếm nửa dưới: câu lỗi dưới ô nhập nằm ngoài vùng nhìn thấy.
+    // Small screen with the keyboard covering the bottom half: the error under the input is out of view.
     tester.view.physicalSize = const Size(400, 900);
     tester.view.devicePixelRatio = 1;
     tester.view.viewInsets = const FakeViewPadding(bottom: 450);

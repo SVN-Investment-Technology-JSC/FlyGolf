@@ -1,7 +1,7 @@
 import { Placeholder } from "@/components/placeholder";
 
-// RoleGate chặn trang khi sai vai trò, Next bản dev báo lỗi kiểm tra điều hướng tức thì (L1).
-// Khi làm màn thật, xem lại cách chặn để bỏ được dòng này.
+// RoleGate blocks the page for the wrong role, and Next dev reports an instant navigation check error (L1).
+// When building the real screen, revisit the blocking approach so this line can go.
 export const instant = false;
 
 export default function AdminAuditLogPage() {

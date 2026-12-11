@@ -4,8 +4,8 @@ import { AuthedRequest } from '../auth/auth.guard';
 import { CoursesService } from './courses.service';
 
 /**
- * Kiểm tra người dùng có quyền đối tác còn hiệu lực (`course_permissions.revoked_at IS NULL`)
- * trên `:courseId` hay không (BR-07, conventions mục 7).
+ * Checks whether the user has an active partner permission (`course_permissions.revoked_at IS NULL`)
+ * on `:courseId` (BR-07, conventions section 7).
  */
 @Injectable()
 export class CoursePermissionGuard implements CanActivate {

@@ -8,7 +8,7 @@ class SegmentOption<T> {
   final String label;
 }
 
-/// Thanh chọn một trong vài lựa chọn, ví dụ Tiếng Việt / English.
+/// Bar to pick one of a few options, for example Vietnamese / English.
 class AppSegmented<T> extends StatelessWidget {
   const AppSegmented({
     super.key,

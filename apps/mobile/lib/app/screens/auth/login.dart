@@ -18,7 +18,7 @@ import '../../../util/phone.dart';
 import '../../providers.dart';
 import '../../router.dart';
 
-/// S2: đăng nhập bằng số điện thoại (FR-01). Không có Apple, Google; chưa có OTP email (PO-3).
+/// S2: sign in with a phone number (FR-01). No Apple or Google; no email OTP yet (PO-3).
 class LoginScreen extends ConsumerStatefulWidget {
   const LoginScreen({super.key});
 
@@ -30,7 +30,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   final _phone = TextEditingController();
   bool _touched = false;
 
-  // Lưu lỗi gốc, dịch lúc vẽ: đổi ngôn ngữ thì câu đổi theo.
+  // Keep the raw error and translate it at build time: changing the language changes the message.
   Object? _error;
 
   @override
@@ -104,14 +104,14 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
               ),
             ),
             const Spacer(),
-            // Đổi sang ngôn ngữ còn lại; tên ngôn ngữ viết bằng chính ngôn ngữ đó.
+            // Switch to the other language; each language name is written in that language.
             AppButton(
               title: current == AppLocale.vi ? t.language.en : t.language.vi,
               variant: ButtonVariant.ghost,
               size: ButtonSize.sm,
               icon: Ionicons.languageOutline,
               semanticsHint: t.language.label,
-              // Ngôn ngữ đổi ngay; lưu xuống máy chạy nền, nút không cần chờ.
+              // The language changes at once; saving to the device runs in the background, the button does not wait.
               onPressed: () => unawaited(
                 setLanguage(
                   ref.read(keyValueStoreProvider),

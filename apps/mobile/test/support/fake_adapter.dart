@@ -5,7 +5,7 @@ import 'package:dio/dio.dart';
 
 typedef Handler = Future<(int, Object?)> Function(RequestOptions o);
 
-/// Thay mạng thật: trả phản hồi theo từng request và ghi lại các request đã gửi.
+/// Replaces the real network: returns a response per request and records the requests sent.
 class FakeAdapter implements HttpClientAdapter {
   FakeAdapter(this.handler);
 

@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../theme/theme.dart';
 
-/// Khung tạm cho từng tab, sẽ thay bằng màn thật trong đầu việc tương ứng.
+/// Temporary frame for each tab, replaced by the real screen in the matching task.
 class PlaceholderScreen extends StatelessWidget {
   const PlaceholderScreen({
     super.key,

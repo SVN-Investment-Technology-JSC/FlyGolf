@@ -1,15 +1,15 @@
-// Lỗi API dịch theo `code` (0005), cùng cách với app mobile (`apps/mobile/lib/api/api_error.dart`).
+// API errors are translated by `code` (0005), the same way as the mobile app (`apps/mobile/lib/api/api_error.dart`).
 
 export type ApiFieldError = { field: string; code: string; message?: string };
 export type ApiErrorBody = { code?: string; message?: string; details?: { fields?: ApiFieldError[] } | null };
 export type ErrorContext = 'otpRequest' | 'otpVerify';
 
-/** Chỉ cần hai hàm của `useTranslations('errors')`: dịch và kiểm khoá có hay không. */
+/** Needs only two functions of `useTranslations('errors')`: translate and check whether a key exists. */
 export type ErrorTranslator = { (key: string): string; has(key: string): boolean };
 
 /**
- * Câu lỗi theo ngôn ngữ đang chọn. Mã chưa có khoá: tiếng Việt dùng `message` của server
- * (hợp đồng API ghi là tiếng Việt), tiếng Anh dùng câu chung.
+ * Error message in the selected language. For a code without a key: Vietnamese uses the server `message`
+ * (the API contract states it is Vietnamese), English uses a generic message.
  */
 export function apiErrorMessage(
   t: ErrorTranslator,

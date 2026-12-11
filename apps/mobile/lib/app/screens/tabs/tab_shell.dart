@@ -5,7 +5,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../theme/theme.dart';
 
-// Tab đang chọn dùng icon đặc, tab khác dùng icon viền: không chỉ dựa vào màu.
+// The selected tab uses a filled icon, other tabs use outlined icons: not relying on color alone.
 const _tabs = [
   ('index', Ionicons.search, Ionicons.searchOutline),
   ('flights', Ionicons.people, Ionicons.peopleOutline),
@@ -14,7 +14,7 @@ const _tabs = [
   ('profile', Ionicons.personCircle, Ionicons.personCircleOutline),
 ];
 
-/// Thanh 5 tab của golfer: Khám phá, Flight, Chuyến, Thông báo, Hồ sơ.
+/// The golfer's 5-tab bar: Explore, Flight, Trips, Notifications, Profile.
 class TabShell extends StatelessWidget {
   const TabShell({super.key, required this.shell});
 
@@ -46,7 +46,7 @@ class TabShell extends StatelessWidget {
                       label: t['tabs.$name'] as String,
                       icon: i == shell.currentIndex ? icon : outline,
                       selected: i == shell.currentIndex,
-                      // Bấm lại tab đang mở thì về màn đầu của tab.
+                      // Tapping the open tab again returns to the tab's first screen.
                       onTap: () => shell.goBranch(
                         i,
                         initialLocation: i == shell.currentIndex,
@@ -92,7 +92,7 @@ class _TabItem extends StatelessWidget {
           spacing: 2,
           children: [
             Icon(icon, size: 24, color: color),
-            // Chữ lớn: nhãn tab giữ cỡ `tabLabel` (đã lớn hơn mockup) để không bị cắt.
+            // Large text: tab labels keep the `tabLabel` size (already larger than the mockup) so they are not cut off.
             Text(
               label,
               maxLines: 1,

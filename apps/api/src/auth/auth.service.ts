@@ -28,7 +28,7 @@ export interface IssuedSession {
 
 export interface AuthContext { userId: string; sessionId: string; roles: Role[]; channel: ClientKind }
 
-/** Số điện thoại Việt Nam về E.164: 0912345678, 84912345678 hoặc +84912345678. */
+/** Normalize Vietnamese phone numbers to E.164: 0912345678, 84912345678 or +84912345678. */
 export function normalizePhone(raw: unknown): string | null {
   if (typeof raw !== 'string') return null;
   const digits = raw.replace(/[\s.\-()]/g, '');
@@ -133,13 +133,13 @@ export class AuthService {
       } else {
         const user = await this.findOrCreateUser(c, phone as string, displayName, termsVersion);
         if (user instanceof ApiError) {
-          failure = user; // chưa tiêu thụ mã: người dùng bổ sung tên và điều khoản rồi gửi lại cùng mã
+          failure = user; // code not consumed yet: the user adds name and terms, then resends the same code
         } else {
           await c.query('UPDATE otp_challenges SET consumed_at = now(), user_id = $2 WHERE id = $1', [ch.id, user.id]);
           issued = await this.createSession(c, user, client as ClientKind);
         }
       }
-      await c.query('COMMIT'); // commit cả khi thất bại: số lần thử sai phải được ghi lại
+      await c.query('COMMIT'); // commit even on failure: failed attempts must be recorded
     } catch (e) {
       await c.query('ROLLBACK').catch(() => undefined);
       throw e;
@@ -180,7 +180,7 @@ export class AuthService {
     return hmac(this.cfg.jwtSecret, `${phone}:${code}`);
   }
 
-  // ------------------------------------------------------------ Phiên
+  // ------------------------------------------------------------ Sessions
 
   private async createSession(c: PoolClient | DbService['pool'], user: Me, client: ClientKind): Promise<IssuedSession> {
     const refreshToken = randomToken(48);
@@ -194,8 +194,8 @@ export class AuthService {
   }
 
   /**
-   * Làm mới phiên bằng refresh token (xoay vòng: mỗi token dùng một lần).
-   * `source`: cookie (web) hoặc body (mobile) phải khớp kênh của phiên.
+   * Refresh the session with a refresh token (rotation: each token is single-use).
+   * `source`: cookie (web) or body (mobile) must match the session's channel.
    */
   async refresh(input: { refreshToken: string | undefined; source: 'cookie' | 'body'; csrfHeader: string | undefined; csrfCookie: string | undefined; ip: string }): Promise<IssuedSession> {
     if (!this.refreshIp.allow(`refresh:${input.ip}`)) throw ApiError.rateLimited();
@@ -222,13 +222,13 @@ export class AuthService {
               expires_at = now() + make_interval(secs => $4)
         WHERE id = $1 AND refresh_token_hash = $5 AND revoked_at IS NULL`,
       [s.id, sha256(refreshToken), csrfToken ? sha256(csrfToken) : null, this.cfg.refreshTtlSeconds, oldHash]);
-    if (rotated.rowCount !== 1) throw ApiError.unauthenticated(); // token vừa bị dùng ở chỗ khác
+    if (rotated.rowCount !== 1) throw ApiError.unauthenticated(); // token was just used elsewhere
     const user = toMe((await this.db.pool.query(ME_SQL, [s.user_id])).rows[0]);
     const access = signAccess(this.cfg.jwtSecret, { sub: s.user_id, sid: s.id }, this.cfg.accessTtlSeconds);
     return { user, accessToken: access.token, accessExpEpochMs: access.exp * 1000, refreshToken, csrfToken };
   }
 
-  /** Double-submit: header khớp cookie và khớp băm đã lưu cho phiên. */
+  /** Double-submit: header matches the cookie and the hash stored for the session. */
   csrfValid(header: string | undefined, cookie: string | undefined, storedHash: string | null): boolean {
     if (!header || !cookie || !storedHash) return false;
     return safeEqual(header, cookie) && safeEqual(sha256(header), storedHash);
@@ -238,7 +238,7 @@ export class AuthService {
     await this.db.pool.query('UPDATE sessions SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL', [sessionId]);
   }
 
-  /** Tìm phiên cho đăng xuất: ưu tiên access token còn hạn, không thì refresh token (cookie). */
+  /** Find the session for logout: prefer a valid access token, else the refresh token (cookie). */
   async findSessionForLogout(accessToken: string | undefined, refreshToken: string | undefined) {
     if (accessToken) {
       const claims = verifyAccess(this.cfg.jwtSecret, accessToken);
@@ -256,9 +256,9 @@ export class AuthService {
     return null;
   }
 
-  // ------------------------------------------------------------ Xác thực mỗi request
+  // ------------------------------------------------------------ Per-request authentication
 
-  /** Vai trò đọc từ DB ở mỗi request (không nằm trong token), nên đổi vai trò có hiệu lực ngay. */
+  /** Roles are read from the DB on each request (not in the token), so role changes take effect immediately. */
   async authenticate(accessToken: string): Promise<AuthContext> {
     const claims = verifyAccess(this.cfg.jwtSecret, accessToken);
     if (!claims) throw ApiError.unauthenticated();
@@ -307,7 +307,7 @@ export class AuthService {
     const hasRegion = Object.prototype.hasOwnProperty.call(body, 'region');
     const hasHandicap = Object.prototype.hasOwnProperty.call(body, 'handicap');
 
-    // Hỗ trợ nhận areaId (UUID tham chiếu areas.id) hoặc region (chuỗi hoặc UUID).
+    // Accepts areaId (UUID referencing areas.id) or region (string or UUID).
     let areaId: string | null | undefined;
     let region: string | null | undefined;
     let updateArea = false;
@@ -388,7 +388,7 @@ export class AuthService {
     return { areaId: p.area_id, region: p.region, handicap: p.handicap === null ? null : Number(p.handicap) };
   }
 
-  // ------------------------------------------------------------ Ảnh đại diện
+  // ------------------------------------------------------------ Avatar
 
   avatarDir(): string {
     return path.resolve(process.env.UPLOAD_DIR || path.join(process.cwd(), 'uploads'), 'avatars');

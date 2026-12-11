@@ -1,6 +1,6 @@
 import { randomBytes } from 'node:crypto';
 
-// Cấu hình đăng nhập, đọc từ biến môi trường một lần khi khởi động.
+// Login config, read from environment variables once at startup.
 export interface AuthConfig {
   jwtSecret: string;
   cookieSecure: boolean;
@@ -28,7 +28,7 @@ export function loadAuthConfig(env: NodeJS.ProcessEnv = process.env): AuthConfig
   let jwtSecret = env.AUTH_JWT_SECRET?.trim();
   if (!jwtSecret) {
     if (production) throw new Error('Thiếu AUTH_JWT_SECRET (bắt buộc ở production).');
-    jwtSecret = randomBytes(32).toString('hex'); // dev và test: khóa tạm, phiên mất khi khởi động lại
+    jwtSecret = randomBytes(32).toString('hex'); // dev and test: temporary key, sessions are lost on restart
   } else if (production && jwtSecret.length < 32) {
     throw new Error('AUTH_JWT_SECRET phải dài ít nhất 32 ký tự.');
   }

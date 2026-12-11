@@ -29,7 +29,7 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2"/>
-        <!-- Cắt ảnh đại diện vuông (image_cropper). -->
+        <!-- Crops the avatar to a square (image_cropper). -->
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
             android:screenOrientation="portrait"

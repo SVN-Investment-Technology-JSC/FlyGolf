@@ -1,10 +1,10 @@
-// Số di động Việt Nam: 9 chữ số sau mã nước, bắt đầu bằng 3, 5, 7, 8 hoặc 9.
-// API vẫn là nơi chuẩn hoá chính; app chỉ kiểm để bật nút và hiển thị.
+// Vietnamese mobile number: 9 digits after the country code, starting with 3, 5, 7, 8 or 9.
+// The API is still the main place for normalization; the app only checks to enable the button and for display.
 
 final _mobile = RegExp(r'^[35789]\d{8}$');
 final _separators = RegExp(r'[\s.\-()]');
 
-/// Chuẩn hoá về E.164 (`+84912345678`). Sai định dạng trả `null`.
+/// Normalizes to E.164 (`+84912345678`). Returns `null` for an invalid format.
 String? normalizePhone(String input) {
   final raw = input.replaceAll(_separators, '');
   final String national;

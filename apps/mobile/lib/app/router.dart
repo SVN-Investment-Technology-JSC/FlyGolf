@@ -36,9 +36,9 @@ abstract final class Routes {
 bool _isAuthPath(String loc) =>
     loc.startsWith(Routes.login) || loc.startsWith('/legal/');
 
-/// Chặn màn theo phiên: mỗi lúc chỉ một nhóm màn mở. Phiên đổi thì go_router chạy lại `redirect`
-/// và thay cả chồng màn, nên không quay lại màn đăng nhập bằng nút Back.
-/// Đây chỉ là chặn giao diện; quyền thật do API kiểm (NFR-01).
+/// Guards screens by session: only one group of screens is open at a time. When the session changes, go_router reruns `redirect`
+/// and replaces the whole screen stack, so the Back button cannot return to the sign-in screen.
+/// This is only a UI guard; the API enforces real permissions (NFR-01).
 String? redirectFor(SessionState s, String loc) {
   if (s.loading || s.bootError != null) {
     return loc == Routes.boot ? null : Routes.boot;
@@ -122,7 +122,7 @@ final routerProvider = Provider<GoRouter>((ref) {
             ),
         ],
       ),
-      // Màn mẫu bộ component (T03), chỉ có ở bản dev.
+      // Component sample screen (T03), dev builds only.
       if (kDebugMode)
         GoRoute(path: Routes.uiKit, builder: (_, _) => const UiKitScreen()),
     ],

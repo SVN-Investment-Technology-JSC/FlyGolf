@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/theme.dart';
 
-/// Ô nhập có nhãn. Lỗi hiện thành chữ dưới ô (không chỉ đổi màu viền).
+/// Labeled input. Errors show as text under the field (not only a border color change).
 class AppInput extends StatefulWidget {
   const AppInput({
     super.key,
@@ -36,7 +36,7 @@ class AppInput extends StatefulWidget {
   final String? errorText;
   final IconData? leftIcon;
 
-  /// Chữ cố định đứng trước ô nhập, ví dụ mã nước `+84`.
+  /// Fixed text before the input, for example the country code `+84`.
   final String? prefix;
   final String? placeholder;
   final bool enabled;

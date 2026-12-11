@@ -8,7 +8,7 @@ import 'package:flygolf/i18n/strings.g.dart';
 Object? load(String lang) =>
     jsonDecode(File('lib/i18n/$lang.json').readAsStringSync());
 
-/// Đường dẫn khoá và chữ; mảng tính cả độ dài để hai bản dịch có cùng số đoạn.
+/// Key paths and text; arrays include their length so both translations have the same number of items.
 Map<String, String> flatten(Object? node, [String prefix = '']) =>
     switch (node) {
       final List<Object?> l => {
@@ -25,8 +25,8 @@ Map<String, String> flatten(Object? node, [String prefix = '']) =>
 List<String> vars(String s) =>
     RegExp(r'\{\{(\w+)\}\}').allMatches(s).map((m) => m[1]!).toList()..sort();
 
-// BE-02: không viết cứng chữ tiếng Việt trong code. Chữ phải nằm trong lib/i18n/*.json.
-// Bỏ qua chú thích, file sinh, màn dev ui_kit.dart. Chuỗi thật sự cần giữ (hiếm) thì đưa vào allow.
+// BE-02: no hard-coded Vietnamese text in code. Text must live in lib/i18n/*.json.
+// Skips comments, generated files and the dev screen ui_kit.dart. Strings that truly must stay (rare) go into allow.
 const skipFiles = {'lib/app/screens/ui_kit.dart'};
 const allow = <String>[];
 final vietnamese = RegExp(r'[À-ỹ]');
@@ -34,7 +34,7 @@ final vietnamese = RegExp(r'[À-ỹ]');
 bool generated(String path) =>
     path.endsWith('.g.dart') || path.startsWith('lib/api/generated/');
 
-/// Bỏ chú thích `//`, `///`, `/* */`, giữ nguyên chuỗi.
+/// Strips `//`, `///`, `/* */` comments, keeps strings intact.
 String stripComments(String code) {
   final out = StringBuffer();
   String? quote;

@@ -29,14 +29,14 @@ async function api<T>(path: string, body?: unknown, headers: Record<string, stri
       credentials: 'same-origin',
     });
   } catch {
-    // Mất mạng: status 0, hiện câu "Không kết nối được" thay vì treo nút.
+    // Network lost: status 0, show the "cannot connect" message instead of leaving the button stuck.
     return { ok: false, status: 0, json: null };
   }
   const json = (await res.json().catch(() => null)) as (T & ApiErrorBody) | null;
   return { ok: res.ok, status: res.status, json };
 }
 
-/** Đăng nhập bằng số điện thoại và OTP (docs/api: /auth/otp/request, /auth/otp/verify, client = web). */
+/** Sign in with phone number and OTP (docs/api: /auth/otp/request, /auth/otp/verify, client = web). */
 export function LoginForm({ next }: { next: string | null }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>('phone');
@@ -48,7 +48,7 @@ export function LoginForm({ next }: { next: string | null }) {
   const t = useTranslations('login');
   const te = useTranslations('errors') as unknown as ErrorTranslator;
   const locale = useLocale();
-  // Lưu lỗi gốc, dịch lúc render: đổi ngôn ngữ thì câu đổi theo.
+  // Store the raw error and translate at render, so the message follows a language change.
   type FormError =
     | { kind: 'api'; status: number; body: ApiErrorBody | null; context?: ErrorContext }
     | { kind: 'newUser' };
@@ -61,7 +61,7 @@ export function LoginForm({ next }: { next: string | null }) {
         : null;
   const [busy, setBusy] = useState(false);
 
-  // Access token hết hạn (30 phút) nhưng còn refresh: làm mới im lặng thay vì bắt nhập lại OTP.
+  // Access token expired (30 minutes) but refresh is still valid: refresh silently instead of asking for the OTP again.
   useEffect(() => {
     if (!cookie('fg_session_exp') || !cookie('fg_csrf')) return;
     api('/auth/refresh', undefined, { 'x-csrf-token': cookie('fg_csrf') ?? '' }).then((r) => {

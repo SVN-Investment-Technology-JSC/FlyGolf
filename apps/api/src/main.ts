@@ -5,10 +5,10 @@ import { ApiErrorFilter } from './common/api-error';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
-  // Đường dẫn nghiệp vụ nằm dưới v1 (@Controller('v1/...')), nên /api/health giữ nguyên cho CI và compose.
+  // Business routes live under v1 (@Controller('v1/...')), so /api/health stays the same for CI and compose.
   app.setGlobalPrefix('api');
   app.useGlobalFilters(new ApiErrorFilter());
-  // Sau reverse proxy (Next rewrites, Coolify) đặt TRUST_PROXY=1 để req.ip là IP khách, dùng cho giới hạn tần suất.
+  // Behind a reverse proxy (Next rewrites, Coolify) set TRUST_PROXY=1 so req.ip is the client IP, used for rate limiting.
   if (process.env.TRUST_PROXY) {
     app.getHttpAdapter().getInstance().set('trust proxy', Number(process.env.TRUST_PROXY) || process.env.TRUST_PROXY);
   }

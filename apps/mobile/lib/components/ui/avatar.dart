@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/theme.dart';
 
-/// Chữ cái đầu của hai từ cuối, giữ dấu: "Nguyễn Minh Anh" → "MA", "Đỗ Quốc Việt" → "QV".
+/// First letters of the last two words, keeping accents: "Nguyen Minh Anh" → "MA" (accented letters stay as they are).
 String initialsOf(String name) {
   final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
   if (words.isEmpty) return '?';
@@ -11,7 +11,7 @@ String initialsOf(String name) {
   return last.map((w) => w.characters.first.toUpperCase()).join();
 }
 
-/// Ảnh đại diện tròn; lỗi tải hoặc chưa có ảnh thì hiện chữ cái đầu.
+/// Round avatar; shows initials when loading fails or there is no image.
 class Avatar extends StatelessWidget {
   const Avatar({
     super.key,
@@ -24,7 +24,7 @@ class Avatar extends StatelessWidget {
   final String name;
   final String? imageUrl;
 
-  /// Ảnh trên máy (vừa chọn, chưa tải lên).
+  /// Local image (just picked, not uploaded yet).
   final ImageProvider? image;
   final double size;
 

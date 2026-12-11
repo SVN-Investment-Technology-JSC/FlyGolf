@@ -1,5 +1,5 @@
-// Vai trò tài khoản theo docs/api/conventions.md mục 7 (FR-53).
-// Web chỉ chặn sớm theo khu vực; quyền thật do API kiểm (NFR-01).
+// Account roles per docs/api/conventions.md section 7 (FR-53).
+// The web only does an early per-area block; the API enforces real permissions (NFR-01).
 
 export const ROLES = ['golfer', 'partner', 'admin_manager', 'admin_operator'] as const;
 export type Role = (typeof ROLES)[number];
@@ -7,14 +7,14 @@ export type Role = (typeof ROLES)[number];
 export type Area = 'portal' | 'admin';
 
 const AREA_ROLES: Record<Area, readonly Role[]> = {
-  // Admin không vào Portal: admin có hàng "Yêu cầu sân" riêng (FR-41). Đã duyệt 07/12.
+  // Admin does not enter the Portal: admin has its own course requests queue (FR-41). Approved 07/12.
   portal: ['partner'],
-  // Phân quyền Quản trị / Vận hành theo từng thao tác để T21.
+  // Per-action permissions for Admin / Operations are left to T21.
   admin: ['admin_manager', 'admin_operator'],
 };
 
-// Mục đầu của menu. Trỏ thẳng, không qua `/portal` hay `/admin`: redirect trong next.config
-// không chạy khi Server Action chuyển trang, URL sẽ dừng ở `/portal` và menu không tô mục nào.
+// First menu item. Points directly, not via `/portal` or `/admin`: the next.config redirect
+// does not run when a Server Action navigates, so the URL would stay at `/portal` with no menu item highlighted.
 export const AREA_HOME: Record<Area, string> = {
   portal: '/portal/requests',
   admin: '/admin/partners',
@@ -28,27 +28,27 @@ export function canAccess(roles: readonly Role[], area: Area): boolean {
   return roles.some((role) => AREA_ROLES[area].includes(role));
 }
 
-/** Trang mặc định theo vai trò. Admin ưu tiên hơn đối tác; golfer không có trang web. */
+/** Default page by role. Admin takes precedence over partner; golfers have no web page. */
 export function homeFor(roles: readonly Role[]): string | null {
   if (canAccess(roles, 'admin')) return AREA_HOME.admin;
   if (canAccess(roles, 'portal')) return AREA_HOME.portal;
   return null;
 }
 
-/** Vai trò để hiện trên thanh trên của một khu vực. Tên vai trò dịch theo `roles.<role>`. */
+/** Role to show in an area's top bar. Role names are translated via `roles.<role>`. */
 export function roleFor(roles: readonly Role[], area: Area): Role | null {
   return roles.find((r) => AREA_ROLES[area].includes(r)) ?? null;
 }
 
 /**
- * Chỉ nhận đường dẫn trong site để quay lại sau đăng nhập, chống open redirect.
- * Hợp lệ: bắt đầu bằng một dấu `/`, không phải `//` hay `/\`, không chứa ký tự điều khiển.
+ * Accept only in-site paths to return to after sign-in, to prevent open redirects.
+ * Valid: starts with a single `/`, not `//` or `/\`, and has no control characters.
  */
 export function safeNext(value: string | null | undefined): string | null {
   if (typeof value !== 'string' || value.length === 0 || value.length > 512) return null;
   if (!value.startsWith('/')) return null;
   if (value.startsWith('//') || value.startsWith('/\\')) return null;
-  // Ký tự điều khiển (tab, xuống dòng) và dấu \ có thể bị trình duyệt hiểu thành `//`.
+  // Control characters (tab, newline) and \ may be read by browsers as `//`.
   if (/[\u0000-\u001f\u007f\\]/.test(value)) return null;
   return value;
 }
