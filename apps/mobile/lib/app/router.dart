@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../auth/session.dart';
 import '../auth/status.dart';
+import '../courses/explore_screen.dart';
 import '../util/legal.dart';
 import 'screens/auth/legal.dart';
 import 'screens/auth/login.dart';
@@ -24,6 +25,9 @@ abstract final class Routes {
   static const register = '/login/otp/register';
   static const setupProfile = '/setup-profile';
   static const explore = '/explore';
+  static String course(String id) => '/explore/courses/$id';
+  static String createFlightAt(String courseId) =>
+      '/explore/courses/$courseId/create-flight';
   static const flights = '/flights';
   static const trips = '/trips';
   static const notifications = '/notifications';

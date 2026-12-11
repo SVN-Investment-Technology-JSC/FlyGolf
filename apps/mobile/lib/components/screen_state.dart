@@ -188,3 +188,69 @@ class _InlineErrorState extends State<InlineError> {
     );
   }
 }
+
+/// Empty or error message inside a screen that keeps its header (search box, filters).
+/// Scrollable so pull to refresh still works and large text does not overflow.
+class StateMessage extends StatelessWidget {
+  const StateMessage({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionTitle,
+    this.actionIcon,
+    this.onAction,
+    this.actionLoadingTitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionTitle;
+  final IconData? actionIcon;
+  final FutureOr<void> Function()? onAction;
+  final String? actionLoadingTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      children: [
+        const SizedBox(height: AppSpacing.xl),
+        ExcludeSemantics(
+          child: Icon(icon, size: 48, color: AppColors.textMuted),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppTypography.heading.onSurface,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppTypography.body.muted,
+          ),
+        ),
+        if (actionTitle != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Center(
+            child: AppButton(
+              title: actionTitle!,
+              icon: actionIcon,
+              onPressed: onAction,
+              loadingTitle: actionLoadingTitle,
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+}
