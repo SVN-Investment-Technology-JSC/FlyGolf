@@ -3,9 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../../i18n/strings.g.dart';
 import '../../theme/theme.dart';
 
-enum StatusKind { flight, courseRequest }
+enum StatusKind { flight, courseRequest, course }
 
-/// Status tag. `status` takes the enum value from the API directly (`flight.status`, `courseRequest.status`).
+/// Status tag. `status` takes the enum value from the API directly (`flight.status`, `courseRequest.status`,
+/// `course.operatingStatus`).
 /// Tags always have text, not only color (BRD v4; separates "Full" from "Course confirmed", BR-06).
 class StatusTag extends StatelessWidget {
   const StatusTag({super.key, required this.kind, required this.status});
@@ -16,9 +17,11 @@ class StatusTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    final colors = kind == StatusKind.flight
-        ? StatusTagColors.flight[status]
-        : StatusTagColors.courseRequest[status];
+    final colors = switch (kind) {
+      StatusKind.flight => StatusTagColors.flight[status],
+      StatusKind.courseRequest => StatusTagColors.courseRequest[status],
+      StatusKind.course => StatusTagColors.course[status],
+    };
     final raw = t['statusTag.${kind.name}.$status'];
     final label = raw is String ? raw : status;
     final bg = colors?.bg ?? AppColors.surfaceMuted;
