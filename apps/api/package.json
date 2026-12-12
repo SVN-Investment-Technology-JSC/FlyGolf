@@ -10,6 +10,7 @@
     "db:migrate": "node scripts/migrate.mjs",
     "db:docs": "node scripts/gen-db-docs.mjs",
     "db:seed:dev": "node scripts/seed-dev.mjs",
+    "db:import:courses": "node scripts/import-courses.mjs",
     "test": "node --test --test-concurrency=1 \"test/*.test.mjs\""
   },
   "dependencies": {
