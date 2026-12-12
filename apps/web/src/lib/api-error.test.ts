@@ -4,7 +4,7 @@ import en from '../../messages/en.json';
 import vi from '../../messages/vi.json';
 import { apiErrorMessage, type ErrorTranslator } from './api-error';
 
-/** Bộ dịch tối giản đọc thẳng từ file ngôn ngữ, đủ cho `t(key)` và `t.has(key)`. */
+/** Minimal translator that reads the language file directly, enough for `t(key)` and `t.has(key)`. */
 function translator(messages: { errors: object }): ErrorTranslator {
   const get = (key: string) =>
     key.split('.').reduce<unknown>((node, k) => (node && typeof node === 'object' ? (node as Record<string, unknown>)[k] : undefined), messages.errors);

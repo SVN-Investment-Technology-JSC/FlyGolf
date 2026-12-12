@@ -7,7 +7,7 @@ import type { Area } from '@/lib/auth/roles';
 
 import { NAV, isActive } from './nav';
 
-/** `labels`: tên mục theo `href`, dịch ở server (không gửi chữ menu của khu khác xuống trình duyệt). */
+/** `labels`: item names by `href`, translated on the server (another area's menu text is not sent to the browser). */
 export function NavLinks({
   area,
   labels,

@@ -37,6 +37,95 @@
       "rejected": "Course declined",
       "change_requested": "New time proposed",
       "cancelled": "Request cancelled"
+    },
+    "course": {
+      "active": "Open",
+      "limited": "Limited",
+      "closed": "Temporarily closed"
+    }
+  },
+  "dataSource": {
+    "partner": "Course partner",
+    "admin": "Entered by FlyGolf",
+    "directory": "Directory info",
+    "platform_default": "FlyGolf default"
+  },
+  "weekday": {
+    "mon": "Mon",
+    "tue": "Tue",
+    "wed": "Wed",
+    "thu": "Thu",
+    "fri": "Fri",
+    "sat": "Sat",
+    "sun": "Sun"
+  },
+  "explore": {
+    "title": "Explore courses",
+    "searchLabel": "Search courses",
+    "searchPlaceholder": "Search by course name",
+    "clearSearch": "Clear search",
+    "areaFilter": "Filter by area",
+    "allAreas": "All",
+    "emptyTitle": "No matching courses",
+    "emptyQueryArea": "No course named \"{{query}}\" in {{area}}. Try removing the area filter or another keyword.",
+    "emptyQuery": "No course named \"{{query}}\". Try another keyword.",
+    "emptyArea": "No courses in {{area}} yet.",
+    "emptyAll": "No courses have been published yet.",
+    "showAllAreas": "Show all areas",
+    "loadError": "Couldn't load courses",
+    "loadMoreError": "Couldn't load more. Tap to try again."
+  },
+  "course": {
+    "areaHoles": "{{area}} · {{holes}} holes",
+    "holes": "{{holes}} holes",
+    "verified": "Verified partner",
+    "directory": "Directory info",
+    "maintenanceSoon": "Maintenance within the next 7 days",
+    "priceFrom": "Reference price from",
+    "perPerson": "/person",
+    "noPrice": "No reference price yet",
+    "updatedAt": "Updated {{time}} · {{source}}",
+    "statusUpdatedAt": "Status updated {{time}}",
+    "statusUpdatedAtSource": "Status updated {{time}} · {{source}}",
+    "detail": {
+      "title": "Course details",
+      "photo": "Photo of {{name}}",
+      "noPhoto": "No photos yet",
+      "openingHours": "Opening hours",
+      "noOpeningHours": "No opening hours yet",
+      "contact": "Contact",
+      "call": "Call {{phone}}",
+      "callError": "Couldn't open the phone app.",
+      "directions": "Directions",
+      "directionsHint": "Opens a maps app",
+      "directionsError": "Couldn't open a maps app.",
+      "intakeTitle": "Request hours",
+      "intakeNote": "The course confirms each request. This is not an instant booking.",
+      "maintenanceTitle": "Maintenance",
+      "maintenanceRange": "{{from}} – {{to}}",
+      "maintenanceFrom": "From {{from}}",
+      "closedTitle": "Course temporarily closed",
+      "unverifiedNote": "This course has no partner on FlyGolf yet. Details may be out of date; FlyGolf will contact the course for your requests.",
+      "pricesTitle": "Reference prices and conditions",
+      "noPrices": "This course has no reference prices or conditions yet.",
+      "audience": {
+        "single_join": "Join a flight",
+        "full_group": "Full group"
+      },
+      "price": "Reference price",
+      "pricePerPerson": "{{price}}/person",
+      "players": "Players",
+      "playersRange": "{{min}}–{{max}} players, including the Host",
+      "eligibility": "Conditions",
+      "cancellation": "Cancellation",
+      "none": "None",
+      "configUpdatedAt": "Updated {{time}} · {{source}} · Not a committed price",
+      "createFlight": "Create a Flight here",
+      "closedNoFlight": "The course is temporarily closed, so you can't create a Flight yet.",
+      "notFoundTitle": "This course is no longer listed",
+      "notFoundBody": "It may have been hidden from the directory.",
+      "backToExplore": "Back to Explore",
+      "loadError": "Couldn't load course details"
     }
   },
   "tabs": {
@@ -156,11 +245,6 @@
     "todo": ["Edit profile", "Share phone number", "Blocked list", "Request account deletion"]
   },
   "placeholder": {
-    "explore": {
-      "title": "Explore courses",
-      "task": "T09 · Dec 9 (afternoon) – Dec 10",
-      "items": ["Search courses", "\"Updated at\" label", "Verified partner badge", "Recent Flights"]
-    },
     "flights": {
       "title": "Flights",
       "task": "T11 · Dec 14 (afternoon) – Dec 16 (noon)",
@@ -175,6 +259,12 @@
       "title": "Alerts",
       "task": "T18 · Dec 21",
       "items": ["Inbox", "Register push token (needs a development build)"]
+    },
+    "createFlight": {
+      "title": "Create a Flight",
+      "task": "T11 · 14/12 – 16/12",
+      "course": "Course: {{course}}",
+      "items": ["Pick date and time, players, audience", "Open the Flight to players"]
     }
   },
   "validation": {

@@ -1,5 +1,5 @@
-// Kiểm thử T06: đăng nhập OTP, phiên, cookie web, Bearer mobile, CSRF, vai trò nhiều giá trị (docs/decisions/0003).
-// Khởi động app Nest từ dist/ (cần `pnpm build` trước) trên DB tạm, gọi qua HTTP thật.
+// T06 tests: OTP login, sessions, web cookies, mobile Bearer, CSRF, multi-value roles (docs/decisions/0003).
+// Boots the Nest app from dist/ (needs `pnpm build` first) on a temp DB, calls over real HTTP.
 import { after, before, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
@@ -59,7 +59,7 @@ async function call(method, path, { body, headers = {}, cookies } = {}) {
   return { status: res.status, json: text ? JSON.parse(text) : null, setCookie: res.headers.getSetCookie() };
 }
 
-// Gộp Set-Cookie thành jar { tên: { value, attrs } }; Max-Age=0 là bị xóa.
+// Merge Set-Cookie into a jar { name: { value, attrs } }; Max-Age=0 means deleted.
 function jar(setCookie, prev = {}) {
   const out = { ...prev };
   for (const line of setCookie) {
@@ -75,7 +75,7 @@ function jar(setCookie, prev = {}) {
 const values = (j) => Object.fromEntries(Object.entries(j).map(([k, v]) => [k, v.value]));
 
 async function otp(phone) {
-  await db.query('DELETE FROM otp_challenges WHERE phone = $1', [`+84${phone.slice(1)}`]); // bỏ qua giới hạn gửi lại
+  await db.query('DELETE FROM otp_challenges WHERE phone = $1', [`+84${phone.slice(1)}`]); // skip the resend limit
   return call('POST', '/v1/auth/otp/request', { body: { phone } });
 }
 const verify = (phone, extra = {}) =>
@@ -114,7 +114,7 @@ describe('OTP và đăng nhập', () => {
     const me = await call('GET', '/v1/me', { headers: { authorization: `Bearer ${v.json.tokens.accessToken}` } });
     assert.equal(me.status, 200);
     assert.equal(me.json.id, v.json.user.id);
-    // điều khoản được ghi nhận
+    // terms are recorded
     const c = await db.query(`SELECT version FROM consents WHERE user_id = $1 AND type = 'terms_privacy'`, [v.json.user.id]);
     assert.equal(c.rows[0].version, 'v1');
   });
@@ -125,7 +125,7 @@ describe('OTP và đăng nhập', () => {
     const r = await call('POST', '/v1/auth/otp/verify', { body: { phone, code: OTP, client: 'mobile' } });
     assert.equal(r.status, 422);
     assert.deepEqual(r.json.details.fields.map((f) => f.field).sort(), ['displayName', 'termsVersion']);
-    const ok = await verify(phone, { client: 'mobile' }); // cùng mã, bổ sung đủ thì vào được
+    const ok = await verify(phone, { client: 'mobile' }); // same code, with all fields filled it gets in
     assert.equal(ok.status, 200);
   });
 
@@ -153,7 +153,7 @@ describe('OTP và đăng nhập', () => {
     const p2 = newPhone();
     await otp(p2);
     assert.equal((await verify(p2, { client: 'mobile' })).status, 200);
-    assert.equal((await verify(p2, { client: 'mobile' })).status, 422); // đã tiêu thụ
+    assert.equal((await verify(p2, { client: 'mobile' })).status, 422); // already consumed
   });
 
   test('gửi lại trong 60 giây: 429 RATE_LIMITED', async () => {
@@ -172,7 +172,7 @@ describe('OTP và đăng nhập', () => {
     await otp(phone);
     const r = await verify(phone, { client: 'mobile' });
     assert.equal(r.status, 403);
-    // phiên cũ cũng không dùng được nữa
+    // the old session is no longer usable either
     const me = await call('GET', '/v1/me', { headers: { authorization: `Bearer ${first.json.tokens.accessToken}` } });
     assert.equal(me.status, 403);
   });
@@ -214,7 +214,7 @@ describe('phiên web: cookie, CSRF, xoay refresh token, đăng xuất', () => {
     assert.equal(none.json.code, 'FORBIDDEN');
     const wrong = await call('POST', '/v1/auth/refresh', { cookies: values(cookies), headers: { 'x-csrf-token': 'khac' } });
     assert.equal(wrong.status, 403);
-    // cookie CSRF và header khớp nhau nhưng không phải mã của phiên cũng bị từ chối
+    // CSRF cookie and header match but are not the session's code: also rejected
     const forged = await call('POST', '/v1/auth/refresh', { cookies: { ...values(cookies), fg_csrf: 'x' }, headers: { 'x-csrf-token': 'x' } });
     assert.equal(forged.status, 403);
   });
@@ -261,7 +261,7 @@ describe('phiên web: cookie, CSRF, xoay refresh token, đăng xuất', () => {
 
     assert.equal((await call('GET', '/v1/me', { cookies: values(cookies) })).status, 401);
     assert.equal((await call('POST', '/v1/auth/refresh', { cookies: values(cookies), headers: { 'x-csrf-token': cookies.fg_csrf.value } })).status, 401);
-    // đã đăng xuất, gọi lại vẫn 204 (cookie cũ còn hay không đều được)
+    // already logged out, calling again still returns 204 (with or without the old cookie)
     const again = await call('POST', '/v1/auth/logout', { cookies: values(cookies), headers: { 'x-csrf-token': cookies.fg_csrf.value } });
     assert.equal(again.status, 204);
     assert.equal((await call('POST', '/v1/auth/logout')).status, 204);
@@ -280,7 +280,7 @@ describe('dữ liệu mẫu dev', () => {
     await otp('0900000006');
     const v = await call('POST', '/v1/auth/otp/verify', { body: { phone: '0900000006', code: OTP, client: 'mobile' } });
     assert.equal(v.status, 200);
-    assert.deepEqual(v.json.user.roles, ['golfer', 'partner']); // một người dùng được cả hai vai trò
+    assert.deepEqual(v.json.user.roles, ['golfer', 'partner']); // one user granted both roles
   });
 });
 
@@ -353,7 +353,7 @@ describe('hồ sơ golfer (/me, /me/profile, /me/avatar)', () => {
     assert.equal(p1.status, 200);
     assert.deepEqual(p1.json, { areaId, region: 'Quận 7', handicap: 18.5 });
 
-    // Cập nhật riêng handicap giữ nguyên areaId & region
+    // Updating only handicap keeps areaId & region
     const p2 = await call('PATCH', '/v1/me/profile', { headers: auth, body: { handicap: 16.0 } });
     assert.equal(p2.status, 200);
     assert.deepEqual(p2.json, { areaId, region: 'Quận 7', handicap: 16 });

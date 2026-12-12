@@ -55,7 +55,7 @@ export class AuthController {
     return this.respond(issued, res);
   }
 
-  // Idempotent: đã đăng xuất hoặc token hết hạn vẫn 204 và vẫn xóa cookie.
+  // Idempotent: already logged out or expired token still returns 204 and still clears cookies.
   @Public()
   @Post('auth/logout')
   @HttpCode(204)
@@ -107,7 +107,7 @@ export class AuthController {
     res.sendFile(filePath);
   }
 
-  /** Web nhận cookie (tokens = null); mobile nhận tokens trong body. */
+  /** Web gets cookies (tokens = null); mobile gets tokens in the body. */
   private respond(s: IssuedSession, res: Res_) {
     if (s.csrfToken) {
       writeSessionCookies(res, this.cfg, {

@@ -1,6 +1,6 @@
-// Handicap tự khai (FR-02): 0–54, tối đa một chữ số thập phân, khớp kiểm tra của PATCH /me/profile.
+// Self-reported handicap (FR-02): 0–54, at most one decimal place, matches the validation of PATCH /me/profile.
 
-/// Mã lỗi, dịch bằng `validation.handicap.<code>` (cùng mã với lỗi trường `handicap` của API).
+/// Error code, translated via `validation.handicap.<code>` (same codes as the API `handicap` field error).
 enum HandicapError {
   notNumber('NOT_NUMBER'),
   precision('PRECISION'),
@@ -17,7 +17,7 @@ sealed class HandicapResult {
 final class HandicapOk extends HandicapResult {
   const HandicapOk(this.value);
 
-  /// `null`: ô trống, không khai.
+  /// `null`: empty field, not reported.
   final double? value;
 }
 
@@ -29,7 +29,7 @@ final class HandicapInvalid extends HandicapResult {
 final _number = RegExp(r'^\d+(\.\d+)?$');
 final _oneDecimal = RegExp(r'^\d+(\.\d)?$');
 
-/// Ô trống là không khai. Nhận cả dấu phẩy thập phân (`18,5`).
+/// An empty field means not reported. Also accepts a decimal comma (`18,5`).
 HandicapResult parseHandicap(String text) {
   final t = text.trim().replaceFirst(',', '.');
   if (t.isEmpty) return const HandicapOk(null);

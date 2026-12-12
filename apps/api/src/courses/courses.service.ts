@@ -64,7 +64,7 @@ function mapSummary(r: CourseSummaryRow): CourseSummaryDto {
 export class CoursesService {
   constructor(private readonly db: DbService) {}
 
-  // ------------------------------------------------------------ Danh bạ công khai (đã đăng nhập)
+  // ------------------------------------------------------------ Public directory (logged in)
 
   async listAreas(includeAll = false): Promise<{ items: AreaDto[] }> {
     const sql = includeAll
@@ -286,7 +286,7 @@ export class CoursesService {
     };
   }
 
-  // ------------------------------------------------------------ Quyền theo sân & thao tác của Đối tác
+  // ------------------------------------------------------------ Per-course permissions & Partner actions
 
   async hasCoursePermission(userId: string, courseId: string): Promise<boolean> {
     if (!isUuid(courseId)) return false;

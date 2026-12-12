@@ -18,11 +18,11 @@ import '../../profile/avatar_picker.dart';
 import '../../util/handicap.dart';
 import '../providers.dart';
 
-/// Khớp giới hạn của `POST /me/avatar`.
+/// Matches the limits of `POST /me/avatar`.
 const maxAvatarBytes = 2 * 1024 * 1024;
 
-/// S5: hồ sơ lần đầu của golfer (FR-02): ảnh, khu vực, handicap tự khai. Tên đã có từ bước tạo tài khoản.
-/// Hiện khi `GET /me` trả `profile: null`; lưu xong thì `profile` có giá trị và router chuyển sang 5 tab.
+/// S5: golfer first-time profile (FR-02): photo, area, self-reported handicap. The name comes from the account creation step.
+/// Shown when `GET /me` returns `profile: null`; after saving, `profile` has a value and the router moves to the 5 tabs.
 class SetupProfileScreen extends ConsumerStatefulWidget {
   const SetupProfileScreen({super.key});
 
@@ -38,9 +38,9 @@ class _SetupProfileState extends ConsumerState<SetupProfileScreen> {
   PickedAvatar? _image;
   String? _uploadedPath;
 
-  // Lưu mã hoặc lỗi gốc, dịch lúc vẽ.
+  // Keep the code or raw error, translate at build time.
   Object? _handicapIssue; // HandicapError | FieldError
-  Object? _avatarIssue; // 'MAX_SIZE' | 'INVALID_TYPE' | lỗi API
+  Object? _avatarIssue; // 'MAX_SIZE' | 'INVALID_TYPE' | API error
   Object? _error;
 
   @override
@@ -93,7 +93,7 @@ class _SetupProfileState extends ConsumerState<SetupProfileScreen> {
       _avatarIssue = null;
     });
     final client = ref.read(apiClientProvider);
-    // Tải ảnh trước; lỗi ảnh không làm mất khu vực và handicap đã chọn.
+    // Upload the photo first; a photo error does not lose the chosen area and handicap.
     final image = _image;
     if (image != null && _uploadedPath != image.path) {
       try {
@@ -105,7 +105,7 @@ class _SetupProfileState extends ConsumerState<SetupProfileScreen> {
         await client.call((api) => api.auth.uploadMyAvatar(file: file));
         _uploadedPath = image.path;
       } catch (e) {
-        // Lỗi trường `file` (MAX_SIZE, INVALID_TYPE) được messageFor dịch theo `errors.field.file.*`.
+        // Errors on the `file` field (MAX_SIZE, INVALID_TYPE) are translated by messageFor via `errors.field.file.*`.
         if (mounted) setState(() => _avatarIssue = e);
         return;
       }
@@ -121,7 +121,7 @@ class _SetupProfileState extends ConsumerState<SetupProfileScreen> {
         ),
       );
       await ref.read(sessionProvider.notifier).refreshMe();
-      // `profile` đã có: router chuyển sang 5 tab.
+      // `profile` now exists: the router moves to the 5 tabs.
     } catch (e) {
       if (!mounted) return;
       final field = e is ApiError ? e.fieldError('handicap') : null;

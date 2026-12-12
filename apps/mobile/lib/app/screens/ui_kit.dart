@@ -5,8 +5,8 @@ import '../../components/screen_state.dart';
 import '../../components/ui/ui.dart';
 import '../../theme/theme.dart';
 
-// Màn mẫu của T03: đủ biến thể của các component cơ sở, chữ tiếng Việt có dấu.
-// Chỉ mở từ tab Hồ sơ ở bản dev. Dữ liệu viết cứng, không gọi API (test chặn chữ viết cứng bỏ qua file này).
+// T03 sample screen: all variants of the base components, with accented Vietnamese text.
+// Opened only from the Profile tab in dev builds. Hard-coded data, no API calls (the hard-coded text test skips this file).
 
 const _areas = ['Tất cả', 'Hà Nội', 'Hưng Yên', 'Vĩnh Phúc'];
 

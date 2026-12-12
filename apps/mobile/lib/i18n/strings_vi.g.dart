@@ -46,6 +46,10 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$boot$vi boot = Translations$boot$vi.internal(_root);
 	late final Translations$screenState$vi screenState = Translations$screenState$vi.internal(_root);
 	late final Translations$statusTag$vi statusTag = Translations$statusTag$vi.internal(_root);
+	late final Translations$dataSource$vi dataSource = Translations$dataSource$vi.internal(_root);
+	late final Translations$weekday$vi weekday = Translations$weekday$vi.internal(_root);
+	late final Translations$explore$vi explore = Translations$explore$vi.internal(_root);
+	late final Translations$course$vi course = Translations$course$vi.internal(_root);
 	late final Translations$tabs$vi tabs = Translations$tabs$vi.internal(_root);
 	late final Translations$auth$vi auth = Translations$auth$vi.internal(_root);
 	late final Translations$legal$vi legal = Translations$legal$vi.internal(_root);
@@ -147,6 +151,153 @@ class Translations$statusTag$vi {
 
 	late final Translations$statusTag$flight$vi flight = Translations$statusTag$flight$vi.internal(_root);
 	late final Translations$statusTag$courseRequest$vi courseRequest = Translations$statusTag$courseRequest$vi.internal(_root);
+	late final Translations$statusTag$course$vi course = Translations$statusTag$course$vi.internal(_root);
+}
+
+// Path: dataSource
+class Translations$dataSource$vi {
+	Translations$dataSource$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Đối tác sân'
+	String get partner => 'Đối tác sân';
+
+	/// vi: 'FlyGolf nhập'
+	String get admin => 'FlyGolf nhập';
+
+	/// vi: 'Thông tin danh bạ'
+	String get directory => 'Thông tin danh bạ';
+
+	/// vi: 'Mặc định của FlyGolf'
+	String get platform_default => 'Mặc định của FlyGolf';
+}
+
+// Path: weekday
+class Translations$weekday$vi {
+	Translations$weekday$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'T2'
+	String get mon => 'T2';
+
+	/// vi: 'T3'
+	String get tue => 'T3';
+
+	/// vi: 'T4'
+	String get wed => 'T4';
+
+	/// vi: 'T5'
+	String get thu => 'T5';
+
+	/// vi: 'T6'
+	String get fri => 'T6';
+
+	/// vi: 'T7'
+	String get sat => 'T7';
+
+	/// vi: 'CN'
+	String get sun => 'CN';
+}
+
+// Path: explore
+class Translations$explore$vi {
+	Translations$explore$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Khám phá sân'
+	String get title => 'Khám phá sân';
+
+	/// vi: 'Tìm sân'
+	String get searchLabel => 'Tìm sân';
+
+	/// vi: 'Tìm theo tên sân'
+	String get searchPlaceholder => 'Tìm theo tên sân';
+
+	/// vi: 'Xoá từ khoá'
+	String get clearSearch => 'Xoá từ khoá';
+
+	/// vi: 'Lọc theo khu vực'
+	String get areaFilter => 'Lọc theo khu vực';
+
+	/// vi: 'Tất cả'
+	String get allAreas => 'Tất cả';
+
+	/// vi: 'Không tìm thấy sân phù hợp'
+	String get emptyTitle => 'Không tìm thấy sân phù hợp';
+
+	/// vi: 'Không có sân nào tên "{{query}}" ở {{area}}. Thử bỏ lọc khu vực hoặc đổi từ khoá.'
+	String emptyQueryArea({required Object query, required Object area}) => 'Không có sân nào tên "${query}" ở ${area}. Thử bỏ lọc khu vực hoặc đổi từ khoá.';
+
+	/// vi: 'Không có sân nào tên "{{query}}". Thử đổi từ khoá.'
+	String emptyQuery({required Object query}) => 'Không có sân nào tên "${query}". Thử đổi từ khoá.';
+
+	/// vi: 'Chưa có sân nào ở {{area}}.'
+	String emptyArea({required Object area}) => 'Chưa có sân nào ở ${area}.';
+
+	/// vi: 'Chưa có sân nào được công bố.'
+	String get emptyAll => 'Chưa có sân nào được công bố.';
+
+	/// vi: 'Xem tất cả khu vực'
+	String get showAllAreas => 'Xem tất cả khu vực';
+
+	/// vi: 'Không tải được danh sách sân'
+	String get loadError => 'Không tải được danh sách sân';
+
+	/// vi: 'Chưa tải thêm được. Chạm để thử lại.'
+	String get loadMoreError => 'Chưa tải thêm được. Chạm để thử lại.';
+}
+
+// Path: course
+class Translations$course$vi {
+	Translations$course$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: '{{area}} · {{holes}} hố'
+	String areaHoles({required Object area, required Object holes}) => '${area} · ${holes} hố';
+
+	/// vi: '{{holes}} hố'
+	String holes({required Object holes}) => '${holes} hố';
+
+	/// vi: 'Đối tác đã xác minh'
+	String get verified => 'Đối tác đã xác minh';
+
+	/// vi: 'Thông tin danh bạ'
+	String get directory => 'Thông tin danh bạ';
+
+	/// vi: 'Có lịch bảo trì trong 7 ngày tới'
+	String get maintenanceSoon => 'Có lịch bảo trì trong 7 ngày tới';
+
+	/// vi: 'Giá tham khảo từ'
+	String get priceFrom => 'Giá tham khảo từ';
+
+	/// vi: '/người'
+	String get perPerson => '/người';
+
+	/// vi: 'Chưa có giá tham khảo'
+	String get noPrice => 'Chưa có giá tham khảo';
+
+	/// vi: 'Cập nhật lúc {{time}} · {{source}}'
+	String updatedAt({required Object time, required Object source}) => 'Cập nhật lúc ${time} · ${source}';
+
+	/// vi: 'Tình trạng cập nhật lúc {{time}}'
+	String statusUpdatedAt({required Object time}) => 'Tình trạng cập nhật lúc ${time}';
+
+	/// vi: 'Tình trạng cập nhật lúc {{time}} · {{source}}'
+	String statusUpdatedAtSource({required Object time, required Object source}) => 'Tình trạng cập nhật lúc ${time} · ${source}';
+
+	late final Translations$course$detail$vi detail = Translations$course$detail$vi.internal(_root);
 }
 
 // Path: tabs
@@ -245,10 +396,10 @@ class Translations$placeholder$vi {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
-	late final Translations$placeholder$explore$vi explore = Translations$placeholder$explore$vi.internal(_root);
 	late final Translations$placeholder$flights$vi flights = Translations$placeholder$flights$vi.internal(_root);
 	late final Translations$placeholder$trips$vi trips = Translations$placeholder$trips$vi.internal(_root);
 	late final Translations$placeholder$notifications$vi notifications = Translations$placeholder$notifications$vi.internal(_root);
+	late final Translations$placeholder$createFlight$vi createFlight = Translations$placeholder$createFlight$vi.internal(_root);
 }
 
 // Path: validation
@@ -328,6 +479,137 @@ class Translations$statusTag$courseRequest$vi {
 
 	/// vi: 'Đã hủy yêu cầu'
 	String get cancelled => 'Đã hủy yêu cầu';
+}
+
+// Path: statusTag.course
+class Translations$statusTag$course$vi {
+	Translations$statusTag$course$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Hoạt động'
+	String get active => 'Hoạt động';
+
+	/// vi: 'Hoạt động giới hạn'
+	String get limited => 'Hoạt động giới hạn';
+
+	/// vi: 'Tạm đóng'
+	String get closed => 'Tạm đóng';
+}
+
+// Path: course.detail
+class Translations$course$detail$vi {
+	Translations$course$detail$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Chi tiết sân'
+	String get title => 'Chi tiết sân';
+
+	/// vi: 'Ảnh sân {{name}}'
+	String photo({required Object name}) => 'Ảnh sân ${name}';
+
+	/// vi: 'Sân chưa có ảnh'
+	String get noPhoto => 'Sân chưa có ảnh';
+
+	/// vi: 'Giờ hoạt động'
+	String get openingHours => 'Giờ hoạt động';
+
+	/// vi: 'Chưa có giờ hoạt động'
+	String get noOpeningHours => 'Chưa có giờ hoạt động';
+
+	/// vi: 'Liên hệ'
+	String get contact => 'Liên hệ';
+
+	/// vi: 'Gọi {{phone}}'
+	String call({required Object phone}) => 'Gọi ${phone}';
+
+	/// vi: 'Không mở được trình gọi điện.'
+	String get callError => 'Không mở được trình gọi điện.';
+
+	/// vi: 'Chỉ đường'
+	String get directions => 'Chỉ đường';
+
+	/// vi: 'Mở ứng dụng bản đồ'
+	String get directionsHint => 'Mở ứng dụng bản đồ';
+
+	/// vi: 'Không mở được ứng dụng bản đồ.'
+	String get directionsError => 'Không mở được ứng dụng bản đồ.';
+
+	/// vi: 'Khung giờ nhận yêu cầu'
+	String get intakeTitle => 'Khung giờ nhận yêu cầu';
+
+	/// vi: 'Sân xác nhận theo yêu cầu, không phải đặt chỗ ngay.'
+	String get intakeNote => 'Sân xác nhận theo yêu cầu, không phải đặt chỗ ngay.';
+
+	/// vi: 'Bảo trì'
+	String get maintenanceTitle => 'Bảo trì';
+
+	/// vi: '{{from}} – {{to}}'
+	String maintenanceRange({required Object from, required Object to}) => '${from} – ${to}';
+
+	/// vi: 'Từ {{from}}'
+	String maintenanceFrom({required Object from}) => 'Từ ${from}';
+
+	/// vi: 'Sân tạm đóng cửa'
+	String get closedTitle => 'Sân tạm đóng cửa';
+
+	/// vi: 'Sân chưa có đối tác trên FlyGolf. Thông tin có thể chưa mới; yêu cầu sân sẽ được FlyGolf liên hệ giúp.'
+	String get unverifiedNote => 'Sân chưa có đối tác trên FlyGolf. Thông tin có thể chưa mới; yêu cầu sân sẽ được FlyGolf liên hệ giúp.';
+
+	/// vi: 'Giá và điều kiện tham khảo'
+	String get pricesTitle => 'Giá và điều kiện tham khảo';
+
+	/// vi: 'Sân chưa có giá và điều kiện tham khảo.'
+	String get noPrices => 'Sân chưa có giá và điều kiện tham khảo.';
+
+	late final Translations$course$detail$audience$vi audience = Translations$course$detail$audience$vi.internal(_root);
+
+	/// vi: 'Giá tham khảo'
+	String get price => 'Giá tham khảo';
+
+	/// vi: '{{price}}/người'
+	String pricePerPerson({required Object price}) => '${price}/người';
+
+	/// vi: 'Số người'
+	String get players => 'Số người';
+
+	/// vi: '{{min}}–{{max}} người, kể cả Host'
+	String playersRange({required Object min, required Object max}) => '${min}–${max} người, kể cả Host';
+
+	/// vi: 'Điều kiện'
+	String get eligibility => 'Điều kiện';
+
+	/// vi: 'Hủy'
+	String get cancellation => 'Hủy';
+
+	/// vi: 'Không có'
+	String get none => 'Không có';
+
+	/// vi: 'Cập nhật lúc {{time}} · {{source}} · Không phải giá cam kết'
+	String configUpdatedAt({required Object time, required Object source}) => 'Cập nhật lúc ${time} · ${source} · Không phải giá cam kết';
+
+	/// vi: 'Tạo Flight ở sân này'
+	String get createFlight => 'Tạo Flight ở sân này';
+
+	/// vi: 'Sân đang tạm đóng nên chưa tạo Flight được.'
+	String get closedNoFlight => 'Sân đang tạm đóng nên chưa tạo Flight được.';
+
+	/// vi: 'Sân này không còn hiển thị'
+	String get notFoundTitle => 'Sân này không còn hiển thị';
+
+	/// vi: 'Sân có thể đã bị ẩn khỏi danh bạ.'
+	String get notFoundBody => 'Sân có thể đã bị ẩn khỏi danh bạ.';
+
+	/// vi: 'Quay lại Khám phá'
+	String get backToExplore => 'Quay lại Khám phá';
+
+	/// vi: 'Không tải được thông tin sân'
+	String get loadError => 'Không tải được thông tin sân';
 }
 
 // Path: auth.login
@@ -539,28 +821,6 @@ class Translations$onboarding$profile$vi {
 	String get submitHint => 'Chọn khu vực để tiếp tục';
 }
 
-// Path: placeholder.explore
-class Translations$placeholder$explore$vi {
-	Translations$placeholder$explore$vi.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// vi: 'Khám phá sân'
-	String get title => 'Khám phá sân';
-
-	/// vi: 'T09 · chiều 09/12 – 10/12'
-	String get task => 'T09 · chiều 09/12 – 10/12';
-
-	List<String> get items => [
-		'Tìm sân',
-		'Nhãn "Cập nhật lúc"',
-		'Huy hiệu đối tác xác minh',
-		'Flight gần đây',
-	];
-}
-
 // Path: placeholder.flights
 class Translations$placeholder$flights$vi {
 	Translations$placeholder$flights$vi.internal(this._root);
@@ -622,6 +882,29 @@ class Translations$placeholder$notifications$vi {
 	List<String> get items => [
 		'Hộp thông báo',
 		'Đăng ký push token (cần development build)',
+	];
+}
+
+// Path: placeholder.createFlight
+class Translations$placeholder$createFlight$vi {
+	Translations$placeholder$createFlight$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Tạo Flight'
+	String get title => 'Tạo Flight';
+
+	/// vi: 'T11 · 14/12 – 16/12'
+	String get task => 'T11 · 14/12 – 16/12';
+
+	/// vi: 'Sân: {{course}}'
+	String course({required Object course}) => 'Sân: ${course}';
+
+	List<String> get items => [
+		'Chọn ngày giờ, số người, đối tượng',
+		'Mở tuyển người chơi',
 	];
 }
 
@@ -755,6 +1038,21 @@ class Translations$errors$field$vi {
 	late final Translations$errors$field$handicap$vi handicap = Translations$errors$field$handicap$vi.internal(_root);
 	late final Translations$errors$field$file$vi file = Translations$errors$field$file$vi.internal(_root);
 	late final Translations$errors$field$areaId$vi areaId = Translations$errors$field$areaId$vi.internal(_root);
+}
+
+// Path: course.detail.audience
+class Translations$course$detail$audience$vi {
+	Translations$course$detail$audience$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Lẻ ghép flight'
+	String get single_join => 'Lẻ ghép flight';
+
+	/// vi: 'Nhóm đủ người'
+	String get full_group => 'Nhóm đủ người';
 }
 
 // Path: legal.terms.sections.0
@@ -1004,6 +1302,81 @@ extension on Translations {
 			'statusTag.courseRequest.rejected' => 'Sân từ chối',
 			'statusTag.courseRequest.change_requested' => 'Sân đề xuất giờ khác',
 			'statusTag.courseRequest.cancelled' => 'Đã hủy yêu cầu',
+			'statusTag.course.active' => 'Hoạt động',
+			'statusTag.course.limited' => 'Hoạt động giới hạn',
+			'statusTag.course.closed' => 'Tạm đóng',
+			'dataSource.partner' => 'Đối tác sân',
+			'dataSource.admin' => 'FlyGolf nhập',
+			'dataSource.directory' => 'Thông tin danh bạ',
+			'dataSource.platform_default' => 'Mặc định của FlyGolf',
+			'weekday.mon' => 'T2',
+			'weekday.tue' => 'T3',
+			'weekday.wed' => 'T4',
+			'weekday.thu' => 'T5',
+			'weekday.fri' => 'T6',
+			'weekday.sat' => 'T7',
+			'weekday.sun' => 'CN',
+			'explore.title' => 'Khám phá sân',
+			'explore.searchLabel' => 'Tìm sân',
+			'explore.searchPlaceholder' => 'Tìm theo tên sân',
+			'explore.clearSearch' => 'Xoá từ khoá',
+			'explore.areaFilter' => 'Lọc theo khu vực',
+			'explore.allAreas' => 'Tất cả',
+			'explore.emptyTitle' => 'Không tìm thấy sân phù hợp',
+			'explore.emptyQueryArea' => ({required Object query, required Object area}) => 'Không có sân nào tên "${query}" ở ${area}. Thử bỏ lọc khu vực hoặc đổi từ khoá.',
+			'explore.emptyQuery' => ({required Object query}) => 'Không có sân nào tên "${query}". Thử đổi từ khoá.',
+			'explore.emptyArea' => ({required Object area}) => 'Chưa có sân nào ở ${area}.',
+			'explore.emptyAll' => 'Chưa có sân nào được công bố.',
+			'explore.showAllAreas' => 'Xem tất cả khu vực',
+			'explore.loadError' => 'Không tải được danh sách sân',
+			'explore.loadMoreError' => 'Chưa tải thêm được. Chạm để thử lại.',
+			'course.areaHoles' => ({required Object area, required Object holes}) => '${area} · ${holes} hố',
+			'course.holes' => ({required Object holes}) => '${holes} hố',
+			'course.verified' => 'Đối tác đã xác minh',
+			'course.directory' => 'Thông tin danh bạ',
+			'course.maintenanceSoon' => 'Có lịch bảo trì trong 7 ngày tới',
+			'course.priceFrom' => 'Giá tham khảo từ',
+			'course.perPerson' => '/người',
+			'course.noPrice' => 'Chưa có giá tham khảo',
+			'course.updatedAt' => ({required Object time, required Object source}) => 'Cập nhật lúc ${time} · ${source}',
+			'course.statusUpdatedAt' => ({required Object time}) => 'Tình trạng cập nhật lúc ${time}',
+			'course.statusUpdatedAtSource' => ({required Object time, required Object source}) => 'Tình trạng cập nhật lúc ${time} · ${source}',
+			'course.detail.title' => 'Chi tiết sân',
+			'course.detail.photo' => ({required Object name}) => 'Ảnh sân ${name}',
+			'course.detail.noPhoto' => 'Sân chưa có ảnh',
+			'course.detail.openingHours' => 'Giờ hoạt động',
+			'course.detail.noOpeningHours' => 'Chưa có giờ hoạt động',
+			'course.detail.contact' => 'Liên hệ',
+			'course.detail.call' => ({required Object phone}) => 'Gọi ${phone}',
+			'course.detail.callError' => 'Không mở được trình gọi điện.',
+			'course.detail.directions' => 'Chỉ đường',
+			'course.detail.directionsHint' => 'Mở ứng dụng bản đồ',
+			'course.detail.directionsError' => 'Không mở được ứng dụng bản đồ.',
+			'course.detail.intakeTitle' => 'Khung giờ nhận yêu cầu',
+			'course.detail.intakeNote' => 'Sân xác nhận theo yêu cầu, không phải đặt chỗ ngay.',
+			'course.detail.maintenanceTitle' => 'Bảo trì',
+			'course.detail.maintenanceRange' => ({required Object from, required Object to}) => '${from} – ${to}',
+			'course.detail.maintenanceFrom' => ({required Object from}) => 'Từ ${from}',
+			'course.detail.closedTitle' => 'Sân tạm đóng cửa',
+			'course.detail.unverifiedNote' => 'Sân chưa có đối tác trên FlyGolf. Thông tin có thể chưa mới; yêu cầu sân sẽ được FlyGolf liên hệ giúp.',
+			'course.detail.pricesTitle' => 'Giá và điều kiện tham khảo',
+			'course.detail.noPrices' => 'Sân chưa có giá và điều kiện tham khảo.',
+			'course.detail.audience.single_join' => 'Lẻ ghép flight',
+			'course.detail.audience.full_group' => 'Nhóm đủ người',
+			'course.detail.price' => 'Giá tham khảo',
+			'course.detail.pricePerPerson' => ({required Object price}) => '${price}/người',
+			'course.detail.players' => 'Số người',
+			'course.detail.playersRange' => ({required Object min, required Object max}) => '${min}–${max} người, kể cả Host',
+			'course.detail.eligibility' => 'Điều kiện',
+			'course.detail.cancellation' => 'Hủy',
+			'course.detail.none' => 'Không có',
+			'course.detail.configUpdatedAt' => ({required Object time, required Object source}) => 'Cập nhật lúc ${time} · ${source} · Không phải giá cam kết',
+			'course.detail.createFlight' => 'Tạo Flight ở sân này',
+			'course.detail.closedNoFlight' => 'Sân đang tạm đóng nên chưa tạo Flight được.',
+			'course.detail.notFoundTitle' => 'Sân này không còn hiển thị',
+			'course.detail.notFoundBody' => 'Sân có thể đã bị ẩn khỏi danh bạ.',
+			'course.detail.backToExplore' => 'Quay lại Khám phá',
+			'course.detail.loadError' => 'Không tải được thông tin sân',
 			'tabs.index' => 'Khám phá',
 			'tabs.flights' => 'Flight',
 			'tabs.trips' => 'Chuyến',
@@ -1081,12 +1454,6 @@ extension on Translations {
 			'profile.todo.1' => 'Chia sẻ số điện thoại',
 			'profile.todo.2' => 'Danh sách đã chặn',
 			'profile.todo.3' => 'Yêu cầu xóa tài khoản',
-			'placeholder.explore.title' => 'Khám phá sân',
-			'placeholder.explore.task' => 'T09 · chiều 09/12 – 10/12',
-			'placeholder.explore.items.0' => 'Tìm sân',
-			'placeholder.explore.items.1' => 'Nhãn "Cập nhật lúc"',
-			'placeholder.explore.items.2' => 'Huy hiệu đối tác xác minh',
-			'placeholder.explore.items.3' => 'Flight gần đây',
 			'placeholder.flights.title' => 'Flight',
 			'placeholder.flights.task' => 'T11 · chiều 14/12 – trưa 16/12',
 			'placeholder.flights.items.0' => 'Danh sách và lọc (ngày, sân, còn chỗ)',
@@ -1103,6 +1470,11 @@ extension on Translations {
 			'placeholder.notifications.task' => 'T18 · 21/12',
 			'placeholder.notifications.items.0' => 'Hộp thông báo',
 			'placeholder.notifications.items.1' => 'Đăng ký push token (cần development build)',
+			'placeholder.createFlight.title' => 'Tạo Flight',
+			'placeholder.createFlight.task' => 'T11 · 14/12 – 16/12',
+			'placeholder.createFlight.course' => ({required Object course}) => 'Sân: ${course}',
+			'placeholder.createFlight.items.0' => 'Chọn ngày giờ, số người, đối tượng',
+			'placeholder.createFlight.items.1' => 'Mở tuyển người chơi',
 			'validation.phone.INVALID' => 'Số chưa đúng. Nhập số di động 10 số, ví dụ 0912 345 678.',
 			'validation.handicap.NOT_NUMBER' => 'Handicap phải là số, ví dụ 18 hoặc 18.5.',
 			'validation.handicap.PRECISION' => 'Handicap chỉ có tối đa 1 chữ số thập phân.',

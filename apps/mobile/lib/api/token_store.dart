@@ -3,7 +3,7 @@ import 'dart:convert';
 import '../storage/key_value_store.dart';
 import 'generated/auth/models/auth_tokens.dart';
 
-/// Token đã lưu. `accessExpiresAt` (epoch ms) để biết token sắp hết hạn; chưa dùng để làm mới trước.
+/// Stored tokens. `accessExpiresAt` (epoch ms) tells when the token is about to expire; not used yet for early refresh.
 class StoredTokens {
   const StoredTokens({
     required this.accessToken,
@@ -29,7 +29,7 @@ class StoredTokens {
   };
 }
 
-/// Token mobile lưu trong kho bảo mật của máy (0002-S2, 0006). Khoá giữ như bản Expo.
+/// Mobile tokens live in the device secure storage (0002-S2, 0006). Keys are the same as in the Expo app.
 class TokenStore {
   const TokenStore(this._store);
 
@@ -53,7 +53,7 @@ class TokenStore {
         );
       }
     } on FormatException {
-      // Dữ liệu hỏng: coi như chưa đăng nhập.
+      // Corrupt data: treat as signed out.
     }
     return null;
   }

@@ -8,7 +8,7 @@ import { LanguageSwitch } from '@/i18n/language-switch';
 import { roleFor, type Area } from '@/lib/auth/roles';
 import { getViewer } from '@/lib/auth/session';
 
-/** Tên, vai trò, chọn ngôn ngữ và nút đăng xuất. Đọc phiên nên phải nằm trong `<Suspense>`. */
+/** Name, role, language picker and sign-out button. Reads the session, so it must sit inside `<Suspense>`. */
 export async function UserMenu({ area }: { area: Area }) {
   const viewer = await getViewer();
   if (!viewer) return null;

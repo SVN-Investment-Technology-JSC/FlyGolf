@@ -1,7 +1,7 @@
 import type vi from '../../messages/vi.json';
 import type { Locale } from './config';
 
-// Khoá có kiểu: gõ sai khoá thì typecheck báo lỗi. messages/vi.json là nguồn chuẩn.
+// Typed keys: a mistyped key fails typecheck. messages/vi.json is the source of truth.
 declare module 'next-intl' {
   interface AppConfig {
     Locale: Locale;

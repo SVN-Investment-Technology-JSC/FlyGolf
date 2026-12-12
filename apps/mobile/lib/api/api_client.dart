@@ -6,18 +6,18 @@ import 'api_error.dart';
 import 'generated/fly_golf_api.dart';
 import 'token_store.dart';
 
-/// Quá thời gian này mà chưa có phản hồi thì coi như lỗi mạng; gửi ảnh được chờ lâu hơn.
+/// No response within this time counts as a network error; image uploads get a longer wait.
 const requestTimeout = Duration(seconds: 15);
 const uploadTimeout = Duration(seconds: 60);
 
 const _sentTokenKey = 'fg.sentToken';
 const _retriedKey = 'fg.retried';
 
-/// Client gọi API cho mobile (conventions mục 7): `Authorization: Bearer`, gặp 401 thì gọi
-/// `POST /auth/refresh { refreshToken }` rồi gọi lại.
+/// Mobile API client (conventions section 7): `Authorization: Bearer`; on 401 it calls
+/// `POST /auth/refresh { refreshToken }` and retries.
 ///
-/// Refresh token xoay vòng và chỉ dùng được một lần: hai request cùng làm mới sẽ khiến lần sau nhận 401
-/// và đăng xuất nhầm. Vì vậy mọi request gặp 401 cùng lúc chờ chung một lần làm mới.
+/// Refresh tokens rotate and work only once: two requests refreshing at once make the second get 401
+/// and sign the user out by mistake. So all requests that hit 401 at the same time share one refresh.
 class ApiClient {
   ApiClient({
     required String baseUrl,
@@ -47,7 +47,7 @@ class ApiClient {
   final TokenStore store;
   final DateTime Function() _now;
 
-  /// Gọi khi refresh thất bại và token đã bị xoá: phiên đã hết, về màn đăng nhập.
+  /// Called when refresh fails and the tokens are cleared: the session is over, go to the sign-in screen.
   void Function()? onSessionExpired;
 
   late final Dio dio;
@@ -55,7 +55,7 @@ class ApiClient {
   late final FlyGolfApi api;
   Future<StoredTokens?>? _refreshing;
 
-  /// Gọi API qua client sinh từ OpenAPI; mọi lỗi đổi thành [ApiError].
+  /// Calls the API through the OpenAPI-generated client; every error becomes an [ApiError].
   Future<T> call<T>(Future<T> Function(FlyGolfApi api) request) async {
     try {
       return await request(api);
@@ -64,13 +64,13 @@ class ApiClient {
     } on ApiError {
       rethrow;
     } catch (_) {
-      // Body sai định dạng so với hợp đồng.
+      // Body does not match the contract format.
       throw const ApiError(0, 'INTERNAL_ERROR');
     }
   }
 
-  /// Endpoint đăng nhập không gửi Bearer và không làm mới khi 401. Các endpoint khác đều gửi, kể cả
-  /// `POST /auth/logout` (hợp đồng ghi `security: []` nhưng server cần Bearer để biết phiên nào cần hủy).
+  /// Sign-in endpoints send no Bearer and do not refresh on 401. All other endpoints send it, including
+  /// `POST /auth/logout` (the contract says `security: []` but the server needs Bearer to know which session to revoke).
   static const publicPaths = {
     '/auth/otp/request',
     '/auth/otp/verify',
@@ -105,7 +105,7 @@ class ApiClient {
       return handler.next(err);
     }
     try {
-      // Request khác đã làm mới trong lúc request này chờ: dùng token mới, không làm mới lần nữa.
+      // Another request refreshed while this one waited: use the new token, do not refresh again.
       final latest = await store.get();
       final fresh = latest != null && latest.accessToken != sent
           ? latest
@@ -127,7 +127,7 @@ class ApiClient {
     return _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
   }
 
-  /// Trả `null` khi phiên đã hết (token đã bị xoá).
+  /// Returns `null` when the session is over (tokens cleared).
   Future<StoredTokens?> _refresh() async {
     final current = await store.get();
     if (current == null) return null;

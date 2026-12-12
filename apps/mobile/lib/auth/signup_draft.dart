@@ -1,7 +1,7 @@
-/// Những gì người mới đã nhập ở màn Tạo tài khoản, giữ trong bộ nhớ (không lưu xuống máy).
+/// What a new user entered on the Create account screen, kept in memory (not saved to the device).
 ///
-/// Mã OTP sống 5 phút: hết hạn ở màn này thì quay về màn OTP để gửi lại mã; khi quay lại
-/// màn Tạo tài khoản, tên và lựa chọn đồng ý vẫn còn.
+/// The OTP lives 5 minutes: if it expires on this screen, go back to the OTP screen to resend it; when returning
+/// to the Create account screen, the name and consent choices are still there.
 class SignupDraft {
   const SignupDraft({this.name = '', this.terms = false, this.privacy = false});
 
@@ -23,7 +23,7 @@ class SignupDrafts {
     _notices.remove(phone);
   }
 
-  /// Lỗi cần báo ở màn OTP, ví dụ mã đã hết hạn ở bước tạo tài khoản. Lưu lỗi gốc, màn OTP dịch lúc hiện.
+  /// Error to show on the OTP screen, for example the code expired at the account creation step. Stores the raw error; the OTP screen translates it when shown.
   void setNotice(String phone, Object error) => _notices[phone] = error;
 
   Object? takeNotice(String phone) => _notices.remove(phone);

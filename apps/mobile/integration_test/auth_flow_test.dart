@@ -1,5 +1,5 @@
-// Chạy với API thật ở máy (xem pre-test.md), OTP cố định 123456:
-//   fvm flutter test integration_test -d <thiết bị> --dart-define=API_URL=...
+// Runs against the real local API (see pre-test.md), fixed OTP 123456:
+//   fvm flutter test integration_test -d <device> --dart-define=API_URL=...
 import 'dart:math';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -16,7 +16,7 @@ Future<void> waitFor(WidgetTester tester, Finder f, {int seconds = 20}) async {
   for (var i = 0; i < seconds * 10; i++) {
     await tester.pump(const Duration(milliseconds: 100));
     if (f.evaluate().isNotEmpty) {
-      // Chờ hết hiệu ứng chuyển màn rồi mới bấm.
+      // Wait for the screen transition to finish before tapping.
       await tester.pump(const Duration(milliseconds: 800));
       return;
     }
@@ -41,18 +41,18 @@ void main() {
         ),
       );
 
-      // Đăng nhập (UI-01).
+      // Sign in (UI-01).
       await waitFor(tester, find.text('Chào mừng đến FlyGolf'));
       await tester.enterText(find.byType(TextField).last, phone);
       await tester.pump();
       await tester.tap(find.text('Nhận mã OTP'));
 
-      // OTP (UI-02): số mới nên sang màn tạo tài khoản.
+      // OTP (UI-02): a new number goes to the create account screen.
       await waitFor(tester, find.text('Nhập mã xác nhận'));
       await tester.enterText(find.byType(TextField).last, '123456');
       await waitFor(tester, find.text('Tạo tài khoản'));
 
-      // Tạo tài khoản (UI-03): nút tắt tới khi đủ tên và hai ô đồng ý.
+      // Create account (UI-03): the button stays disabled until the name and both consent boxes are filled.
       await tester.enterText(find.byType(TextField).last, 'Nguyễn Văn Thử');
       await tester.pump();
       await tester.tap(find.text('Tôi đồng ý Điều khoản sử dụng'));
@@ -60,7 +60,7 @@ void main() {
       await tester.pump();
       await tester.tap(find.widgetWithText(AppButton, 'Tạo tài khoản'));
 
-      // Hồ sơ lần đầu (UI-04).
+      // First-time profile (UI-04).
       await waitFor(tester, find.text('Hoàn thiện hồ sơ'));
       final chips = find.byType(AppChip);
       if (chips.evaluate().isNotEmpty) {
@@ -86,14 +86,14 @@ void main() {
       await waitFor(tester, find.text('Nguyễn Văn Thử'));
       expect(find.text('Handicap tự khai: 18.5'), findsOneWidget);
 
-      // Đổi ngôn ngữ (UI-06).
+      // Change language (UI-06).
       await tester.tap(find.text('English'));
       await tester.pumpAndSettle();
       expect(find.text('Profile'), findsWidgets);
       await tester.tap(find.text('Tiếng Việt'));
       await tester.pumpAndSettle();
 
-      // Đăng xuất (UI-07).
+      // Sign out (UI-07).
       final signOut = find.widgetWithText(AppButton, 'Đăng xuất');
       await tester.ensureVisible(signOut);
       await tester.tap(signOut);

@@ -42,8 +42,8 @@ describe('file ngôn ngữ web (UI-17)', () => {
   });
 });
 
-// Không viết cứng chữ tiếng Việt trong code giao diện (0005). Bỏ qua chú thích và file test.
-// Tên người của tài khoản dev giả là dữ liệu, không phải chữ giao diện.
+// No hard-coded Vietnamese text in UI code (0005). Comments and test files are skipped.
+// Person names of the fake dev accounts are data, not UI text.
 const SRC = join(__dirname, '..');
 const ALLOW = [/displayName: '/];
 const VIETNAMESE = /[\u00C0-\u1EF9]/;
@@ -56,7 +56,7 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-/** Bỏ chú thích `//`, `/* *\/` (kể cả `{/* *\/}` trong JSX), giữ nguyên chuỗi. */
+/** Strip comments `//`, `/* *\/` (including `{/* *\/}` in JSX), keep strings intact. */
 function stripComments(code: string): string {
   let out = '';
   let quote: string | null = null;

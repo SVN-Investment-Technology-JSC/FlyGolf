@@ -1,12 +1,12 @@
-# File compose CHUNG của API và web (SE1 và SE2 dùng cùng file này; môi trường triển khai sẽ dùng cùng tên service và cổng).
+# SHARED compose file for the API and web (SE1 and SE2 both use this file; deployed environments use the same service names and ports).
 #
-#   Cả stack, vào http://localhost:8080 (gateway, giống staging):  pnpm stack:up
-#   Dev API bằng pnpm (chỉ DB):                                    pnpm stack:db      rồi  pnpm --dir apps/api start:dev
-#   Dev web bằng pnpm (DB + API trong container):                  pnpm stack:api     rồi  pnpm web   (web gọi API ở localhost:3333)
-#   Dừng / xoá dữ liệu:                                            pnpm stack:down / pnpm stack:reset
+#   Whole stack, open http://localhost:8080 (gateway, like staging):  pnpm stack:up
+#   Dev API with pnpm (DB only):                                   pnpm stack:db      then pnpm --dir apps/api start:dev
+#   Dev web with pnpm (DB + API in containers):                    pnpm stack:api     then pnpm web   (web calls the API at localhost:3333)
+#   Stop / wipe data:                                              pnpm stack:down / pnpm stack:reset
 #
-# Quy ước cổng (đổi trong .env, xem .env.example): gateway 8080, web 3000, api 3333, db 55432.
-# Trình duyệt luôn vào gateway: /api/* tới api, còn lại tới web, nên web gọi API bằng đường dẫn tương đối /api/v1/...
+# Port convention (change in .env, see .env.example): gateway 8080, web 3000, api 3333, db 55432.
+# The browser always goes through the gateway: /api/* goes to api, everything else to web, so web calls the API with the relative path /api/v1/...
 name: flygolf
 
 services:
@@ -24,7 +24,7 @@ services:
       timeout: 3s
       retries: 20
 
-  # Chạy một lần rồi thoát; api chỉ start khi migration xong thành công.
+  # Runs once and exits; api starts only after the migration succeeds.
   migrate:
     build:
       context: ../..
@@ -44,8 +44,8 @@ services:
     environment:
       DATABASE_URL: postgresql://flygolf:${DB_PASSWORD:-flygolf_local}@db:5432/flygolf
       PORT: '3333'
-      # Chỉ cho máy local: Dockerfile đặt NODE_ENV=production nên ở đây ghi đè để dùng OTP cố định và cookie không Secure
-      # (local chạy http). Staging và pilot không dùng các biến này: cần AUTH_JWT_SECRET (>= 32 ký tự), OTP thật và HTTPS.
+      # Local machine only: the Dockerfile sets NODE_ENV=production, so override it here to use a fixed OTP and non-Secure cookies
+      # (local runs over http). Staging and pilot do not use these variables: they need AUTH_JWT_SECRET (>= 32 chars), real OTP and HTTPS.
       NODE_ENV: development
       AUTH_DEV_FIXED_OTP: '123456'
       AUTH_COOKIE_SECURE: 'false'
@@ -60,14 +60,14 @@ services:
       context: ../..
       dockerfile: apps/web/Dockerfile
     environment:
-      # Cùng giá trị ở staging: tên service `api` và cổng 3333 là hợp đồng giữa hai bên.
+      # Same values on staging: the service name `api` and port 3333 are the contract between both sides.
       API_BASE_URL: http://api:3333
     ports: ['${WEB_PORT:-3000}:3000']
     depends_on:
       api:
         condition: service_healthy
 
-  # Cổng vào duy nhất (cùng image nginx với staging): /api/ tới api, còn lại tới web.
+  # The single entry point (same nginx image as staging): /api/ goes to api, everything else to web.
   gateway:
     build:
       context: ../..

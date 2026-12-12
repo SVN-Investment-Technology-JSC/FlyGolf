@@ -44,8 +44,8 @@ const _palette = {
   ),
 };
 
-/// Nút bấm. `onPressed` trả `Future` thì nút tự khoá và hiện `loadingTitle` tới khi xong
-/// (chống bấm lặp, DoD).
+/// Button. If `onPressed` returns a `Future`, the button locks and shows `loadingTitle` until it completes
+/// (prevents repeated taps, DoD).
 class AppButton extends StatefulWidget {
   const AppButton({
     super.key,
@@ -84,7 +84,7 @@ class _AppButtonState extends State<AppButton> {
   bool get _inactive => widget.disabled || _busy;
 
   Future<void> _handle() async {
-    // Cờ đồng bộ: chặn lượt bấm thứ hai trước khi kịp vẽ lại.
+    // Synchronous flag: blocks a second tap before the next repaint.
     if (_inactive || widget.onPressed == null) return;
     final result = widget.onPressed!();
     if (result is Future<void>) {
@@ -141,7 +141,7 @@ class _AppButtonState extends State<AppButton> {
           onTapCancel: () => setState(() => _pressed = false),
           onTapUp: (_) => setState(() => _pressed = false),
           onTap: _inactive ? null : _handle,
-          // Nút nhỏ cao 40: nới vùng chạm cho đủ tối thiểu 44.
+          // Small button is 40 high: enlarge the tap target to the 44 minimum.
           child: Padding(
             padding: EdgeInsets.symmetric(
               vertical: ((AppSize.hitSlopMin - height) / 2).clamp(0, 8),
@@ -168,7 +168,7 @@ class _AppButtonState extends State<AppButton> {
   }
 }
 
-/// Khung nút chính ở đáy màn, trong tầm ngón cái; tự chừa vùng an toàn phía dưới.
+/// Frame for the main button at the bottom of the screen, within thumb reach; reserves the bottom safe area.
 class BottomBar extends StatelessWidget {
   const BottomBar({super.key, required this.children});
 

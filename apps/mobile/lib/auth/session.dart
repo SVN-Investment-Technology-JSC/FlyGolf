@@ -14,7 +14,7 @@ class SessionState {
   final bool loading;
   final Me? me;
 
-  /// Lỗi lúc mở app khi không gọi được `GET /me` (mất mạng): hiện màn lỗi có nút thử lại.
+  /// Error at app start when `GET /me` fails (offline): shows an error screen with a retry button.
   final ApiError? bootError;
 
   SessionStatus get status => loading ? SessionStatus.loading : statusOf(me);
@@ -48,7 +48,7 @@ class SessionController extends Notifier<SessionState> {
       state = SessionState(loading: false, me: await _me());
     } on ApiError catch (e) {
       if (e.code != ApiError.network && e.status < 500) {
-        // Token không còn dùng được: xoá và về đăng nhập.
+        // Token no longer usable: clear it and go to sign-in.
         await _tokens.clear();
         state = const SessionState(loading: false);
       } else {
@@ -62,7 +62,7 @@ class SessionController extends Notifier<SessionState> {
     return _boot();
   }
 
-  /// Lưu token sau `POST /auth/otp/verify`, rồi đọc `GET /me` (có `profile`).
+  /// Saves the tokens after `POST /auth/otp/verify`, then reads `GET /me` (with `profile`).
   Future<void> signIn(AuthSession session) async {
     final tokens = session.tokens;
     if (tokens == null) throw const ApiError(500, 'INTERNAL_ERROR');
@@ -70,19 +70,19 @@ class SessionController extends Notifier<SessionState> {
     try {
       state = SessionState(loading: false, me: await _me());
     } catch (_) {
-      // Không đọc được hồ sơ: bỏ phiên vừa lưu để không kẹt ở trạng thái nửa đăng nhập.
+      // Could not read the profile: drop the session just saved so the app is not stuck half signed in.
       await _tokens.clear();
       rethrow;
     }
   }
 
-  /// Đọc lại `GET /me`, ví dụ sau khi lưu hồ sơ.
+  /// Reloads `GET /me`, for example after saving the profile.
   Future<void> refreshMe() async {
     state = SessionState(loading: false, me: await _me());
   }
 
   Future<void> signOut() async {
-    // Đăng xuất idempotent ở server (204); mất mạng vẫn xoá phiên trên máy.
+    // Sign-out is idempotent on the server (204); when offline the device session is still cleared.
     try {
       await ref.read(apiClientProvider).call((api) => api.auth.logout());
     } on ApiError catch (_) {}

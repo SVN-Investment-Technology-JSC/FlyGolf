@@ -12,7 +12,7 @@ export function safeEqual(a: string, b: string): boolean {
 
 export const hmac = (secret: string, value: string) => createHmac('sha256', secret).update(value).digest('hex');
 
-// Access token: JWT HS256 tối giản. Chỉ mang sub (user) và sid (phiên); vai trò KHÔNG nằm trong token.
+// Access token: minimal HS256 JWT. Carries only sub (user) and sid (session); roles are NOT in the token.
 export interface AccessClaims { sub: string; sid: string; iat: number; exp: number }
 
 const b64 = (o: object) => Buffer.from(JSON.stringify(o)).toString('base64url');

@@ -2,18 +2,18 @@ import path from "node:path";
 import type { NextConfig } from "next";
 import createNextIntlPlugin from "next-intl/plugin";
 
-// Ngôn ngữ đọc từ cookie, URL không đổi (0005).
+// Language is read from a cookie; the URL does not change (0005).
 const withNextIntl = createNextIntlPlugin("./src/i18n/request.ts");
 
 const nextConfig: NextConfig = {
-  // Đóng gói Docker: gom file chạy tối thiểu; root là gốc monorepo để kéo cả packages/*
+  // Docker packaging: collect the minimal runtime files; root is the monorepo root so packages/* is included
   output: "standalone",
   outputFileTracingRoot: path.join(__dirname, "../.."),
-  // Biên dịch gói TypeScript dùng chung trong monorepo
+  // Transpile the shared TypeScript packages in the monorepo
   transpilePackages: ["@flygolf/tokens"],
   cacheComponents: true,
-  // Vào khu vực thì mở mục đầu của menu (redirect chạy trước proxy.ts).
-  // Chạy web riêng ở :3000 (không qua gateway): chuyển /api/* sang API. Qua gateway thì nginx đã tách trước.
+  // Entering an area opens the first menu item (redirects run before proxy.ts).
+  // Running the web alone on :3000 (no gateway): forward /api/* to the API. Behind the gateway, nginx splits it first.
   async rewrites() {
     const api = process.env.API_BASE_URL ?? "http://localhost:3333";
     return [{ source: "/api/:path*", destination: `${api}/api/:path*` }];

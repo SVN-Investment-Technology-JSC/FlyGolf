@@ -29,7 +29,7 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2"/>
-        <!-- Cắt ảnh đại diện vuông (image_cropper). -->
+        <!-- Crops the avatar to a square (image_cropper). -->
         <activity
             android:name="com.yalantis.ucrop.UCropActivity"
             android:screenOrientation="portrait"
@@ -46,6 +46,19 @@
                 android:name="android.intent.action.PROCESS_TEXT"/>
             <data
                 android:mimeType="text/plain"/>
+        </intent>
+        <!-- Course screens open maps (geo, https) and the dialer (tel) through url_launcher. -->
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="geo" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.VIEW" />
+            <data android:scheme="https" />
+        </intent>
+        <intent>
+            <action android:name="android.intent.action.DIAL" />
+            <data android:scheme="tel" />
         </intent>
     </queries>
 </manifest>

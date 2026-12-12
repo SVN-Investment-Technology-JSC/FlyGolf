@@ -5,8 +5,8 @@ export function isUuid(value: unknown): value is string {
 }
 
 /**
- * Chuyển Date/string từ PostgreSQL (UTC) sang chuỗi ISO 8601 theo giờ Việt Nam (+07:00),
- * khớp docs/api/conventions.md mục 2 bất kể múi giờ của tiến trình Node.
+ * Convert Date/string from PostgreSQL (UTC) to an ISO 8601 string in Vietnam time (+07:00),
+ * matching docs/api/conventions.md section 2 regardless of the Node process time zone.
  */
 export function toVnIso(value: Date | string | null | undefined): string | null {
   if (!value) return null;

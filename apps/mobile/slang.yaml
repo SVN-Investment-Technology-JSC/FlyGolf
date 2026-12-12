@@ -1,5 +1,5 @@
-# Đa ngôn ngữ (0005, 0006): chữ giao diện ở lib/i18n/{vi,en}.json, khoá lồng theo màn.
-# Sinh lại: `fvm dart run slang`. Không sửa strings*.g.dart.
+# Localization (0005, 0006): UI text in lib/i18n/{vi,en}.json, keys nested by screen.
+# Regenerate: `fvm dart run slang`. Do not edit strings*.g.dart.
 base_locale: vi
 fallback_strategy: base_locale
 input_directory: lib/i18n
@@ -11,5 +11,5 @@ flat_map: true
 translate_var: t
 timestamp: false
 statistics: false
-# Nạp sẵn cả hai ngôn ngữ (file nhỏ), để đổi ngôn ngữ đồng bộ không phải chờ.
+# Preload both languages (small files) so switching language is synchronous, with no wait.
 lazy: false
