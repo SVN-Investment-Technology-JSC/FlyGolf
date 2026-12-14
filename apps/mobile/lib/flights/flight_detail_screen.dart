@@ -17,6 +17,7 @@ import '../i18n/strings.g.dart';
 import '../theme/theme.dart';
 import '../util/external_apps.dart';
 import '../util/format.dart';
+import '../util/phone.dart';
 import 'flight_card.dart';
 import 'flights.dart';
 
@@ -652,7 +653,7 @@ class _PhoneLine extends ConsumerWidget {
       return Align(
         alignment: Alignment.centerLeft,
         child: AppButton(
-          title: t.flight.members.call(phone: phone),
+          title: t.flight.members.call(phone: formatPhone(phone)),
           icon: Ionicons.callOutline,
           variant: ButtonVariant.ghost,
           size: ButtonSize.sm,

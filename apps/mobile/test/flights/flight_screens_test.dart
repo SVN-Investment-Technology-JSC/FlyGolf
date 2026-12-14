@@ -133,32 +133,33 @@ void main() {
   final vi = AppLocale.vi.buildSync();
 
   group('Flight list (S3)', () {
-    testWidgets('UI-01: card shows time, both tags, slots; tap opens details', (
-      tester,
-    ) async {
-      late FakeFlight f;
-      final h = await pump(
-        tester,
-        seed: (api) => f = api.seedFlight(
-          members: const [(FakeFlightApi.otherGolfer, 'accepted')],
-          courseRequestStatus: 'pending',
-        ),
-      );
-      expect(find.text(formatTeeTime(f.teeTime, vi)), findsOneWidget);
-      expect(find.text('Đang tuyển'), findsOneWidget);
-      expect(find.text('Chờ sân xác nhận'), findsOneWidget);
-      expect(find.text('Còn 2 chỗ · 2/4'), findsOneWidget);
-      expect(find.textContaining('Host Minh'), findsOneWidget);
-      expect(
-        h.sent('GET', '/flights').single.queryParameters['hasOpenSlots'],
-        true,
-      );
-      await tapText(tester, 'Còn 2 chỗ · 2/4');
-      expect(find.text('Chi tiết Flight'), findsOneWidget);
-      expect(find.text('Thành viên (2/4)'), findsOneWidget);
-    });
+    testWidgets(
+      'BE-12/UI-01: card shows time, both tags, slots; tap opens details',
+      (tester) async {
+        late FakeFlight f;
+        final h = await pump(
+          tester,
+          seed: (api) => f = api.seedFlight(
+            members: const [(FakeFlightApi.otherGolfer, 'accepted')],
+            courseRequestStatus: 'pending',
+          ),
+        );
+        expect(find.text(formatTeeTime(f.teeTime, vi)), findsOneWidget);
+        expect(find.text('Đang tuyển'), findsOneWidget);
+        expect(find.text('Chờ sân xác nhận'), findsOneWidget);
+        expect(find.text('Còn 2 chỗ · 2/4'), findsOneWidget);
+        expect(find.textContaining('Host Minh'), findsOneWidget);
+        expect(
+          h.sent('GET', '/flights').single.queryParameters['hasOpenSlots'],
+          true,
+        );
+        await tapText(tester, 'Còn 2 chỗ · 2/4');
+        expect(find.text('Chi tiết Flight'), findsOneWidget);
+        expect(find.text('Thành viên (2/4)'), findsOneWidget);
+      },
+    );
 
-    testWidgets('UI-04: empty list offers to create; with filters, to clear', (
+    testWidgets('UI-03: empty list offers to create; with filters, to clear', (
       tester,
     ) async {
       final h = await pump(tester);
@@ -178,7 +179,7 @@ void main() {
       expect(find.text('Đặt lại'), findsNothing);
     });
 
-    testWidgets('UI-05: error then retry', (tester) async {
+    testWidgets('UI-04: error then retry', (tester) async {
       final h = await pump(
         tester,
         seed: (api) => api
@@ -191,7 +192,7 @@ void main() {
       expect(h.sent('GET', '/flights'), hasLength(2));
     });
 
-    testWidgets('UI-02: date filter "today" sends the Vietnam day', (
+    testWidgets('BE-01/UI-02: date filter "today" sends the Vietnam day', (
       tester,
     ) async {
       final h = await pump(tester);
@@ -210,23 +211,24 @@ void main() {
       );
     });
 
-    testWidgets('UI-03: course filter searches courses and sends courseId', (
-      tester,
-    ) async {
-      final h = await pump(tester);
-      await tapText(tester, 'Sân');
-      expect(find.text('Sân Golf Gò Vấp · Gò Vấp'), findsOneWidget);
-      await tester.enterText(find.byType(TextField).last, 'gò');
-      await tester.pump(const Duration(milliseconds: 350));
-      await tester.pumpAndSettle();
-      expect(h.sent('GET', '/courses').last.queryParameters['q'], 'gò');
-      await tapText(tester, 'Sân Golf Gò Vấp · Gò Vấp');
-      expect(
-        h.sent('GET', '/flights').last.queryParameters['courseId'],
-        courseId(2),
-      );
-      expect(find.text('Sân Golf Gò Vấp'), findsOneWidget);
-    });
+    testWidgets(
+      'BE-01/UI-02: course filter searches courses and sends courseId',
+      (tester) async {
+        final h = await pump(tester);
+        await tapText(tester, 'Sân');
+        expect(find.text('Sân Golf Gò Vấp · Gò Vấp'), findsOneWidget);
+        await tester.enterText(find.byType(TextField).last, 'gò');
+        await tester.pump(const Duration(milliseconds: 350));
+        await tester.pumpAndSettle();
+        expect(h.sent('GET', '/courses').last.queryParameters['q'], 'gò');
+        await tapText(tester, 'Sân Golf Gò Vấp · Gò Vấp');
+        expect(
+          h.sent('GET', '/flights').last.queryParameters['courseId'],
+          courseId(2),
+        );
+        expect(find.text('Sân Golf Gò Vấp'), findsOneWidget);
+      },
+    );
 
     testWidgets('UI-28: English card', (tester) async {
       await pump(tester, locale: AppLocale.en, seed: (api) => api.seedFlight());
@@ -238,39 +240,40 @@ void main() {
   });
 
   group('Flight details (S4)', () {
-    testWidgets('UI-10: ask to join with a message, then cancel the request', (
-      tester,
-    ) async {
-      late FakeFlight f;
-      final h = await pump(
-        tester,
-        seed: (api) => f = api.seedFlight(),
-        initial: '/flights/placeholder',
-      );
-      // The route above has no Flight; open the seeded one instead.
-      GoRouter.of(tester.element(find.byType(Scaffold).first))
-          .go('/flights/${f.id}');
-      await tester.pumpAndSettle();
-      expect(
-        find.text('Số điện thoại chỉ hiện với thành viên Flight.'),
-        findsOneWidget,
-      );
-      await tapText(tester, 'Xin vào Flight');
-      await tester.enterText(find.byType(TextField).last, 'Cho mình vào');
-      await tapText(tester, 'Gửi yêu cầu');
-      final post = h.sent('POST', 'join-requests').single;
-      expect(jsonDecode(post.data as String), {'message': 'Cho mình vào'});
-      expect(
-        find.text('Bạn đã gửi yêu cầu. Đang chờ Host duyệt.'),
-        findsOneWidget,
-      );
-      expect(find.text('Xin vào Flight'), findsNothing);
-      await tapText(tester, 'Hủy yêu cầu');
-      expect(find.text('Đã hủy yêu cầu.'), findsOneWidget);
-      expect(find.text('Xin vào Flight'), findsOneWidget);
-    });
+    testWidgets(
+      'BE-13/UI-08/UI-09: ask to join with a message, then cancel the request',
+      (tester) async {
+        late FakeFlight f;
+        final h = await pump(
+          tester,
+          seed: (api) => f = api.seedFlight(),
+          initial: '/flights/placeholder',
+        );
+        // The route above has no Flight; open the seeded one instead.
+        GoRouter.of(tester.element(find.byType(Scaffold).first))
+            .go('/flights/${f.id}');
+        await tester.pumpAndSettle();
+        expect(
+          find.text('Số điện thoại chỉ hiện với thành viên Flight.'),
+          findsOneWidget,
+        );
+        await tapText(tester, 'Xin vào Flight');
+        await tester.enterText(find.byType(TextField).last, 'Cho mình vào');
+        await tapText(tester, 'Gửi yêu cầu');
+        final post = h.sent('POST', 'join-requests').single;
+        expect(jsonDecode(post.data as String), {'message': 'Cho mình vào'});
+        expect(
+          find.text('Bạn đã gửi yêu cầu. Đang chờ Host duyệt.'),
+          findsOneWidget,
+        );
+        expect(find.text('Xin vào Flight'), findsNothing);
+        await tapText(tester, 'Hủy yêu cầu');
+        expect(find.text('Đã hủy yêu cầu.'), findsOneWidget);
+        expect(find.text('Xin vào Flight'), findsOneWidget);
+      },
+    );
 
-    testWidgets('UI-12: full Flight error shows the message and reloads', (
+    testWidgets('BE-07: full Flight error shows the message and reloads', (
       tester,
     ) async {
       late FakeFlight f;
@@ -297,34 +300,35 @@ void main() {
       expect(find.text('Gửi yêu cầu'), findsOneWidget);
     });
 
-    testWidgets('UI-14: member sees the Host phone; hidden reason for others', (
-      tester,
-    ) async {
-      final h = await pump(
-        tester,
-        seed: (api) => api.seedFlight(
-          members: const [
-            (FakeFlightApi.golfer, 'accepted'),
-            (FakeFlightApi.otherGolfer, 'accepted'),
-          ],
-        ),
-      );
-      await tapText(tester, 'Còn 1 chỗ · 3/4');
-      expect(find.text('Bạn đã ở trong Flight này.'), findsOneWidget);
-      expect(
-        find.text('Người này chưa đồng ý chia sẻ số điện thoại.'),
-        findsOneWidget,
-      );
-      await tapText(tester, 'Gọi +84900000101');
-      expect(h.launched.single.toString(), 'tel:+84900000101');
-      await tapText(tester, 'Rút khỏi Flight');
-      expect(find.text('Rút khỏi Flight?'), findsOneWidget);
-      await tapText(tester, 'Rút khỏi Flight');
-      expect(find.text('Bạn đã rút khỏi Flight.'), findsOneWidget);
-      expect(find.text('Xin vào Flight'), findsOneWidget);
-    });
+    testWidgets(
+      'BE-14/UI-13/UI-15: member sees the Host phone; hidden reason for others',
+      (tester) async {
+        final h = await pump(
+          tester,
+          seed: (api) => api.seedFlight(
+            members: const [
+              (FakeFlightApi.golfer, 'accepted'),
+              (FakeFlightApi.otherGolfer, 'accepted'),
+            ],
+          ),
+        );
+        await tapText(tester, 'Còn 1 chỗ · 3/4');
+        expect(find.text('Bạn đã ở trong Flight này.'), findsOneWidget);
+        expect(
+          find.text('Người này chưa đồng ý chia sẻ số điện thoại.'),
+          findsOneWidget,
+        );
+        await tapText(tester, 'Gọi +84 900 000 101');
+        expect(h.launched.single.toString(), 'tel:+84900000101');
+        await tapText(tester, 'Rút khỏi Flight');
+        expect(find.text('Rút khỏi Flight?'), findsOneWidget);
+        await tapText(tester, 'Rút khỏi Flight');
+        expect(find.text('Bạn đã rút khỏi Flight.'), findsOneWidget);
+        expect(find.text('Xin vào Flight'), findsOneWidget);
+      },
+    );
 
-    testWidgets('UI-15: Host accepts once even when tapped twice', (
+    testWidgets('BE-15/UI-10: Host accepts once even when tapped twice', (
       tester,
     ) async {
       final h = await pump(
@@ -351,33 +355,34 @@ void main() {
       expect(find.text('Thành viên (2/4)'), findsOneWidget);
     });
 
-    testWidgets('UI-17: cancel needs a reason; afterwards no actions remain', (
-      tester,
-    ) async {
-      final h = await pump(
-        tester,
-        seed: (api) {
-          api.seedFlight();
-          api.viewerId = FakeFlightApi.host.id;
-        },
-      );
-      await tapText(tester, 'Còn 3 chỗ · 1/4');
-      await tester.tap(find.byTooltip('Tùy chọn của Host'));
-      await tester.pumpAndSettle();
-      expect(find.text('Đóng tuyển'), findsOneWidget);
-      await tapText(tester, 'Hủy Flight');
-      await tapText(tester, 'Hủy Flight');
-      expect(find.text('Nhập lý do hủy.'), findsOneWidget);
-      expect(h.sent('POST', '/cancel'), isEmpty);
-      await tester.enterText(find.byType(TextField).last, 'Trời mưa');
-      await tapText(tester, 'Hủy Flight');
-      expect(jsonDecode(h.sent('POST', '/cancel').single.data as String), {
-        'reason': 'Trời mưa',
-      });
-      expect(find.text('Lý do: Trời mưa'), findsOneWidget);
-      expect(find.byTooltip('Tùy chọn của Host'), findsNothing);
-      expect(find.text('Đã hủy'), findsOneWidget);
-    });
+    testWidgets(
+      'BE-16/UI-17: cancel needs a reason; afterwards no actions remain',
+      (tester) async {
+        final h = await pump(
+          tester,
+          seed: (api) {
+            api.seedFlight();
+            api.viewerId = FakeFlightApi.host.id;
+          },
+        );
+        await tapText(tester, 'Còn 3 chỗ · 1/4');
+        await tester.tap(find.byTooltip('Tùy chọn của Host'));
+        await tester.pumpAndSettle();
+        expect(find.text('Đóng tuyển'), findsOneWidget);
+        await tapText(tester, 'Hủy Flight');
+        await tapText(tester, 'Hủy Flight');
+        expect(find.text('Nhập lý do hủy.'), findsOneWidget);
+        expect(h.sent('POST', '/cancel'), isEmpty);
+        await tester.enterText(find.byType(TextField).last, 'Trời mưa');
+        await tapText(tester, 'Hủy Flight');
+        expect(jsonDecode(h.sent('POST', '/cancel').single.data as String), {
+          'reason': 'Trời mưa',
+        });
+        expect(find.text('Lý do: Trời mưa'), findsOneWidget);
+        expect(find.byTooltip('Tùy chọn của Host'), findsNothing);
+        expect(find.text('Đã hủy'), findsOneWidget);
+      },
+    );
 
     testWidgets('UI-16: close recruiting declines pending requests', (
       tester,
@@ -405,7 +410,7 @@ void main() {
       expect(find.text('Hủy Flight'), findsOneWidget);
     });
 
-    testWidgets('UI-16b: reopen a confirmed Flight after a warning', (
+    testWidgets('UI-16: reopen a confirmed Flight after a warning', (
       tester,
     ) async {
       final h = await pump(
@@ -449,7 +454,7 @@ void main() {
       expect(find.text('edit ${f.id}'), findsOneWidget);
     });
 
-    testWidgets('UI-11: blocked or missing Flight shows "not found"', (
+    testWidgets('UI-21: blocked or missing Flight shows "not found"', (
       tester,
     ) async {
       await pump(
@@ -494,7 +499,7 @@ void main() {
       expect(find.text('Còn 3 chỗ · 1/4'), findsWidgets);
     });
 
-    testWidgets('UI-07: empty and error lines', (tester) async {
+    testWidgets('UI-06: empty and error lines', (tester) async {
       await pump(
         tester,
         initial: '/explore/courses/${FakeFlightApi.course.id}',

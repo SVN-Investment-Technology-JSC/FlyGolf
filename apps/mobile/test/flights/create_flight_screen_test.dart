@@ -128,33 +128,34 @@ Future<void> tap(WidgetTester tester, Finder f) async {
 void main() {
   final createAt = '/explore/courses/${courseId(1)}/create-flight';
 
-  testWidgets('UI-20: defaults from the course, then create and open it', (
-    tester,
-  ) async {
-    final h = await pump(tester, initial: createAt);
-    expect(find.text('Sân Golf 1'), findsOneWidget);
-    expect(find.text('Sân cho phép 2–4 người'), findsOneWidget);
-    expect(find.text('Báo sân trước 24 giờ.'), findsOneWidget);
-    expect(find.textContaining('Sân nhận yêu cầu'), findsOneWidget);
-    // Team courses are not offered.
-    expect(find.text('team'), findsNothing);
-    await tap(tester, find.text('Tạo Flight').last);
-    final post = h.sent('POST', '/flights').single;
-    final body = h.body(post);
-    expect(body['courseId'], courseId(1));
-    expect(body['audience'], 'single_join');
-    expect((body['capacity'], body['minPlayers']), (4, 2));
-    expect(body['companionsCount'], 0);
-    expect(body['purpose'], 'social');
-    expect(post.headers['Idempotency-Key'], isA<String>());
-    final tee = DateTime.parse(body['teeTime']! as String);
-    final deadline = DateTime.parse(body['recruitDeadline']! as String);
-    expect(tee.difference(deadline), const Duration(hours: 12));
-    final id = h.api.flights.keys.single;
-    expect(find.text('flight $id'), findsOneWidget);
-  });
+  testWidgets(
+    'BE-17/UI-22: defaults from the course, then create and open it',
+    (tester) async {
+      final h = await pump(tester, initial: createAt);
+      expect(find.text('Sân Golf 1'), findsOneWidget);
+      expect(find.text('Sân cho phép 2–4 người'), findsOneWidget);
+      expect(find.text('Báo sân trước 24 giờ.'), findsOneWidget);
+      expect(find.textContaining('Sân nhận yêu cầu'), findsOneWidget);
+      // Team courses are not offered.
+      expect(find.text('team'), findsNothing);
+      await tap(tester, find.text('Tạo Flight').last);
+      final post = h.sent('POST', '/flights').single;
+      final body = h.body(post);
+      expect(body['courseId'], courseId(1));
+      expect(body['audience'], 'single_join');
+      expect((body['capacity'], body['minPlayers']), (4, 2));
+      expect(body['companionsCount'], 0);
+      expect(body['purpose'], 'social');
+      expect(post.headers['Idempotency-Key'], isA<String>());
+      final tee = DateTime.parse(body['teeTime']! as String);
+      final deadline = DateTime.parse(body['recruitDeadline']! as String);
+      expect(tee.difference(deadline), const Duration(hours: 12));
+      final id = h.api.flights.keys.single;
+      expect(find.text('flight $id'), findsOneWidget);
+    },
+  );
 
-  testWidgets('UI-21: full group asks for companions, default slots − 1', (
+  testWidgets('BE-17: full group asks for companions, default slots − 1', (
     tester,
   ) async {
     final h = await pump(tester, initial: createAt);
@@ -171,7 +172,7 @@ void main() {
   });
 
   testWidgets(
-    'UI-22: a retry after a lost answer reuses the key (one Flight)',
+    'BE-08/UI-27: a retry after a lost answer reuses the key (one Flight)',
     (tester) async {
       final h = await pump(
         tester,
@@ -194,7 +195,7 @@ void main() {
     },
   );
 
-  testWidgets('UI-23: changing the form after an error uses a new key', (
+  testWidgets('UI-25: changing the form after an error uses a new key', (
     tester,
   ) async {
     final h = await pump(
@@ -235,7 +236,7 @@ void main() {
     expect(h.sent('POST', '/flights'), isEmpty);
   });
 
-  testWidgets('UI-25: from the Flight tab the course must be picked', (
+  testWidgets('UI-23: from the Flight tab the course must be picked', (
     tester,
   ) async {
     final h = await pump(tester, initial: '/flights/create');
@@ -262,51 +263,52 @@ void main() {
       api.viewerId = FakeFlightApi.host.id;
     }
 
-    testWidgets('UI-33: sends only changed fields; schedule is read-only', (
-      tester,
-    ) async {
-      late Harness h;
-      h = await pump(tester, initial: '/flights', seed: seed);
-      GoRouter.of(tester.element(find.text('flights'))).go('/flights/$id');
-      await tester.pumpAndSettle();
-      unawaited(
-        GoRouter.of(tester.element(find.text('flight $id')))
-            .push('/flights/$id/edit'),
-      );
-      await tester.pumpAndSettle();
-      expect(find.text('Sửa Flight'), findsOneWidget);
-      expect(
-        find.textContaining('Đổi sân, ngày hoặc giờ chưa làm được'),
-        findsOneWidget,
-      );
-      expect(find.byTooltip('Giảm Số chỗ (kể cả bạn)'), findsOneWidget);
-      await tap(tester, find.byTooltip('Giảm Số chỗ (kể cả bạn)'));
-      // 2 people are in: slots cannot go below 2.
-      await tap(tester, find.byTooltip('Giảm Số chỗ (kể cả bạn)'));
-      expect(
-        tester
-            .widget<IconButton>(
-              find.ancestor(
-                of: find.byTooltip('Giảm Số chỗ (kể cả bạn)'),
-                matching: find.byType(IconButton),
-              ),
-            )
-            .onPressed,
-        isNull,
-      );
-      await tester.enterText(find.byType(TextField).last, 'Chơi vui');
-      await tap(tester, find.text('Lưu thay đổi'));
-      final patch = h.sent('PATCH').single;
-      expect(h.body(patch), {
-        'rowVersion': 1,
-        'capacity': 2,
-        'description': 'Chơi vui',
-      });
-      expect(find.text('flight $id'), findsOneWidget);
-      expect(find.text('Đã lưu thay đổi.'), findsOneWidget);
-    });
+    testWidgets(
+      'BE-22/UI-33/UI-34: sends only changed fields; schedule is read-only',
+      (tester) async {
+        late Harness h;
+        h = await pump(tester, initial: '/flights', seed: seed);
+        GoRouter.of(tester.element(find.text('flights'))).go('/flights/$id');
+        await tester.pumpAndSettle();
+        unawaited(
+          GoRouter.of(tester.element(find.text('flight $id')))
+              .push('/flights/$id/edit'),
+        );
+        await tester.pumpAndSettle();
+        expect(find.text('Sửa Flight'), findsOneWidget);
+        expect(
+          find.textContaining('Đổi sân, ngày hoặc giờ chưa làm được'),
+          findsOneWidget,
+        );
+        expect(find.byTooltip('Giảm Số chỗ (kể cả bạn)'), findsOneWidget);
+        await tap(tester, find.byTooltip('Giảm Số chỗ (kể cả bạn)'));
+        // 2 people are in: slots cannot go below 2.
+        await tap(tester, find.byTooltip('Giảm Số chỗ (kể cả bạn)'));
+        expect(
+          tester
+              .widget<IconButton>(
+                find.ancestor(
+                  of: find.byTooltip('Giảm Số chỗ (kể cả bạn)'),
+                  matching: find.byType(IconButton),
+                ),
+              )
+              .onPressed,
+          isNull,
+        );
+        await tester.enterText(find.byType(TextField).last, 'Chơi vui');
+        await tap(tester, find.text('Lưu thay đổi'));
+        final patch = h.sent('PATCH').single;
+        expect(h.body(patch), {
+          'rowVersion': 1,
+          'capacity': 2,
+          'description': 'Chơi vui',
+        });
+        expect(find.text('flight $id'), findsOneWidget);
+        expect(find.text('Đã lưu thay đổi.'), findsOneWidget);
+      },
+    );
 
-    testWidgets('UI-35: someone else edited: reload, keep the form', (
+    testWidgets('BE-23/UI-35: someone else edited: reload, keep the form', (
       tester,
     ) async {
       late Harness h;

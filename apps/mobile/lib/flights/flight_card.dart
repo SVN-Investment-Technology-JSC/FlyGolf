@@ -13,10 +13,13 @@ String audienceLabel(Audience audience, Translations t) {
   return raw is String ? raw : audience.toJson();
 }
 
-/// Purpose as text: the app's own translation first, then the API label, then the code.
+/// Purpose as text. Purposes are configured on the server in Vietnamese, so Vietnamese uses the
+/// API label; English uses the app's translation. Either falls back to the other, then the code.
 String purposeLabel(String code, Translations t, [String? apiLabel]) {
   final raw = t['purpose.$code'];
-  return raw is String ? raw : (apiLabel ?? code);
+  final own = raw is String ? raw : null;
+  return (t.$meta.locale == AppLocale.vi ? apiLabel ?? own : own ?? apiLabel) ??
+      code;
 }
 
 /// "You are the Host / have joined / asked to join", or null for other viewers.
