@@ -140,16 +140,12 @@
       "tomorrow": "Tomorrow",
       "pickDate": "Pick a date…",
       "anyCourse": "Any course",
-      "pickCourse": "Pick a course",
       "searchCourse": "Search courses by name",
-      "openOnlyLabel": "Only Flights with open slots",
       "reset": "Reset",
       "title": "Filter Flights",
       "dateTitle": "Pick a play date",
       "courseTitle": "Pick a course",
-      "clearCourse": "Clear course",
-      "noCourse": "No course found",
-      "a11yActive": "Filter on: {{value}}"
+      "noCourse": "No course found"
     },
     "card": {
       "slots": "{{open}} open · {{accepted}}/{{capacity}}",
@@ -269,15 +265,13 @@
       "confirm": "Cancel Flight",
       "done": "Flight cancelled.",
       "reasonRequired": "Enter a reason."
-    },
-    "charCount": "{{count}}/{{max}}"
+    }
   },
   "createFlight": {
     "title": "Create Flight",
     "editTitle": "Edit Flight",
     "course": "Course",
     "pickCourse": "Pick a course",
-    "changeCourse": "Change course",
     "courseClosed": "This course is temporarily closed, so no Flight can be created.",
     "date": "Play date",
     "time": "Planned time",
@@ -438,11 +432,6 @@
     "todo": ["Edit profile", "Share phone number", "Blocked list", "Request account deletion"]
   },
   "placeholder": {
-    "flights": {
-      "title": "Flights",
-      "task": "T11 · Dec 14 (afternoon) – Dec 16 (noon)",
-      "items": ["List and filters (date, course, open spots)", "Flight details", "Create a Flight", "Request to join, Host approves or declines, leave"]
-    },
     "trips": {
       "title": "My trips",
       "task": "T18 · Dec 21",
@@ -452,12 +441,6 @@
       "title": "Alerts",
       "task": "T18 · Dec 21",
       "items": ["Inbox", "Register push token (needs a development build)"]
-    },
-    "createFlight": {
-      "title": "Create a Flight",
-      "task": "T11 · 14/12 – 16/12",
-      "course": "Course: {{course}}",
-      "items": ["Pick date and time, players, audience", "Open the Flight to players"]
     }
   },
   "validation": {

@@ -240,7 +240,6 @@ class _Translations$flight$en extends Translations$flight$vi {
 	@override late final _Translations$flight$close$en close = _Translations$flight$close$en._(_root);
 	@override late final _Translations$flight$reopen$en reopen = _Translations$flight$reopen$en._(_root);
 	@override late final _Translations$flight$cancel$en cancel = _Translations$flight$cancel$en._(_root);
-	@override String charCount({required Object count, required Object max}) => '${count}/${max}';
 }
 
 // Path: createFlight
@@ -254,7 +253,6 @@ class _Translations$createFlight$en extends Translations$createFlight$vi {
 	@override String get editTitle => 'Edit Flight';
 	@override String get course => 'Course';
 	@override String get pickCourse => 'Pick a course';
-	@override String get changeCourse => 'Change course';
 	@override String get courseClosed => 'This course is temporarily closed, so no Flight can be created.';
 	@override String get date => 'Play date';
 	@override String get time => 'Planned time';
@@ -372,10 +370,8 @@ class _Translations$placeholder$en extends Translations$placeholder$vi {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
-	@override late final _Translations$placeholder$flights$en flights = _Translations$placeholder$flights$en._(_root);
 	@override late final _Translations$placeholder$trips$en trips = _Translations$placeholder$trips$en._(_root);
 	@override late final _Translations$placeholder$notifications$en notifications = _Translations$placeholder$notifications$en._(_root);
-	@override late final _Translations$placeholder$createFlight$en createFlight = _Translations$placeholder$createFlight$en._(_root);
 }
 
 // Path: validation
@@ -503,16 +499,12 @@ class _Translations$flights$filter$en extends Translations$flights$filter$vi {
 	@override String get tomorrow => 'Tomorrow';
 	@override String get pickDate => 'Pick a date…';
 	@override String get anyCourse => 'Any course';
-	@override String get pickCourse => 'Pick a course';
 	@override String get searchCourse => 'Search courses by name';
-	@override String get openOnlyLabel => 'Only Flights with open slots';
 	@override String get reset => 'Reset';
 	@override String get title => 'Filter Flights';
 	@override String get dateTitle => 'Pick a play date';
 	@override String get courseTitle => 'Pick a course';
-	@override String get clearCourse => 'Clear course';
 	@override String get noCourse => 'No course found';
-	@override String a11yActive({required Object value}) => 'Filter on: ${value}';
 }
 
 // Path: flights.card
@@ -839,23 +831,6 @@ class _Translations$onboarding$profile$en extends Translations$onboarding$profil
 	@override String get submitHint => 'Choose an area to continue';
 }
 
-// Path: placeholder.flights
-class _Translations$placeholder$flights$en extends Translations$placeholder$flights$vi {
-	_Translations$placeholder$flights$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Flights';
-	@override String get task => 'T11 · Dec 14 (afternoon) – Dec 16 (noon)';
-	@override List<String> get items => [
-		'List and filters (date, course, open spots)',
-		'Flight details',
-		'Create a Flight',
-		'Request to join, Host approves or declines, leave',
-	];
-}
-
 // Path: placeholder.trips
 class _Translations$placeholder$trips$en extends Translations$placeholder$trips$vi {
 	_Translations$placeholder$trips$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -885,22 +860,6 @@ class _Translations$placeholder$notifications$en extends Translations$placeholde
 	@override List<String> get items => [
 		'Inbox',
 		'Register push token (needs a development build)',
-	];
-}
-
-// Path: placeholder.createFlight
-class _Translations$placeholder$createFlight$en extends Translations$placeholder$createFlight$vi {
-	_Translations$placeholder$createFlight$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Create a Flight';
-	@override String get task => 'T11 · 14/12 – 16/12';
-	@override String course({required Object course}) => 'Course: ${course}';
-	@override List<String> get items => [
-		'Pick date and time, players, audience',
-		'Open the Flight to players',
 	];
 }
 
@@ -1389,16 +1348,12 @@ extension on TranslationsEn {
 			'flights.filter.tomorrow' => 'Tomorrow',
 			'flights.filter.pickDate' => 'Pick a date…',
 			'flights.filter.anyCourse' => 'Any course',
-			'flights.filter.pickCourse' => 'Pick a course',
 			'flights.filter.searchCourse' => 'Search courses by name',
-			'flights.filter.openOnlyLabel' => 'Only Flights with open slots',
 			'flights.filter.reset' => 'Reset',
 			'flights.filter.title' => 'Filter Flights',
 			'flights.filter.dateTitle' => 'Pick a play date',
 			'flights.filter.courseTitle' => 'Pick a course',
-			'flights.filter.clearCourse' => 'Clear course',
 			'flights.filter.noCourse' => 'No course found',
-			'flights.filter.a11yActive' => ({required Object value}) => 'Filter on: ${value}',
 			'flights.card.slots' => ({required Object open, required Object accepted, required Object capacity}) => '${open} open · ${accepted}/${capacity}',
 			'flights.card.full' => ({required Object accepted, required Object capacity}) => 'Full · ${accepted}/${capacity}',
 			'flights.card.host' => ({required Object name}) => 'Host ${name}',
@@ -1488,12 +1443,10 @@ extension on TranslationsEn {
 			'flight.cancel.confirm' => 'Cancel Flight',
 			'flight.cancel.done' => 'Flight cancelled.',
 			'flight.cancel.reasonRequired' => 'Enter a reason.',
-			'flight.charCount' => ({required Object count, required Object max}) => '${count}/${max}',
 			'createFlight.title' => 'Create Flight',
 			'createFlight.editTitle' => 'Edit Flight',
 			'createFlight.course' => 'Course',
 			'createFlight.pickCourse' => 'Pick a course',
-			'createFlight.changeCourse' => 'Change course',
 			'createFlight.courseClosed' => 'This course is temporarily closed, so no Flight can be created.',
 			'createFlight.date' => 'Play date',
 			'createFlight.time' => 'Planned time',
@@ -1609,12 +1562,6 @@ extension on TranslationsEn {
 			'profile.todo.1' => 'Share phone number',
 			'profile.todo.2' => 'Blocked list',
 			'profile.todo.3' => 'Request account deletion',
-			'placeholder.flights.title' => 'Flights',
-			'placeholder.flights.task' => 'T11 · Dec 14 (afternoon) – Dec 16 (noon)',
-			'placeholder.flights.items.0' => 'List and filters (date, course, open spots)',
-			'placeholder.flights.items.1' => 'Flight details',
-			'placeholder.flights.items.2' => 'Create a Flight',
-			'placeholder.flights.items.3' => 'Request to join, Host approves or declines, leave',
 			'placeholder.trips.title' => 'My trips',
 			'placeholder.trips.task' => 'T18 · Dec 21',
 			'placeholder.trips.items.0' => 'Upcoming, Played, Cancelled',
@@ -1625,11 +1572,6 @@ extension on TranslationsEn {
 			'placeholder.notifications.task' => 'T18 · Dec 21',
 			'placeholder.notifications.items.0' => 'Inbox',
 			'placeholder.notifications.items.1' => 'Register push token (needs a development build)',
-			'placeholder.createFlight.title' => 'Create a Flight',
-			'placeholder.createFlight.task' => 'T11 · 14/12 – 16/12',
-			'placeholder.createFlight.course' => ({required Object course}) => 'Course: ${course}',
-			'placeholder.createFlight.items.0' => 'Pick date and time, players, audience',
-			'placeholder.createFlight.items.1' => 'Open the Flight to players',
 			'validation.phone.INVALID' => 'That number doesn\'t look right. Enter a 10-digit mobile number, e.g. 0912 345 678.',
 			'validation.handicap.NOT_NUMBER' => 'Handicap must be a number, e.g. 18 or 18.5.',
 			'validation.handicap.PRECISION' => 'Handicap can have at most 1 decimal place.',

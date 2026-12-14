@@ -779,6 +779,8 @@ class _HostMenu extends ConsumerWidget {
     final can = flight.allowedActions.toSet();
     final n = ref.read(flightDetailProvider(flight.id.value).notifier);
     final items = <(FlightAction, String, IconData)>[
+      if (can.contains(FlightAction.edit))
+        (FlightAction.edit, t.flight.action.edit, Ionicons.createOutline),
       if (can.contains(FlightAction.closeRecruitment))
         (
           FlightAction.closeRecruitment,
@@ -804,6 +806,10 @@ class _HostMenu extends ConsumerWidget {
       icon: const Icon(Ionicons.ellipsisVertical),
       color: AppColors.surface,
       onSelected: (a) => switch (a) {
+        // Edit opens under the current details route so Back returns here.
+        FlightAction.edit => context.go(
+          '${GoRouterState.of(context).matchedLocation}/edit',
+        ),
         FlightAction.closeRecruitment => showAppSheet<void>(
           context,
           title: t.flight.close.title,

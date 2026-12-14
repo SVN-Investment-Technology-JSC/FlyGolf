@@ -77,6 +77,12 @@ Future<Harness> pump(
             path: ':flightId',
             builder: (_, s) =>
                 FlightDetailScreen(flightId: s.pathParameters['flightId']!),
+            routes: [
+              GoRoute(
+                path: 'edit',
+                builder: (_, s) => Text('edit ${s.pathParameters['flightId']}'),
+              ),
+            ],
           ),
         ],
       ),
@@ -425,6 +431,22 @@ void main() {
       expect(h.sent('POST', 'reopen-recruitment'), hasLength(1));
       expect(find.text('Đang tuyển'), findsOneWidget);
       expect(find.text('Giờ dự kiến; sân chưa xác nhận'), findsOneWidget);
+    });
+
+    testWidgets('UI-33: Host menu opens the edit form', (tester) async {
+      late FakeFlight f;
+      await pump(
+        tester,
+        seed: (api) {
+          f = api.seedFlight();
+          api.viewerId = FakeFlightApi.host.id;
+        },
+      );
+      await tapText(tester, 'Còn 3 chỗ · 1/4');
+      await tester.tap(find.byTooltip('Tùy chọn của Host'));
+      await tester.pumpAndSettle();
+      await tapText(tester, 'Sửa Flight');
+      expect(find.text('edit ${f.id}'), findsOneWidget);
     });
 
     testWidgets('UI-11: blocked or missing Flight shows "not found"', (

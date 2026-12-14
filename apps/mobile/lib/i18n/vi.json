@@ -140,16 +140,12 @@
       "tomorrow": "Ngày mai",
       "pickDate": "Chọn ngày…",
       "anyCourse": "Mọi sân",
-      "pickCourse": "Chọn sân",
       "searchCourse": "Tìm sân theo tên",
-      "openOnlyLabel": "Chỉ hiện Flight còn chỗ",
       "reset": "Đặt lại",
       "title": "Lọc Flight",
       "dateTitle": "Chọn ngày chơi",
       "courseTitle": "Chọn sân",
-      "clearCourse": "Bỏ chọn sân",
-      "noCourse": "Không tìm thấy sân",
-      "a11yActive": "Đang lọc: {{value}}"
+      "noCourse": "Không tìm thấy sân"
     },
     "card": {
       "slots": "Còn {{open}} chỗ · {{accepted}}/{{capacity}}",
@@ -269,15 +265,13 @@
       "confirm": "Hủy Flight",
       "done": "Đã hủy Flight.",
       "reasonRequired": "Nhập lý do hủy."
-    },
-    "charCount": "{{count}}/{{max}}"
+    }
   },
   "createFlight": {
     "title": "Tạo Flight",
     "editTitle": "Sửa Flight",
     "course": "Sân",
     "pickCourse": "Chọn sân",
-    "changeCourse": "Đổi sân",
     "courseClosed": "Sân đang tạm đóng, chưa tạo Flight được.",
     "date": "Ngày chơi",
     "time": "Giờ dự kiến",
@@ -438,11 +432,6 @@
     "todo": ["Sửa hồ sơ", "Chia sẻ số điện thoại", "Danh sách đã chặn", "Yêu cầu xóa tài khoản"]
   },
   "placeholder": {
-    "flights": {
-      "title": "Flight",
-      "task": "T11 · chiều 14/12 – trưa 16/12",
-      "items": ["Danh sách và lọc (ngày, sân, còn chỗ)", "Chi tiết Flight", "Tạo Flight", "Xin vào, Host duyệt hoặc từ chối, rút"]
-    },
     "trips": {
       "title": "Chuyến của tôi",
       "task": "T18 · 21/12",
@@ -452,12 +441,6 @@
       "title": "Thông báo",
       "task": "T18 · 21/12",
       "items": ["Hộp thông báo", "Đăng ký push token (cần development build)"]
-    },
-    "createFlight": {
-      "title": "Tạo Flight",
-      "task": "T11 · 14/12 – 16/12",
-      "course": "Sân: {{course}}",
-      "items": ["Chọn ngày giờ, số người, đối tượng", "Mở tuyển người chơi"]
     }
   },
   "validation": {

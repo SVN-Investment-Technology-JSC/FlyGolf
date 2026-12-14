@@ -373,9 +373,6 @@ class Translations$flight$vi {
 	late final Translations$flight$close$vi close = Translations$flight$close$vi.internal(_root);
 	late final Translations$flight$reopen$vi reopen = Translations$flight$reopen$vi.internal(_root);
 	late final Translations$flight$cancel$vi cancel = Translations$flight$cancel$vi.internal(_root);
-
-	/// vi: '{{count}}/{{max}}'
-	String charCount({required Object count, required Object max}) => '${count}/${max}';
 }
 
 // Path: createFlight
@@ -397,9 +394,6 @@ class Translations$createFlight$vi {
 
 	/// vi: 'Chọn sân'
 	String get pickCourse => 'Chọn sân';
-
-	/// vi: 'Đổi sân'
-	String get changeCourse => 'Đổi sân';
 
 	/// vi: 'Sân đang tạm đóng, chưa tạo Flight được.'
 	String get courseClosed => 'Sân đang tạm đóng, chưa tạo Flight được.';
@@ -602,10 +596,8 @@ class Translations$placeholder$vi {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
-	late final Translations$placeholder$flights$vi flights = Translations$placeholder$flights$vi.internal(_root);
 	late final Translations$placeholder$trips$vi trips = Translations$placeholder$trips$vi.internal(_root);
 	late final Translations$placeholder$notifications$vi notifications = Translations$placeholder$notifications$vi.internal(_root);
-	late final Translations$placeholder$createFlight$vi createFlight = Translations$placeholder$createFlight$vi.internal(_root);
 }
 
 // Path: validation
@@ -850,14 +842,8 @@ class Translations$flights$filter$vi {
 	/// vi: 'Mọi sân'
 	String get anyCourse => 'Mọi sân';
 
-	/// vi: 'Chọn sân'
-	String get pickCourse => 'Chọn sân';
-
 	/// vi: 'Tìm sân theo tên'
 	String get searchCourse => 'Tìm sân theo tên';
-
-	/// vi: 'Chỉ hiện Flight còn chỗ'
-	String get openOnlyLabel => 'Chỉ hiện Flight còn chỗ';
 
 	/// vi: 'Đặt lại'
 	String get reset => 'Đặt lại';
@@ -871,14 +857,8 @@ class Translations$flights$filter$vi {
 	/// vi: 'Chọn sân'
 	String get courseTitle => 'Chọn sân';
 
-	/// vi: 'Bỏ chọn sân'
-	String get clearCourse => 'Bỏ chọn sân';
-
 	/// vi: 'Không tìm thấy sân'
 	String get noCourse => 'Không tìm thấy sân';
-
-	/// vi: 'Đang lọc: {{value}}'
-	String a11yActive({required Object value}) => 'Đang lọc: ${value}';
 }
 
 // Path: flights.card
@@ -1470,28 +1450,6 @@ class Translations$onboarding$profile$vi {
 	String get submitHint => 'Chọn khu vực để tiếp tục';
 }
 
-// Path: placeholder.flights
-class Translations$placeholder$flights$vi {
-	Translations$placeholder$flights$vi.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// vi: 'Flight'
-	String get title => 'Flight';
-
-	/// vi: 'T11 · chiều 14/12 – trưa 16/12'
-	String get task => 'T11 · chiều 14/12 – trưa 16/12';
-
-	List<String> get items => [
-		'Danh sách và lọc (ngày, sân, còn chỗ)',
-		'Chi tiết Flight',
-		'Tạo Flight',
-		'Xin vào, Host duyệt hoặc từ chối, rút',
-	];
-}
-
 // Path: placeholder.trips
 class Translations$placeholder$trips$vi {
 	Translations$placeholder$trips$vi.internal(this._root);
@@ -1531,29 +1489,6 @@ class Translations$placeholder$notifications$vi {
 	List<String> get items => [
 		'Hộp thông báo',
 		'Đăng ký push token (cần development build)',
-	];
-}
-
-// Path: placeholder.createFlight
-class Translations$placeholder$createFlight$vi {
-	Translations$placeholder$createFlight$vi.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// vi: 'Tạo Flight'
-	String get title => 'Tạo Flight';
-
-	/// vi: 'T11 · 14/12 – 16/12'
-	String get task => 'T11 · 14/12 – 16/12';
-
-	/// vi: 'Sân: {{course}}'
-	String course({required Object course}) => 'Sân: ${course}';
-
-	List<String> get items => [
-		'Chọn ngày giờ, số người, đối tượng',
-		'Mở tuyển người chơi',
 	];
 }
 
@@ -2186,16 +2121,12 @@ extension on Translations {
 			'flights.filter.tomorrow' => 'Ngày mai',
 			'flights.filter.pickDate' => 'Chọn ngày…',
 			'flights.filter.anyCourse' => 'Mọi sân',
-			'flights.filter.pickCourse' => 'Chọn sân',
 			'flights.filter.searchCourse' => 'Tìm sân theo tên',
-			'flights.filter.openOnlyLabel' => 'Chỉ hiện Flight còn chỗ',
 			'flights.filter.reset' => 'Đặt lại',
 			'flights.filter.title' => 'Lọc Flight',
 			'flights.filter.dateTitle' => 'Chọn ngày chơi',
 			'flights.filter.courseTitle' => 'Chọn sân',
-			'flights.filter.clearCourse' => 'Bỏ chọn sân',
 			'flights.filter.noCourse' => 'Không tìm thấy sân',
-			'flights.filter.a11yActive' => ({required Object value}) => 'Đang lọc: ${value}',
 			'flights.card.slots' => ({required Object open, required Object accepted, required Object capacity}) => 'Còn ${open} chỗ · ${accepted}/${capacity}',
 			'flights.card.full' => ({required Object accepted, required Object capacity}) => 'Hết chỗ · ${accepted}/${capacity}',
 			'flights.card.host' => ({required Object name}) => 'Host ${name}',
@@ -2285,12 +2216,10 @@ extension on Translations {
 			'flight.cancel.confirm' => 'Hủy Flight',
 			'flight.cancel.done' => 'Đã hủy Flight.',
 			'flight.cancel.reasonRequired' => 'Nhập lý do hủy.',
-			'flight.charCount' => ({required Object count, required Object max}) => '${count}/${max}',
 			'createFlight.title' => 'Tạo Flight',
 			'createFlight.editTitle' => 'Sửa Flight',
 			'createFlight.course' => 'Sân',
 			'createFlight.pickCourse' => 'Chọn sân',
-			'createFlight.changeCourse' => 'Đổi sân',
 			'createFlight.courseClosed' => 'Sân đang tạm đóng, chưa tạo Flight được.',
 			'createFlight.date' => 'Ngày chơi',
 			'createFlight.time' => 'Giờ dự kiến',
@@ -2406,12 +2335,6 @@ extension on Translations {
 			'profile.todo.1' => 'Chia sẻ số điện thoại',
 			'profile.todo.2' => 'Danh sách đã chặn',
 			'profile.todo.3' => 'Yêu cầu xóa tài khoản',
-			'placeholder.flights.title' => 'Flight',
-			'placeholder.flights.task' => 'T11 · chiều 14/12 – trưa 16/12',
-			'placeholder.flights.items.0' => 'Danh sách và lọc (ngày, sân, còn chỗ)',
-			'placeholder.flights.items.1' => 'Chi tiết Flight',
-			'placeholder.flights.items.2' => 'Tạo Flight',
-			'placeholder.flights.items.3' => 'Xin vào, Host duyệt hoặc từ chối, rút',
 			'placeholder.trips.title' => 'Chuyến của tôi',
 			'placeholder.trips.task' => 'T18 · 21/12',
 			'placeholder.trips.items.0' => 'Sắp tới, Đã chơi, Đã hủy',
@@ -2422,11 +2345,6 @@ extension on Translations {
 			'placeholder.notifications.task' => 'T18 · 21/12',
 			'placeholder.notifications.items.0' => 'Hộp thông báo',
 			'placeholder.notifications.items.1' => 'Đăng ký push token (cần development build)',
-			'placeholder.createFlight.title' => 'Tạo Flight',
-			'placeholder.createFlight.task' => 'T11 · 14/12 – 16/12',
-			'placeholder.createFlight.course' => ({required Object course}) => 'Sân: ${course}',
-			'placeholder.createFlight.items.0' => 'Chọn ngày giờ, số người, đối tượng',
-			'placeholder.createFlight.items.1' => 'Mở tuyển người chơi',
 			'validation.phone.INVALID' => 'Số chưa đúng. Nhập số di động 10 số, ví dụ 0912 345 678.',
 			'validation.handicap.NOT_NUMBER' => 'Handicap phải là số, ví dụ 18 hoặc 18.5.',
 			'validation.handicap.PRECISION' => 'Handicap chỉ có tối đa 1 chữ số thập phân.',
