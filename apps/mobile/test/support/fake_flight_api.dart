@@ -223,7 +223,13 @@ class FakeFlightApi {
     final body = (raw is Map ? raw : const {}).cast<String, Object?>();
     if (rest.isEmpty) {
       if (method == 'GET') return (200, _list(o.queryParameters));
-      if (method == 'POST') return (201, _create(body));
+      if (method == 'POST') {
+        final key = o.headers.entries
+            .where((e) => e.key.toLowerCase() == 'idempotency-key')
+            .map((e) => '${e.value}')
+            .firstOrNull;
+        return (201, _create(body, key));
+      }
       return null;
     }
     final f = _find(rest[0]);
@@ -322,7 +328,21 @@ class FakeFlightApi {
 
   // ---------------------------------------------------------------- writes
 
-  Map<String, Object?> _create(Map<String, Object?> b) {
+  /// `Idempotency-Key` → (viewer, request body, created Flight), as the API keeps them.
+  final _idempotency = <String, (String, String, String?)>{};
+
+  Map<String, Object?> _create(Map<String, Object?> b, [String? key]) {
+    if (key != null) {
+      final hash = jsonEncode(b);
+      final seen = _idempotency['$viewerId|$key'];
+      if (seen != null) {
+        if (seen.$2 != hash) {
+          throw _ApiFailure.validation([_field('Idempotency-Key', 'CONFLICT')]);
+        }
+        if (seen.$3 != null) return _detail(flights[seen.$3]!);
+      }
+      _idempotency['$viewerId|$key'] = (viewerId, hash, null);
+    }
     final now = _now();
     final fields = <Map<String, Object?>>[];
     final tee = _date(b['teeTime']);
@@ -378,12 +398,20 @@ class FakeFlightApi {
       throw _ApiFailure(409, 'COURSE_UNAVAILABLE');
     }
 
+    if (!purposes.any((p) => p['code'] == purpose)) {
+      throw _ApiFailure.validation([_field('purpose', 'INVALID')]);
+    }
+    if ((minPlayers! as int) < c.minPlayers ||
+        (capacity! as int) > c.maxPlayers) {
+      throw _ApiFailure(422, 'OUT_OF_COURSE_LIMITS');
+    }
+
     final f = seedFlight(
       hostUser: users[viewerId] ?? FakeUser(id: viewerId, displayName: 'Me'),
       at: c,
       audience: audience! as String,
-      capacity: capacity! as int,
-      minPlayers: minPlayers! as int,
+      capacity: capacity as int,
+      minPlayers: minPlayers as int,
       companions: companions as int,
       purpose: purpose! as String,
       description: description as String?,
@@ -391,8 +419,10 @@ class FakeFlightApi {
     f
       ..teeTime = tee!
       ..recruitDeadline = deadline!;
-    // The contract creates Flights straight into `recruiting`; a full group can already be ready.
-    if (1 + f.companions >= f.minPlayers) f.status = 'ready';
+    // The API always creates Flights in `recruiting`, even a full group.
+    if (key != null) {
+      _idempotency['$viewerId|$key'] = (viewerId, jsonEncode(b), f.id);
+    }
     return _detail(f);
   }
 
@@ -435,11 +465,16 @@ class FakeFlightApi {
         tee.isBefore(now.add(Duration(hours: minLeadTimeHours)))) {
       throw _ApiFailure.validation([_field('teeTime', 'TOO_SOON')]);
     }
-    if (capacity < 2 || capacity < accepted + companions) {
-      throw _ApiFailure.validation([_field('capacity', 'INVALID')]);
+    if (capacity < accepted + companions) {
+      // Same code as the API: fewer seats than the people already in.
+      throw _ApiFailure.validation([_field('capacity', 'MIN')]);
     }
     if (minPlayers < 2 || minPlayers > capacity) {
       throw _ApiFailure.validation([_field('minPlayers', 'INVALID')]);
+    }
+    final limits = courses[courseId]!;
+    if (minPlayers < limits.minPlayers || capacity > limits.maxPlayers) {
+      throw _ApiFailure(422, 'OUT_OF_COURSE_LIMITS');
     }
     if (companions < 0 || (f.audience != 'full_group' && companions > 0)) {
       throw _ApiFailure.validation([_field('companionsCount', 'INVALID')]);
@@ -854,6 +889,8 @@ class FakeCourse {
     this.areaName = 'Tân Bình',
     this.city = 'TP. Hồ Chí Minh',
     this.operatingStatus = 'active',
+    this.minPlayers = 2,
+    this.maxPlayers = 4,
   });
 
   final String id;
@@ -862,6 +899,10 @@ class FakeCourse {
   final String areaName;
   final String city;
   final String operatingStatus;
+
+  /// Players allowed by the course for any audience (the API reads them per audience).
+  final int minPlayers;
+  final int maxPlayers;
 }
 
 class FakeMember {
