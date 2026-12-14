@@ -120,6 +120,7 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
   int _companions = 0;
   late DateTime _deadline;
   bool _deadlineTouched = false;
+  bool _timeTouched = false;
   String? _purpose;
   final _description = TextEditingController();
 
@@ -165,6 +166,27 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
       final id = widget.courseId;
       if (id != null) _setCourse(CourseRef(id, ''));
     }
+  }
+
+  @override
+  void didUpdateWidget(covariant _FlightForm oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final was = oldWidget.flight;
+    final now = widget.flight;
+    if (was == null || now == null || was.rowVersion == now.rowVersion) return;
+    // Someone else saved meanwhile: fields this user has not changed take the new values, so the
+    // next save sends only this user's changes instead of writing the old values back.
+    if (_capacity == was.capacity) _capacity = now.capacity;
+    if (_min == was.minPlayers) _min = now.minPlayers;
+    if (_companions == was.companionsCount) _companions = now.companionsCount;
+    if (_deadline.isAtSameMomentAs(was.recruitDeadline.value)) {
+      _deadline = now.recruitDeadline.value;
+    }
+    if (_purpose == was.purpose.value) _purpose = now.purpose.value;
+    if (_description.text.trim() == (was.description ?? '').trim()) {
+      _description.text = now.description ?? '';
+    }
+    if (_min > _capacity) _min = _capacity;
   }
 
   @override
@@ -231,6 +253,30 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
       _audience = offered.first;
     }
     _resetCounts(c);
+    if (!_timeTouched) _fitTimeToIntake(c);
+  }
+
+  int _minutes(String hhmm) {
+    final p = hhmm.split(':');
+    return int.parse(p[0]) * 60 + int.parse(p[1]);
+  }
+
+  /// The default tee time moves into the course's first intake window of that day when it falls
+  /// outside every window (a tee time the course would not take requests for).
+  void _fitTimeToIntake(CourseDetail c) {
+    final weekday = toVietnamTime(_tee).weekday;
+    final windows = [
+      for (final w in c.intakeWindows)
+        if (w.weekdays.contains(weekday))
+          (open: _minutes(w.opensAt), close: _minutes(w.closesAt)),
+    ];
+    if (windows.isEmpty) return;
+    final now = _time.hour * 60 + _time.minute;
+    if (windows.any((w) => now >= w.open && now <= w.close)) return;
+    windows.sort((a, b) => a.open.compareTo(b.open));
+    final start = (windows.first.open + 4) ~/ 5 * 5;
+    _time = TimeOfDay(hour: start ~/ 60, minute: start % 60);
+    _teeChanged();
   }
 
   void _resetCounts(CourseDetail? c) {
@@ -302,6 +348,7 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
       helpText: context.t.createFlight.time,
     );
     if (picked == null || !mounted) return;
+    _timeTouched = true;
     // Tee times in steps of 5 minutes.
     final total = (picked.hour * 60 + picked.minute + 2) ~/ 5 * 5 % (24 * 60);
     setState(() {
@@ -496,7 +543,7 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
     } on ApiError catch (e) {
       if (!mounted) return;
       if (e.code == 'STALE_VERSION') {
-        // The details are being reloaded; the form keeps what the user typed.
+        // The details are being reloaded; didUpdateWidget keeps this user's changes.
         setState(() => _topError = t.createFlight.staleReloaded);
       } else if (e.code == 'INVALID_STATE' || e.code == 'NOT_FOUND') {
         ScaffoldMessenger.maybeOf(context)

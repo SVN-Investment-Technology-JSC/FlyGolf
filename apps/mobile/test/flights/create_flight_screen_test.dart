@@ -45,6 +45,7 @@ Future<Harness> pump(
   WidgetTester tester, {
   required String initial,
   void Function(FakeFlightApi api)? seed,
+  Map<String, Object?>? course,
 }) async {
   LocaleSettings.setLocaleSync(AppLocale.vi);
   tester.view.physicalSize = const Size(1200, 4200);
@@ -52,7 +53,10 @@ Future<Harness> pump(
   addTearDown(tester.view.reset);
   final api = FakeFlightApi(
     fallback: (o) async => switch (o.path) {
-      final p when p == '/courses/${courseId(1)}' => (200, courseDetail(1)),
+      final p when p == '/courses/${courseId(1)}' => (
+        200,
+        course ?? courseDetail(1),
+      ),
       '/courses' => (200, page([courseSummary(1)])),
       _ => (404, {'code': 'NOT_FOUND', 'message': ''}),
     },
@@ -149,11 +153,44 @@ void main() {
       expect(post.headers['Idempotency-Key'], isA<String>());
       final tee = DateTime.parse(body['teeTime']! as String);
       final deadline = DateTime.parse(body['recruitDeadline']! as String);
-      expect(tee.difference(deadline), const Duration(hours: 12));
+      // 12 hours before, unless that is under 30 minutes from now (then 1 hour before).
+      final twelve = tee.subtract(const Duration(hours: 12));
+      expect(
+        tee.difference(deadline),
+        twelve.isAfter(DateTime.now().add(const Duration(minutes: 30)))
+            ? const Duration(hours: 12)
+            : const Duration(hours: 1),
+      );
       final id = h.api.flights.keys.single;
       expect(find.text('flight $id'), findsOneWidget);
     },
   );
+
+  testWidgets('default tee time moves into the course intake window', (
+    tester,
+  ) async {
+    final h = await pump(
+      tester,
+      initial: createAt,
+      course: {
+        ...courseDetail(1),
+        'intakeWindows': [
+          {
+            'weekdays': [1, 2, 3, 4, 5, 6, 7],
+            'opensAt': '07:32',
+            'closesAt': '18:00',
+          },
+        ],
+      },
+    );
+    expect(find.text('07:35'), findsOneWidget);
+    await tap(tester, find.text('Tạo Flight').last);
+    final tee = DateTime.parse(
+      h.body(h.sent('POST', '/flights').single)['teeTime']! as String,
+    );
+    // 07:35 in Vietnam is 00:35 UTC.
+    expect((tee.toUtc().hour, tee.toUtc().minute), (0, 35));
+  });
 
   testWidgets('BE-17: full group asks for companions, default slots − 1', (
     tester,
@@ -360,6 +397,38 @@ void main() {
       expect(h.sent('PATCH'), hasLength(2));
       expect(find.text('Đã lưu thay đổi.'), findsOneWidget);
     });
+
+    testWidgets(
+      'MT-14: another edit is kept for fields this user did not change',
+      (tester) async {
+        late Harness h;
+        h = await pump(tester, initial: '/flights', seed: seed);
+        unawaited(
+          GoRouter.of(tester.element(find.text('flights')))
+              .push('/flights/$id/edit'),
+        );
+        await tester.pumpAndSettle();
+        // The other phone saves a new description after this form loaded.
+        h.api.flights[id]!
+          ..description = 'Đổi ở máy khác'
+          ..rowVersion += 1;
+        await tap(tester, find.byTooltip('Giảm Số chỗ (kể cả bạn)'));
+        await tap(tester, find.text('Lưu thay đổi'));
+        expect(
+          find.text(
+            'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.',
+          ),
+          findsOneWidget,
+        );
+        expect(find.text('Đổi ở máy khác'), findsOneWidget);
+        await tap(tester, find.text('Lưu thay đổi'));
+        final patches = h.sent('PATCH');
+        expect(patches, hasLength(2));
+        expect(h.body(patches.last), {'rowVersion': 2, 'capacity': 3});
+        expect(h.api.flights[id]!.description, 'Đổi ở máy khác');
+        expect(h.api.flights[id]!.capacity, 3);
+      },
+    );
 
     testWidgets('no change: nothing is sent', (tester) async {
       final h = await pump(tester, initial: '/flights', seed: seed);
