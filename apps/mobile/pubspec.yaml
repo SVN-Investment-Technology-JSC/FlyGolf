@@ -16,10 +16,12 @@ dependencies:
   go_router: ^18.2.0
   image_cropper: ^14.0.0
   image_picker: ^1.2.4
+  intl: ^0.20.3
   ionicons: ^0.2.3
   material_ui: ^1.1.0
   slang: ^4.19.3
   slang_flutter: ^4.19.0
+  url_launcher: ^6.3.3
 
 dev_dependencies:
   flutter_test:
@@ -46,7 +48,7 @@ flutter:
         - asset: assets/fonts/Inter_700Bold.ttf
           weight: 700
 
-# Icon app (dart run flutter_launcher_icons), ảnh giống bản Expo.
+# App icon (dart run flutter_launcher_icons), same image as the Expo app.
 flutter_launcher_icons:
   ios: true
   android: true
@@ -56,7 +58,7 @@ flutter_launcher_icons:
   adaptive_icon_foreground: assets/images/android-icon-foreground.png
   adaptive_icon_monochrome: assets/images/android-icon-monochrome.png
 
-# Màn chờ (dart run flutter_native_splash:create): nền trắng, logo giữa, chỉ chế độ sáng.
+# Splash screen (dart run flutter_native_splash:create): white background, centered logo, light mode only.
 flutter_native_splash:
   color: "#FFFFFF"
   image: assets/images/splash-icon.png

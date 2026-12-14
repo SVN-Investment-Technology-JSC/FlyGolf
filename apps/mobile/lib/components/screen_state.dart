@@ -7,7 +7,7 @@ import '../i18n/strings.g.dart';
 import '../theme/theme.dart';
 import 'ui/button.dart';
 
-/// Màn đang tải: vòng xoay kèm chữ để người dùng biết app đang làm gì.
+/// Loading screen: a spinner with text so the user knows what the app is doing.
 class LoadingScreen extends StatelessWidget {
   const LoadingScreen({super.key, this.label});
 
@@ -45,7 +45,7 @@ class LoadingScreen extends StatelessWidget {
   }
 }
 
-/// Màn lỗi cả trang (mất mạng, server lỗi) có nút thử lại.
+/// Full-page error (offline, server error) with a retry button.
 class ErrorScreen extends StatelessWidget {
   const ErrorScreen({
     super.key,
@@ -57,7 +57,7 @@ class ErrorScreen extends StatelessWidget {
   final String? title;
   final String message;
 
-  /// Có thì hiện nút "Thử lại"; trả `Future` thì nút tự khoá tới khi xong.
+  /// When set, shows a retry button; if it returns a `Future`, the button locks until it completes.
   final FutureOr<void> Function()? onRetry;
 
   @override
@@ -114,9 +114,9 @@ class ErrorScreen extends StatelessWidget {
   }
 }
 
-/// Lỗi trong form, đặt ngay trên nút gửi hoặc dưới khối liên quan. Không có nội dung thì không hiện gì.
-/// Câu lỗi trong form. Khi lỗi mới hiện, tự cuộn tới để không bị bàn phím che
-/// (chữ lớn, màn nhỏ: phần nhìn thấy trên bàn phím chỉ đủ cho ô nhập và nút).
+/// Form error, placed right above the submit button or below the related block. Shows nothing when empty.
+/// Form error message. When a new error appears, scrolls to it so the keyboard does not cover it
+/// (large text, small screen: the area visible above the keyboard only fits the input and the button).
 class InlineError extends StatefulWidget {
   const InlineError({super.key, this.message});
 
@@ -185,6 +185,72 @@ class _InlineErrorState extends State<InlineError> {
           ],
         ),
       ),
+    );
+  }
+}
+
+/// Empty or error message inside a screen that keeps its header (search box, filters).
+/// Scrollable so pull to refresh still works and large text does not overflow.
+class StateMessage extends StatelessWidget {
+  const StateMessage({
+    super.key,
+    required this.icon,
+    required this.title,
+    required this.message,
+    this.actionTitle,
+    this.actionIcon,
+    this.onAction,
+    this.actionLoadingTitle,
+  });
+
+  final IconData icon;
+  final String title;
+  final String message;
+  final String? actionTitle;
+  final IconData? actionIcon;
+  final FutureOr<void> Function()? onAction;
+  final String? actionLoadingTitle;
+
+  @override
+  Widget build(BuildContext context) {
+    return ListView(
+      physics: const AlwaysScrollableScrollPhysics(),
+      padding: const EdgeInsets.all(AppSpacing.xl),
+      children: [
+        const SizedBox(height: AppSpacing.xl),
+        ExcludeSemantics(
+          child: Icon(icon, size: 48, color: AppColors.textMuted),
+        ),
+        const SizedBox(height: AppSpacing.md),
+        Semantics(
+          header: true,
+          child: Text(
+            title,
+            textAlign: TextAlign.center,
+            style: AppTypography.heading.onSurface,
+          ),
+        ),
+        const SizedBox(height: AppSpacing.sm),
+        Semantics(
+          liveRegion: true,
+          child: Text(
+            message,
+            textAlign: TextAlign.center,
+            style: AppTypography.body.muted,
+          ),
+        ),
+        if (actionTitle != null) ...[
+          const SizedBox(height: AppSpacing.lg),
+          Center(
+            child: AppButton(
+              title: actionTitle!,
+              icon: actionIcon,
+              onPressed: onAction,
+              loadingTitle: actionLoadingTitle,
+            ),
+          ),
+        ],
+      ],
     );
   }
 }

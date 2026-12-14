@@ -7,7 +7,7 @@ import 'package:image_picker/image_picker.dart';
 import '../i18n/strings.g.dart';
 import '../theme/theme.dart';
 
-/// Ảnh đại diện đã chọn và cắt vuông, chưa tải lên.
+/// Avatar picked and cropped square, not uploaded yet.
 class PickedAvatar {
   const PickedAvatar({
     required this.path,
@@ -18,11 +18,11 @@ class PickedAvatar {
   final String path;
   final int bytes;
 
-  /// `null` khi ảnh gốc không phải JPG, PNG hoặc WebP.
+  /// `null` when the original image is not JPG, PNG or WebP.
   final String? mimeType;
 }
 
-/// Mở thư viện ảnh rồi cắt vuông 1:1. Người dùng hủy ở bước nào thì trả `null`.
+/// Opens the photo library, then crops square 1:1. Returns `null` if the user cancels at any step.
 typedef AvatarPicker = Future<PickedAvatar?> Function(Translations t);
 
 const _types = {
@@ -68,7 +68,7 @@ Future<PickedAvatar?> _pickAndCrop(Translations t) async {
     ],
   );
   if (cropped == null) return null;
-  // Ảnh cắt xong lưu thành JPG.
+  // The cropped image is saved as JPG.
   return PickedAvatar(
     path: cropped.path,
     bytes: await File(cropped.path).length(),

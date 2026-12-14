@@ -9,7 +9,7 @@ on:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  # PR mới đẩy lên thì hủy lần chạy cũ; nhánh dev/release không bị hủy.
+  # A new push to a PR cancels the old run; dev/release branches are never cancelled.
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
@@ -28,12 +28,12 @@ jobs:
       has_api: ${{ steps.p.outputs.has_api }}
     steps:
       - uses: actions/checkout@v7
-      # Chỉ build image cho service đã có Dockerfile; api thêm ở T02 nên chưa có.
+      # Only build images for services that have a Dockerfile; api is added in T02, so it has none yet.
       - id: p
         shell: bash
         run: |
           images='[]'
-          # service:đường dẫn Dockerfile. gateway là nginx cổng vào trên Coolify.
+          # service:Dockerfile path. gateway is the nginx entry point on Coolify.
           for entry in api:apps/api/Dockerfile web:apps/web/Dockerfile gateway:infrastructure/nginx/Dockerfile; do
             svc="${entry%%:*}"; file="${entry#*:}"
             if [ -f "$file" ]; then
@@ -50,7 +50,7 @@ jobs:
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - uses: pnpm/action-setup@v6 # đọc phiên bản từ packageManager trong package.json
+      - uses: pnpm/action-setup@v6 # reads the version from packageManager in package.json
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
@@ -85,12 +85,12 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
-      # Node chỉ để chạy bộ sinh token Dart từ packages/tokens.
+      # Node is only for running the Dart token generator from packages/tokens.
       - uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
       - run: flutter pub get
-      # File sinh (token, chữ slang, model API) phải khớp nguồn: sinh lại rồi so với bản trong repo.
+      # Generated files (tokens, slang strings, API models) must match their sources: regenerate and compare with the committed copies.
       - name: Generated files are up to date
         run: |
           node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON ../../tools/gen-tokens-dart.mjs apps/mobile/lib/theme/tokens.g.dart
@@ -123,7 +123,7 @@ jobs:
           --health-timeout 5s
           --health-retries 10
     env:
-      # Chỉ dùng cho CI, DB tạm của job này.
+      # CI only: a throwaway DB for this job.
       DATABASE_URL: postgresql://flygolf:flygolf_ci@localhost:5432/flygolf_test
     steps:
       - uses: actions/checkout@v7
@@ -136,16 +136,16 @@ jobs:
       - run: pnpm --dir apps/api run --if-present lint
       - run: pnpm --dir apps/api run --if-present typecheck
       - run: pnpm --dir apps/api build
-      # Migration phải chạy sạch từ DB trống, và chạy lại lần hai không làm gì.
+      # Migrations must run cleanly on an empty DB, and a second run must do nothing.
       - name: Migrate từ DB trống
         run: pnpm --dir apps/api run db:migrate
       - name: Migrate lần hai (idempotent)
         run: pnpm --dir apps/api run db:migrate | grep -q "Không có migration mới"
-      # Test schema tự tạo DB riêng nên không đụng DB vừa migrate ở trên.
+      # Schema tests create their own DB, so they do not touch the DB migrated above.
       - run: pnpm --dir apps/api run --if-present test
-      # TODO khi api xuất được OpenAPI: sinh lại packages/api-client rồi chạy
+      # TODO once the api can export OpenAPI: regenerate packages/api-client, then run
       #   git diff --exit-code packages/api-client
-      # để bắt trường hợp api đổi mà api-client chưa cập nhật.
+      # to catch api changes that api-client has not picked up.
 
   docker-verify:
     name: Verify container ${{ matrix.service }}
@@ -168,7 +168,7 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service }}
           cache-to: type=gha,scope=${{ matrix.service }},mode=max
 
-  # Dựng cả stack bằng compose như môi trường local: db -> migrate -> api (+ web), rồi gọi health.
+  # Bring up the whole stack with compose like the local environment: db -> migrate -> api (+ web), then call health.
   compose-smoke:
     name: Compose smoke test
     needs: plan
@@ -192,7 +192,7 @@ jobs:
         if: always()
         run: docker compose -f infrastructure/docker/compose.local.yml down -v
 
-  # Check tổng hợp duy nhất; khi có branch protection thì chỉ cần chọn check này.
+  # The single aggregate check; with branch protection, only this check needs to be required.
   ci:
     name: PR validation complete
     if: always()

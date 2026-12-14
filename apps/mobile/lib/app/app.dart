@@ -13,7 +13,7 @@ class FlyGolfApp extends ConsumerWidget {
     return MaterialApp.router(
       title: 'FlyGolf',
       theme: buildTheme(),
-      // Chỉ chế độ sáng (BRD v4 mục 2).
+      // Light mode only (BRD v4 section 2).
       themeMode: ThemeMode.light,
       locale: TranslationProvider.of(context).flutterLocale,
       supportedLocales: AppLocaleUtils.supportedLocales,

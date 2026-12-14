@@ -5,8 +5,8 @@ import 'tokens.g.dart';
 
 export 'tokens.g.dart';
 
-/// Theme duy nhất của app: chỉ chế độ sáng (BRD v4 mục 2), font Inter, màu và cỡ chữ từ
-/// `packages/tokens`. Màn hình lấy màu qua `AppColors`, không viết mã màu trực tiếp.
+/// The app's only theme: light mode only (BRD v4 section 2), Inter font, colors and font sizes from
+/// `packages/tokens`. Screens get colors through `AppColors`, never hard-coded color values.
 ThemeData buildTheme() {
   const scheme = ColorScheme.light(
     primary: AppColors.primary,
@@ -41,13 +41,14 @@ ThemeData buildTheme() {
       labelLarge: AppTypography.button,
       labelSmall: AppTypography.tag,
     ).apply(bodyColor: AppColors.text, displayColor: AppColors.text),
-    appBarTheme: const AppBarTheme(
+    appBarTheme: AppBarTheme(
       backgroundColor: AppColors.surface,
       foregroundColor: AppColors.text,
       elevation: 0,
       scrolledUnderElevation: 0,
       centerTitle: true,
-      titleTextStyle: AppTypography.heading,
+      // Explicit color: AppBar does not add one to a theme title style, and the text would inherit an unrelated color.
+      titleTextStyle: AppTypography.heading.copyWith(color: AppColors.text),
       systemOverlayStyle: SystemUiOverlayStyle.dark,
     ),
     dividerTheme: const DividerThemeData(color: AppColors.border, space: 1),
@@ -57,7 +58,7 @@ ThemeData buildTheme() {
   );
 }
 
-/// Màu chữ của các kiểu chữ trong tokens (tokens chỉ có cỡ, độ đậm).
+/// Text colors for the token text styles (tokens only have size and weight).
 extension AppTextStyle on TextStyle {
   TextStyle get muted => copyWith(color: AppColors.textMuted);
   TextStyle get onSurface => copyWith(color: AppColors.text);

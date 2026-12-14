@@ -1,11 +1,11 @@
-// Giới hạn tần suất theo khóa (IP, số điện thoại) bằng cửa sổ trượt trong bộ nhớ.
-// Đủ cho một tiến trình API (MVP). Chạy nhiều bản thì chuyển sang DB hoặc Redis.
+// Per-key rate limiting (IP, phone number) with an in-memory sliding window.
+// Enough for a single API process (MVP). For multiple instances, move to DB or Redis.
 export class RateLimiter {
   private readonly hits = new Map<string, number[]>();
 
   constructor(private readonly limit: number, private readonly windowMs: number) {}
 
-  /** Ghi một lần và trả true nếu còn trong giới hạn. */
+  /** Record one hit and return true if still within the limit. */
   allow(key: string, now = Date.now()): boolean {
     const recent = (this.hits.get(key) ?? []).filter((t) => now - t < this.windowMs);
     if (recent.length >= this.limit) {

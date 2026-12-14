@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../theme/theme.dart';
 
-/// Nút lựa chọn dạng viên thuốc, ví dụ chọn khu vực.
+/// Pill-shaped choice button, for example to pick an area.
 class AppChip extends StatelessWidget {
   const AppChip({
     super.key,
@@ -41,7 +41,7 @@ class AppChip extends StatelessWidget {
             child: Container(
               height: 40,
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-              // Co theo chữ: `alignment` của Container làm chip giãn hết hàng trong Wrap.
+              // Size to the label: the Container `alignment` makes the chip fill the whole row in a Wrap.
               child: Align(
                 widthFactor: 1,
                 child: Text(

@@ -1,5 +1,5 @@
-# Lớp phủ cho `pnpm dev`: chỉ db và gateway chạy trong Docker; api và web chạy trên máy host để có hot-reload.
-# Dùng cùng compose.local.yml (cùng project, volume DB và cổng), nên chuyển qua lại với `pnpm stack:up` không mất dữ liệu.
+# Overlay for `pnpm dev`: only db and gateway run in Docker; api and web run on the host for hot-reload.
+# Used together with compose.local.yml (same project, DB volume and ports), so switching to and from `pnpm stack:up` keeps the data.
 #   docker compose -f infrastructure/docker/compose.local.yml -f infrastructure/docker/compose.dev.yml up -d --wait db gateway
 services:
   gateway:

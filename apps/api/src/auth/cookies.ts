@@ -1,6 +1,6 @@
 import type { AuthConfig } from './auth.config';
 
-// Bốn cookie phiên web (docs/decisions/0003, mục C2). Chỉ API đặt cookie; web đọc fg_csrf và fg_session_exp.
+// Four web session cookies (docs/decisions/0003, section C2). Only the API sets cookies; web reads fg_csrf and fg_session_exp.
 export const COOKIE = {
   session: 'fg_session',
   refresh: 'fg_refresh',
@@ -25,7 +25,7 @@ export function parseCookies(header: string | undefined): Record<string, string>
     try {
       out[name] = decodeURIComponent(part.slice(i + 1).trim());
     } catch {
-      /* bỏ cookie hỏng */
+      /* skip malformed cookie */
     }
   }
   return out;
@@ -47,7 +47,7 @@ export function writeSessionCookies(res: CookieResponse, cfg: AuthConfig, s: Web
   res.cookie(COOKIE.sessionExp, String(s.accessExpEpochMs), { ...base, httpOnly: false, path: '/', maxAge: refreshAge });
 }
 
-// Xóa bằng Max-Age=0 và đúng Path lúc đặt; sai Path thì trình duyệt không xóa.
+// Clear with Max-Age=0 and the same Path used when setting; with a wrong Path the browser does not clear it.
 export function clearSessionCookies(res: CookieResponse, cfg: AuthConfig): void {
   const base = { sameSite: 'lax', secure: cfg.cookieSecure, maxAge: 0 };
   res.cookie(COOKIE.session, '', { ...base, httpOnly: true, path: '/' });

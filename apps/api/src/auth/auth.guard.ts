@@ -8,9 +8,9 @@ import { COOKIE, parseCookies } from './cookies';
 const PUBLIC_KEY = 'auth:public';
 const ROLES_KEY = 'auth:roles';
 
-/** Endpoint không cần đăng nhập (đăng nhập, kiểm tra sức khỏe). */
+/** Endpoint that needs no login (login, health check). */
 export const Public = () => SetMetadata(PUBLIC_KEY, true);
-/** Chỉ người có ít nhất một trong các vai trò này (người dùng có thể có nhiều vai trò). */
+/** Only users with at least one of these roles (a user can have several roles). */
 export const Roles = (...roles: Role[]) => SetMetadata(ROLES_KEY, roles);
 
 export interface AuthedRequest {
@@ -39,20 +39,20 @@ export class AuthGuard implements CanActivate {
     let token: string | undefined;
     let viaCookie = false;
     if (bearer?.startsWith('Bearer ') && bearer.slice(7).trim()) {
-      token = bearer.slice(7).trim(); // có cả Bearer và cookie thì ưu tiên Bearer
+      token = bearer.slice(7).trim(); // with both Bearer and cookie, Bearer wins
     } else {
       token = parseCookies(first(req.headers.cookie))[COOKIE.session];
       viaCookie = true;
     }
     if (!token) {
-      // các môi trường khác (test, production, release...) luôn bắt buộc đăng nhập bình thường.
+      // other environments (test, production, release...) always require normal login.
       if (process.env.NODE_ENV === 'development' && process.env.AUTH_DEV_BYPASS === 'true') {
         return true;
       }
       throw ApiError.unauthenticated();
     }
 
-    // Chống CSRF cho request đổi dữ liệu dùng cookie: nguồn gốc (Origin) phải nằm trong AUTH_ALLOWED_ORIGINS (nếu đã cấu hình).
+    // CSRF protection for cookie-based mutating requests: the Origin must be in AUTH_ALLOWED_ORIGINS (if configured).
     if (viaCookie && !SAFE_METHODS.has(req.method) && this.cfg.allowedOrigins.length) {
       const origin = first(req.headers.origin);
       if (origin && !this.cfg.allowedOrigins.includes(origin)) throw ApiError.forbidden('Nguồn gốc yêu cầu không được phép.');

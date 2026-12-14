@@ -5,6 +5,9 @@ import 'package:go_router/go_router.dart';
 
 import '../auth/session.dart';
 import '../auth/status.dart';
+import '../courses/course_detail_screen.dart';
+import '../courses/create_flight_placeholder.dart';
+import '../courses/explore_screen.dart';
 import '../util/legal.dart';
 import 'screens/auth/legal.dart';
 import 'screens/auth/login.dart';
@@ -24,6 +27,9 @@ abstract final class Routes {
   static const register = '/login/otp/register';
   static const setupProfile = '/setup-profile';
   static const explore = '/explore';
+  static String course(String id) => '/explore/courses/$id';
+  static String createFlightAt(String courseId) =>
+      '/explore/courses/$courseId/create-flight';
   static const flights = '/flights';
   static const trips = '/trips';
   static const notifications = '/notifications';
@@ -36,9 +42,9 @@ abstract final class Routes {
 bool _isAuthPath(String loc) =>
     loc.startsWith(Routes.login) || loc.startsWith('/legal/');
 
-/// Chặn màn theo phiên: mỗi lúc chỉ một nhóm màn mở. Phiên đổi thì go_router chạy lại `redirect`
-/// và thay cả chồng màn, nên không quay lại màn đăng nhập bằng nút Back.
-/// Đây chỉ là chặn giao diện; quyền thật do API kiểm (NFR-01).
+/// Guards screens by session: only one group of screens is open at a time. When the session changes, go_router reruns `redirect`
+/// and replaces the whole screen stack, so the Back button cannot return to the sign-in screen.
+/// This is only a UI guard; the API enforces real permissions (NFR-01).
 String? redirectFor(SessionState s, String loc) {
   if (s.loading || s.bootError != null) {
     return loc == Routes.boot ? null : Routes.boot;
@@ -118,11 +124,33 @@ final routerProvider = Provider<GoRouter>((ref) {
             (Routes.profile, const ProfileScreen()),
           ])
             StatefulShellBranch(
-              routes: [GoRoute(path: path, builder: (_, _) => screen)],
+              routes: [
+                GoRoute(
+                  path: path,
+                  builder: (_, _) => screen,
+                  routes: [
+                    if (path == Routes.explore)
+                      GoRoute(
+                        path: 'courses/:courseId',
+                        builder: (_, s) => CourseDetailScreen(
+                          courseId: s.pathParameters['courseId']!,
+                        ),
+                        routes: [
+                          GoRoute(
+                            path: 'create-flight',
+                            builder: (_, s) => CreateFlightPlaceholder(
+                              courseId: s.pathParameters['courseId']!,
+                            ),
+                          ),
+                        ],
+                      ),
+                  ],
+                ),
+              ],
             ),
         ],
       ),
-      // Màn mẫu bộ component (T03), chỉ có ở bản dev.
+      // Component sample screen (T03), dev builds only.
       if (kDebugMode)
         GoRoute(path: Routes.uiKit, builder: (_, _) => const UiKitScreen()),
     ],

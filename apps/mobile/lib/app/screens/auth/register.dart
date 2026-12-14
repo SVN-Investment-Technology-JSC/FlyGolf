@@ -16,11 +16,11 @@ import '../../../util/legal.dart';
 import '../../providers.dart';
 import '../../router.dart';
 
-/// Khớp kiểm tra của `POST /auth/otp/verify`.
+/// Matches the validation of `POST /auth/otp/verify`.
 const nameMax = 60;
 
-/// S4 + tên của S5: số chưa có tài khoản. Theo T06, tên và đồng ý điều khoản gửi kèm bước xác nhận
-/// OTP (cùng mã), API tạo tài khoản golfer và ghi phiên bản điều khoản (FR-03).
+/// S4 + the name from S5: number without an account. Per T06, the name and terms consent are sent with the OTP
+/// verification step (same code); the API creates the golfer account and records the terms version (FR-03).
 class RegisterScreen extends ConsumerStatefulWidget {
   const RegisterScreen({super.key, required this.phone, required this.code});
 
@@ -35,7 +35,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
   late SignupDraft _draft = signupDrafts.get(widget.phone);
   late final _name = TextEditingController(text: _draft.name);
 
-  // Lưu lỗi gốc, dịch lúc vẽ. `true` là tên quá dài.
+  // Keep the raw error, translate at build time. `true` means the name is too long.
   Object? _nameIssue;
   Object? _error;
 
@@ -80,7 +80,7 @@ class _RegisterScreenState extends ConsumerState<RegisterScreen> {
       if (!mounted) return;
       if (e is ApiError &&
           (e.fieldError('code') != null || e.code == 'RATE_LIMITED')) {
-        // Mã hết hạn, sai hoặc thử quá số lần: về màn OTP để gửi mã mới; tên và lựa chọn vẫn giữ.
+        // Code expired, wrong or too many tries: go back to the OTP screen for a new code; the name and choices are kept.
         signupDrafts.setNotice(widget.phone, e);
         context.pop();
         return;

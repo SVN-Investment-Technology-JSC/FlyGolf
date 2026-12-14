@@ -6,7 +6,7 @@ import '../../auth/session.dart';
 import '../../components/screen_state.dart';
 import '../../i18n/strings.g.dart';
 
-/// Màn chờ lúc mở app: đọc token và `GET /me`. Mất mạng thì hiện lỗi có nút thử lại.
+/// Splash screen at app start: reads the token and `GET /me`. Offline shows an error with a retry button.
 class BootScreen extends ConsumerWidget {
   const BootScreen({super.key});
 

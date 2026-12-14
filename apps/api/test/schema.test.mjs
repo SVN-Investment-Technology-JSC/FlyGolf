@@ -1,5 +1,5 @@
-// Kiểm tra schema T04: migration chạy sạch từ DB trống, ràng buộc D10 và các điểm đã thống nhất trong hợp đồng API (docs/api).
-// Cần DATABASE_URL trỏ tới một Postgres cho phép CREATE DATABASE; test tự tạo DB riêng và xóa khi xong.
+// T04 schema tests: migrations run cleanly from an empty DB, D10 constraints and points agreed in the API contract (docs/api).
+// Needs DATABASE_URL pointing to a Postgres that allows CREATE DATABASE; the test creates its own DB and drops it when done.
 import { after, afterEach, before, beforeEach, describe, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { randomBytes } from 'node:crypto';
@@ -33,7 +33,7 @@ after(async () => {
 let seq = 0;
 const q = (sql, params) => db.query(sql, params);
 
-// Chạy một câu lệnh mong đợi bị DB từ chối; dùng SAVEPOINT để giữ transaction không hỏng.
+// Run a statement expected to be rejected by the DB; use a SAVEPOINT so the transaction is not broken.
 async function rejects(sql, params, code) {
   await q('SAVEPOINT s');
   try {
@@ -120,7 +120,7 @@ describe('migration', () => {
 });
 
 describe('ràng buộc D10', () => {
-  // Mỗi test chạy trong một transaction rồi rollback, nên các test không ảnh hưởng nhau.
+  // Each test runs in a transaction and then rolls back, so tests do not affect each other.
   beforeEach(() => q('BEGIN'));
   afterEach(() => q('ROLLBACK'));
 
@@ -129,7 +129,7 @@ describe('ràng buộc D10', () => {
     await q(`INSERT INTO users (phone, roles, display_name, email) VALUES ($1, '{golfer}', 'A', 'A@x.vn')`, [phone]);
     await rejects(`INSERT INTO users (phone, roles, display_name) VALUES ($1, '{golfer}', 'B')`, [phone], '23505');
     await rejects(`INSERT INTO users (phone, roles, display_name, email) VALUES ('+84922222222', '{golfer}', 'C', 'a@X.vn')`, [], '23505');
-    // nhiều user không có email thì được
+    // multiple users without email are allowed
     await q(`INSERT INTO users (phone, roles, display_name) VALUES ('+84933333333', '{golfer}', 'D'), ('+84944444444', '{golfer}', 'E')`);
   });
 
@@ -139,7 +139,7 @@ describe('ràng buộc D10', () => {
     await q(ins, ['+84955000002', ['admin_manager', 'golfer']]);
     await rejects(ins, ['+84955000003', []], '23514');
     await rejects(ins, ['+84955000004', ['admin_manager', 'admin_operator']], '23514');
-    // thêm vai trò vào người đã có: không cần đụng tới phiên
+    // adding a role to an existing user: no need to touch sessions
     await q(`UPDATE users SET roles = array_append(roles, 'partner') WHERE phone = '+84955000002'`);
     const r = await q(`SELECT roles FROM users WHERE phone = '+84955000002'`);
     assert.deepEqual(r.rows[0].roles, ['admin_manager', 'golfer', 'partner']);
@@ -163,7 +163,7 @@ describe('ràng buộc D10', () => {
     await q(ins, [c, 'team', 5, 20, 'partner', 2500000]);
     await rejects(ins, [c, 'team', 6, 20, 'admin', null], '23505');
     await rejects(ins, [null, 'single_join', 2, 4, 'platform_default', null], '23505');
-    // sân thật không được mang nguồn platform_default, và mặc định không được gắn sân
+    // a real course may not have source platform_default, and the default may not be tied to a course
     await rejects(ins, [c, 'single_join', 2, 4, 'platform_default', null], '23514');
     await rejects(ins, [null, 'team', 2, 4, 'admin', null], '23514');
   });
@@ -208,7 +208,7 @@ describe('ràng buộc D10', () => {
     await rejects(`UPDATE partner_claims SET status = 'verified' WHERE applicant_id = $1`, [u], '23514');
     await rejects(`UPDATE partner_claims SET status = 'rejected', decided_by = $2, decided_at = now() WHERE applicant_id = $1`, [u, adm], '23514');
     await q(`UPDATE partner_claims SET status = 'rejected', reject_reason = 'Không gọi được', decided_by = $2, decided_at = now() WHERE applicant_id = $1`, [u, adm]);
-    await q(ins, [u, c]); // bị từ chối thì được gửi lại
+    await q(ins, [u, c]); // after a rejection, resubmitting is allowed
   });
 
   test('IdempotencyKey: khoá gắn theo người gọi, cùng người cùng khoá thì từ chối', async () => {
@@ -274,7 +274,7 @@ describe('ràng buộc D10', () => {
     const c = await course();
     const h = await user();
     const f = await flight(h, c, { capacity: 4 });
-    await q(`UPDATE flights SET companions_count = 3 WHERE id = $1`, [f]); // Host + 3 = 4, vừa đủ
+    await q(`UPDATE flights SET companions_count = 3 WHERE id = $1`, [f]); // Host + 3 = 4, exactly full
     await rejects(`UPDATE flights SET companions_count = 4 WHERE id = $1`, [f], '23514');
     await rejects(`UPDATE flights SET companions_count = -1 WHERE id = $1`, [f], '23514');
   });
@@ -284,7 +284,7 @@ describe('ràng buộc D10', () => {
     const h = await user();
     const f = await flight(h, c, { status: 'confirmed' });
     await q(`UPDATE flights SET below_min_flag = true WHERE id = $1`, [f]);
-    await rejects(`UPDATE flights SET status = 'recruiting' WHERE id = $1`, [f], '23514'); // quên tắt cờ
+    await rejects(`UPDATE flights SET status = 'recruiting' WHERE id = $1`, [f], '23514'); // forgot to clear the flag
     await q(`UPDATE flights SET status = 'recruiting', below_min_flag = false WHERE id = $1`, [f]);
     const f2 = await flight(h, c, { status: 'recruiting' });
     await rejects(`UPDATE flights SET below_min_flag = true WHERE id = $1`, [f2], '23514');
@@ -301,7 +301,7 @@ describe('ràng buộc D10', () => {
     await ins('requested');
     await rejects(`INSERT INTO flight_members (flight_id, user_id, status) VALUES ($1, $2, 'requested')`, [f, g], '23505');
     await rejects(`INSERT INTO flight_members (flight_id, user_id, status) VALUES ($1, $2, 'accepted')`, [f, g], '23505');
-    // sau khi rút/từ chối thì xin lại được
+    // after withdrawing/declining, requesting again is allowed
     await q(`UPDATE flight_members SET status = 'declined' WHERE flight_id = $1 AND user_id = $2`, [f, g]);
     await ins('requested');
   });
@@ -344,7 +344,7 @@ describe('ràng buộc D10', () => {
     const f = await flight(h, c);
     await q(reqIns, [f, c, 1, 'pending']);
     await rejects(reqIns, [f, c, 1, 'pending'], '23505');
-    await rejects(reqIns, [f, c, 2, 'pending'], '23505'); // đổi phiên bản lịch cũng không có hai yêu cầu hoạt động
+    await rejects(reqIns, [f, c, 2, 'pending'], '23505'); // changing the schedule version still does not allow two active requests
     await q(`UPDATE course_requests SET status = 'cancelled' WHERE flight_id = $1`, [f]);
     await q(reqIns, [f, c, 2, 'pending']);
   });
@@ -382,11 +382,11 @@ describe('ràng buộc D10', () => {
     const f = await flight(h, c);
     await q(reqIns, [f, c, 1, 'pending']);
     await q(`UPDATE course_requests SET status = 'confirmed', confirmed_via = 'partner', responded_by = $2, responded_at = now() WHERE flight_id = $1`, [f, p]);
-    // thiếu lý do hoặc thiếu người thu hồi thì từ chối
+    // missing reason or missing revoker is rejected
     await rejects(`UPDATE course_requests SET status = 'cancelled', revoked_at = now(), revoked_by = $2 WHERE flight_id = $1`, [f, p], '23514');
     await rejects(`UPDATE course_requests SET status = 'cancelled', revoked_at = now(), revoke_reason = 'x' WHERE flight_id = $1`, [f], '23514');
     await q(`UPDATE course_requests SET status = 'cancelled', revoked_at = now(), revoked_by = $2, revoke_reason = 'Sân kín lịch' WHERE flight_id = $1`, [f, p]);
-    await q(reqIns, [f, c, 1, 'pending']); // Host gửi yêu cầu mới được
+    await q(reqIns, [f, c, 1, 'pending']); // Host may send a new request
   });
 
   test('Block: duy nhất theo cặp, không tự chặn mình', async () => {

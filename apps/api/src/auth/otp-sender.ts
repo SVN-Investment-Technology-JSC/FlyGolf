@@ -5,8 +5,8 @@ export interface OtpSender {
 }
 export const OTP_SENDER = Symbol('OTP_SENDER');
 
-// Chưa chọn nhà cung cấp SMS (PO-3, hạn 09/12). Tạm ghi nhật ký ở dev và test; khi có nhà cung cấp
-// thì thêm lớp mới implement OtpSender và đổi provider trong AuthModule. Không ghi mã ở production.
+// SMS provider not chosen yet (PO-3, due 09/12). For now, log in dev and test; once a provider is chosen,
+// add a new class implementing OtpSender and swap the provider in AuthModule. Never log the code in production.
 @Injectable()
 export class LogOtpSender implements OtpSender {
   private readonly log = new Logger('OtpSender');

@@ -5,7 +5,7 @@ import '../api/config.dart';
 import '../api/token_store.dart';
 import '../storage/key_value_store.dart';
 
-/// Kho trên máy; test thay bằng `MemoryKeyValueStore` qua `overrideWithValue`.
+/// On-device store; tests replace it with `MemoryKeyValueStore` via `overrideWithValue`.
 final keyValueStoreProvider = Provider<KeyValueStore>(
   (ref) => const SecureKeyValueStore(),
 );

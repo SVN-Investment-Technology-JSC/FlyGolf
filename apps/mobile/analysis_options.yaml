@@ -2,7 +2,7 @@ include: package:flutter_lints/flutter.yaml
 
 analyzer:
   exclude:
-    # File sinh tự động: sửa nguồn (packages/tokens, docs/api/openapi.yaml, lib/i18n/*.json), không sửa file này.
+    # Generated files: edit the source (packages/tokens, docs/api/openapi.yaml, lib/i18n/*.json), not these files.
     - "**/*.g.dart"
     - "**/*.freezed.dart"
     - "lib/api/generated/**"

@@ -8,7 +8,7 @@ import 'storage/key_value_store.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  // Đọc ngôn ngữ đã chọn trước màn đầu, để màn không đổi chữ ngay sau khi hiện.
+  // Read the chosen language before the first screen, so the screen text does not change right after it appears.
   await loadSavedLanguage(const SecureKeyValueStore());
   runApp(ProviderScope(child: TranslationProvider(child: const FlyGolfApp())));
 }

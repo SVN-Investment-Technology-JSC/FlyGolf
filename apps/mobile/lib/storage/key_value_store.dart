@@ -1,13 +1,13 @@
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
-/// Kho chuỗi nhỏ trên máy (token, ngôn ngữ). Tách interface để test thay bằng [MemoryKeyValueStore].
+/// Small on-device string store (token, language). An interface so tests can swap in [MemoryKeyValueStore].
 abstract interface class KeyValueStore {
   Future<String?> read(String key);
   Future<void> write(String key, String value);
   Future<void> delete(String key);
 }
 
-/// Keychain (iOS) và Keystore (Android), 0002-S2 thay bởi 0006.
+/// Keychain (iOS) and Keystore (Android), 0002-S2 superseded by 0006.
 class SecureKeyValueStore implements KeyValueStore {
   const SecureKeyValueStore([this._storage = const FlutterSecureStorage()]);
 

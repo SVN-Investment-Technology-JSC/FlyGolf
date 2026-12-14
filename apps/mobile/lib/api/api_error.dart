@@ -1,6 +1,6 @@
 import '../i18n/strings.g.dart';
 
-/// Một lỗi theo trường trong `details.fields[]`, ví dụ `handicap`/`RANGE`.
+/// One field error in `details.fields[]`, for example `handicap`/`RANGE`.
 class FieldError {
   const FieldError({required this.field, required this.code, this.message});
 
@@ -9,8 +9,8 @@ class FieldError {
   final String? message;
 }
 
-/// Lỗi gọi API theo định dạng `{ code, message, details }` (0002-S3, conventions mục 6).
-/// `code` giữ dạng chuỗi để mã mới của API không làm app lỗi. `NETWORK` do app tự đặt khi không có phản hồi.
+/// API call error in the `{ code, message, details }` format (0002-S3, conventions section 6).
+/// `code` stays a string so new API codes do not break the app. The app sets `NETWORK` itself when there is no response.
 class ApiError implements Exception {
   const ApiError(
     this.status,
@@ -26,7 +26,7 @@ class ApiError implements Exception {
   final String message;
   final List<FieldError> fields;
 
-  /// Lỗi của một trường trong request, ví dụ `fieldError('code')?.code == 'EXPIRED'`.
+  /// Error for one request field, for example `fieldError('code')?.code == 'EXPIRED'`.
   FieldError? fieldError(String field) {
     for (final f in fields) {
       if (f.field == field) return f;
@@ -38,7 +38,7 @@ class ApiError implements Exception {
   String toString() => 'ApiError($status, $code)';
 }
 
-/// Dựng [ApiError] từ phản hồi lỗi; body không đúng định dạng thì dùng mã chung theo mã HTTP.
+/// Builds an [ApiError] from an error response; a malformed body gets a generic code based on the HTTP status.
 ApiError toApiError(int status, Object? body) {
   if (body is Map && body['code'] is String) {
     final details = body['details'];
@@ -66,7 +66,7 @@ ApiError toApiError(int status, Object? body) {
   });
 }
 
-/// Ngữ cảnh để chọn câu đúng khi cùng một `code` có nhiều nghĩa (ví dụ `RATE_LIMITED`).
+/// Context for picking the right message when one `code` has several meanings (for example `RATE_LIMITED`).
 enum ErrorContext { otpRequest, otpVerify }
 
 String? _lookup(String key) {
@@ -81,9 +81,9 @@ String? _serverFallback(String? message) =>
     ? message
     : null;
 
-/// Câu lỗi theo ngôn ngữ đang chọn, dịch theo `code` của API (0005). Gọi lúc build để đổi ngôn ngữ
-/// là đổi câu; không lưu kết quả vào state. Mã chưa có khoá: tiếng Việt dùng `message` của server
-/// (hợp đồng: tiếng Việt), tiếng Anh dùng câu chung.
+/// Error message in the current language, translated by the API `code` (0005). Call it during build so that changing
+/// the language changes the message; do not store the result in state. Codes without a key: Vietnamese uses the server `message`
+/// (the contract says it is Vietnamese), English uses a generic message.
 String messageFor(Object? error, {ErrorContext? context}) {
   if (error is! ApiError) return t.errors.unknown;
   if (error.code == 'RATE_LIMITED' && context != null) {
@@ -95,7 +95,7 @@ String messageFor(Object? error, {ErrorContext? context}) {
         (error.fields.isEmpty ? null : error.fields.first);
     if (field != null) return fieldMessage(field);
   }
-  // Hai mã này server ghi rõ lý do (giới hạn nào, thiếu quyền gì): tiếng Việt giữ câu của server.
+  // For these two codes the server states the reason (which limit, which permission is missing): Vietnamese keeps the server message.
   if (error.code == 'RATE_LIMITED' || error.code == 'FORBIDDEN') {
     final server = _serverFallback(error.message);
     if (server != null) return server;
@@ -106,7 +106,7 @@ String messageFor(Object? error, {ErrorContext? context}) {
   return _serverFallback(error.message) ?? t.errors.unknown;
 }
 
-/// Câu cho một lỗi theo trường (`details.fields[]`).
+/// Message for a field error (`details.fields[]`).
 String fieldMessage(FieldError field) =>
     _lookup('errors.field.${field.field}.${field.code}') ??
     _serverFallback(field.message) ??

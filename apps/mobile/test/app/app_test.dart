@@ -22,7 +22,7 @@ void main() {
       await tester.pumpAndSettle();
       expect(find.text('Chào mừng đến FlyGolf'), findsOneWidget);
       expect(find.text('Nhận mã OTP'), findsOneWidget);
-      // Chữ của Flutter (menu dán, nút quay lại, nhãn trợ năng) theo ngôn ngữ app.
+      // Flutter's own text (paste menu, back button, accessibility labels) follows the app language.
       MaterialLocalizations material() =>
           MaterialLocalizations.of(tester.element(find.byType(Scaffold).first));
       expect(

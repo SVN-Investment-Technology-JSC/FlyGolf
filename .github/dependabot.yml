@@ -1,6 +1,6 @@
 version: 2
 updates:
-  # Thư viện npm: mỗi tháng một PR gộp, tối đa 2 PR mở. Cập nhật bảo mật (CVE) vẫn do Dependabot mở riêng, ngay khi có.
+  # npm libraries: one grouped PR per month, at most 2 open PRs. Dependabot still opens security updates (CVE) separately, as soon as they appear.
   - package-ecosystem: npm
     directory: /
     schedule:
@@ -10,8 +10,8 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Bản major phải nâng cả nhóm cùng lúc và thử tay; Dependabot nâng từng gói sẽ làm API không chạy
-      # (PR #12, #14, #15 và #13 đã lỗi vì lý do này). Nâng khi có kế hoạch riêng.
+      # Major versions must be upgraded as a group and tested by hand; Dependabot upgrading one package at a time breaks the API
+      # (PRs #12, #14, #15 and #13 failed for this reason). Upgrade under a separate plan.
       - dependency-name: '@nestjs/*'
         update-types: [version-update:semver-major]
       - dependency-name: eslint
@@ -22,7 +22,7 @@ updates:
         update-types: [version-update:semver-major]
       - dependency-name: typescript
         update-types: [version-update:semver-major]
-      # React đi cùng Next: nâng major cùng lúc với Next, không để bot nâng lẻ.
+      # React goes with Next: upgrade its major together with Next, never let the bot upgrade it alone.
       - dependency-name: react
         update-types: [version-update:semver-major]
       - dependency-name: react-dom
@@ -30,7 +30,7 @@ updates:
       - dependency-name: '@types/react'
         update-types: [version-update:semver-major]
 
-  # Gói Dart của app Flutter (0006): mỗi tháng một PR gộp.
+  # Dart packages of the Flutter app (0006): one grouped PR per month.
   - package-ecosystem: pub
     directory: /apps/mobile
     schedule:
@@ -40,11 +40,11 @@ updates:
       minor-and-patch:
         update-types: [minor, patch]
     ignore:
-      # Bản major đổi API (go_router, riverpod, slang...): nâng tay, chạy lại test và build hai nền tảng.
+      # Major versions change APIs (go_router, riverpod, slang...): upgrade by hand, rerun tests and build both platforms.
       - dependency-name: '*'
         update-types: [version-update:semver-major]
 
-  # GitHub Actions: hằng tháng, gộp thành một PR.
+  # GitHub Actions: monthly, grouped into one PR.
   - package-ecosystem: github-actions
     directory: /
     schedule:

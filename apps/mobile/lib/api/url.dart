@@ -1,8 +1,8 @@
 final _absolute = RegExp(r'^https?://', caseSensitive: false);
 final _origin = RegExp(r'^(https?://[^/]+)', caseSensitive: false);
 
-/// Ghép host của API vào đường dẫn tương đối API trả về, ví dụ `avatarUrl` = `/api/v1/uploads/avatars/x.png`.
-/// URL tuyệt đối (sau này ảnh nằm ở S3/R2) giữ nguyên.
+/// Prepends the API host to a relative path returned by the API, for example `avatarUrl` = `/api/v1/uploads/avatars/x.png`.
+/// Absolute URLs (images later live on S3/R2) stay unchanged.
 String? assetUrl(String? path, String apiUrl) {
   if (path == null || path.isEmpty) return null;
   if (_absolute.hasMatch(path)) return path;

@@ -7,14 +7,14 @@ import { setLocale } from './actions';
 import { LOCALES } from './config';
 
 const TONE = {
-  // Trên nền sáng (thanh trên, trang đăng nhập).
+  // On a light background (top bar, sign-in page).
   light:
     'text-muted-foreground focus-visible:ring-ring aria-pressed:bg-muted aria-pressed:text-foreground',
-  // Trên nền thanh bên tối (drawer menu trên điện thoại).
+  // On the dark sidebar background (phone menu drawer).
   dark: 'text-sidebar-foreground focus-visible:ring-sidebar-ring aria-pressed:bg-sidebar-accent aria-pressed:text-sidebar-accent-foreground',
 } as const;
 
-/** Hai nút Tiếng Việt / English. Tên ngôn ngữ viết bằng chính ngôn ngữ đó. */
+/** Two buttons, Vietnamese / English. Each language name is written in its own language. */
 export function LanguageSwitch({ className, tone = 'light' }: { className?: string; tone?: keyof typeof TONE }) {
   const t = useTranslations('language');
   const locale = useLocale();

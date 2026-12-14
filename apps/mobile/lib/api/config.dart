@@ -2,10 +2,10 @@ import 'dart:io' show Platform;
 
 const _fromEnv = String.fromEnvironment('API_URL');
 
-/// Gốc API, có `/api/v1`. Đặt bằng `--dart-define=API_URL=...`.
+/// API base URL, including `/api/v1`. Set with `--dart-define=API_URL=...`.
 ///
-/// Không đặt thì dùng gateway local (`pnpm dev`, cổng 8080): Android emulator gọi máy chủ qua 10.0.2.2.
-/// Điện thoại thật cần đặt IP LAN của máy chạy API.
+/// If unset, uses the local gateway (`pnpm dev`, port 8080): the Android emulator reaches the host through 10.0.2.2.
+/// A real phone needs the LAN IP of the machine running the API.
 String resolveApiUrl({String fromEnv = _fromEnv, bool? isAndroid}) {
   final value = fromEnv.trim();
   if (value.isNotEmpty) return value.replaceFirst(RegExp(r'/$'), '');

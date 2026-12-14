@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../theme/theme.dart';
 import 'ui/button.dart';
 
-/// Khung màn có form: nội dung cuộn, nút chính ở đáy và đi lên theo bàn phím.
+/// Screen frame with a form: scrolling content, the main button at the bottom that rises with the keyboard.
 class FormScaffold extends StatelessWidget {
   const FormScaffold({
     super.key,
@@ -27,8 +27,8 @@ class FormScaffold extends StatelessWidget {
         bottom: false,
         child: Column(
           children: [
-            // Form ngắn: dựng hết các ô (không lười như ListView) để câu lỗi ở dưới
-            // luôn có mặt và tự cuộn tới được khi bàn phím đang mở.
+            // Short form: build all fields (not lazily like ListView) so the error message below
+            // always exists and can scroll into view while the keyboard is open.
             Expanded(
               child: SingleChildScrollView(
                 keyboardDismissBehavior:
@@ -54,7 +54,7 @@ class FormScaffold extends StatelessWidget {
   }
 }
 
-/// Thanh trên của màn con: không tiêu đề, nút Back màu chính.
+/// Top bar of a child screen: no title, Back button in the primary color.
 PreferredSizeWidget plainAppBar({Widget? title}) => AppBar(
   title: title,
   foregroundColor: AppColors.primary,

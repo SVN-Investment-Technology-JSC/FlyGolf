@@ -5,7 +5,7 @@ import '../../theme/theme.dart';
 
 const _box = 24.0;
 
-/// Ô chọn có chữ; cả hàng là vùng bấm (cao tối thiểu 44), trình đọc màn hình đọc được trạng thái.
+/// Checkbox with a label; the whole row is the tap target (at least 44 high), screen readers read its state.
 class AppCheckbox extends StatelessWidget {
   const AppCheckbox({
     super.key,
@@ -21,10 +21,10 @@ class AppCheckbox extends StatelessWidget {
   final bool checked;
   final ValueChanged<bool> onChanged;
 
-  /// Dòng phụ dưới nhãn, ví dụ "Bắt buộc".
+  /// Secondary line under the label, for example "Required".
   final String? description;
 
-  /// Nội dung dưới nhãn, ví dụ liên kết "Xem điều khoản" (nằm ngoài vùng bấm của ô).
+  /// Content under the label, for example a "View terms" link (outside the checkbox tap target).
   final Widget? extra;
   final bool disabled;
 

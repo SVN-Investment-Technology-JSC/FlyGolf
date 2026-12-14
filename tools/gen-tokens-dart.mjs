@@ -1,14 +1,14 @@
 #!/usr/bin/env node
-// Sinh token Dart cho app mobile Flutter từ packages/tokens (một nguồn cho web và mobile, 0006).
-// Chạy: `pnpm tokens:dart` (hoặc `node tools/gen-tokens-dart.mjs [đường dẫn ra]`).
-// CI chạy lại và báo lỗi nếu file sinh lệch với nguồn: sửa token ở packages/tokens, không sửa file .g.dart.
+// Generates Dart tokens for the Flutter mobile app from packages/tokens (one source for web and mobile, 0006).
+// Run: `pnpm tokens:dart` (or `node tools/gen-tokens-dart.mjs [output path]`).
+// CI reruns it and fails if the generated file drifts from the source: edit tokens in packages/tokens, not the .g.dart file.
 import { writeFileSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const out = resolve(root, process.argv[2] ?? 'apps/mobile/lib/theme/tokens.g.dart');
-// Node 24 tự bỏ phần type của TypeScript khi import file .ts.
+// Node 24 strips TypeScript types itself when importing .ts files.
 const t = await import(pathToFileURL(resolve(root, 'packages/tokens/src/index.ts')).href);
 
 const WEIGHT = {

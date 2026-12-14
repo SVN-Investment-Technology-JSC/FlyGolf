@@ -14,8 +14,8 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations("forbidden"))("metaTitle") };
 }
 
-// RoleGate chuyển người sai vai trò tới đây. Trang riêng ngoài khung Portal/Admin, vì hiện
-// nội dung khác thay cho trang làm Next bản dev báo lỗi kiểm tra điều hướng tức thì.
+// RoleGate sends users with the wrong role here. A separate page outside the Portal/Admin shell, because showing
+// different content in place of the page makes Next dev report an instant navigation check error.
 export default function ForbiddenPage() {
   const t = useTranslations("forbidden");
   return (

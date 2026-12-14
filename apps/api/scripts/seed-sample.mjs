@@ -1,5 +1,5 @@
-// Nạp dữ liệu mẫu cho các bảng nghiệp vụ (trừ users — dùng 6 user sẵn có từ seed-dev.mjs).
-// Dùng: DATABASE_URL=postgresql://flygolf:flygolf_local@localhost:55432/flygolf node apps/api/scripts/seed-sample.mjs
+// Load sample data into the business tables (except users — uses the 6 existing users from seed-dev.mjs).
+// Usage: DATABASE_URL=postgresql://flygolf:flygolf_local@localhost:55432/flygolf node apps/api/scripts/seed-sample.mjs
 import pg from 'pg';
 
 const DATABASE_URL = process.env.DATABASE_URL ?? 'postgresql://flygolf:flygolf_local@localhost:55432/flygolf';
@@ -12,7 +12,7 @@ async function main() {
   try {
     await c.query('BEGIN');
 
-    // Lấy 6 user mẫu hiện có (từ seed-dev.mjs)
+    // Fetch the 6 existing sample users (from seed-dev.mjs)
     const usersRes = await c.query(`SELECT id, phone FROM users ORDER BY phone ASC`);
     if (usersRes.rows.length < 6) {
       throw new Error('Cần chạy `pnpm dev:seed` trước để có 6 tài khoản mẫu.');
@@ -25,7 +25,7 @@ async function main() {
     const u5 = u['+84900000005'] ?? usersRes.rows[4].id;
     const u6 = u['+84900000006'] ?? usersRes.rows[5].id;
 
-    // 1. Areas (6 khu vực)
+    // 1. Areas (6 areas)
     const areaDefs = [
       { name: 'Quận 9', city: 'TP. Hồ Chí Minh', order: 1 },
       { name: 'Gò Vấp', city: 'TP. Hồ Chí Minh', order: 2 },
@@ -45,7 +45,7 @@ async function main() {
       areaIds[a.name] = r.rows[0].id;
     }
 
-    // 2. Courses (6 sân)
+    // 2. Courses (6 courses)
     const courseDefs = [
       {
         name: 'Sân Mẫu FlyGolf',
@@ -141,7 +141,7 @@ async function main() {
     const c5 = courseIds['Sân Golf Bà Nà Hills'];
     const c6 = courseIds['Sân Golf Vinpearl Phú Quốc'];
 
-    // 3. Course Photos (6 ảnh)
+    // 3. Course Photos (6 photos)
     const photoCnt = Number((await c.query(`SELECT count(*) FROM course_photos`)).rows[0].count);
     if (photoCnt < 6) {
       await c.query(
@@ -156,7 +156,7 @@ async function main() {
       );
     }
 
-    // 4. Course Time Windows (6 khung giờ)
+    // 4. Course Time Windows (6 time windows)
     const winCnt = Number((await c.query(`SELECT count(*) FROM course_time_windows`)).rows[0].count);
     if (winCnt < 6) {
       await c.query(
@@ -171,7 +171,7 @@ async function main() {
       );
     }
 
-    // 5. Course Notices (5 thông báo bảo trì)
+    // 5. Course Notices (5 maintenance notices)
     const noticeCnt = Number((await c.query(`SELECT count(*) FROM course_notices`)).rows[0].count);
     if (noticeCnt < 5) {
       await c.query(
@@ -185,7 +185,7 @@ async function main() {
       );
     }
 
-    // 6. Audience Configs (thêm 6 dòng theo sân)
+    // 6. Audience Configs (6 more per-course rows)
     const acDefs = [
       [c1, 'single_join', 2, 4, 'Handicap <= 36', 2200000, 'Hủy trước 12 giờ', 'partner'],
       [c1, 'full_group', 3, 4, 'Nhóm đủ 3-4 người', 2000000, 'Hủy trước 24 giờ', 'partner'],
@@ -203,7 +203,7 @@ async function main() {
       );
     }
 
-    // 7. Golfer Profiles (6 hồ sơ cho 6 user hiện có)
+    // 7. Golfer Profiles (6 profiles for the 6 existing users)
     const gpDefs = [
       [u1, 'TP. Hồ Chí Minh', 18.5, 'intermediate', 'vi', 'VN'],
       [u2, 'TP. Hồ Chí Minh', 12.0, 'advanced', 'vi', 'VN'],
@@ -221,7 +221,7 @@ async function main() {
       );
     }
 
-    // 8. Consents (6 đồng ý)
+    // 8. Consents (6 consents)
     const consentCnt = Number((await c.query(`SELECT count(*) FROM consents`)).rows[0].count);
     if (consentCnt < 6) {
       await c.query(
@@ -236,7 +236,7 @@ async function main() {
       );
     }
 
-    // 9. Partner Claims (5 yêu cầu xác minh đối tác)
+    // 9. Partner Claims (5 partner verification requests)
     const claimCnt = Number((await c.query(`SELECT count(*) FROM partner_claims`)).rows[0].count);
     if (claimCnt < 5) {
       await c.query(
@@ -250,7 +250,7 @@ async function main() {
       );
     }
 
-    // 10. Course Permissions (5 quyền theo sân)
+    // 10. Course Permissions (5 per-course permissions)
     const permDefs = [
       [c1, u2, 'owner'],
       [c1, u6, 'owner'],
@@ -267,7 +267,7 @@ async function main() {
       );
     }
 
-    // 11. Flights (6 Flight đủ các trạng thái)
+    // 11. Flights (6 Flights covering every status)
     let flightIds = (await c.query(`SELECT id FROM flights ORDER BY created_at ASC LIMIT 6`)).rows.map((r) => r.id);
     if (flightIds.length < 6) {
       const fRes = await c.query(
@@ -285,7 +285,7 @@ async function main() {
     }
     const [f1, f2, f3, f4, f5, f6] = flightIds;
 
-    // 12. Flight Members (8 thành viên)
+    // 12. Flight Members (8 members)
     const fmCnt = Number((await c.query(`SELECT count(*) FROM flight_members`)).rows[0].count);
     if (fmCnt < 6) {
       await c.query(
@@ -302,7 +302,7 @@ async function main() {
       );
     }
 
-    // 13. Course Requests (5 yêu cầu sân)
+    // 13. Course Requests (5 course requests)
     const crCnt = Number((await c.query(`SELECT count(*) FROM course_requests`)).rows[0].count);
     if (crCnt < 5) {
       await c.query(
@@ -316,7 +316,7 @@ async function main() {
       );
     }
 
-    // 14. Reports (5 báo cáo)
+    // 14. Reports (5 reports)
     const repCnt = Number((await c.query(`SELECT count(*) FROM reports`)).rows[0].count);
     if (repCnt < 5) {
       await c.query(
@@ -330,7 +330,7 @@ async function main() {
       );
     }
 
-    // 15. Blocks (5 cặp chặn)
+    // 15. Blocks (5 block pairs)
     const blockDefs = [
       [u1, u3],
       [u3, u5],
@@ -345,7 +345,7 @@ async function main() {
       );
     }
 
-    // 16. Notifications (6 thông báo)
+    // 16. Notifications (6 notifications)
     const notiCnt = Number((await c.query(`SELECT count(*) FROM notifications`)).rows[0].count);
     if (notiCnt < 6) {
       await c.query(
@@ -375,7 +375,7 @@ async function main() {
       );
     }
 
-    // 18. Audit Logs (6 bản ghi — bảng append-only)
+    // 18. Audit Logs (6 records — append-only table)
     const auditCnt = Number((await c.query(`SELECT count(*) FROM audit_logs`)).rows[0].count);
     if (auditCnt < 6) {
       await c.query(

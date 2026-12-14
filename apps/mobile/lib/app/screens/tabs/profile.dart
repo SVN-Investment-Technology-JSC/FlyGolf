@@ -74,7 +74,7 @@ class ProfileScreen extends ConsumerWidget {
                 style: AppTypography.heading.onSurface,
               ),
             ),
-            // Tên ngôn ngữ viết bằng chính ngôn ngữ đó, không dịch.
+            // Each language name is written in that language, not translated.
             AppSegmented<AppLocale>(
               options: [
                 SegmentOption(AppLocale.vi, t.language.vi),
@@ -94,7 +94,7 @@ class ProfileScreen extends ConsumerWidget {
           onPressed: ref.read(sessionProvider.notifier).signOut,
           loadingTitle: t.common.signingOut,
         ),
-        // Màn mẫu bộ component (T03), chỉ có ở bản dev.
+        // Component sample screen (T03), dev builds only.
         if (kDebugMode)
           AppButton(
             title: t.profile.devKit,

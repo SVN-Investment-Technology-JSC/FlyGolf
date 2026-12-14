@@ -5,7 +5,7 @@ import '../../../i18n/strings.g.dart';
 import '../../../theme/theme.dart';
 import '../../../util/legal.dart';
 
-/// Văn bản điều khoản hoặc chính sách riêng tư (bản tạm, xem `util/legal.dart`).
+/// Terms of service or privacy policy text (temporary version, see `util/legal.dart`).
 class LegalScreen extends StatelessWidget {
   const LegalScreen({super.key, required this.doc});
 
@@ -20,7 +20,7 @@ class LegalScreen extends StatelessWidget {
       final heading = t['legal.${doc.name}.sections.$i.heading'];
       if (heading is! String) break;
       final body = t['legal.${doc.name}.sections.$i.body'];
-      // Đoạn có biến `{{version}}` sinh thành hàm.
+      // Paragraphs with a `{{version}}` variable are generated as functions.
       final text = body is String
           ? body
           : Function.apply(body as Function, const [], {#version: termsVersion})

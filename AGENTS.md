@@ -28,6 +28,7 @@ Lệnh: `pnpm install`, `pnpm mobile`, `pnpm mobile:gen`, `pnpm mobile:test`, `p
 - **Font Inter** cho mọi bề mặt, vì có đủ dấu tiếng Việt. Web dùng subset `vietnamese`.
 - **Chỉ chế độ sáng, chỉ VNĐ** (BRD v4 mục 2). Không thêm dark mode.
 - **Hai ngôn ngữ vi và en, mặc định tiếng Việt** (`docs/decisions/0005-i18n-vi-en.md`). Không viết cứng chữ giao diện: chữ nằm trong file JSON, khoá lồng theo màn; lỗi API dịch theo `code`.
+- **Chú thích trong code viết bằng tiếng Anh.** Chữ tiếng Việt chỉ nằm trong file chữ giao diện, câu lỗi API theo hợp đồng và tài liệu `docs/`. Mô tả cột trong `apps/api/migrations/*.sql` giữ tiếng Việt vì sinh ra `docs/db`.
 - **Chữ lớn:** cỡ chữ trong tokens đã nhân khoảng 1,25 so với mockup. Không hạ dưới các cỡ trong `typography`.
 - **Thẻ bo 16px, nút chính ở đáy màn,** cao 52, nằm trong tầm ngón cái.
 - **Bắt buộc theo BRD:** nhãn "Cập nhật lúc" trên giá và tình trạng sân; tag trạng thái Flight và yêu cầu sân luôn có chữ, không chỉ dùng màu. Phải tách rõ "Đủ người" với "Sân đã xác nhận" (BR-06).

@@ -2,10 +2,10 @@ packages:
   - "apps/*"
   - "packages/*"
 
-# Đặt từ thời app Expo; giữ để không đổi cách cài của web và api (0006, đổi ở việc riêng nếu cần)
+# Set back in the Expo app days; kept so installs for web and api do not change (0006; change it in a separate task if needed)
 nodeLinker: hoisted
 
-# pnpm chỉ chạy build script của các gói được liệt kê ở đây
+# pnpm only runs build scripts of the packages listed here
 allowBuilds:
   "@parcel/watcher": false
   "@swc/core": false

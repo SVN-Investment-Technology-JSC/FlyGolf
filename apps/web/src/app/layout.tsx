@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
 import { getMessages, getTranslations } from "next-intl/server";
-// Inter là font thương hiệu (mockup, PRD mục 10), xem AGENTS.md. unslop-anything-ignore default-font
+// Inter is the brand font (mockup, PRD section 10), see AGENTS.md. unslop-anything-ignore default-font
 import { Inter } from "next/font/google";
 import { Suspense, type ReactNode } from "react";
 
@@ -23,7 +23,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="vi" className={`${inter.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col font-sans">
-        {/* Ngôn ngữ đọc từ cookie nên phần dưới nằm trong <Suspense> (cacheComponents, 0005). */}
+        {/* Language is read from a cookie, so the part below sits in <Suspense> (cacheComponents, 0005). */}
         <Suspense>
           <I18n>{children}</I18n>
         </Suspense>
@@ -33,7 +33,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
 }
 
 async function I18n({ children }: { children: ReactNode }) {
-  // Không gửi cả file ngôn ngữ xuống trình duyệt, chỉ khoá của component client (0004-N2).
+  // Do not send the whole language file to the browser, only the keys of client components (0004-N2).
   const messages = pickMessages((await getMessages()) as Record<string, unknown>);
   return (
     <NextIntlClientProvider messages={messages}>

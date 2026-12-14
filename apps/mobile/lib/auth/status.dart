@@ -1,16 +1,16 @@
 import '../api/generated/fly_golf_api.dart';
 
-/// - `loading`: đang đọc token và gọi `GET /me` lúc mở app (giữ màn chờ).
-/// - `signedOut`: chỉ mở nhóm đăng nhập.
-/// - `onboarding`: golfer chưa có hồ sơ (`me.profile == null`), chỉ mở màn hồ sơ lần đầu.
-/// - `signedIn`: mở 5 tab.
+/// - `loading`: reading the token and calling `GET /me` at app start (keeps the splash screen).
+/// - `signedOut`: only the sign-in group is open.
+/// - `onboarding`: golfer without a profile (`me.profile == null`), only the first-time profile screen is open.
+/// - `signedIn`: the 5 tabs are open.
 enum SessionStatus { loading, signedOut, onboarding, signedIn }
 
 bool isGolfer(Me me) => me.roles.any((r) => r.toJson() == 'golfer');
 
 SessionStatus statusOf(Me? me) {
   if (me == null) return SessionStatus.signedOut;
-  // Chỉ golfer phải điền hồ sơ lần đầu; tài khoản chỉ có vai trò đối tác hoặc admin thì không.
+  // Only golfers must fill in the first-time profile; accounts with only the partner or admin role do not.
   if (isGolfer(me) && me.profile == null) return SessionStatus.onboarding;
   return SessionStatus.signedIn;
 }

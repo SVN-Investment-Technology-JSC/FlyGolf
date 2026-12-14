@@ -13,10 +13,10 @@ import {
 
 import type { Area } from '@/lib/auth/roles';
 
-// Tên mục dịch lúc render theo `nav.<khu>.<key>`.
+// Item names are translated at render via `nav.<area>.<key>`.
 export type NavItem = { href: string; key: string; icon: LucideIcon };
 
-// Menu theo wireframe S7 (Portal) và S8 (Admin). Không có mục thanh toán (BR-11).
+// Menu follows wireframes S7 (Portal) and S8 (Admin). No payment item (BR-11).
 export const NAV = {
   portal: [
     { href: '/portal/requests', key: 'requests', icon: Inbox },

@@ -4,7 +4,7 @@ import '../../theme/theme.dart';
 
 enum CardTone { normal, warning }
 
-/// Thẻ bo 16. Có `onTap` thì thẻ bấm được (mở chi tiết).
+/// Card with 16 radius. With `onTap` the card is tappable (opens details).
 class AppCard extends StatelessWidget {
   const AppCard({
     super.key,
@@ -18,7 +18,7 @@ class AppCard extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
 
-  /// `warning`: thẻ cần chú ý, ví dụ sân đề xuất đổi giờ.
+  /// `warning`: a card that needs attention, for example a course proposing a new time.
   final CardTone tone;
   final double padding;
   final String? semanticsLabel;

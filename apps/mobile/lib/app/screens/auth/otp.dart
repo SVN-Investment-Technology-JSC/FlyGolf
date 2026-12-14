@@ -24,14 +24,14 @@ const _length = 6;
 String _mmss(int s) =>
     '${(s ~/ 60).toString().padLeft(2, '0')}:${(s % 60).toString().padLeft(2, '0')}';
 
-/// Số chưa có tài khoản: API trả 422 đòi `displayName`, `termsVersion` và chưa dùng mã (T06).
+/// Number without an account: the API returns 422 asking for `displayName`, `termsVersion` and does not consume the code (T06).
 bool needsSignup(Object e) =>
     e is ApiError &&
     e.code == 'VALIDATION_FAILED' &&
     (e.fieldError('displayName') != null ||
         e.fieldError('termsVersion') != null);
 
-/// S3: nhập mã OTP 6 số (NFR-03: gửi lại sau 60 giây, sai tối đa 5 lần mỗi mã).
+/// S3: enter the 6-digit OTP (NFR-03: resend after 60 seconds, at most 5 wrong tries per code).
 class OtpScreen extends ConsumerStatefulWidget {
   const OtpScreen({super.key, required this.phone, this.resendAfter = 60});
 
@@ -49,7 +49,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   late int _secondsLeft = widget.resendAfter;
   bool _verifying = false;
 
-  // Lưu lỗi gốc kèm ngữ cảnh, dịch lúc vẽ.
+  // Keep the raw error with its context, translate at build time.
   (Object, ErrorContext)? _error;
 
   @override
@@ -92,7 +92,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
             ),
           );
       await ref.read(sessionProvider.notifier).signIn(session);
-      // Thành công: phiên đổi, router tự chuyển sang nhóm màn kế tiếp.
+      // Success: the session changes and the router moves to the next screen group.
     } catch (e) {
       if (!mounted) return;
       if (needsSignup(e)) {
@@ -114,7 +114,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
     }
   }
 
-  /// Quay lại từ màn Tạo tài khoản vì mã hết hạn hoặc sai: hiện lời nhắn, xoá ô mã.
+  /// Back from the Create account screen because the code expired or was wrong: show a message, clear the code field.
   void _takeNotice() {
     if (!mounted) return;
     final notice = signupDrafts.takeNotice(widget.phone);
@@ -126,7 +126,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   }
 
   void _onChanged(String text) {
-    // Không khoá ô khi đang kiểm mã: khoá thì bàn phím đóng lại.
+    // Do not lock the field while checking the code: locking closes the keyboard.
     if (_verifying) {
       _code.text = _code.text.substring(0, _length.clamp(0, _code.text.length));
       return;
@@ -159,7 +159,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   @override
   Widget build(BuildContext context) {
     final t = context.t;
-    // Vào màn này không có số: quay về nhập số.
+    // Opened without a number: go back to phone entry.
     if (widget.phone.isEmpty) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted) context.go(Routes.login);
@@ -192,7 +192,7 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
                 ],
               ),
             ),
-            // Ô nhập thật phủ lên hàng ô số, trong suốt: giữ được gợi ý mã từ SMS của iOS và Android.
+            // The real input is transparent and covers the digit boxes: keeps the SMS code suggestion on iOS and Android.
             Positioned.fill(
               child: Opacity(
                 opacity: 0.011,

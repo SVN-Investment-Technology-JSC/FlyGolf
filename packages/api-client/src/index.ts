@@ -1,6 +1,6 @@
-// Type sinh tự động từ hợp đồng API docs/api/openapi.yaml. Không sửa schema.d.ts bằng tay.
-// Sinh lại: pnpm --filter @flygolf/api-client generate
-// Lấy từ Swagger của API đang chạy: OPENAPI_URL=<api>/api-json pnpm --filter @flygolf/api-client generate
+// Types generated from the API contract docs/api/openapi.yaml. Do not edit schema.d.ts by hand.
+// Regenerate: pnpm --filter @flygolf/api-client generate
+// From the Swagger of a running API: OPENAPI_URL=<api>/api-json pnpm --filter @flygolf/api-client generate
 import type { components, operations, paths } from './schema';
 
 export type { components, operations, paths };

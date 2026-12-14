@@ -13,9 +13,9 @@ import { RoleGate } from './role-gate';
 import { UserMenu } from './user-menu';
 
 /**
- * Khung Portal và Admin. Khung, tên khu vực và thanh trên hiện ngay. Menu, tên người dùng và
- * nội dung trang đọc phiên nên nằm sau `<Suspense>` (cacheComponents). Menu chỉ hiện cho đúng
- * vai trò, để người sai vai trò không thấy danh mục của khu vực khác.
+ * Portal and Admin shell. The frame, area name and top bar render immediately. The menu, user name and
+ * page content read the session, so they sit behind `<Suspense>` (cacheComponents). The menu shows only for the right
+ * role, so users with the wrong role do not see another area's items.
  */
 export function AppShell({ area, children }: { area: Area; children: ReactNode }) {
   const t = useTranslations('shell');
@@ -36,7 +36,7 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
             <GatedNav area={area} mobile />
           </Suspense>
           <p className="text-base font-semibold md:hidden">{brand}</p>
-          {/* Chỗ cho bộ chọn sân khi đối tác quản lý nhiều sân (T17). */}
+          {/* Slot for the course picker when a partner manages several courses (T17). */}
           <div className="ml-auto">
             <Suspense fallback={<Skeleton className="h-11 w-40" />}>
               <UserMenu area={area} />
@@ -57,7 +57,7 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
 async function GatedNav({ area, mobile = false }: { area: Area; mobile?: boolean }) {
   const viewer = await getViewer();
   if (!viewer || !canAccess(viewer.roles, area)) return null;
-  // Dịch tên mục ở server, chỉ cho đúng vai trò: trình duyệt không nhận chữ menu của khu khác.
+  // Translate item names on the server, only for the right role: the browser never receives another area's menu text.
   const tNav = await getTranslations('nav');
   const labels = Object.fromEntries(
     area === 'portal'

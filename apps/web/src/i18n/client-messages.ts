@@ -1,7 +1,7 @@
-// Chỉ gửi xuống trình duyệt những khoá mà component 'use client' dùng (0004-N2).
-// Gửi cả file thì trang nào, kể cả /login công khai, cũng mang theo chữ của mọi màn Portal/Admin
-// và câu gợi ý dev. Component server dịch bằng getTranslations, không cần có ở đây.
-// Thêm khoá cho component client thì thêm đường dẫn vào CLIENT_KEYS.
+// Send to the browser only the keys that 'use client' components use (0004-N2).
+// Sending the whole file makes every page, even the public /login, carry the text of every Portal/Admin screen
+// and the dev hints. Server components translate with getTranslations and do not need to be here.
+// When adding keys for a client component, add the path to CLIENT_KEYS.
 export const CLIENT_KEYS = [
   'language',
   'common.retry',
@@ -22,7 +22,7 @@ export const CLIENT_KEYS = [
 
 type Tree = { [key: string]: unknown };
 
-/** Lấy các nhánh theo đường dẫn chấm (`login.phone`), giữ nguyên cấu trúc lồng. */
+/** Pick branches by dotted path (`login.phone`), keeping the nested structure. */
 export function pickMessages(messages: Tree, paths: readonly string[] = CLIENT_KEYS): Tree {
   const out: Tree = {};
   for (const path of paths) {
