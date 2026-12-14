@@ -39,16 +39,18 @@ class FlightsScreen extends ConsumerWidget {
                 AppSpacing.lg,
                 AppSpacing.md,
               ),
-              child: Row(
+              // Wraps under the title when the text is very large.
+              child: Wrap(
+                alignment: WrapAlignment.spaceBetween,
+                crossAxisAlignment: WrapCrossAlignment.center,
                 spacing: AppSpacing.md,
+                runSpacing: AppSpacing.sm,
                 children: [
-                  Expanded(
-                    child: Semantics(
-                      header: true,
-                      child: Text(
-                        t.flights.title,
-                        style: AppTypography.title.onSurface,
-                      ),
+                  Semantics(
+                    header: true,
+                    child: Text(
+                      t.flights.title,
+                      style: AppTypography.title.onSurface,
                     ),
                   ),
                   AppButton(

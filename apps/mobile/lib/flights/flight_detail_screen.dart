@@ -863,12 +863,14 @@ class _HostMenu extends ConsumerWidget {
                       ? AppColors.danger
                       : AppColors.text,
                 ),
-                Text(
-                  label,
-                  style: AppTypography.body.copyWith(
-                    color: a == FlightAction.cancelFlight
-                        ? AppColors.danger
-                        : AppColors.text,
+                Flexible(
+                  child: Text(
+                    label,
+                    style: AppTypography.body.copyWith(
+                      color: a == FlightAction.cancelFlight
+                          ? AppColors.danger
+                          : AppColors.text,
+                    ),
                   ),
                 ),
               ],

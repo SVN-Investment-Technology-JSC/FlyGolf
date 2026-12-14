@@ -53,7 +53,8 @@ Future<T?> showAppSheet<T>(
             ),
             child: content,
           )
-        : content;
+        // Scrolls when very large text and the keyboard leave too little room.
+        : SingleChildScrollView(child: content);
   },
 );
 
