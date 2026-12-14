@@ -53,8 +53,9 @@ Future<T?> showAppSheet<T>(
             ),
             child: content,
           )
-        // Scrolls when very large text and the keyboard leave too little room.
-        : SingleChildScrollView(child: content);
+        // Scrolls when very large text and the keyboard leave too little room; anchored at the
+        // bottom so the field and the submit button stay above the keyboard.
+        : SingleChildScrollView(reverse: true, child: content);
   },
 );
 

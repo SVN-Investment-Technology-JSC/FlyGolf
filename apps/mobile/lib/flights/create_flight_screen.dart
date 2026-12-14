@@ -308,6 +308,11 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
     _fieldErrors = {..._fieldErrors}..remove('capacity');
   }
 
+  /// The Material date and time pickers overlap and overflow above this text scale (dial numbers,
+  /// typed time with the keyboard open), so they are capped here; the form itself is not.
+  static Widget _pickerText(BuildContext context, Widget? child) =>
+      MediaQuery.withClampedTextScaling(maxScaleFactor: 1.5, child: child!);
+
   Future<void> _pickCourse() async {
     final picked = await pickFlightCourse(
       context,
@@ -333,6 +338,7 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
       firstDate: first,
       lastDate: first.add(const Duration(days: 365)),
       helpText: context.t.createFlight.date,
+      builder: _pickerText,
     );
     if (d == null || !mounted) return;
     setState(() {
@@ -346,6 +352,7 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
       context: context,
       initialTime: _time,
       helpText: context.t.createFlight.time,
+      builder: _pickerText,
     );
     if (picked == null || !mounted) return;
     _timeTouched = true;
@@ -377,6 +384,7 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
       firstDate: first,
       lastDate: teeDay.isBefore(first) ? first : teeDay,
       helpText: t.createFlight.deadline,
+      builder: _pickerText,
     );
     if (d == null || !mounted) return;
     final v = toVietnamTime(_deadline);
@@ -384,6 +392,7 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
       context: context,
       initialTime: TimeOfDay(hour: v.hour, minute: v.minute),
       helpText: t.createFlight.deadline,
+      builder: _pickerText,
     );
     if (time == null || !mounted) return;
     setState(() {
