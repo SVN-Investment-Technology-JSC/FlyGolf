@@ -50,6 +50,10 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$weekday$vi weekday = Translations$weekday$vi.internal(_root);
 	late final Translations$explore$vi explore = Translations$explore$vi.internal(_root);
 	late final Translations$course$vi course = Translations$course$vi.internal(_root);
+	late final Translations$flights$vi flights = Translations$flights$vi.internal(_root);
+	late final Translations$flight$vi flight = Translations$flight$vi.internal(_root);
+	late final Translations$createFlight$vi createFlight = Translations$createFlight$vi.internal(_root);
+	late final Translations$purpose$vi purpose = Translations$purpose$vi.internal(_root);
 	late final Translations$tabs$vi tabs = Translations$tabs$vi.internal(_root);
 	late final Translations$auth$vi auth = Translations$auth$vi.internal(_root);
 	late final Translations$legal$vi legal = Translations$legal$vi.internal(_root);
@@ -298,6 +302,208 @@ class Translations$course$vi {
 	String statusUpdatedAtSource({required Object time, required Object source}) => 'Tình trạng cập nhật lúc ${time} · ${source}';
 
 	late final Translations$course$detail$vi detail = Translations$course$detail$vi.internal(_root);
+}
+
+// Path: flights
+class Translations$flights$vi {
+	Translations$flights$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Flight'
+	String get title => 'Flight';
+
+	/// vi: 'Tạo Flight'
+	String get create => 'Tạo Flight';
+
+	late final Translations$flights$filter$vi filter = Translations$flights$filter$vi.internal(_root);
+	late final Translations$flights$card$vi card = Translations$flights$card$vi.internal(_root);
+
+	/// vi: 'Chưa có Flight phù hợp'
+	String get emptyTitle => 'Chưa có Flight phù hợp';
+
+	/// vi: 'Thử bỏ bớt bộ lọc, hoặc tự tạo Flight.'
+	String get emptyFiltered => 'Thử bỏ bớt bộ lọc, hoặc tự tạo Flight.';
+
+	/// vi: 'Chưa có Flight nào đang tuyển. Tạo Flight đầu tiên để rủ bạn chơi.'
+	String get emptyAll => 'Chưa có Flight nào đang tuyển. Tạo Flight đầu tiên để rủ bạn chơi.';
+
+	/// vi: 'Bỏ lọc'
+	String get clearFilters => 'Bỏ lọc';
+
+	/// vi: 'Chưa tải thêm được.'
+	String get loadMoreError => 'Chưa tải thêm được.';
+
+	late final Translations$flights$atCourse$vi atCourse = Translations$flights$atCourse$vi.internal(_root);
+}
+
+// Path: flight
+class Translations$flight$vi {
+	Translations$flight$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Chi tiết Flight'
+	String get title => 'Chi tiết Flight';
+
+	/// vi: 'Không tìm thấy Flight'
+	String get notFoundTitle => 'Không tìm thấy Flight';
+
+	/// vi: 'Flight không còn hoặc bạn không xem được.'
+	String get notFound => 'Flight không còn hoặc bạn không xem được.';
+
+	/// vi: 'Giờ dự kiến; sân chưa xác nhận'
+	String get teeTimeEstimated => 'Giờ dự kiến; sân chưa xác nhận';
+
+	/// vi: 'Giờ sân đã xác nhận'
+	String get teeTimeConfirmed => 'Giờ sân đã xác nhận';
+
+	late final Translations$flight$info$vi info = Translations$flight$info$vi.internal(_root);
+	late final Translations$flight$banner$vi banner = Translations$flight$banner$vi.internal(_root);
+	late final Translations$flight$requests$vi requests = Translations$flight$requests$vi.internal(_root);
+	late final Translations$flight$members$vi members = Translations$flight$members$vi.internal(_root);
+	late final Translations$flight$action$vi action = Translations$flight$action$vi.internal(_root);
+	late final Translations$flight$join$vi join = Translations$flight$join$vi.internal(_root);
+	late final Translations$flight$cancelRequest$vi cancelRequest = Translations$flight$cancelRequest$vi.internal(_root);
+	late final Translations$flight$withdraw$vi withdraw = Translations$flight$withdraw$vi.internal(_root);
+	late final Translations$flight$close$vi close = Translations$flight$close$vi.internal(_root);
+	late final Translations$flight$reopen$vi reopen = Translations$flight$reopen$vi.internal(_root);
+	late final Translations$flight$cancel$vi cancel = Translations$flight$cancel$vi.internal(_root);
+
+	/// vi: '{{count}}/{{max}}'
+	String charCount({required Object count, required Object max}) => '${count}/${max}';
+}
+
+// Path: createFlight
+class Translations$createFlight$vi {
+	Translations$createFlight$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Tạo Flight'
+	String get title => 'Tạo Flight';
+
+	/// vi: 'Sửa Flight'
+	String get editTitle => 'Sửa Flight';
+
+	/// vi: 'Sân'
+	String get course => 'Sân';
+
+	/// vi: 'Chọn sân'
+	String get pickCourse => 'Chọn sân';
+
+	/// vi: 'Đổi sân'
+	String get changeCourse => 'Đổi sân';
+
+	/// vi: 'Sân đang tạm đóng, chưa tạo Flight được.'
+	String get courseClosed => 'Sân đang tạm đóng, chưa tạo Flight được.';
+
+	/// vi: 'Ngày chơi'
+	String get date => 'Ngày chơi';
+
+	/// vi: 'Giờ dự kiến'
+	String get time => 'Giờ dự kiến';
+
+	/// vi: 'Sân nhận yêu cầu {{windows}}'
+	String intake({required Object windows}) => 'Sân nhận yêu cầu ${windows}';
+
+	/// vi: 'Sân chưa công bố khung giờ nhận yêu cầu ngày này.'
+	String get noIntake => 'Sân chưa công bố khung giờ nhận yêu cầu ngày này.';
+
+	/// vi: 'Đối tượng'
+	String get audience => 'Đối tượng';
+
+	/// vi: 'Số chỗ (kể cả bạn)'
+	String get capacity => 'Số chỗ (kể cả bạn)';
+
+	/// vi: 'Tối thiểu để chơi'
+	String get minPlayers => 'Tối thiểu để chơi';
+
+	/// vi: 'Số người đi cùng bạn'
+	String get companions => 'Số người đi cùng bạn';
+
+	/// vi: 'Người bạn rủ sẵn, không cần xin vào.'
+	String get companionsHint => 'Người bạn rủ sẵn, không cần xin vào.';
+
+	/// vi: 'Sân cho phép {{min}}–{{max}} người'
+	String courseLimits({required Object min, required Object max}) => 'Sân cho phép ${min}–${max} người';
+
+	/// vi: 'Giảm {{label}}'
+	String decrease({required Object label}) => 'Giảm ${label}';
+
+	/// vi: 'Tăng {{label}}'
+	String increase({required Object label}) => 'Tăng ${label}';
+
+	/// vi: 'Hạn tuyển'
+	String get deadline => 'Hạn tuyển';
+
+	/// vi: 'Sau hạn này Flight không nhận thêm người.'
+	String get deadlineHint => 'Sau hạn này Flight không nhận thêm người.';
+
+	/// vi: 'Mục đích'
+	String get purpose => 'Mục đích';
+
+	/// vi: 'Mô tả (không bắt buộc)'
+	String get description => 'Mô tả (không bắt buộc)';
+
+	/// vi: 'Ví dụ: chơi vui, đi bộ, không cá cược'
+	String get descriptionHint => 'Ví dụ: chơi vui, đi bộ, không cá cược';
+
+	/// vi: 'Thông tin sân'
+	String get courseInfo => 'Thông tin sân';
+
+	/// vi: 'Điều kiện'
+	String get conditions => 'Điều kiện';
+
+	/// vi: 'Chính sách hủy'
+	String get cancelPolicy => 'Chính sách hủy';
+
+	/// vi: 'Tạo Flight'
+	String get submit => 'Tạo Flight';
+
+	/// vi: 'Lưu thay đổi'
+	String get save => 'Lưu thay đổi';
+
+	/// vi: 'Đã tạo Flight.'
+	String get created => 'Đã tạo Flight.';
+
+	/// vi: 'Đã lưu thay đổi.'
+	String get saved => 'Đã lưu thay đổi.';
+
+	/// vi: 'Chưa có thay đổi nào.'
+	String get noChanges => 'Chưa có thay đổi nào.';
+
+	/// vi: 'Đổi sân, ngày hoặc giờ chưa làm được trong bản này. Muốn đổi, hãy hủy Flight và tạo Flight mới.'
+	String get lockedNote => 'Đổi sân, ngày hoặc giờ chưa làm được trong bản này. Muốn đổi, hãy hủy Flight và tạo Flight mới.';
+
+	/// vi: 'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.'
+	String get staleReloaded => 'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.';
+
+	late final Translations$createFlight$error$vi error = Translations$createFlight$error$vi.internal(_root);
+}
+
+// Path: purpose
+class Translations$purpose$vi {
+	Translations$purpose$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Giao lưu'
+	String get social => 'Giao lưu';
+
+	/// vi: 'Luyện tập'
+	String get practice => 'Luyện tập';
+
+	/// vi: 'Thi đấu'
+	String get competitive => 'Thi đấu';
 }
 
 // Path: tabs
@@ -610,6 +816,440 @@ class Translations$course$detail$vi {
 
 	/// vi: 'Không tải được thông tin sân'
 	String get loadError => 'Không tải được thông tin sân';
+}
+
+// Path: flights.filter
+class Translations$flights$filter$vi {
+	Translations$flights$filter$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Ngày'
+	String get date => 'Ngày';
+
+	/// vi: 'Sân'
+	String get course => 'Sân';
+
+	/// vi: 'Còn chỗ'
+	String get openOnly => 'Còn chỗ';
+
+	/// vi: 'Mọi ngày'
+	String get anyDate => 'Mọi ngày';
+
+	/// vi: 'Hôm nay'
+	String get today => 'Hôm nay';
+
+	/// vi: 'Ngày mai'
+	String get tomorrow => 'Ngày mai';
+
+	/// vi: 'Chọn ngày…'
+	String get pickDate => 'Chọn ngày…';
+
+	/// vi: 'Mọi sân'
+	String get anyCourse => 'Mọi sân';
+
+	/// vi: 'Chọn sân'
+	String get pickCourse => 'Chọn sân';
+
+	/// vi: 'Tìm sân theo tên'
+	String get searchCourse => 'Tìm sân theo tên';
+
+	/// vi: 'Chỉ hiện Flight còn chỗ'
+	String get openOnlyLabel => 'Chỉ hiện Flight còn chỗ';
+
+	/// vi: 'Đặt lại'
+	String get reset => 'Đặt lại';
+
+	/// vi: 'Lọc Flight'
+	String get title => 'Lọc Flight';
+
+	/// vi: 'Chọn ngày chơi'
+	String get dateTitle => 'Chọn ngày chơi';
+
+	/// vi: 'Chọn sân'
+	String get courseTitle => 'Chọn sân';
+
+	/// vi: 'Bỏ chọn sân'
+	String get clearCourse => 'Bỏ chọn sân';
+
+	/// vi: 'Không tìm thấy sân'
+	String get noCourse => 'Không tìm thấy sân';
+
+	/// vi: 'Đang lọc: {{value}}'
+	String a11yActive({required Object value}) => 'Đang lọc: ${value}';
+}
+
+// Path: flights.card
+class Translations$flights$card$vi {
+	Translations$flights$card$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Còn {{open}} chỗ · {{accepted}}/{{capacity}}'
+	String slots({required Object open, required Object accepted, required Object capacity}) => 'Còn ${open} chỗ · ${accepted}/${capacity}';
+
+	/// vi: 'Hết chỗ · {{accepted}}/{{capacity}}'
+	String full({required Object accepted, required Object capacity}) => 'Hết chỗ · ${accepted}/${capacity}';
+
+	/// vi: 'Host {{name}}'
+	String host({required Object name}) => 'Host ${name}';
+
+	/// vi: 'Hạn tuyển {{time}}'
+	String deadline({required Object time}) => 'Hạn tuyển ${time}';
+
+	/// vi: 'Tối thiểu {{min}}'
+	String minPlayers({required Object min}) => 'Tối thiểu ${min}';
+
+	/// vi: 'Chưa đủ tối thiểu'
+	String get belowMinimum => 'Chưa đủ tối thiểu';
+
+	/// vi: 'Bạn là Host'
+	String get youHost => 'Bạn là Host';
+
+	/// vi: 'Bạn đã tham gia'
+	String get youMember => 'Bạn đã tham gia';
+
+	/// vi: 'Bạn đã xin vào'
+	String get youRequested => 'Bạn đã xin vào';
+}
+
+// Path: flights.atCourse
+class Translations$flights$atCourse$vi {
+	Translations$flights$atCourse$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Flight đang tuyển ở sân'
+	String get title => 'Flight đang tuyển ở sân';
+
+	/// vi: 'Xem tất cả ({{count}})'
+	String seeAll({required Object count}) => 'Xem tất cả (${count})';
+
+	/// vi: 'Chưa có Flight nào đang tuyển ở sân này.'
+	String get empty => 'Chưa có Flight nào đang tuyển ở sân này.';
+
+	/// vi: 'Chưa tải được Flight ở sân.'
+	String get error => 'Chưa tải được Flight ở sân.';
+}
+
+// Path: flight.info
+class Translations$flight$info$vi {
+	Translations$flight$info$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Đối tượng'
+	String get audience => 'Đối tượng';
+
+	/// vi: 'Số người'
+	String get players => 'Số người';
+
+	/// vi: '{{accepted}}/{{capacity}} · tối thiểu {{min}}'
+	String playersValue({required Object accepted, required Object capacity, required Object min}) => '${accepted}/${capacity} · tối thiểu ${min}';
+
+	/// vi: 'Host đi cùng {{count}} người'
+	String companions({required Object count}) => 'Host đi cùng ${count} người';
+
+	/// vi: 'Hạn tuyển'
+	String get deadline => 'Hạn tuyển';
+
+	/// vi: 'Mục đích'
+	String get purpose => 'Mục đích';
+
+	/// vi: 'Mô tả'
+	String get description => 'Mô tả';
+
+	/// vi: 'Flight chưa đủ số người tối thiểu. Nếu đến hạn tuyển vẫn thiếu, Host có thể hủy Flight.'
+	String get belowMinimum => 'Flight chưa đủ số người tối thiểu. Nếu đến hạn tuyển vẫn thiếu, Host có thể hủy Flight.';
+
+	/// vi: 'Mở chi tiết sân {{name}}'
+	String openCourse({required Object name}) => 'Mở chi tiết sân ${name}';
+}
+
+// Path: flight.banner
+class Translations$flight$banner$vi {
+	Translations$flight$banner$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Bạn đã gửi yêu cầu. Đang chờ Host duyệt.'
+	String get requested => 'Bạn đã gửi yêu cầu. Đang chờ Host duyệt.';
+
+	/// vi: 'Bạn đã ở trong Flight này.'
+	String get member => 'Bạn đã ở trong Flight này.';
+
+	/// vi: 'Flight đã đủ chỗ.'
+	String get full => 'Flight đã đủ chỗ.';
+
+	/// vi: 'Host đã ngừng nhận người.'
+	String get closed => 'Host đã ngừng nhận người.';
+
+	/// vi: 'Flight đã hủy lúc {{time}}.'
+	String cancelled({required Object time}) => 'Flight đã hủy lúc ${time}.';
+
+	/// vi: 'Lý do: {{reason}}'
+	String cancelReason({required Object reason}) => 'Lý do: ${reason}';
+
+	/// vi: 'Flight đã chơi xong.'
+	String get completed => 'Flight đã chơi xong.';
+}
+
+// Path: flight.requests
+class Translations$flight$requests$vi {
+	Translations$flight$requests$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Yêu cầu tham gia ({{count}})'
+	String title({required Object count}) => 'Yêu cầu tham gia (${count})';
+
+	/// vi: 'Chưa khai handicap'
+	String get noHandicap => 'Chưa khai handicap';
+
+	/// vi: 'Handicap {{value}}'
+	String handicap({required Object value}) => 'Handicap ${value}';
+
+	/// vi: 'Gửi lúc {{time}}'
+	String sentAt({required Object time}) => 'Gửi lúc ${time}';
+
+	/// vi: 'Duyệt'
+	String get accept => 'Duyệt';
+
+	/// vi: 'Từ chối'
+	String get decline => 'Từ chối';
+
+	/// vi: 'Đã duyệt {{name}}.'
+	String accepted({required Object name}) => 'Đã duyệt ${name}.';
+
+	/// vi: 'Đã từ chối {{name}}.'
+	String declined({required Object name}) => 'Đã từ chối ${name}.';
+}
+
+// Path: flight.members
+class Translations$flight$members$vi {
+	Translations$flight$members$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Thành viên ({{accepted}}/{{capacity}})'
+	String title({required Object accepted, required Object capacity}) => 'Thành viên (${accepted}/${capacity})';
+
+	/// vi: 'Host'
+	String get host => 'Host';
+
+	/// vi: 'Bạn'
+	String get you => 'Bạn';
+
+	/// vi: 'Gọi {{phone}}'
+	String call({required Object phone}) => 'Gọi ${phone}';
+
+	/// vi: 'Không mở được trình gọi điện.'
+	String get callError => 'Không mở được trình gọi điện.';
+
+	late final Translations$flight$members$hidden$vi hidden = Translations$flight$members$hidden$vi.internal(_root);
+}
+
+// Path: flight.action
+class Translations$flight$action$vi {
+	Translations$flight$action$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Xin vào Flight'
+	String get requestJoin => 'Xin vào Flight';
+
+	/// vi: 'Hủy yêu cầu'
+	String get cancelRequest => 'Hủy yêu cầu';
+
+	/// vi: 'Rút khỏi Flight'
+	String get withdraw => 'Rút khỏi Flight';
+
+	/// vi: 'Tùy chọn của Host'
+	String get menu => 'Tùy chọn của Host';
+
+	/// vi: 'Sửa Flight'
+	String get edit => 'Sửa Flight';
+
+	/// vi: 'Đóng tuyển'
+	String get close => 'Đóng tuyển';
+
+	/// vi: 'Mở tuyển lại'
+	String get reopen => 'Mở tuyển lại';
+
+	/// vi: 'Hủy Flight'
+	String get cancel => 'Hủy Flight';
+
+	/// vi: 'Không'
+	String get keep => 'Không';
+}
+
+// Path: flight.join
+class Translations$flight$join$vi {
+	Translations$flight$join$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Xin vào Flight'
+	String get title => 'Xin vào Flight';
+
+	/// vi: 'Lời nhắn cho Host (không bắt buộc)'
+	String get messageLabel => 'Lời nhắn cho Host (không bắt buộc)';
+
+	/// vi: 'Ví dụ: mình chơi khoảng 18 gậy'
+	String get messageHint => 'Ví dụ: mình chơi khoảng 18 gậy';
+
+	/// vi: 'Gửi yêu cầu'
+	String get send => 'Gửi yêu cầu';
+
+	/// vi: 'Đã gửi yêu cầu. Chờ Host duyệt.'
+	String get sent => 'Đã gửi yêu cầu. Chờ Host duyệt.';
+}
+
+// Path: flight.cancelRequest
+class Translations$flight$cancelRequest$vi {
+	Translations$flight$cancelRequest$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Đã hủy yêu cầu.'
+	String get done => 'Đã hủy yêu cầu.';
+}
+
+// Path: flight.withdraw
+class Translations$flight$withdraw$vi {
+	Translations$flight$withdraw$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Rút khỏi Flight?'
+	String get title => 'Rút khỏi Flight?';
+
+	/// vi: 'Chỗ của bạn sẽ mở lại cho người khác. Host sẽ được báo.'
+	String get body => 'Chỗ của bạn sẽ mở lại cho người khác. Host sẽ được báo.';
+
+	/// vi: 'Chính sách hủy của sân: {{policy}}'
+	String policy({required Object policy}) => 'Chính sách hủy của sân: ${policy}';
+
+	/// vi: 'Rút khỏi Flight'
+	String get confirm => 'Rút khỏi Flight';
+
+	/// vi: 'Bạn đã rút khỏi Flight.'
+	String get done => 'Bạn đã rút khỏi Flight.';
+}
+
+// Path: flight.close
+class Translations$flight$close$vi {
+	Translations$flight$close$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Đóng tuyển?'
+	String get title => 'Đóng tuyển?';
+
+	/// vi: 'Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối.'
+	String get body => 'Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối.';
+
+	/// vi: 'Đóng tuyển'
+	String get confirm => 'Đóng tuyển';
+
+	/// vi: 'Đã đóng tuyển.'
+	String get done => 'Đã đóng tuyển.';
+}
+
+// Path: flight.reopen
+class Translations$flight$reopen$vi {
+	Translations$flight$reopen$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Đã mở tuyển lại.'
+	String get done => 'Đã mở tuyển lại.';
+}
+
+// Path: flight.cancel
+class Translations$flight$cancel$vi {
+	Translations$flight$cancel$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Hủy Flight?'
+	String get title => 'Hủy Flight?';
+
+	/// vi: 'Mọi thành viên sẽ được báo. Không hoàn tác được.'
+	String get body => 'Mọi thành viên sẽ được báo. Không hoàn tác được.';
+
+	/// vi: 'Lý do hủy'
+	String get reasonLabel => 'Lý do hủy';
+
+	/// vi: 'Ví dụ: trời mưa lớn'
+	String get reasonHint => 'Ví dụ: trời mưa lớn';
+
+	/// vi: 'Hủy Flight'
+	String get confirm => 'Hủy Flight';
+
+	/// vi: 'Đã hủy Flight.'
+	String get done => 'Đã hủy Flight.';
+
+	/// vi: 'Nhập lý do hủy.'
+	String get reasonRequired => 'Nhập lý do hủy.';
+}
+
+// Path: createFlight.error
+class Translations$createFlight$error$vi {
+	Translations$createFlight$error$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Giờ chơi phải sau hiện tại ít nhất {{hours}} giờ.'
+	String tooSoon({required Object hours}) => 'Giờ chơi phải sau hiện tại ít nhất ${hours} giờ.';
+
+	/// vi: 'Hạn tuyển phải trước giờ chơi.'
+	String get deadlineAfterTee => 'Hạn tuyển phải trước giờ chơi.';
+
+	/// vi: 'Hạn tuyển phải sau hiện tại.'
+	String get deadlinePast => 'Hạn tuyển phải sau hiện tại.';
+
+	/// vi: 'Tối thiểu không được lớn hơn số chỗ.'
+	String get minAboveCapacity => 'Tối thiểu không được lớn hơn số chỗ.';
+
+	/// vi: 'Số chỗ không được ít hơn {{count}} người đang có.'
+	String capacityBelowMembers({required Object count}) => 'Số chỗ không được ít hơn ${count} người đang có.';
+
+	/// vi: 'Chọn sân.'
+	String get pickCourse => 'Chọn sân.';
+
+	/// vi: 'Chọn mục đích.'
+	String get pickPurpose => 'Chọn mục đích.';
 }
 
 // Path: auth.login
@@ -1038,6 +1678,15 @@ class Translations$errors$field$vi {
 	late final Translations$errors$field$handicap$vi handicap = Translations$errors$field$handicap$vi.internal(_root);
 	late final Translations$errors$field$file$vi file = Translations$errors$field$file$vi.internal(_root);
 	late final Translations$errors$field$areaId$vi areaId = Translations$errors$field$areaId$vi.internal(_root);
+	late final Translations$errors$field$teeTime$vi teeTime = Translations$errors$field$teeTime$vi.internal(_root);
+	late final Translations$errors$field$recruitDeadline$vi recruitDeadline = Translations$errors$field$recruitDeadline$vi.internal(_root);
+	late final Translations$errors$field$capacity$vi capacity = Translations$errors$field$capacity$vi.internal(_root);
+	late final Translations$errors$field$minPlayers$vi minPlayers = Translations$errors$field$minPlayers$vi.internal(_root);
+	late final Translations$errors$field$companionsCount$vi companionsCount = Translations$errors$field$companionsCount$vi.internal(_root);
+	late final Translations$errors$field$purpose$vi purpose = Translations$errors$field$purpose$vi.internal(_root);
+	late final Translations$errors$field$description$vi description = Translations$errors$field$description$vi.internal(_root);
+	late final Translations$errors$field$message$vi message = Translations$errors$field$message$vi.internal(_root);
+	late final Translations$errors$field$reason$vi reason = Translations$errors$field$reason$vi.internal(_root);
 }
 
 // Path: course.detail.audience
@@ -1053,6 +1702,21 @@ class Translations$course$detail$audience$vi {
 
 	/// vi: 'Nhóm đủ người'
 	String get full_group => 'Nhóm đủ người';
+}
+
+// Path: flight.members.hidden
+class Translations$flight$members$hidden$vi {
+	Translations$flight$members$hidden$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Số điện thoại chỉ hiện với thành viên Flight.'
+	String get not_member => 'Số điện thoại chỉ hiện với thành viên Flight.';
+
+	/// vi: 'Người này chưa đồng ý chia sẻ số điện thoại.'
+	String get not_consented => 'Người này chưa đồng ý chia sẻ số điện thoại.';
 }
 
 // Path: legal.terms.sections.0
@@ -1268,6 +1932,132 @@ class Translations$errors$field$areaId$vi {
 	String get NOT_FOUND => 'Khu vực không còn. Chọn khu vực khác.';
 }
 
+// Path: errors.field.teeTime
+class Translations$errors$field$teeTime$vi {
+	Translations$errors$field$teeTime$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Giờ chơi không hợp lệ.'
+	String get INVALID => 'Giờ chơi không hợp lệ.';
+
+	/// vi: 'Giờ chơi quá gần hiện tại. Chọn giờ muộn hơn.'
+	String get TOO_SOON => 'Giờ chơi quá gần hiện tại. Chọn giờ muộn hơn.';
+}
+
+// Path: errors.field.recruitDeadline
+class Translations$errors$field$recruitDeadline$vi {
+	Translations$errors$field$recruitDeadline$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Hạn tuyển phải trước giờ chơi.'
+	String get INVALID => 'Hạn tuyển phải trước giờ chơi.';
+
+	/// vi: 'Hạn tuyển phải sau hiện tại.'
+	String get TOO_SOON => 'Hạn tuyển phải sau hiện tại.';
+}
+
+// Path: errors.field.capacity
+class Translations$errors$field$capacity$vi {
+	Translations$errors$field$capacity$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Số chỗ không được ít hơn số người đang có.'
+	String get MIN => 'Số chỗ không được ít hơn số người đang có.';
+}
+
+// Path: errors.field.minPlayers
+class Translations$errors$field$minPlayers$vi {
+	Translations$errors$field$minPlayers$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Tối thiểu phải từ 2 và không lớn hơn số chỗ.'
+	String get INVALID => 'Tối thiểu phải từ 2 và không lớn hơn số chỗ.';
+
+	/// vi: 'Tối thiểu thấp hơn mức sân cho phép.'
+	String get MIN => 'Tối thiểu thấp hơn mức sân cho phép.';
+
+	/// vi: 'Tối thiểu lớn hơn số chỗ.'
+	String get MAX => 'Tối thiểu lớn hơn số chỗ.';
+}
+
+// Path: errors.field.companionsCount
+class Translations$errors$field$companionsCount$vi {
+	Translations$errors$field$companionsCount$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Số người đi cùng phải nhỏ hơn số chỗ.'
+	String get INVALID => 'Số người đi cùng phải nhỏ hơn số chỗ.';
+}
+
+// Path: errors.field.purpose
+class Translations$errors$field$purpose$vi {
+	Translations$errors$field$purpose$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Mục đích không hợp lệ. Chọn lại.'
+	String get INVALID => 'Mục đích không hợp lệ. Chọn lại.';
+
+	/// vi: 'Chọn mục đích.'
+	String get REQUIRED => 'Chọn mục đích.';
+}
+
+// Path: errors.field.description
+class Translations$errors$field$description$vi {
+	Translations$errors$field$description$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Mô tả tối đa 500 ký tự.'
+	String get MAX => 'Mô tả tối đa 500 ký tự.';
+}
+
+// Path: errors.field.message
+class Translations$errors$field$message$vi {
+	Translations$errors$field$message$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Lời nhắn tối đa 300 ký tự.'
+	String get MAX => 'Lời nhắn tối đa 300 ký tự.';
+}
+
+// Path: errors.field.reason
+class Translations$errors$field$reason$vi {
+	Translations$errors$field$reason$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Nhập lý do hủy.'
+	String get REQUIRED => 'Nhập lý do hủy.';
+
+	/// vi: 'Lý do tối đa 300 ký tự.'
+	String get MAX => 'Lý do tối đa 300 ký tự.';
+}
+
 /// The flat map containing all translations for locale <vi>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -1377,6 +2167,156 @@ extension on Translations {
 			'course.detail.notFoundBody' => 'Sân có thể đã bị ẩn khỏi danh bạ.',
 			'course.detail.backToExplore' => 'Quay lại Khám phá',
 			'course.detail.loadError' => 'Không tải được thông tin sân',
+			'flights.title' => 'Flight',
+			'flights.create' => 'Tạo Flight',
+			'flights.filter.date' => 'Ngày',
+			'flights.filter.course' => 'Sân',
+			'flights.filter.openOnly' => 'Còn chỗ',
+			'flights.filter.anyDate' => 'Mọi ngày',
+			'flights.filter.today' => 'Hôm nay',
+			'flights.filter.tomorrow' => 'Ngày mai',
+			'flights.filter.pickDate' => 'Chọn ngày…',
+			'flights.filter.anyCourse' => 'Mọi sân',
+			'flights.filter.pickCourse' => 'Chọn sân',
+			'flights.filter.searchCourse' => 'Tìm sân theo tên',
+			'flights.filter.openOnlyLabel' => 'Chỉ hiện Flight còn chỗ',
+			'flights.filter.reset' => 'Đặt lại',
+			'flights.filter.title' => 'Lọc Flight',
+			'flights.filter.dateTitle' => 'Chọn ngày chơi',
+			'flights.filter.courseTitle' => 'Chọn sân',
+			'flights.filter.clearCourse' => 'Bỏ chọn sân',
+			'flights.filter.noCourse' => 'Không tìm thấy sân',
+			'flights.filter.a11yActive' => ({required Object value}) => 'Đang lọc: ${value}',
+			'flights.card.slots' => ({required Object open, required Object accepted, required Object capacity}) => 'Còn ${open} chỗ · ${accepted}/${capacity}',
+			'flights.card.full' => ({required Object accepted, required Object capacity}) => 'Hết chỗ · ${accepted}/${capacity}',
+			'flights.card.host' => ({required Object name}) => 'Host ${name}',
+			'flights.card.deadline' => ({required Object time}) => 'Hạn tuyển ${time}',
+			'flights.card.minPlayers' => ({required Object min}) => 'Tối thiểu ${min}',
+			'flights.card.belowMinimum' => 'Chưa đủ tối thiểu',
+			'flights.card.youHost' => 'Bạn là Host',
+			'flights.card.youMember' => 'Bạn đã tham gia',
+			'flights.card.youRequested' => 'Bạn đã xin vào',
+			'flights.emptyTitle' => 'Chưa có Flight phù hợp',
+			'flights.emptyFiltered' => 'Thử bỏ bớt bộ lọc, hoặc tự tạo Flight.',
+			'flights.emptyAll' => 'Chưa có Flight nào đang tuyển. Tạo Flight đầu tiên để rủ bạn chơi.',
+			'flights.clearFilters' => 'Bỏ lọc',
+			'flights.loadMoreError' => 'Chưa tải thêm được.',
+			'flights.atCourse.title' => 'Flight đang tuyển ở sân',
+			'flights.atCourse.seeAll' => ({required Object count}) => 'Xem tất cả (${count})',
+			'flights.atCourse.empty' => 'Chưa có Flight nào đang tuyển ở sân này.',
+			'flights.atCourse.error' => 'Chưa tải được Flight ở sân.',
+			'flight.title' => 'Chi tiết Flight',
+			'flight.notFoundTitle' => 'Không tìm thấy Flight',
+			'flight.notFound' => 'Flight không còn hoặc bạn không xem được.',
+			'flight.teeTimeEstimated' => 'Giờ dự kiến; sân chưa xác nhận',
+			'flight.teeTimeConfirmed' => 'Giờ sân đã xác nhận',
+			'flight.info.audience' => 'Đối tượng',
+			'flight.info.players' => 'Số người',
+			'flight.info.playersValue' => ({required Object accepted, required Object capacity, required Object min}) => '${accepted}/${capacity} · tối thiểu ${min}',
+			'flight.info.companions' => ({required Object count}) => 'Host đi cùng ${count} người',
+			'flight.info.deadline' => 'Hạn tuyển',
+			'flight.info.purpose' => 'Mục đích',
+			'flight.info.description' => 'Mô tả',
+			'flight.info.belowMinimum' => 'Flight chưa đủ số người tối thiểu. Nếu đến hạn tuyển vẫn thiếu, Host có thể hủy Flight.',
+			'flight.info.openCourse' => ({required Object name}) => 'Mở chi tiết sân ${name}',
+			'flight.banner.requested' => 'Bạn đã gửi yêu cầu. Đang chờ Host duyệt.',
+			'flight.banner.member' => 'Bạn đã ở trong Flight này.',
+			'flight.banner.full' => 'Flight đã đủ chỗ.',
+			'flight.banner.closed' => 'Host đã ngừng nhận người.',
+			'flight.banner.cancelled' => ({required Object time}) => 'Flight đã hủy lúc ${time}.',
+			'flight.banner.cancelReason' => ({required Object reason}) => 'Lý do: ${reason}',
+			'flight.banner.completed' => 'Flight đã chơi xong.',
+			'flight.requests.title' => ({required Object count}) => 'Yêu cầu tham gia (${count})',
+			'flight.requests.noHandicap' => 'Chưa khai handicap',
+			'flight.requests.handicap' => ({required Object value}) => 'Handicap ${value}',
+			'flight.requests.sentAt' => ({required Object time}) => 'Gửi lúc ${time}',
+			'flight.requests.accept' => 'Duyệt',
+			'flight.requests.decline' => 'Từ chối',
+			'flight.requests.accepted' => ({required Object name}) => 'Đã duyệt ${name}.',
+			'flight.requests.declined' => ({required Object name}) => 'Đã từ chối ${name}.',
+			'flight.members.title' => ({required Object accepted, required Object capacity}) => 'Thành viên (${accepted}/${capacity})',
+			'flight.members.host' => 'Host',
+			'flight.members.you' => 'Bạn',
+			'flight.members.call' => ({required Object phone}) => 'Gọi ${phone}',
+			'flight.members.callError' => 'Không mở được trình gọi điện.',
+			'flight.members.hidden.not_member' => 'Số điện thoại chỉ hiện với thành viên Flight.',
+			'flight.members.hidden.not_consented' => 'Người này chưa đồng ý chia sẻ số điện thoại.',
+			'flight.action.requestJoin' => 'Xin vào Flight',
+			'flight.action.cancelRequest' => 'Hủy yêu cầu',
+			'flight.action.withdraw' => 'Rút khỏi Flight',
+			'flight.action.menu' => 'Tùy chọn của Host',
+			'flight.action.edit' => 'Sửa Flight',
+			'flight.action.close' => 'Đóng tuyển',
+			'flight.action.reopen' => 'Mở tuyển lại',
+			'flight.action.cancel' => 'Hủy Flight',
+			'flight.action.keep' => 'Không',
+			'flight.join.title' => 'Xin vào Flight',
+			'flight.join.messageLabel' => 'Lời nhắn cho Host (không bắt buộc)',
+			'flight.join.messageHint' => 'Ví dụ: mình chơi khoảng 18 gậy',
+			'flight.join.send' => 'Gửi yêu cầu',
+			'flight.join.sent' => 'Đã gửi yêu cầu. Chờ Host duyệt.',
+			'flight.cancelRequest.done' => 'Đã hủy yêu cầu.',
+			'flight.withdraw.title' => 'Rút khỏi Flight?',
+			'flight.withdraw.body' => 'Chỗ của bạn sẽ mở lại cho người khác. Host sẽ được báo.',
+			'flight.withdraw.policy' => ({required Object policy}) => 'Chính sách hủy của sân: ${policy}',
+			'flight.withdraw.confirm' => 'Rút khỏi Flight',
+			'flight.withdraw.done' => 'Bạn đã rút khỏi Flight.',
+			'flight.close.title' => 'Đóng tuyển?',
+			'flight.close.body' => 'Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối.',
+			'flight.close.confirm' => 'Đóng tuyển',
+			'flight.close.done' => 'Đã đóng tuyển.',
+			'flight.reopen.done' => 'Đã mở tuyển lại.',
+			'flight.cancel.title' => 'Hủy Flight?',
+			'flight.cancel.body' => 'Mọi thành viên sẽ được báo. Không hoàn tác được.',
+			'flight.cancel.reasonLabel' => 'Lý do hủy',
+			'flight.cancel.reasonHint' => 'Ví dụ: trời mưa lớn',
+			'flight.cancel.confirm' => 'Hủy Flight',
+			'flight.cancel.done' => 'Đã hủy Flight.',
+			'flight.cancel.reasonRequired' => 'Nhập lý do hủy.',
+			'flight.charCount' => ({required Object count, required Object max}) => '${count}/${max}',
+			'createFlight.title' => 'Tạo Flight',
+			'createFlight.editTitle' => 'Sửa Flight',
+			'createFlight.course' => 'Sân',
+			'createFlight.pickCourse' => 'Chọn sân',
+			'createFlight.changeCourse' => 'Đổi sân',
+			'createFlight.courseClosed' => 'Sân đang tạm đóng, chưa tạo Flight được.',
+			'createFlight.date' => 'Ngày chơi',
+			'createFlight.time' => 'Giờ dự kiến',
+			'createFlight.intake' => ({required Object windows}) => 'Sân nhận yêu cầu ${windows}',
+			'createFlight.noIntake' => 'Sân chưa công bố khung giờ nhận yêu cầu ngày này.',
+			'createFlight.audience' => 'Đối tượng',
+			'createFlight.capacity' => 'Số chỗ (kể cả bạn)',
+			'createFlight.minPlayers' => 'Tối thiểu để chơi',
+			'createFlight.companions' => 'Số người đi cùng bạn',
+			'createFlight.companionsHint' => 'Người bạn rủ sẵn, không cần xin vào.',
+			'createFlight.courseLimits' => ({required Object min, required Object max}) => 'Sân cho phép ${min}–${max} người',
+			'createFlight.decrease' => ({required Object label}) => 'Giảm ${label}',
+			'createFlight.increase' => ({required Object label}) => 'Tăng ${label}',
+			'createFlight.deadline' => 'Hạn tuyển',
+			'createFlight.deadlineHint' => 'Sau hạn này Flight không nhận thêm người.',
+			'createFlight.purpose' => 'Mục đích',
+			'createFlight.description' => 'Mô tả (không bắt buộc)',
+			'createFlight.descriptionHint' => 'Ví dụ: chơi vui, đi bộ, không cá cược',
+			'createFlight.courseInfo' => 'Thông tin sân',
+			'createFlight.conditions' => 'Điều kiện',
+			'createFlight.cancelPolicy' => 'Chính sách hủy',
+			'createFlight.submit' => 'Tạo Flight',
+			'createFlight.save' => 'Lưu thay đổi',
+			'createFlight.created' => 'Đã tạo Flight.',
+			'createFlight.saved' => 'Đã lưu thay đổi.',
+			'createFlight.noChanges' => 'Chưa có thay đổi nào.',
+			'createFlight.lockedNote' => 'Đổi sân, ngày hoặc giờ chưa làm được trong bản này. Muốn đổi, hãy hủy Flight và tạo Flight mới.',
+			'createFlight.staleReloaded' => 'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.',
+			'createFlight.error.tooSoon' => ({required Object hours}) => 'Giờ chơi phải sau hiện tại ít nhất ${hours} giờ.',
+			'createFlight.error.deadlineAfterTee' => 'Hạn tuyển phải trước giờ chơi.',
+			'createFlight.error.deadlinePast' => 'Hạn tuyển phải sau hiện tại.',
+			'createFlight.error.minAboveCapacity' => 'Tối thiểu không được lớn hơn số chỗ.',
+			'createFlight.error.capacityBelowMembers' => ({required Object count}) => 'Số chỗ không được ít hơn ${count} người đang có.',
+			'createFlight.error.pickCourse' => 'Chọn sân.',
+			'createFlight.error.pickPurpose' => 'Chọn mục đích.',
+			'purpose.social' => 'Giao lưu',
+			'purpose.practice' => 'Luyện tập',
+			'purpose.competitive' => 'Thi đấu',
 			'tabs.index' => 'Khám phá',
 			'tabs.flights' => 'Flight',
 			'tabs.trips' => 'Chuyến',
@@ -1513,6 +2453,21 @@ extension on Translations {
 			'errors.field.file.INVALID_TYPE' => 'Chỉ nhận ảnh JPG, PNG hoặc WebP.',
 			'errors.field.areaId.INVALID' => 'Khu vực không hợp lệ. Chọn lại khu vực.',
 			'errors.field.areaId.NOT_FOUND' => 'Khu vực không còn. Chọn khu vực khác.',
+			'errors.field.teeTime.INVALID' => 'Giờ chơi không hợp lệ.',
+			'errors.field.teeTime.TOO_SOON' => 'Giờ chơi quá gần hiện tại. Chọn giờ muộn hơn.',
+			'errors.field.recruitDeadline.INVALID' => 'Hạn tuyển phải trước giờ chơi.',
+			'errors.field.recruitDeadline.TOO_SOON' => 'Hạn tuyển phải sau hiện tại.',
+			'errors.field.capacity.MIN' => 'Số chỗ không được ít hơn số người đang có.',
+			'errors.field.minPlayers.INVALID' => 'Tối thiểu phải từ 2 và không lớn hơn số chỗ.',
+			'errors.field.minPlayers.MIN' => 'Tối thiểu thấp hơn mức sân cho phép.',
+			'errors.field.minPlayers.MAX' => 'Tối thiểu lớn hơn số chỗ.',
+			'errors.field.companionsCount.INVALID' => 'Số người đi cùng phải nhỏ hơn số chỗ.',
+			'errors.field.purpose.INVALID' => 'Mục đích không hợp lệ. Chọn lại.',
+			'errors.field.purpose.REQUIRED' => 'Chọn mục đích.',
+			'errors.field.description.MAX' => 'Mô tả tối đa 500 ký tự.',
+			'errors.field.message.MAX' => 'Lời nhắn tối đa 300 ký tự.',
+			'errors.field.reason.REQUIRED' => 'Nhập lý do hủy.',
+			'errors.field.reason.MAX' => 'Lý do tối đa 300 ký tự.',
 			_ => null,
 		};
 	}

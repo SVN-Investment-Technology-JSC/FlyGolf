@@ -48,6 +48,10 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$weekday$en weekday = _Translations$weekday$en._(_root);
 	@override late final _Translations$explore$en explore = _Translations$explore$en._(_root);
 	@override late final _Translations$course$en course = _Translations$course$en._(_root);
+	@override late final _Translations$flights$en flights = _Translations$flights$en._(_root);
+	@override late final _Translations$flight$en flight = _Translations$flight$en._(_root);
+	@override late final _Translations$createFlight$en createFlight = _Translations$createFlight$en._(_root);
+	@override late final _Translations$purpose$en purpose = _Translations$purpose$en._(_root);
 	@override late final _Translations$tabs$en tabs = _Translations$tabs$en._(_root);
 	@override late final _Translations$auth$en auth = _Translations$auth$en._(_root);
 	@override late final _Translations$legal$en legal = _Translations$legal$en._(_root);
@@ -192,6 +196,106 @@ class _Translations$course$en extends Translations$course$vi {
 	@override String statusUpdatedAt({required Object time}) => 'Status updated ${time}';
 	@override String statusUpdatedAtSource({required Object time, required Object source}) => 'Status updated ${time} · ${source}';
 	@override late final _Translations$course$detail$en detail = _Translations$course$detail$en._(_root);
+}
+
+// Path: flights
+class _Translations$flights$en extends Translations$flights$vi {
+	_Translations$flights$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Flights';
+	@override String get create => 'Create Flight';
+	@override late final _Translations$flights$filter$en filter = _Translations$flights$filter$en._(_root);
+	@override late final _Translations$flights$card$en card = _Translations$flights$card$en._(_root);
+	@override String get emptyTitle => 'No matching Flights';
+	@override String get emptyFiltered => 'Try removing some filters, or create your own Flight.';
+	@override String get emptyAll => 'No Flights are recruiting yet. Create the first one and invite others to play.';
+	@override String get clearFilters => 'Clear filters';
+	@override String get loadMoreError => 'Could not load more.';
+	@override late final _Translations$flights$atCourse$en atCourse = _Translations$flights$atCourse$en._(_root);
+}
+
+// Path: flight
+class _Translations$flight$en extends Translations$flight$vi {
+	_Translations$flight$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Flight details';
+	@override String get notFoundTitle => 'Flight not found';
+	@override String get notFound => 'This Flight is gone or you cannot view it.';
+	@override String get teeTimeEstimated => 'Planned time; not confirmed by the course';
+	@override String get teeTimeConfirmed => 'Time confirmed by the course';
+	@override late final _Translations$flight$info$en info = _Translations$flight$info$en._(_root);
+	@override late final _Translations$flight$banner$en banner = _Translations$flight$banner$en._(_root);
+	@override late final _Translations$flight$requests$en requests = _Translations$flight$requests$en._(_root);
+	@override late final _Translations$flight$members$en members = _Translations$flight$members$en._(_root);
+	@override late final _Translations$flight$action$en action = _Translations$flight$action$en._(_root);
+	@override late final _Translations$flight$join$en join = _Translations$flight$join$en._(_root);
+	@override late final _Translations$flight$cancelRequest$en cancelRequest = _Translations$flight$cancelRequest$en._(_root);
+	@override late final _Translations$flight$withdraw$en withdraw = _Translations$flight$withdraw$en._(_root);
+	@override late final _Translations$flight$close$en close = _Translations$flight$close$en._(_root);
+	@override late final _Translations$flight$reopen$en reopen = _Translations$flight$reopen$en._(_root);
+	@override late final _Translations$flight$cancel$en cancel = _Translations$flight$cancel$en._(_root);
+	@override String charCount({required Object count, required Object max}) => '${count}/${max}';
+}
+
+// Path: createFlight
+class _Translations$createFlight$en extends Translations$createFlight$vi {
+	_Translations$createFlight$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Create Flight';
+	@override String get editTitle => 'Edit Flight';
+	@override String get course => 'Course';
+	@override String get pickCourse => 'Pick a course';
+	@override String get changeCourse => 'Change course';
+	@override String get courseClosed => 'This course is temporarily closed, so no Flight can be created.';
+	@override String get date => 'Play date';
+	@override String get time => 'Planned time';
+	@override String intake({required Object windows}) => 'Course takes requests ${windows}';
+	@override String get noIntake => 'The course has not published request hours for this day.';
+	@override String get audience => 'Audience';
+	@override String get capacity => 'Slots (including you)';
+	@override String get minPlayers => 'Minimum to play';
+	@override String get companions => 'People coming with you';
+	@override String get companionsHint => 'People you already invited; they do not need to ask to join.';
+	@override String courseLimits({required Object min, required Object max}) => 'The course allows ${min}–${max} players';
+	@override String decrease({required Object label}) => 'Decrease ${label}';
+	@override String increase({required Object label}) => 'Increase ${label}';
+	@override String get deadline => 'Recruiting until';
+	@override String get deadlineHint => 'After this time the Flight takes no more players.';
+	@override String get purpose => 'Purpose';
+	@override String get description => 'Description (optional)';
+	@override String get descriptionHint => 'For example: casual round, walking, no betting';
+	@override String get courseInfo => 'Course information';
+	@override String get conditions => 'Conditions';
+	@override String get cancelPolicy => 'Cancellation policy';
+	@override String get submit => 'Create Flight';
+	@override String get save => 'Save changes';
+	@override String get created => 'Flight created.';
+	@override String get saved => 'Changes saved.';
+	@override String get noChanges => 'Nothing has changed.';
+	@override String get lockedNote => 'Changing the course, date or time is not available yet. To change them, cancel this Flight and create a new one.';
+	@override String get staleReloaded => 'Someone else just edited this Flight. It has been reloaded; check it and save again.';
+	@override late final _Translations$createFlight$error$en error = _Translations$createFlight$error$en._(_root);
+}
+
+// Path: purpose
+class _Translations$purpose$en extends Translations$purpose$vi {
+	_Translations$purpose$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get social => 'Social';
+	@override String get practice => 'Practice';
+	@override String get competitive => 'Competitive';
 }
 
 // Path: tabs
@@ -382,6 +486,241 @@ class _Translations$course$detail$en extends Translations$course$detail$vi {
 	@override String get notFoundBody => 'It may have been hidden from the directory.';
 	@override String get backToExplore => 'Back to Explore';
 	@override String get loadError => 'Couldn\'t load course details';
+}
+
+// Path: flights.filter
+class _Translations$flights$filter$en extends Translations$flights$filter$vi {
+	_Translations$flights$filter$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get date => 'Date';
+	@override String get course => 'Course';
+	@override String get openOnly => 'Open slots';
+	@override String get anyDate => 'Any date';
+	@override String get today => 'Today';
+	@override String get tomorrow => 'Tomorrow';
+	@override String get pickDate => 'Pick a date…';
+	@override String get anyCourse => 'Any course';
+	@override String get pickCourse => 'Pick a course';
+	@override String get searchCourse => 'Search courses by name';
+	@override String get openOnlyLabel => 'Only Flights with open slots';
+	@override String get reset => 'Reset';
+	@override String get title => 'Filter Flights';
+	@override String get dateTitle => 'Pick a play date';
+	@override String get courseTitle => 'Pick a course';
+	@override String get clearCourse => 'Clear course';
+	@override String get noCourse => 'No course found';
+	@override String a11yActive({required Object value}) => 'Filter on: ${value}';
+}
+
+// Path: flights.card
+class _Translations$flights$card$en extends Translations$flights$card$vi {
+	_Translations$flights$card$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String slots({required Object open, required Object accepted, required Object capacity}) => '${open} open · ${accepted}/${capacity}';
+	@override String full({required Object accepted, required Object capacity}) => 'Full · ${accepted}/${capacity}';
+	@override String host({required Object name}) => 'Host ${name}';
+	@override String deadline({required Object time}) => 'Recruiting until ${time}';
+	@override String minPlayers({required Object min}) => 'Minimum ${min}';
+	@override String get belowMinimum => 'Below minimum';
+	@override String get youHost => 'You are the Host';
+	@override String get youMember => 'You have joined';
+	@override String get youRequested => 'You asked to join';
+}
+
+// Path: flights.atCourse
+class _Translations$flights$atCourse$en extends Translations$flights$atCourse$vi {
+	_Translations$flights$atCourse$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Flights recruiting at this course';
+	@override String seeAll({required Object count}) => 'See all (${count})';
+	@override String get empty => 'No Flights are recruiting at this course yet.';
+	@override String get error => 'Could not load Flights at this course.';
+}
+
+// Path: flight.info
+class _Translations$flight$info$en extends Translations$flight$info$vi {
+	_Translations$flight$info$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get audience => 'Audience';
+	@override String get players => 'Players';
+	@override String playersValue({required Object accepted, required Object capacity, required Object min}) => '${accepted}/${capacity} · minimum ${min}';
+	@override String companions({required Object count}) => 'Host brings ${count} people';
+	@override String get deadline => 'Recruiting until';
+	@override String get purpose => 'Purpose';
+	@override String get description => 'Description';
+	@override String get belowMinimum => 'This Flight is below the minimum number of players. If it is still short at the deadline, the Host may cancel it.';
+	@override String openCourse({required Object name}) => 'Open course details for ${name}';
+}
+
+// Path: flight.banner
+class _Translations$flight$banner$en extends Translations$flight$banner$vi {
+	_Translations$flight$banner$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get requested => 'You sent a request. Waiting for the Host.';
+	@override String get member => 'You are in this Flight.';
+	@override String get full => 'This Flight is full.';
+	@override String get closed => 'The Host stopped taking players.';
+	@override String cancelled({required Object time}) => 'Flight cancelled at ${time}.';
+	@override String cancelReason({required Object reason}) => 'Reason: ${reason}';
+	@override String get completed => 'This Flight has been played.';
+}
+
+// Path: flight.requests
+class _Translations$flight$requests$en extends Translations$flight$requests$vi {
+	_Translations$flight$requests$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object count}) => 'Join requests (${count})';
+	@override String get noHandicap => 'No handicap given';
+	@override String handicap({required Object value}) => 'Handicap ${value}';
+	@override String sentAt({required Object time}) => 'Sent at ${time}';
+	@override String get accept => 'Accept';
+	@override String get decline => 'Decline';
+	@override String accepted({required Object name}) => 'Accepted ${name}.';
+	@override String declined({required Object name}) => 'Declined ${name}.';
+}
+
+// Path: flight.members
+class _Translations$flight$members$en extends Translations$flight$members$vi {
+	_Translations$flight$members$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object accepted, required Object capacity}) => 'Members (${accepted}/${capacity})';
+	@override String get host => 'Host';
+	@override String get you => 'You';
+	@override String call({required Object phone}) => 'Call ${phone}';
+	@override String get callError => 'Could not open the phone app.';
+	@override late final _Translations$flight$members$hidden$en hidden = _Translations$flight$members$hidden$en._(_root);
+}
+
+// Path: flight.action
+class _Translations$flight$action$en extends Translations$flight$action$vi {
+	_Translations$flight$action$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get requestJoin => 'Ask to join';
+	@override String get cancelRequest => 'Cancel request';
+	@override String get withdraw => 'Leave Flight';
+	@override String get menu => 'Host options';
+	@override String get edit => 'Edit Flight';
+	@override String get close => 'Close recruiting';
+	@override String get reopen => 'Reopen recruiting';
+	@override String get cancel => 'Cancel Flight';
+	@override String get keep => 'No';
+}
+
+// Path: flight.join
+class _Translations$flight$join$en extends Translations$flight$join$vi {
+	_Translations$flight$join$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Ask to join';
+	@override String get messageLabel => 'Message to the Host (optional)';
+	@override String get messageHint => 'For example: I play around 18 handicap';
+	@override String get send => 'Send request';
+	@override String get sent => 'Request sent. Waiting for the Host.';
+}
+
+// Path: flight.cancelRequest
+class _Translations$flight$cancelRequest$en extends Translations$flight$cancelRequest$vi {
+	_Translations$flight$cancelRequest$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get done => 'Request cancelled.';
+}
+
+// Path: flight.withdraw
+class _Translations$flight$withdraw$en extends Translations$flight$withdraw$vi {
+	_Translations$flight$withdraw$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Leave this Flight?';
+	@override String get body => 'Your slot opens up for others. The Host will be told.';
+	@override String policy({required Object policy}) => 'Course cancellation policy: ${policy}';
+	@override String get confirm => 'Leave Flight';
+	@override String get done => 'You left the Flight.';
+}
+
+// Path: flight.close
+class _Translations$flight$close$en extends Translations$flight$close$vi {
+	_Translations$flight$close$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Close recruiting?';
+	@override String get body => 'The Flight will take no more players and pending requests will be declined.';
+	@override String get confirm => 'Close recruiting';
+	@override String get done => 'Recruiting closed.';
+}
+
+// Path: flight.reopen
+class _Translations$flight$reopen$en extends Translations$flight$reopen$vi {
+	_Translations$flight$reopen$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get done => 'Recruiting reopened.';
+}
+
+// Path: flight.cancel
+class _Translations$flight$cancel$en extends Translations$flight$cancel$vi {
+	_Translations$flight$cancel$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Cancel this Flight?';
+	@override String get body => 'All members will be told. This cannot be undone.';
+	@override String get reasonLabel => 'Reason';
+	@override String get reasonHint => 'For example: heavy rain';
+	@override String get confirm => 'Cancel Flight';
+	@override String get done => 'Flight cancelled.';
+	@override String get reasonRequired => 'Enter a reason.';
+}
+
+// Path: createFlight.error
+class _Translations$createFlight$error$en extends Translations$createFlight$error$vi {
+	_Translations$createFlight$error$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String tooSoon({required Object hours}) => 'The play time must be at least ${hours} hours from now.';
+	@override String get deadlineAfterTee => 'The deadline must be before the play time.';
+	@override String get deadlinePast => 'The deadline must be in the future.';
+	@override String get minAboveCapacity => 'The minimum cannot be more than the slots.';
+	@override String capacityBelowMembers({required Object count}) => 'Slots cannot be fewer than the ${count} people already in.';
+	@override String get pickCourse => 'Pick a course.';
+	@override String get pickPurpose => 'Pick a purpose.';
 }
 
 // Path: auth.login
@@ -644,6 +983,15 @@ class _Translations$errors$field$en extends Translations$errors$field$vi {
 	@override late final _Translations$errors$field$handicap$en handicap = _Translations$errors$field$handicap$en._(_root);
 	@override late final _Translations$errors$field$file$en file = _Translations$errors$field$file$en._(_root);
 	@override late final _Translations$errors$field$areaId$en areaId = _Translations$errors$field$areaId$en._(_root);
+	@override late final _Translations$errors$field$teeTime$en teeTime = _Translations$errors$field$teeTime$en._(_root);
+	@override late final _Translations$errors$field$recruitDeadline$en recruitDeadline = _Translations$errors$field$recruitDeadline$en._(_root);
+	@override late final _Translations$errors$field$capacity$en capacity = _Translations$errors$field$capacity$en._(_root);
+	@override late final _Translations$errors$field$minPlayers$en minPlayers = _Translations$errors$field$minPlayers$en._(_root);
+	@override late final _Translations$errors$field$companionsCount$en companionsCount = _Translations$errors$field$companionsCount$en._(_root);
+	@override late final _Translations$errors$field$purpose$en purpose = _Translations$errors$field$purpose$en._(_root);
+	@override late final _Translations$errors$field$description$en description = _Translations$errors$field$description$en._(_root);
+	@override late final _Translations$errors$field$message$en message = _Translations$errors$field$message$en._(_root);
+	@override late final _Translations$errors$field$reason$en reason = _Translations$errors$field$reason$en._(_root);
 }
 
 // Path: course.detail.audience
@@ -655,6 +1003,17 @@ class _Translations$course$detail$audience$en extends Translations$course$detail
 	// Translations
 	@override String get single_join => 'Join a flight';
 	@override String get full_group => 'Full group';
+}
+
+// Path: flight.members.hidden
+class _Translations$flight$members$hidden$en extends Translations$flight$members$hidden$vi {
+	_Translations$flight$members$hidden$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get not_member => 'Phone numbers are shown only to Flight members.';
+	@override String get not_consented => 'This person has not agreed to share their phone number.';
 }
 
 // Path: legal.terms.sections.0
@@ -812,6 +1171,102 @@ class _Translations$errors$field$areaId$en extends Translations$errors$field$are
 	@override String get NOT_FOUND => 'That area no longer exists. Choose another one.';
 }
 
+// Path: errors.field.teeTime
+class _Translations$errors$field$teeTime$en extends Translations$errors$field$teeTime$vi {
+	_Translations$errors$field$teeTime$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get INVALID => 'The play time is not valid.';
+	@override String get TOO_SOON => 'The play time is too soon. Pick a later time.';
+}
+
+// Path: errors.field.recruitDeadline
+class _Translations$errors$field$recruitDeadline$en extends Translations$errors$field$recruitDeadline$vi {
+	_Translations$errors$field$recruitDeadline$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get INVALID => 'The deadline must be before the play time.';
+	@override String get TOO_SOON => 'The deadline must be in the future.';
+}
+
+// Path: errors.field.capacity
+class _Translations$errors$field$capacity$en extends Translations$errors$field$capacity$vi {
+	_Translations$errors$field$capacity$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get MIN => 'Slots cannot be fewer than the people already in.';
+}
+
+// Path: errors.field.minPlayers
+class _Translations$errors$field$minPlayers$en extends Translations$errors$field$minPlayers$vi {
+	_Translations$errors$field$minPlayers$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get INVALID => 'The minimum must be at least 2 and not more than the slots.';
+	@override String get MIN => 'The minimum is below what the course allows.';
+	@override String get MAX => 'The minimum is more than the slots.';
+}
+
+// Path: errors.field.companionsCount
+class _Translations$errors$field$companionsCount$en extends Translations$errors$field$companionsCount$vi {
+	_Translations$errors$field$companionsCount$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get INVALID => 'People coming with you must be fewer than the slots.';
+}
+
+// Path: errors.field.purpose
+class _Translations$errors$field$purpose$en extends Translations$errors$field$purpose$vi {
+	_Translations$errors$field$purpose$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get INVALID => 'This purpose is not valid. Pick again.';
+	@override String get REQUIRED => 'Pick a purpose.';
+}
+
+// Path: errors.field.description
+class _Translations$errors$field$description$en extends Translations$errors$field$description$vi {
+	_Translations$errors$field$description$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get MAX => 'Description can be at most 500 characters.';
+}
+
+// Path: errors.field.message
+class _Translations$errors$field$message$en extends Translations$errors$field$message$vi {
+	_Translations$errors$field$message$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get MAX => 'Message can be at most 300 characters.';
+}
+
+// Path: errors.field.reason
+class _Translations$errors$field$reason$en extends Translations$errors$field$reason$vi {
+	_Translations$errors$field$reason$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get REQUIRED => 'Enter a reason.';
+	@override String get MAX => 'Reason can be at most 300 characters.';
+}
+
 /// The flat map containing all translations for locale <en>.
 /// Only for edge cases! For simple maps, use the map function of this library.
 ///
@@ -921,6 +1376,156 @@ extension on TranslationsEn {
 			'course.detail.notFoundBody' => 'It may have been hidden from the directory.',
 			'course.detail.backToExplore' => 'Back to Explore',
 			'course.detail.loadError' => 'Couldn\'t load course details',
+			'flights.title' => 'Flights',
+			'flights.create' => 'Create Flight',
+			'flights.filter.date' => 'Date',
+			'flights.filter.course' => 'Course',
+			'flights.filter.openOnly' => 'Open slots',
+			'flights.filter.anyDate' => 'Any date',
+			'flights.filter.today' => 'Today',
+			'flights.filter.tomorrow' => 'Tomorrow',
+			'flights.filter.pickDate' => 'Pick a date…',
+			'flights.filter.anyCourse' => 'Any course',
+			'flights.filter.pickCourse' => 'Pick a course',
+			'flights.filter.searchCourse' => 'Search courses by name',
+			'flights.filter.openOnlyLabel' => 'Only Flights with open slots',
+			'flights.filter.reset' => 'Reset',
+			'flights.filter.title' => 'Filter Flights',
+			'flights.filter.dateTitle' => 'Pick a play date',
+			'flights.filter.courseTitle' => 'Pick a course',
+			'flights.filter.clearCourse' => 'Clear course',
+			'flights.filter.noCourse' => 'No course found',
+			'flights.filter.a11yActive' => ({required Object value}) => 'Filter on: ${value}',
+			'flights.card.slots' => ({required Object open, required Object accepted, required Object capacity}) => '${open} open · ${accepted}/${capacity}',
+			'flights.card.full' => ({required Object accepted, required Object capacity}) => 'Full · ${accepted}/${capacity}',
+			'flights.card.host' => ({required Object name}) => 'Host ${name}',
+			'flights.card.deadline' => ({required Object time}) => 'Recruiting until ${time}',
+			'flights.card.minPlayers' => ({required Object min}) => 'Minimum ${min}',
+			'flights.card.belowMinimum' => 'Below minimum',
+			'flights.card.youHost' => 'You are the Host',
+			'flights.card.youMember' => 'You have joined',
+			'flights.card.youRequested' => 'You asked to join',
+			'flights.emptyTitle' => 'No matching Flights',
+			'flights.emptyFiltered' => 'Try removing some filters, or create your own Flight.',
+			'flights.emptyAll' => 'No Flights are recruiting yet. Create the first one and invite others to play.',
+			'flights.clearFilters' => 'Clear filters',
+			'flights.loadMoreError' => 'Could not load more.',
+			'flights.atCourse.title' => 'Flights recruiting at this course',
+			'flights.atCourse.seeAll' => ({required Object count}) => 'See all (${count})',
+			'flights.atCourse.empty' => 'No Flights are recruiting at this course yet.',
+			'flights.atCourse.error' => 'Could not load Flights at this course.',
+			'flight.title' => 'Flight details',
+			'flight.notFoundTitle' => 'Flight not found',
+			'flight.notFound' => 'This Flight is gone or you cannot view it.',
+			'flight.teeTimeEstimated' => 'Planned time; not confirmed by the course',
+			'flight.teeTimeConfirmed' => 'Time confirmed by the course',
+			'flight.info.audience' => 'Audience',
+			'flight.info.players' => 'Players',
+			'flight.info.playersValue' => ({required Object accepted, required Object capacity, required Object min}) => '${accepted}/${capacity} · minimum ${min}',
+			'flight.info.companions' => ({required Object count}) => 'Host brings ${count} people',
+			'flight.info.deadline' => 'Recruiting until',
+			'flight.info.purpose' => 'Purpose',
+			'flight.info.description' => 'Description',
+			'flight.info.belowMinimum' => 'This Flight is below the minimum number of players. If it is still short at the deadline, the Host may cancel it.',
+			'flight.info.openCourse' => ({required Object name}) => 'Open course details for ${name}',
+			'flight.banner.requested' => 'You sent a request. Waiting for the Host.',
+			'flight.banner.member' => 'You are in this Flight.',
+			'flight.banner.full' => 'This Flight is full.',
+			'flight.banner.closed' => 'The Host stopped taking players.',
+			'flight.banner.cancelled' => ({required Object time}) => 'Flight cancelled at ${time}.',
+			'flight.banner.cancelReason' => ({required Object reason}) => 'Reason: ${reason}',
+			'flight.banner.completed' => 'This Flight has been played.',
+			'flight.requests.title' => ({required Object count}) => 'Join requests (${count})',
+			'flight.requests.noHandicap' => 'No handicap given',
+			'flight.requests.handicap' => ({required Object value}) => 'Handicap ${value}',
+			'flight.requests.sentAt' => ({required Object time}) => 'Sent at ${time}',
+			'flight.requests.accept' => 'Accept',
+			'flight.requests.decline' => 'Decline',
+			'flight.requests.accepted' => ({required Object name}) => 'Accepted ${name}.',
+			'flight.requests.declined' => ({required Object name}) => 'Declined ${name}.',
+			'flight.members.title' => ({required Object accepted, required Object capacity}) => 'Members (${accepted}/${capacity})',
+			'flight.members.host' => 'Host',
+			'flight.members.you' => 'You',
+			'flight.members.call' => ({required Object phone}) => 'Call ${phone}',
+			'flight.members.callError' => 'Could not open the phone app.',
+			'flight.members.hidden.not_member' => 'Phone numbers are shown only to Flight members.',
+			'flight.members.hidden.not_consented' => 'This person has not agreed to share their phone number.',
+			'flight.action.requestJoin' => 'Ask to join',
+			'flight.action.cancelRequest' => 'Cancel request',
+			'flight.action.withdraw' => 'Leave Flight',
+			'flight.action.menu' => 'Host options',
+			'flight.action.edit' => 'Edit Flight',
+			'flight.action.close' => 'Close recruiting',
+			'flight.action.reopen' => 'Reopen recruiting',
+			'flight.action.cancel' => 'Cancel Flight',
+			'flight.action.keep' => 'No',
+			'flight.join.title' => 'Ask to join',
+			'flight.join.messageLabel' => 'Message to the Host (optional)',
+			'flight.join.messageHint' => 'For example: I play around 18 handicap',
+			'flight.join.send' => 'Send request',
+			'flight.join.sent' => 'Request sent. Waiting for the Host.',
+			'flight.cancelRequest.done' => 'Request cancelled.',
+			'flight.withdraw.title' => 'Leave this Flight?',
+			'flight.withdraw.body' => 'Your slot opens up for others. The Host will be told.',
+			'flight.withdraw.policy' => ({required Object policy}) => 'Course cancellation policy: ${policy}',
+			'flight.withdraw.confirm' => 'Leave Flight',
+			'flight.withdraw.done' => 'You left the Flight.',
+			'flight.close.title' => 'Close recruiting?',
+			'flight.close.body' => 'The Flight will take no more players and pending requests will be declined.',
+			'flight.close.confirm' => 'Close recruiting',
+			'flight.close.done' => 'Recruiting closed.',
+			'flight.reopen.done' => 'Recruiting reopened.',
+			'flight.cancel.title' => 'Cancel this Flight?',
+			'flight.cancel.body' => 'All members will be told. This cannot be undone.',
+			'flight.cancel.reasonLabel' => 'Reason',
+			'flight.cancel.reasonHint' => 'For example: heavy rain',
+			'flight.cancel.confirm' => 'Cancel Flight',
+			'flight.cancel.done' => 'Flight cancelled.',
+			'flight.cancel.reasonRequired' => 'Enter a reason.',
+			'flight.charCount' => ({required Object count, required Object max}) => '${count}/${max}',
+			'createFlight.title' => 'Create Flight',
+			'createFlight.editTitle' => 'Edit Flight',
+			'createFlight.course' => 'Course',
+			'createFlight.pickCourse' => 'Pick a course',
+			'createFlight.changeCourse' => 'Change course',
+			'createFlight.courseClosed' => 'This course is temporarily closed, so no Flight can be created.',
+			'createFlight.date' => 'Play date',
+			'createFlight.time' => 'Planned time',
+			'createFlight.intake' => ({required Object windows}) => 'Course takes requests ${windows}',
+			'createFlight.noIntake' => 'The course has not published request hours for this day.',
+			'createFlight.audience' => 'Audience',
+			'createFlight.capacity' => 'Slots (including you)',
+			'createFlight.minPlayers' => 'Minimum to play',
+			'createFlight.companions' => 'People coming with you',
+			'createFlight.companionsHint' => 'People you already invited; they do not need to ask to join.',
+			'createFlight.courseLimits' => ({required Object min, required Object max}) => 'The course allows ${min}–${max} players',
+			'createFlight.decrease' => ({required Object label}) => 'Decrease ${label}',
+			'createFlight.increase' => ({required Object label}) => 'Increase ${label}',
+			'createFlight.deadline' => 'Recruiting until',
+			'createFlight.deadlineHint' => 'After this time the Flight takes no more players.',
+			'createFlight.purpose' => 'Purpose',
+			'createFlight.description' => 'Description (optional)',
+			'createFlight.descriptionHint' => 'For example: casual round, walking, no betting',
+			'createFlight.courseInfo' => 'Course information',
+			'createFlight.conditions' => 'Conditions',
+			'createFlight.cancelPolicy' => 'Cancellation policy',
+			'createFlight.submit' => 'Create Flight',
+			'createFlight.save' => 'Save changes',
+			'createFlight.created' => 'Flight created.',
+			'createFlight.saved' => 'Changes saved.',
+			'createFlight.noChanges' => 'Nothing has changed.',
+			'createFlight.lockedNote' => 'Changing the course, date or time is not available yet. To change them, cancel this Flight and create a new one.',
+			'createFlight.staleReloaded' => 'Someone else just edited this Flight. It has been reloaded; check it and save again.',
+			'createFlight.error.tooSoon' => ({required Object hours}) => 'The play time must be at least ${hours} hours from now.',
+			'createFlight.error.deadlineAfterTee' => 'The deadline must be before the play time.',
+			'createFlight.error.deadlinePast' => 'The deadline must be in the future.',
+			'createFlight.error.minAboveCapacity' => 'The minimum cannot be more than the slots.',
+			'createFlight.error.capacityBelowMembers' => ({required Object count}) => 'Slots cannot be fewer than the ${count} people already in.',
+			'createFlight.error.pickCourse' => 'Pick a course.',
+			'createFlight.error.pickPurpose' => 'Pick a purpose.',
+			'purpose.social' => 'Social',
+			'purpose.practice' => 'Practice',
+			'purpose.competitive' => 'Competitive',
 			'tabs.index' => 'Explore',
 			'tabs.flights' => 'Flights',
 			'tabs.trips' => 'Trips',
@@ -1057,6 +1662,21 @@ extension on TranslationsEn {
 			'errors.field.file.INVALID_TYPE' => 'Only JPG, PNG or WebP photos are accepted.',
 			'errors.field.areaId.INVALID' => 'That area isn\'t valid. Choose an area again.',
 			'errors.field.areaId.NOT_FOUND' => 'That area no longer exists. Choose another one.',
+			'errors.field.teeTime.INVALID' => 'The play time is not valid.',
+			'errors.field.teeTime.TOO_SOON' => 'The play time is too soon. Pick a later time.',
+			'errors.field.recruitDeadline.INVALID' => 'The deadline must be before the play time.',
+			'errors.field.recruitDeadline.TOO_SOON' => 'The deadline must be in the future.',
+			'errors.field.capacity.MIN' => 'Slots cannot be fewer than the people already in.',
+			'errors.field.minPlayers.INVALID' => 'The minimum must be at least 2 and not more than the slots.',
+			'errors.field.minPlayers.MIN' => 'The minimum is below what the course allows.',
+			'errors.field.minPlayers.MAX' => 'The minimum is more than the slots.',
+			'errors.field.companionsCount.INVALID' => 'People coming with you must be fewer than the slots.',
+			'errors.field.purpose.INVALID' => 'This purpose is not valid. Pick again.',
+			'errors.field.purpose.REQUIRED' => 'Pick a purpose.',
+			'errors.field.description.MAX' => 'Description can be at most 500 characters.',
+			'errors.field.message.MAX' => 'Message can be at most 300 characters.',
+			'errors.field.reason.REQUIRED' => 'Enter a reason.',
+			'errors.field.reason.MAX' => 'Reason can be at most 300 characters.',
 			_ => null,
 		};
 	}
