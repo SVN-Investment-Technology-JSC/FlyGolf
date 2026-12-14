@@ -236,6 +236,22 @@ void main() {
     expect(h.sent('POST', '/flights'), isEmpty);
   });
 
+  testWidgets(
+    'BE-18: a 422 field error from the server shows under its field',
+    (tester) async {
+      final h = await pump(tester, initial: createAt);
+      // The server's rule changed after the form loaded its rules.
+      h.api.minLeadTimeHours = 72;
+      await tap(tester, find.text('Tạo Flight').last);
+      expect(h.sent('POST', '/flights'), hasLength(1));
+      expect(
+        find.text('Giờ chơi quá gần hiện tại. Chọn giờ muộn hơn.'),
+        findsOneWidget,
+      );
+      expect(h.api.flights, isEmpty);
+    },
+  );
+
   testWidgets('UI-23: from the Flight tab the course must be picked', (
     tester,
   ) async {

@@ -384,6 +384,22 @@ void main() {
       },
     );
 
+    testWidgets('UI-11: Host declines a request', (tester) async {
+      final h = await pump(
+        tester,
+        seed: (api) {
+          api.seedFlight(members: const [(FakeFlightApi.golfer, 'requested')]);
+          api.viewerId = FakeFlightApi.host.id;
+        },
+      );
+      await tapText(tester, 'Còn 3 chỗ · 1/4');
+      await tapText(tester, 'Từ chối');
+      expect(h.sent('POST', '/decline'), hasLength(1));
+      expect(find.text('Đã từ chối Golfer Lan.'), findsOneWidget);
+      expect(find.text('Yêu cầu tham gia (1)'), findsNothing);
+      expect(find.text('Thành viên (1/4)'), findsOneWidget);
+    });
+
     testWidgets('UI-16: close recruiting declines pending requests', (
       tester,
     ) async {
