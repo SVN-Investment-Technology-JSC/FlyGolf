@@ -400,6 +400,24 @@ void main() {
       expect(find.text('Thành viên (1/4)'), findsOneWidget);
     });
 
+    testWidgets('MT-06: a request reads the name once', (tester) async {
+      final handle = tester.ensureSemantics();
+      await pump(
+        tester,
+        seed: (api) {
+          api.seedFlight(members: const [(FakeFlightApi.golfer, 'requested')]);
+          api.viewerId = FakeFlightApi.host.id;
+        },
+      );
+      await tapText(tester, 'Còn 3 chỗ · 1/4');
+      expect(find.bySemanticsLabel(RegExp('Golfer Lan')), findsWidgets);
+      expect(
+        find.bySemanticsLabel(RegExp('Golfer Lan[^]*Golfer Lan')),
+        findsNothing,
+      );
+      handle.dispose();
+    });
+
     testWidgets('UI-16: close recruiting declines pending requests', (
       tester,
     ) async {

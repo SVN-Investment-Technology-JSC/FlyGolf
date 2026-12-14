@@ -550,7 +550,10 @@ class _Person extends StatelessWidget {
       child: Row(
         spacing: AppSpacing.md,
         children: [
-          Avatar(name: u.displayName, imageUrl: u.avatarUrl),
+          // The name is read from the text next to it.
+          ExcludeSemantics(
+            child: Avatar(name: u.displayName, imageUrl: u.avatarUrl),
+          ),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -981,6 +984,10 @@ class _TextSheetState extends State<_TextSheet> {
           placeholder: widget.hint,
           maxLength: flightTextMax,
           errorText: _error,
+          minLines: 2,
+          maxLines: 4,
+          keyboardType: TextInputType.multiline,
+          textInputAction: TextInputAction.newline,
           textCapitalization: TextCapitalization.sentences,
           onChanged: (_) {
             if (_error != null) setState(() => _error = null);

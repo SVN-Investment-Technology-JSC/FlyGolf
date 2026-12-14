@@ -630,16 +630,32 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
             ),
             _Section(
               children: [
-                Text(
-                  t.createFlight.audience,
-                  style: AppTypography.caption.muted,
-                ),
+                // One screen reader item: "Audience, <value>" (edit) or the segmented control,
+                // which reads its own label (create).
                 if (_editing)
-                  Text(
-                    audienceLabel(AudienceKnown(_audience), t),
-                    style: AppTypography.body.onSurface,
+                  MergeSemantics(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      spacing: AppSpacing.md,
+                      children: [
+                        Text(
+                          t.createFlight.audience,
+                          style: AppTypography.caption.muted,
+                        ),
+                        Text(
+                          audienceLabel(AudienceKnown(_audience), t),
+                          style: AppTypography.body.onSurface,
+                        ),
+                      ],
+                    ),
                   )
-                else
+                else ...[
+                  ExcludeSemantics(
+                    child: Text(
+                      t.createFlight.audience,
+                      style: AppTypography.caption.muted,
+                    ),
+                  ),
                   AppSegmented<AudienceValue>(
                     semanticsLabel: t.createFlight.audience,
                     options: [
@@ -652,9 +668,16 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
                       _resetCounts(course);
                     }),
                   ),
-                Text(
-                  t.createFlight.courseLimits(min: limits.min, max: limits.max),
-                  style: AppTypography.caption.muted,
+                ],
+                Semantics(
+                  container: true,
+                  child: Text(
+                    t.createFlight.courseLimits(
+                      min: limits.min,
+                      max: limits.max,
+                    ),
+                    style: AppTypography.caption.muted,
+                  ),
                 ),
                 _Counter(
                   label: t.createFlight.capacity,
@@ -697,9 +720,12 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
                   error: _fieldErrors['recruitDeadline'],
                   onTap: _pickDeadline,
                 ),
-                Text(
-                  t.createFlight.purpose,
-                  style: AppTypography.caption.muted,
+                Semantics(
+                  container: true,
+                  child: Text(
+                    t.createFlight.purpose,
+                    style: AppTypography.caption.muted,
+                  ),
                 ),
                 Wrap(
                   spacing: AppSpacing.sm,
@@ -913,7 +939,10 @@ class _PickerRow extends StatelessWidget {
       if (error != null)
         _ErrorText(error!)
       else if (hint != null)
-        Text(hint!, style: AppTypography.caption.muted),
+        // Already read as the row's hint.
+        ExcludeSemantics(
+          child: Text(hint!, style: AppTypography.caption.muted),
+        ),
     ],
   );
 }
@@ -976,12 +1005,15 @@ class _Counter extends StatelessWidget {
               value - 1,
               value > min,
             ),
-            SizedBox(
-              width: 36,
-              child: Text(
-                '$value',
-                textAlign: TextAlign.center,
-                style: AppTypography.heading.onSurface,
+            // The value is read with the label.
+            ExcludeSemantics(
+              child: SizedBox(
+                width: 36,
+                child: Text(
+                  '$value',
+                  textAlign: TextAlign.center,
+                  style: AppTypography.heading.onSurface,
+                ),
               ),
             ),
             button(
@@ -995,7 +1027,10 @@ class _Counter extends StatelessWidget {
         if (error != null)
           _ErrorText(error!)
         else if (hint != null)
-          Text(hint!, style: AppTypography.caption.muted),
+          Semantics(
+            container: true,
+            child: Text(hint!, style: AppTypography.caption.muted),
+          ),
       ],
     );
   }
