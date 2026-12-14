@@ -16,13 +16,6 @@ PlaceholderScreen _placeholder(BuildContext context, String key) {
   );
 }
 
-class FlightsScreen extends StatelessWidget {
-  const FlightsScreen({super.key});
-
-  @override
-  Widget build(BuildContext context) => _placeholder(context, 'flights');
-}
-
 class TripsScreen extends StatelessWidget {
   const TripsScreen({super.key});
 

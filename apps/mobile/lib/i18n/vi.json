@@ -251,11 +251,14 @@
     },
     "close": {
       "title": "Đóng tuyển?",
-      "body": "Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối.",
+      "body": "Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối. Không mở lại được.",
       "confirm": "Đóng tuyển",
       "done": "Đã đóng tuyển."
     },
     "reopen": {
+      "title": "Mở tuyển lại?",
+      "body": "Xác nhận của sân sẽ bị hủy và Flight quay về Đang tuyển. Bạn sẽ cần gửi lại yêu cầu cho sân.",
+      "confirm": "Mở tuyển lại",
       "done": "Đã mở tuyển lại."
     },
     "cancel": {

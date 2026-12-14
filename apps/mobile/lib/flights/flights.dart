@@ -140,7 +140,10 @@ class FlightSearch extends Notifier<FlightSearchState> {
   @override
   FlightSearchState build() {
     ref.watch(sessionProvider.select((s) => s.me?.id));
-    Future.microtask(() => _loadFirst(const FlightSearchState()));
+    // Skip when a filter was set before the first load (e.g. "See all" on a course screen).
+    Future.microtask(() {
+      if (_generation == 0) _loadFirst(state);
+    });
     return const FlightSearchState();
   }
 
@@ -251,12 +254,17 @@ class FlightDetailNotifier extends AsyncNotifier<FlightDetail> {
       .read(apiClientProvider)
       .call((api) => api.flights.getFlight(flightId: Uuid(id)));
 
-  /// Pull to refresh; keeps the shown Flight while loading.
+  /// Pull to refresh; keeps the shown Flight while loading. If a Flight is already shown and the
+  /// reload fails (other than 404), the Flight stays and the error is rethrown for a snackbar.
   Future<void> reload() async {
     try {
       state = AsyncData(await _get());
     } on ApiError catch (e, st) {
-      state = AsyncError(e, st);
+      if (e.code == 'NOT_FOUND' || !state.hasValue) {
+        state = AsyncError(e, st);
+      } else {
+        rethrow;
+      }
     }
   }
 
@@ -322,7 +330,7 @@ class FlightDetailNotifier extends AsyncNotifier<FlightDetail> {
       refreshFlightLists(ref, courseId: detail.course.id.value);
     } on ApiError catch (e) {
       if (_staleCodes.contains(e.code)) {
-        unawaited(reload());
+        unawaited(reload().then((_) {}, onError: (_) {}));
         refreshFlightLists(ref);
       } else if (e.code == 'NOT_FOUND') {
         state = AsyncError(e, StackTrace.current);

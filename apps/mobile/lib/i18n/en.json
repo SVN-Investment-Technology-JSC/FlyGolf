@@ -251,11 +251,14 @@
     },
     "close": {
       "title": "Close recruiting?",
-      "body": "The Flight will take no more players and pending requests will be declined.",
+      "body": "The Flight will take no more players and pending requests will be declined. This cannot be reopened.",
       "confirm": "Close recruiting",
       "done": "Recruiting closed."
     },
     "reopen": {
+      "title": "Reopen recruiting?",
+      "body": "The course confirmation will be dropped and the Flight goes back to Recruiting. You will need to send the course a new request.",
+      "confirm": "Reopen recruiting",
       "done": "Recruiting reopened."
     },
     "cancel": {

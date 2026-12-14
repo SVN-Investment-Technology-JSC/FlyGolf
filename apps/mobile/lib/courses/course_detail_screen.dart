@@ -17,6 +17,8 @@ import '../app/router.dart';
 import '../components/form_scaffold.dart';
 import '../components/screen_state.dart';
 import '../components/ui/ui.dart';
+import '../flights/course_flights_block.dart';
+import '../flights/flights.dart';
 import '../i18n/strings.g.dart';
 import '../theme/theme.dart';
 import '../util/external_apps.dart';
@@ -38,9 +40,12 @@ class CourseDetailScreen extends ConsumerWidget {
     final t = context.t;
     final detail = ref.watch(courseDetailProvider(courseId));
     // Errors are shown by the screen state, so the refresh itself never throws.
-    Future<void> retry() => ref
-        .refresh(courseDetailProvider(courseId).future)
-        .then((_) {}, onError: (_) {});
+    Future<void> retry() {
+      ref.invalidate(courseFlightsProvider(courseId));
+      return ref
+          .refresh(courseDetailProvider(courseId).future)
+          .then((_) {}, onError: (_) {});
+    }
 
     return Scaffold(
       backgroundColor: AppColors.surfaceMuted,
@@ -151,6 +156,7 @@ class _Body extends StatelessWidget {
                       background: AppColors.surface,
                       body: t.course.detail.unverifiedNote,
                     ),
+                  CourseFlightsBlock(course: CourseRef(c.id.value, c.name)),
                   _InfoCard(course: c),
                   _IntakeCard(course: c),
                   _PricesCard(configs: c.audienceConfigs),

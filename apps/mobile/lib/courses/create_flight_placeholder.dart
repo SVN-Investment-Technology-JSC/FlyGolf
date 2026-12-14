@@ -8,14 +8,17 @@ import 'courses.dart';
 
 /// Stands in for "Create Flight" (S5) until T11, opened from the course details with the course chosen.
 class CreateFlightPlaceholder extends ConsumerWidget {
-  const CreateFlightPlaceholder({super.key, required this.courseId});
+  const CreateFlightPlaceholder({super.key, this.courseId});
 
-  final String courseId;
+  final String? courseId;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final t = context.t.placeholder.createFlight;
-    final name = ref.watch(courseDetailProvider(courseId)).value?.name ?? '';
+    final id = courseId;
+    final name = id == null
+        ? ''
+        : ref.watch(courseDetailProvider(id)).value?.name ?? '';
     return PlaceholderScreen(
       appBar: plainAppBar(),
       title: t.title,

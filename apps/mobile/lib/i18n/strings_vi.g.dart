@@ -1170,8 +1170,8 @@ class Translations$flight$close$vi {
 	/// vi: 'Đóng tuyển?'
 	String get title => 'Đóng tuyển?';
 
-	/// vi: 'Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối.'
-	String get body => 'Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối.';
+	/// vi: 'Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối. Không mở lại được.'
+	String get body => 'Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối. Không mở lại được.';
 
 	/// vi: 'Đóng tuyển'
 	String get confirm => 'Đóng tuyển';
@@ -1187,6 +1187,15 @@ class Translations$flight$reopen$vi {
 	final Translations _root; // ignore: unused_field
 
 	// Translations
+
+	/// vi: 'Mở tuyển lại?'
+	String get title => 'Mở tuyển lại?';
+
+	/// vi: 'Xác nhận của sân sẽ bị hủy và Flight quay về Đang tuyển. Bạn sẽ cần gửi lại yêu cầu cho sân.'
+	String get body => 'Xác nhận của sân sẽ bị hủy và Flight quay về Đang tuyển. Bạn sẽ cần gửi lại yêu cầu cho sân.';
+
+	/// vi: 'Mở tuyển lại'
+	String get confirm => 'Mở tuyển lại';
 
 	/// vi: 'Đã mở tuyển lại.'
 	String get done => 'Đã mở tuyển lại.';
@@ -2262,9 +2271,12 @@ extension on Translations {
 			'flight.withdraw.confirm' => 'Rút khỏi Flight',
 			'flight.withdraw.done' => 'Bạn đã rút khỏi Flight.',
 			'flight.close.title' => 'Đóng tuyển?',
-			'flight.close.body' => 'Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối.',
+			'flight.close.body' => 'Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối. Không mở lại được.',
 			'flight.close.confirm' => 'Đóng tuyển',
 			'flight.close.done' => 'Đã đóng tuyển.',
+			'flight.reopen.title' => 'Mở tuyển lại?',
+			'flight.reopen.body' => 'Xác nhận của sân sẽ bị hủy và Flight quay về Đang tuyển. Bạn sẽ cần gửi lại yêu cầu cho sân.',
+			'flight.reopen.confirm' => 'Mở tuyển lại',
 			'flight.reopen.done' => 'Đã mở tuyển lại.',
 			'flight.cancel.title' => 'Hủy Flight?',
 			'flight.cancel.body' => 'Mọi thành viên sẽ được báo. Không hoàn tác được.',

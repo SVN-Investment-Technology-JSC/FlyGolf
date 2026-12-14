@@ -676,7 +676,7 @@ class _Translations$flight$close$en extends Translations$flight$close$vi {
 
 	// Translations
 	@override String get title => 'Close recruiting?';
-	@override String get body => 'The Flight will take no more players and pending requests will be declined.';
+	@override String get body => 'The Flight will take no more players and pending requests will be declined. This cannot be reopened.';
 	@override String get confirm => 'Close recruiting';
 	@override String get done => 'Recruiting closed.';
 }
@@ -688,6 +688,9 @@ class _Translations$flight$reopen$en extends Translations$flight$reopen$vi {
 	final TranslationsEn _root; // ignore: unused_field
 
 	// Translations
+	@override String get title => 'Reopen recruiting?';
+	@override String get body => 'The course confirmation will be dropped and the Flight goes back to Recruiting. You will need to send the course a new request.';
+	@override String get confirm => 'Reopen recruiting';
 	@override String get done => 'Recruiting reopened.';
 }
 
@@ -1471,9 +1474,12 @@ extension on TranslationsEn {
 			'flight.withdraw.confirm' => 'Leave Flight',
 			'flight.withdraw.done' => 'You left the Flight.',
 			'flight.close.title' => 'Close recruiting?',
-			'flight.close.body' => 'The Flight will take no more players and pending requests will be declined.',
+			'flight.close.body' => 'The Flight will take no more players and pending requests will be declined. This cannot be reopened.',
 			'flight.close.confirm' => 'Close recruiting',
 			'flight.close.done' => 'Recruiting closed.',
+			'flight.reopen.title' => 'Reopen recruiting?',
+			'flight.reopen.body' => 'The course confirmation will be dropped and the Flight goes back to Recruiting. You will need to send the course a new request.',
+			'flight.reopen.confirm' => 'Reopen recruiting',
 			'flight.reopen.done' => 'Recruiting reopened.',
 			'flight.cancel.title' => 'Cancel this Flight?',
 			'flight.cancel.body' => 'All members will be told. This cannot be undone.',
