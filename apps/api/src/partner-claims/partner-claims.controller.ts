@@ -5,7 +5,7 @@ import { CreatePartnerClaimInput } from './dto/partner-claims.dto';
 import { PartnerClaimsService } from './partner-claims.service';
 
 @Controller('v1/partner-claims')
-@Roles('partner')
+@Roles('golfer', 'partner')
 export class PartnerClaimsController {
   constructor(private readonly claims: PartnerClaimsService) {}
 

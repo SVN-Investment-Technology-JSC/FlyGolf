@@ -679,6 +679,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/partner-claims": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Đối tác gửi yêu cầu nhận quyền quản lý sân (FR-30)
+         * @description Ghi audit log `claim_submitted`. Mỗi (người, sân) chỉ được 1 yêu cầu `pending`; bị từ chối thì có thể gửi lại.
+         */
+        post: operations["createPartnerClaim"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner-claims/mine": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Đối tác xem các yêu cầu nhận quyền sân đã gửi */
+        get: operations["listMyPartnerClaims"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/partner-claims": {
         parameters: {
             query?: never;
@@ -2213,6 +2250,65 @@ export interface operations {
             };
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    createPartnerClaim: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    courseId: components["schemas"]["Uuid"];
+                    /** @description Vai trò người đăng ký tại sân */
+                    positionAtCourse: string;
+                    message?: string | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Đã gửi yêu cầu nhận quyền sân */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerClaimDetail"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    listMyPartnerClaims: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMeta"] & {
+                        items: components["schemas"]["PartnerClaim"][];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
         };
     };
     listPartnerClaims: {

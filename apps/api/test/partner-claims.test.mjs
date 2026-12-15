@@ -106,17 +106,17 @@ describe('API Đối tác nhận quyền sân, Admin xác minh & Audit Log (T12)
     ).rows[0].id;
   });
 
-  test('1. Phân quyền: chưa đăng nhập (401), golfer/partner gọi nhầm endpoint (403)', async () => {
+  test('1. Phân quyền: chưa đăng nhập (401), admin/golfer/partner gọi nhầm endpoint (403)', async () => {
     const rUnauth = await call('POST', '/v1/partner-claims', {
       body: { courseId: courseA, positionAtCourse: 'Quản lý' },
     });
     assert.equal(rUnauth.status, 401);
 
-    const rGolferPost = await call('POST', '/v1/partner-claims', {
-      token: golfer.token,
+    const rAdminAsPartner = await call('POST', '/v1/partner-claims', {
+      token: adminOp.token,
       body: { courseId: courseA, positionAtCourse: 'Quản lý' },
     });
-    assert.equal(rGolferPost.status, 403);
+    assert.equal(rAdminAsPartner.status, 403);
 
     const rGolferAdmin = await call('GET', '/v1/admin/partner-claims', { token: golfer.token });
     assert.equal(rGolferAdmin.status, 403);
@@ -274,7 +274,37 @@ describe('API Đối tác nhận quyền sân, Admin xác minh & Audit Log (T12)
     assert.equal(rResubmit.json.status, 'pending');
   });
 
-  test('5. FR-52: audit_logs không thể UPDATE hoặc DELETE', async () => {
+  test('5. Golfer mới (chưa có vai trò partner) gửi yêu cầu, được duyệt và tự động nhận vai trò partner', async () => {
+    const rGolferSubmit = await call('POST', '/v1/partner-claims', {
+      token: golfer.token,
+      body: { courseId: courseA, positionAtCourse: 'Chủ sân' },
+    });
+    assert.equal(rGolferSubmit.status, 201);
+    const golferClaimId = rGolferSubmit.json.id;
+
+    const rGolferMine = await call('GET', '/v1/partner-claims/mine', { token: golfer.token });
+    assert.equal(rGolferMine.status, 200);
+    assert.equal(rGolferMine.json.total, 1);
+
+    const rVerifyGolfer = await call('POST', `/v1/admin/partner-claims/${golferClaimId}/verify`, {
+      token: adminMgr.token,
+      body: { verificationNote: 'Verified new partner from golfer account.' },
+    });
+    assert.equal(rVerifyGolfer.status, 200);
+
+    // Immediately after verify, the former golfer-only user now has 'partner' role in /me and can manage the course
+    const rMe = await call('GET', '/v1/me', { token: golfer.token });
+    assert.equal(rMe.status, 200);
+    assert.ok(rMe.json.roles.includes('partner'));
+
+    const rManage = await call('PATCH', `/v1/partner/courses/${courseA}/status`, {
+      token: golfer.token,
+      body: { operatingStatus: 'active' },
+    });
+    assert.equal(rManage.status, 200);
+  });
+
+  test('6. FR-52: audit_logs không thể UPDATE hoặc DELETE', async () => {
     await assert.rejects(
       db.query(`UPDATE audit_logs SET note = 'tampered' WHERE target_id = $1`, [claimIdA]),
       /audit_logs là bảng chỉ ghi thêm/,
