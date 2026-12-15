@@ -5,13 +5,15 @@ import 'dart:convert' as convert;
 import 'package:dio/dio.dart' show Dio, Options, ResponseType, CancelToken;
 
 import '../auth/models/uuid.dart' as models show Uuid;
+import '../partner/models/partner_claim_detail.dart'
+    as models
+    show PartnerClaimDetail;
+import '../partner/models/partner_verification_status.dart'
+    as models
+    show PartnerVerificationStatus;
 import 'models/list_partner_claims_response200.dart'
     as models
     show ListPartnerClaimsResponse200;
-import 'models/partner_claim_detail.dart' as models show PartnerClaimDetail;
-import 'models/partner_verification_status.dart'
-    as models
-    show PartnerVerificationStatus;
 import 'models/reject_partner_claim_request.dart'
     as models
     show RejectPartnerClaimRequest;
