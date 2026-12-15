@@ -223,7 +223,7 @@ export class PartnerClaimsService {
     };
   }
 
-  // ------------------------------------------------------------ Đối tác gửi & xem yêu cầu
+  // ------------------------------------------------------------ Partner claim submission & listing
 
   async createClaim(userId: string, input: CreatePartnerClaimInput): Promise<PartnerClaimDetailDto> {
     const fields: FieldError[] = [];
@@ -333,7 +333,7 @@ export class PartnerClaimsService {
     return { page, pageSize, total, items: rows.map(mapClaim) };
   }
 
-  // ------------------------------------------------------------ Admin xem & xác minh / từ chối
+  // ------------------------------------------------------------ Admin listing, verification & rejection
 
   async listAdminClaims(query: {
     status?: string;
@@ -490,7 +490,7 @@ export class PartnerClaimsService {
         action: 'course_permission_granted',
         targetType: 'partner_claim',
         targetId: claimId,
-        note: 'Cấp quyền quản lý sân (owner)',
+        note: 'owner',
         after: {
           permissionId,
           courseId: claim.course_id,

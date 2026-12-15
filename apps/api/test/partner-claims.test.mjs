@@ -139,7 +139,7 @@ describe('API Đối tác nhận quyền sân, Admin xác minh & Audit Log (T12)
     });
     assert.equal(rNotFound.status, 404);
 
-    // Trước khi được xác minh, partnerA chưa có quyền quản lý courseA
+    // Before verification, partnerA does not have permission to manage courseA
     const rBeforePerm = await call('PATCH', `/v1/partner/courses/${courseA}/status`, {
       token: partnerA.token,
       body: { operatingStatus: 'active' },
@@ -161,7 +161,7 @@ describe('API Đối tác nhận quyền sân, Admin xác minh & Audit Log (T12)
     assert.equal(rCreate.json.auditLog[0].action, 'claim_submitted');
     claimIdA = rCreate.json.id;
 
-    // Gửi trùng khi đang pending -> 409 ALREADY_REQUESTED
+    // Duplicate submission while pending -> 409 ALREADY_REQUESTED
     const rDup = await call('POST', '/v1/partner-claims', {
       token: partnerA.token,
       body: { courseId: courseA, positionAtCourse: 'Quản lý' },
@@ -169,7 +169,7 @@ describe('API Đối tác nhận quyền sân, Admin xác minh & Audit Log (T12)
     assert.equal(rDup.status, 409);
     assert.equal(rDup.json.code, 'ALREADY_REQUESTED');
 
-    // partnerB gửi đơn cho courseB
+    // partnerB submits a claim for courseB
     const rCreateB = await call('POST', '/v1/partner-claims', {
       token: partnerB.token,
       body: { courseId: courseB, positionAtCourse: 'Nhân viên điều phối' },
@@ -177,7 +177,7 @@ describe('API Đối tác nhận quyền sân, Admin xác minh & Audit Log (T12)
     assert.equal(rCreateB.status, 201);
     claimIdB = rCreateB.json.id;
 
-    // GET /v1/partner-claims/mine chỉ trả về đơn của partnerA
+    // GET /v1/partner-claims/mine returns only partnerA's own claims
     const rMine = await call('GET', '/v1/partner-claims/mine', { token: partnerA.token });
     assert.equal(rMine.status, 200);
     assert.equal(rMine.json.total, 1);
@@ -198,7 +198,7 @@ describe('API Đối tác nhận quyền sân, Admin xác minh & Audit Log (T12)
     assert.equal(rDetail.json.course.contactPhone, '02438756666');
     assert.equal(rDetail.json.course.partnerCount, 0);
 
-    // Admin xác minh
+    // Admin verifies claim
     const rVerify = await call('POST', `/v1/admin/partner-claims/${claimIdA}/verify`, {
       token: adminMgr.token,
       body: { verificationNote: 'Đã gọi số 02438756666 xác nhận với lễ tân.' },
@@ -213,7 +213,7 @@ describe('API Đối tác nhận quyền sân, Admin xác minh & Audit Log (T12)
       ['claim_submitted', 'claim_verified', 'course_permission_granted'],
     );
 
-    // Ngay sau verify, partnerA gọi được API quản lý sân và sân chuyển partnerVerified = true
+    // Immediately after verify, partnerA can manage the course and course becomes partnerVerified = true
     const rAfterPerm = await call('PATCH', `/v1/partner/courses/${courseA}/status`, {
       token: partnerA.token,
       body: { operatingStatus: 'limited' },
@@ -224,7 +224,7 @@ describe('API Đối tác nhận quyền sân, Admin xác minh & Audit Log (T12)
     assert.equal(rPublicCourse.status, 200);
     assert.equal(rPublicCourse.json.partnerVerified, true);
 
-    // Duyệt lại hoặc từ chối đơn đã verified -> 409
+    // Re-verifying or rejecting an already verified claim -> 409
     const rVerifyAgain = await call('POST', `/v1/admin/partner-claims/${claimIdA}/verify`, {
       token: adminMgr.token,
       body: {},
@@ -237,7 +237,7 @@ describe('API Đối tác nhận quyền sân, Admin xác minh & Audit Log (T12)
     });
     assert.equal(rRejectVerified.status, 409);
 
-    // partnerA đã có quyền rồi thì không thể gửi đơn mới cho cùng sân -> 409
+    // partnerA already holds active permission -> cannot submit another claim for the same course -> 409
     const rClaimAgain = await call('POST', '/v1/partner-claims', {
       token: partnerA.token,
       body: { courseId: courseA, positionAtCourse: 'Quản lý' },
@@ -265,7 +265,7 @@ describe('API Đối tác nhận quyền sân, Admin xác minh & Audit Log (T12)
       ['claim_submitted', 'claim_rejected'],
     );
 
-    // Sau khi bị rejected, partnerB được phép gửi lại đơn mới cho courseB
+    // After rejection, partnerB can resubmit a new claim for courseB
     const rResubmit = await call('POST', '/v1/partner-claims', {
       token: partnerB.token,
       body: { courseId: courseB, positionAtCourse: 'Trưởng phòng kinh doanh' },
