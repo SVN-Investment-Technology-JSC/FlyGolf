@@ -7,6 +7,7 @@ class GolferProfileUpdate {
     this.areaId,
     this.region,
     this.handicap,
+    this.phoneShareConsent,
     this.additionalProperties = const {},
   });
 
@@ -21,6 +22,9 @@ class GolferProfileUpdate {
         handicap: json.containsKey("handicap")
             ? json["handicap"] as num?
             : null,
+        phoneShareConsent: json.containsKey("phoneShareConsent")
+            ? json["phoneShareConsent"] as bool
+            : null,
         additionalProperties: {
           for (final entry in json.entries)
             if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -33,7 +37,14 @@ class GolferProfileUpdate {
 
   final num? handicap;
 
-  static const _knownKeys = <String>{"areaId", "region", "handicap"};
+  final bool? phoneShareConsent;
+
+  static const _knownKeys = <String>{
+    "areaId",
+    "region",
+    "handicap",
+    "phoneShareConsent",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -43,5 +54,7 @@ class GolferProfileUpdate {
     if (this.areaId != null) "areaId": this.areaId?.toJson(),
     if (this.region != null) "region": this.region,
     if (this.handicap != null) "handicap": this.handicap,
+    if (this.phoneShareConsent != null)
+      "phoneShareConsent": this.phoneShareConsent,
   };
 }

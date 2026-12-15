@@ -11,6 +11,7 @@ class CourseRequestBrief {
     required this.status,
     required this.requestedTeeTime,
     required this.proposedTeeTime,
+    this.playerCount,
     required this.partnerNote,
     required this.respondedAt,
     required this.confirmedVia,
@@ -43,6 +44,9 @@ class CourseRequestBrief {
       proposedTeeTime: json["proposedTeeTime"] == null
           ? null
           : DateTime2.fromJson(json["proposedTeeTime"]),
+      playerCount: json.containsKey("playerCount")
+          ? json["playerCount"] as int
+          : null,
       partnerNote: json["partnerNote"] as String?,
       respondedAt: json["respondedAt"] == null
           ? null
@@ -65,6 +69,8 @@ class CourseRequestBrief {
 
   final DateTime2? proposedTeeTime;
 
+  final int? playerCount;
+
   final String? partnerNote;
 
   final DateTime2? respondedAt;
@@ -76,6 +82,7 @@ class CourseRequestBrief {
     "status",
     "requestedTeeTime",
     "proposedTeeTime",
+    "playerCount",
     "partnerNote",
     "respondedAt",
     "confirmedVia",
@@ -90,6 +97,7 @@ class CourseRequestBrief {
     "status": this.status.toJson(),
     "requestedTeeTime": this.requestedTeeTime.toJson(),
     "proposedTeeTime": this.proposedTeeTime?.toJson(),
+    if (this.playerCount != null) "playerCount": this.playerCount,
     "partnerNote": this.partnerNote,
     "respondedAt": this.respondedAt?.toJson(),
     "confirmedVia": this.confirmedVia?.toJson(),

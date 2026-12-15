@@ -10,6 +10,7 @@ class Me {
     required this.displayName,
     required this.avatarUrl,
     required this.roles,
+    this.phoneShareConsent,
     this.profile,
     this.additionalProperties = const {},
   });
@@ -28,6 +29,9 @@ class Me {
       roles: (json["roles"] as List<Object?>)
           .map((item) => AccountRole.fromJson(item))
           .toList(),
+      phoneShareConsent: json.containsKey("phoneShareConsent")
+          ? json["phoneShareConsent"] as bool
+          : null,
       profile: json.containsKey("profile")
           ? json["profile"] == null
                 ? null
@@ -50,6 +54,8 @@ class Me {
 
   final List<AccountRole> roles;
 
+  final bool? phoneShareConsent;
+
   final GolferProfile? profile;
 
   static const _knownKeys = <String>{
@@ -57,6 +63,7 @@ class Me {
     "displayName",
     "avatarUrl",
     "roles",
+    "phoneShareConsent",
     "profile",
   };
 
@@ -69,6 +76,8 @@ class Me {
     "displayName": this.displayName,
     "avatarUrl": this.avatarUrl,
     "roles": this.roles.map((item) => item.toJson()).toList(),
+    if (this.phoneShareConsent != null)
+      "phoneShareConsent": this.phoneShareConsent,
     if (this.profile != null) "profile": this.profile?.toJson(),
   };
 }

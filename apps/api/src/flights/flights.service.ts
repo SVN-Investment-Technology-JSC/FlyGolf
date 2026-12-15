@@ -323,11 +323,12 @@ export class FlightsService {
         status: CourseRequestStatus;
         requested_tee_time: Date;
         proposed_tee_time: Date | null;
+        player_count: number;
         partner_note: string | null;
         responded_at: Date | null;
         confirmed_via: 'partner' | 'admin_external' | null;
       }>(
-        `SELECT id, status, requested_tee_time, proposed_tee_time, partner_note, responded_at, confirmed_via
+        `SELECT id, status, requested_tee_time, proposed_tee_time, player_count, partner_note, responded_at, confirmed_via
            FROM course_requests
           WHERE flight_id = $1
           ORDER BY created_at DESC
@@ -376,6 +377,7 @@ export class FlightsService {
           status: cr.status,
           requestedTeeTime: toVnIso(cr.requested_tee_time)!,
           proposedTeeTime: toVnIso(cr.proposed_tee_time),
+          playerCount: cr.player_count,
           partnerNote: cr.partner_note,
           respondedAt: toVnIso(cr.responded_at),
           confirmedVia: cr.confirmed_via,
@@ -447,6 +449,8 @@ export class FlightsService {
       }
       if (isRecruitingOpen && ctx.openSlots > 0 && ctx.pendingRequestCount > 0) actions.push('accept_member');
       if (isRecruitingState && ctx.pendingRequestCount > 0) actions.push('decline_member');
+      if (isRecruitingState && !hasActiveCourseReq) actions.push('send_course_request');
+      if (isRecruitingState && ctx.courseRequestStatus === 'change_requested') actions.push('respond_course_proposal');
     } else if (ctx.role === 'member') {
       if (ctx.status === 'recruiting' || ctx.status === 'ready' || ctx.status === 'confirmed') {
         actions.push('withdraw');
