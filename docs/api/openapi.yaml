@@ -908,11 +908,62 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
 
-  # ---------- Phác thảo: xác minh đối tác (T12) ----------
+  # ---------- Đối tác nhận quyền & Admin xác minh (T12) ----------
+  /partner-claims:
+    post:
+      tags: [Partner]
+      operationId: createPartnerClaim
+      summary: Đối tác gửi yêu cầu nhận quyền quản lý sân (FR-30)
+      description: Ghi audit log `claim_submitted`. Mỗi (người, sân) chỉ được 1 yêu cầu `pending`; bị từ chối thì có thể gửi lại.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [courseId, positionAtCourse]
+              properties:
+                courseId: { $ref: '#/components/schemas/Uuid' }
+                positionAtCourse: { type: string, minLength: 1, maxLength: 120, description: Vai trò người đăng ký tại sân }
+                message: { type: [string, 'null'], maxLength: 500 }
+      responses:
+        '201':
+          description: Đã gửi yêu cầu nhận quyền sân
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerClaimDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationError' }
+
+  /partner-claims/mine:
+    get:
+      tags: [Partner]
+      operationId: listMyPartnerClaims
+      summary: Đối tác xem các yêu cầu nhận quyền sân đã gửi
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/PartnerClaim' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
   /admin/partner-claims:
     get:
       tags: [PartnerAdmin]
-      x-status: draft
       operationId: listPartnerClaims
       summary: Admin xem yêu cầu nhận quyền sân (S8)
       parameters:
@@ -944,7 +995,6 @@ paths:
   /admin/partner-claims/{claimId}:
     get:
       tags: [PartnerAdmin]
-      x-status: draft
       operationId: getPartnerClaim
       summary: Chi tiết yêu cầu nhận quyền và nhật ký
       parameters:
@@ -961,7 +1011,6 @@ paths:
   /admin/partner-claims/{claimId}/verify:
     post:
       tags: [PartnerAdmin]
-      x-status: draft
       operationId: verifyPartnerClaim
       summary: Xác minh và cấp quyền quản lý sân
       description: Ghi audit log không xoá được (FR-52). Không thu giấy tờ tuỳ thân; xác minh bằng gọi số chính thức của sân.
@@ -987,7 +1036,6 @@ paths:
   /admin/partner-claims/{claimId}/reject:
     post:
       tags: [PartnerAdmin]
-      x-status: draft
       operationId: rejectPartnerClaim
       summary: Từ chối yêu cầu nhận quyền
       parameters:
@@ -1673,14 +1721,13 @@ components:
             - $ref: '#/components/schemas/UserBrief'
             - type: 'null'
 
-    # ---------- Phác thảo: xác minh đối tác (T12) ----------
+    # ---------- Xác minh đối tác (T12) ----------
     PartnerVerificationStatus:
       type: string
       enum: [pending, verified, rejected]
 
     PartnerClaim:
       type: object
-      x-status: draft
       required: [id, status, applicant, course, positionAtCourse, message, createdAt, decidedAt, decidedBy]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
