@@ -34,12 +34,16 @@ class AppSegmented<T> extends StatelessWidget {
           color: AppColors.surfaceMuted,
           borderRadius: BorderRadius.circular(AppRadius.segment),
         ),
-        child: Row(
-          spacing: AppSpacing.xs,
-          children: [
-            for (final opt in options)
-              Expanded(child: _item(opt, opt.value == value)),
-          ],
+        // Same height for every option when a large label wraps.
+        child: IntrinsicHeight(
+          child: Row(
+            spacing: AppSpacing.xs,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final opt in options)
+                Expanded(child: _item(opt, opt.value == value)),
+            ],
+          ),
         ),
       ),
     );
@@ -56,7 +60,10 @@ class AppSegmented<T> extends StatelessWidget {
         onTap: () => onChanged(opt.value),
         child: Container(
           constraints: const BoxConstraints(minHeight: AppSize.hitSlopMin),
-          padding: const EdgeInsets.symmetric(horizontal: AppSpacing.sm),
+          padding: const EdgeInsets.symmetric(
+            horizontal: AppSpacing.sm,
+            vertical: AppSpacing.xs,
+          ),
           alignment: Alignment.center,
           decoration: selected
               ? BoxDecoration(
@@ -67,8 +74,9 @@ class AppSegmented<T> extends StatelessWidget {
               : null,
           child: Text(
             opt.label,
-            maxLines: 1,
+            maxLines: 3,
             overflow: TextOverflow.ellipsis,
+            textAlign: TextAlign.center,
             style: AppTypography.caption.copyWith(
               fontWeight: AppTypography.bodyStrong.fontWeight,
               color: selected ? AppColors.text : AppColors.textMuted,

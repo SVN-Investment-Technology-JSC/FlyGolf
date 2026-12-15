@@ -6,8 +6,10 @@ import 'package:go_router/go_router.dart';
 import '../auth/session.dart';
 import '../auth/status.dart';
 import '../courses/course_detail_screen.dart';
-import '../courses/create_flight_placeholder.dart';
 import '../courses/explore_screen.dart';
+import '../flights/create_flight_screen.dart';
+import '../flights/flight_detail_screen.dart';
+import '../flights/flights_screen.dart';
 import '../util/legal.dart';
 import 'screens/auth/legal.dart';
 import 'screens/auth/login.dart';
@@ -31,6 +33,10 @@ abstract final class Routes {
   static String createFlightAt(String courseId) =>
       '/explore/courses/$courseId/create-flight';
   static const flights = '/flights';
+  static const createFlight = '/flights/create';
+  static String flight(String id) => '/flights/$id';
+  static String flightAtCourse(String courseId, String id) =>
+      '/explore/courses/$courseId/flights/$id';
   static const trips = '/trips';
   static const notifications = '/notifications';
   static const profile = '/profile';
@@ -138,12 +144,48 @@ final routerProvider = Provider<GoRouter>((ref) {
                         routes: [
                           GoRoute(
                             path: 'create-flight',
-                            builder: (_, s) => CreateFlightPlaceholder(
+                            builder: (_, s) => CreateFlightScreen(
                               courseId: s.pathParameters['courseId']!,
+                            ),
+                          ),
+                          GoRoute(
+                            path: 'flights/:flightId',
+                            builder: (_, s) => FlightDetailScreen(
+                              flightId: s.pathParameters['flightId']!,
+                              courseId: s.pathParameters['courseId'],
+                            ),
+                            routes: [
+                              GoRoute(
+                                path: 'edit',
+                                builder: (_, s) => CreateFlightScreen(
+                                  flightId: s.pathParameters['flightId']!,
+                                ),
+                              ),
+                            ],
+                          ),
+                        ],
+                      ),
+                    if (path == Routes.flights) ...[
+                      // Before ':flightId' so that "create" is not read as an id.
+                      GoRoute(
+                        path: 'create',
+                        builder: (_, _) => const CreateFlightScreen(),
+                      ),
+                      GoRoute(
+                        path: ':flightId',
+                        builder: (_, s) => FlightDetailScreen(
+                          flightId: s.pathParameters['flightId']!,
+                        ),
+                        routes: [
+                          GoRoute(
+                            path: 'edit',
+                            builder: (_, s) => CreateFlightScreen(
+                              flightId: s.pathParameters['flightId']!,
                             ),
                           ),
                         ],
                       ),
+                    ],
                   ],
                 ),
               ],

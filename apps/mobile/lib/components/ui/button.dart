@@ -104,27 +104,37 @@ class _AppButtonState extends State<AppButton> {
     final busyTitle = widget.loadingTitle ?? context.t.common.processing;
     final label = _busy ? busyTitle : widget.title;
 
-    final content = Row(
-      mainAxisSize: widget.fullWidth ? MainAxisSize.max : MainAxisSize.min,
-      mainAxisAlignment: MainAxisAlignment.center,
-      children: [
-        if (_busy)
-          SizedBox.square(
-            dimension: 20,
-            child: CircularProgressIndicator(strokeWidth: 2, color: p.fg),
-          )
-        else if (widget.icon != null)
-          Icon(widget.icon, size: 20, color: p.fg),
-        if (_busy || widget.icon != null) const SizedBox(width: AppSpacing.sm),
-        Flexible(
-          child: Text(
-            label,
-            maxLines: 1,
-            overflow: TextOverflow.ellipsis,
-            style: AppTypography.button.copyWith(color: p.fg),
+    // A minimum height, not a fixed one: with very large text the label wraps and the button grows.
+    final content = ConstrainedBox(
+      // Minus the 1.5 border on both sides, so the outer height stays [height].
+      constraints: BoxConstraints(minHeight: height - 3),
+      child: Row(
+        mainAxisSize: widget.fullWidth ? MainAxisSize.max : MainAxisSize.min,
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          if (_busy)
+            SizedBox.square(
+              dimension: 20,
+              child: CircularProgressIndicator(strokeWidth: 2, color: p.fg),
+            )
+          else if (widget.icon != null)
+            Icon(widget.icon, size: 20, color: p.fg),
+          if (_busy || widget.icon != null)
+            const SizedBox(width: AppSpacing.sm),
+          Flexible(
+            child: Padding(
+              padding: const EdgeInsets.symmetric(vertical: AppSpacing.xs),
+              child: Text(
+                label,
+                maxLines: 3,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: AppTypography.button.copyWith(color: p.fg),
+              ),
+            ),
           ),
-        ),
-      ],
+        ],
+      ),
     );
 
     return Semantics(
@@ -148,7 +158,6 @@ class _AppButtonState extends State<AppButton> {
             ),
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 80),
-              height: height,
               padding: EdgeInsets.symmetric(
                 horizontal: widget.size == ButtonSize.md
                     ? AppSpacing.xl

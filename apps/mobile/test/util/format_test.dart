@@ -58,4 +58,41 @@ void main() {
     expect(sourceLabel(DataSource.platformDefault, en), 'FlyGolf default');
     expect(sourceLabel(const DataSourceUnknown('x'), en), 'x');
   });
+
+  group('Flight times always in Vietnam time (UTC+7)', () {
+    // 23:30 UTC on Sat 05/12 is 06:30 on Sun 06/12 in Vietnam, whatever the phone's zone.
+    final tee = DateTime.utc(2026, 12, 5, 23, 30);
+    final vi = AppLocale.vi.buildSync();
+    final en = AppLocale.en.buildSync();
+
+    test('tee time and day, vi and en', () {
+      expect(formatTeeTime(tee, vi), 'CN, 06/12 · 06:30');
+      expect(formatTeeTime(tee, en), 'Sun, 06/12 · 06:30');
+      expect(formatDay(tee, vi), 'CN, 06/12');
+      expect(formatClock(tee), '06:30');
+      expect(
+        formatTeeTime(DateTime.utc(2026, 12, 6, 17), vi),
+        'T2, 07/12 · 00:00',
+      );
+    });
+
+    test('an API time with +07:00 and its local copy give the same text', () {
+      final parsed = DateTime.parse('2026-12-06T06:30:00+07:00');
+      expect(formatTeeTime(parsed, vi), 'CN, 06/12 · 06:30');
+      expect(formatTeeTime(parsed.toLocal(), vi), 'CN, 06/12 · 06:30');
+    });
+
+    test('deadline and list date filter', () {
+      expect(formatDeadline(DateTime.utc(2026, 12, 5, 11)), '18:00, 05/12');
+      expect(vietnamDate(DateTime.utc(2026, 12, 5, 16, 59)), '2026-12-05');
+      expect(vietnamDate(DateTime.utc(2026, 12, 5, 17)), '2026-12-06');
+    });
+
+    test('picker day and time back to an instant', () {
+      final day = vietnamDay(tee);
+      expect(day, DateTime.utc(2026, 12, 6));
+      expect(vietnamInstant(day, 6, 30), tee);
+      expect(vietnamInstant(day, 6, 30).isUtc, isTrue);
+    });
+  });
 }

@@ -65,3 +65,61 @@ String formatOpeningHours(List<OpeningHours> hours, Translations t) {
   }
   return parts.join(' · ');
 }
+
+/// Vietnam has no daylight saving time: always UTC+7.
+const _vietnamOffset = Duration(hours: 7);
+
+/// [time] as Vietnam wall-clock time, in a UTC `DateTime` so that formatting does not shift it
+/// again. Flights are shown in the course's time even when the phone is set to another zone.
+DateTime toVietnamTime(DateTime time) => time.toUtc().add(_vietnamOffset);
+
+/// The Vietnam calendar day of [time] as `YYYY-MM-DD` (the Flight list `date` filter).
+String vietnamDate(DateTime time) =>
+    DateFormat('yyyy-MM-dd').format(toVietnamTime(time));
+
+/// A Vietnam calendar day as the matching UTC midnight, for date pickers.
+DateTime vietnamDay(DateTime time) {
+  final v = toVietnamTime(time);
+  return DateTime.utc(v.year, v.month, v.day);
+}
+
+/// The instant of [hour]:[minute] on Vietnam day [day] (from [vietnamDay]).
+DateTime vietnamInstant(DateTime day, int hour, int minute) => DateTime.utc(
+  day.year,
+  day.month,
+  day.day,
+  hour,
+  minute,
+).subtract(_vietnamOffset);
+
+/// Short weekday name: T2…CN in Vietnamese, Mon…Sun in English.
+String weekdayName(DateTime vietnamTime, Translations t) =>
+    switch (vietnamTime.weekday) {
+      DateTime.monday => t.weekday.mon,
+      DateTime.tuesday => t.weekday.tue,
+      DateTime.wednesday => t.weekday.wed,
+      DateTime.thursday => t.weekday.thu,
+      DateTime.friday => t.weekday.fri,
+      DateTime.saturday => t.weekday.sat,
+      _ => t.weekday.sun,
+    };
+
+/// Tee time in Vietnam time: `T7, 06/12 · 06:30` (vi), `Sat, 06/12 · 06:30` (en).
+String formatTeeTime(DateTime time, Translations t) {
+  final v = toVietnamTime(time);
+  return '${weekdayName(v, t)}, ${DateFormat('dd/MM · HH:mm').format(v)}';
+}
+
+/// Day only, for chips and pickers: `T7, 06/12`.
+String formatDay(DateTime time, Translations t) {
+  final v = toVietnamTime(time);
+  return '${weekdayName(v, t)}, ${DateFormat('dd/MM').format(v)}';
+}
+
+/// Recruit deadline in Vietnam time: `18:00, 05/12`.
+String formatDeadline(DateTime time) =>
+    DateFormat('HH:mm, dd/MM').format(toVietnamTime(time));
+
+/// Clock time only in Vietnam time: `06:30`.
+String formatClock(DateTime time) =>
+    DateFormat('HH:mm').format(toVietnamTime(time));

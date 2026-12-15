@@ -2,7 +2,6 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flygolf/courses/course_detail_screen.dart';
-import 'package:flygolf/courses/create_flight_placeholder.dart';
 import 'package:flygolf/i18n/strings.g.dart';
 import 'package:flygolf/theme/theme.dart';
 import 'package:flygolf/util/external_apps.dart';
@@ -42,9 +41,8 @@ Future<List<Uri>> pumpDetail(
             routes: [
               GoRoute(
                 path: 'create-flight',
-                builder: (_, s) => CreateFlightPlaceholder(
-                  courseId: s.pathParameters['courseId']!,
-                ),
+                builder: (_, s) =>
+                    Text('create-flight ${s.pathParameters['courseId']}'),
               ),
             ],
           ),
@@ -181,7 +179,7 @@ void main() {
   });
 
   testWidgets(
-    'UI-11/UI-12: closed course disables create with a reason; open course opens the T11 placeholder',
+    'UI-11/UI-12: closed course disables create with a reason; open course opens Create Flight',
     (tester) async {
       await pumpDetail(
         tester,
@@ -202,18 +200,17 @@ void main() {
       );
       await tester.tap(find.text('Tạo Flight ở sân này'));
       await tester.pumpAndSettle();
-      expect(find.text('Tạo Flight'), findsNothing);
+      expect(find.textContaining('create-flight'), findsNothing);
     },
   );
 
-  testWidgets('UI-12: create button opens the placeholder with the course', (
+  testWidgets('UI-12: create button opens Create Flight with the course', (
     tester,
   ) async {
     await pumpDetail(tester, () => (200, courseDetail(1)));
     await tester.tap(find.text('Tạo Flight ở sân này'));
     await tester.pumpAndSettle();
-    expect(find.text('Tạo Flight'), findsOneWidget);
-    expect(find.text('• Sân: Sân Golf 1'), findsOneWidget);
+    expect(find.text('create-flight ${courseId(1)}'), findsOneWidget);
   });
 
   testWidgets(

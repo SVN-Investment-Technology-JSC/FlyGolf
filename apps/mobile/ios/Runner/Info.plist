@@ -68,6 +68,13 @@
 			<string>vi</string>
 			<string>en</string>
 		</array>
+		<key>NSAppTransportSecurity</key>
+		<dict>
+			<key>NSAllowsLocalNetworking</key>
+			<true/>
+		</dict>
+		<key>NSLocalNetworkUsageDescription</key>
+		<string>FlyGolf bản thử nghiệm kết nối tới máy chủ trong mạng Wi-Fi nội bộ.</string>
 		<key>NSPhotoLibraryUsageDescription</key>
 		<string>FlyGolf dùng ảnh bạn chọn làm ảnh đại diện.</string>
 		<key>UIStatusBarHidden</key>

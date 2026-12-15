@@ -22,6 +22,8 @@ class AppInput extends StatefulWidget {
     this.inputFormatters,
     this.autofillHints,
     this.maxLength,
+    this.minLines,
+    this.maxLines = 1,
     this.autofocus = false,
     this.onChanged,
     this.onSubmitted,
@@ -45,6 +47,10 @@ class AppInput extends StatefulWidget {
   final List<TextInputFormatter>? inputFormatters;
   final Iterable<String>? autofillHints;
   final int? maxLength;
+
+  /// Multi-line text such as a description: set [maxLines] above 1 (or null to grow).
+  final int? minLines;
+  final int? maxLines;
   final bool autofocus;
   final ValueChanged<String>? onChanged;
   final ValueChanged<String>? onSubmitted;
@@ -142,6 +148,8 @@ class _AppInputState extends State<AppInput> {
                     inputFormatters: widget.inputFormatters,
                     autofillHints: widget.autofillHints,
                     maxLength: widget.maxLength,
+                    minLines: widget.minLines,
+                    maxLines: widget.maxLines,
                     textCapitalization: widget.textCapitalization,
                     onChanged: widget.onChanged,
                     onSubmitted: widget.onSubmitted,

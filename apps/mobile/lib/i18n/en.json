@@ -128,6 +128,193 @@
       "loadError": "Couldn't load course details"
     }
   },
+  "flights": {
+    "title": "Flights",
+    "create": "Create Flight",
+    "filter": {
+      "date": "Date",
+      "course": "Course",
+      "openOnly": "Open slots",
+      "anyDate": "Any date",
+      "today": "Today",
+      "tomorrow": "Tomorrow",
+      "pickDate": "Pick a date…",
+      "anyCourse": "Any course",
+      "searchCourse": "Search courses by name",
+      "reset": "Reset",
+      "title": "Filter Flights",
+      "dateTitle": "Pick a play date",
+      "courseTitle": "Pick a course",
+      "noCourse": "No course found"
+    },
+    "card": {
+      "slots": "{{open}} open · {{accepted}}/{{capacity}}",
+      "full": "Full · {{accepted}}/{{capacity}}",
+      "host": "Host {{name}}",
+      "deadline": "Recruiting until {{time}}",
+      "minPlayers": "Minimum {{min}}",
+      "belowMinimum": "Below minimum",
+      "youHost": "You are the Host",
+      "youMember": "You have joined",
+      "youRequested": "You asked to join"
+    },
+    "emptyTitle": "No matching Flights",
+    "emptyFiltered": "Try removing some filters, or create your own Flight.",
+    "emptyAll": "No Flights are recruiting yet. Create the first one and invite others to play.",
+    "clearFilters": "Clear filters",
+    "loadMoreError": "Could not load more.",
+    "atCourse": {
+      "title": "Flights recruiting at this course",
+      "seeAll": "See all ({{count}})",
+      "empty": "No Flights are recruiting at this course yet.",
+      "error": "Could not load Flights at this course."
+    }
+  },
+  "flight": {
+    "title": "Flight details",
+    "notFoundTitle": "Flight not found",
+    "notFound": "This Flight is gone or you cannot view it.",
+    "teeTimeEstimated": "Planned time; not confirmed by the course",
+    "teeTimeConfirmed": "Time confirmed by the course",
+    "info": {
+      "audience": "Audience",
+      "players": "Players",
+      "playersValue": "{{accepted}}/{{capacity}} · minimum {{min}}",
+      "companions": "Host brings {{count}} people",
+      "deadline": "Recruiting until",
+      "purpose": "Purpose",
+      "description": "Description",
+      "belowMinimum": "This Flight is below the minimum number of players. If it is still short at the deadline, the Host may cancel it.",
+      "openCourse": "Open course details for {{name}}"
+    },
+    "banner": {
+      "requested": "You sent a request. Waiting for the Host.",
+      "member": "You are in this Flight.",
+      "full": "This Flight is full.",
+      "closed": "The Host stopped taking players.",
+      "cancelled": "Flight cancelled at {{time}}.",
+      "cancelReason": "Reason: {{reason}}",
+      "completed": "This Flight has been played."
+    },
+    "requests": {
+      "title": "Join requests ({{count}})",
+      "noHandicap": "No handicap given",
+      "handicap": "Handicap {{value}}",
+      "sentAt": "Sent at {{time}}",
+      "accept": "Accept",
+      "decline": "Decline",
+      "accepted": "Accepted {{name}}.",
+      "declined": "Declined {{name}}."
+    },
+    "members": {
+      "title": "Members ({{accepted}}/{{capacity}})",
+      "host": "Host",
+      "you": "You",
+      "call": "Call {{phone}}",
+      "callError": "Could not open the phone app.",
+      "hidden": {
+        "not_member": "Phone numbers are shown only to Flight members.",
+        "not_consented": "This person has not agreed to share their phone number."
+      }
+    },
+    "action": {
+      "requestJoin": "Ask to join",
+      "cancelRequest": "Cancel request",
+      "withdraw": "Leave Flight",
+      "menu": "Host options",
+      "edit": "Edit Flight",
+      "close": "Close recruiting",
+      "reopen": "Reopen recruiting",
+      "cancel": "Cancel Flight",
+      "keep": "No"
+    },
+    "join": {
+      "title": "Ask to join",
+      "messageLabel": "Message to the Host (optional)",
+      "messageHint": "For example: I play around 18 handicap",
+      "send": "Send request",
+      "sent": "Request sent. Waiting for the Host."
+    },
+    "cancelRequest": {
+      "done": "Request cancelled."
+    },
+    "withdraw": {
+      "title": "Leave this Flight?",
+      "body": "Your slot opens up for others. The Host will be told.",
+      "policy": "Course cancellation policy: {{policy}}",
+      "confirm": "Leave Flight",
+      "done": "You left the Flight."
+    },
+    "close": {
+      "title": "Close recruiting?",
+      "body": "The Flight will take no more players and pending requests will be declined. This cannot be reopened.",
+      "confirm": "Close recruiting",
+      "done": "Recruiting closed."
+    },
+    "reopen": {
+      "title": "Reopen recruiting?",
+      "body": "The course confirmation will be dropped and the Flight goes back to Recruiting. You will need to send the course a new request.",
+      "confirm": "Reopen recruiting",
+      "done": "Recruiting reopened."
+    },
+    "cancel": {
+      "title": "Cancel this Flight?",
+      "body": "All members will be told. This cannot be undone.",
+      "reasonLabel": "Reason",
+      "reasonHint": "For example: heavy rain",
+      "confirm": "Cancel Flight",
+      "done": "Flight cancelled.",
+      "reasonRequired": "Enter a reason."
+    }
+  },
+  "createFlight": {
+    "title": "Create Flight",
+    "editTitle": "Edit Flight",
+    "course": "Course",
+    "pickCourse": "Pick a course",
+    "courseClosed": "This course is temporarily closed, so no Flight can be created.",
+    "date": "Play date",
+    "time": "Planned time",
+    "intake": "Course takes requests {{windows}}",
+    "noIntake": "The course has not published request hours for this day.",
+    "audience": "Audience",
+    "capacity": "Slots (including you)",
+    "minPlayers": "Minimum to play",
+    "companions": "People coming with you",
+    "companionsHint": "People you already invited; they do not need to ask to join.",
+    "courseLimits": "The course allows {{min}}–{{max}} players",
+    "decrease": "Decrease {{label}}",
+    "increase": "Increase {{label}}",
+    "deadline": "Recruiting until",
+    "deadlineHint": "After this time the Flight takes no more players.",
+    "purpose": "Purpose",
+    "description": "Description (optional)",
+    "descriptionHint": "For example: casual round, walking, no betting",
+    "courseInfo": "Course information",
+    "conditions": "Conditions",
+    "cancelPolicy": "Cancellation policy",
+    "submit": "Create Flight",
+    "save": "Save changes",
+    "created": "Flight created.",
+    "saved": "Changes saved.",
+    "noChanges": "Nothing has changed.",
+    "lockedNote": "Changing the course, date or time is not available yet. To change them, cancel this Flight and create a new one.",
+    "staleReloaded": "Someone else just edited this Flight. It has been reloaded; check it and save again.",
+    "error": {
+      "tooSoon": "The play time must be at least {{hours}} hours from now.",
+      "deadlineAfterTee": "The deadline must be before the play time.",
+      "deadlinePast": "The deadline must be in the future.",
+      "minAboveCapacity": "The minimum cannot be more than the slots.",
+      "capacityBelowMembers": "Slots cannot be fewer than the {{count}} people already in.",
+      "pickCourse": "Pick a course.",
+      "pickPurpose": "Pick a purpose."
+    }
+  },
+  "purpose": {
+    "social": "Social",
+    "practice": "Practice",
+    "competitive": "Competitive"
+  },
   "tabs": {
     "index": "Explore",
     "flights": "Flights",
@@ -245,11 +432,6 @@
     "todo": ["Edit profile", "Share phone number", "Blocked list", "Request account deletion"]
   },
   "placeholder": {
-    "flights": {
-      "title": "Flights",
-      "task": "T11 · Dec 14 (afternoon) – Dec 16 (noon)",
-      "items": ["List and filters (date, course, open spots)", "Flight details", "Create a Flight", "Request to join, Host approves or declines, leave"]
-    },
     "trips": {
       "title": "My trips",
       "task": "T18 · Dec 21",
@@ -259,12 +441,6 @@
       "title": "Alerts",
       "task": "T18 · Dec 21",
       "items": ["Inbox", "Register push token (needs a development build)"]
-    },
-    "createFlight": {
-      "title": "Create a Flight",
-      "task": "T11 · 14/12 – 16/12",
-      "course": "Course: {{course}}",
-      "items": ["Pick date and time, players, audience", "Open the Flight to players"]
     }
   },
   "validation": {
@@ -330,6 +506,39 @@
       "areaId": {
         "INVALID": "That area isn't valid. Choose an area again.",
         "NOT_FOUND": "That area no longer exists. Choose another one."
+      },
+      "teeTime": {
+        "INVALID": "The play time is not valid.",
+        "TOO_SOON": "The play time is too soon. Pick a later time."
+      },
+      "recruitDeadline": {
+        "INVALID": "The deadline must be before the play time.",
+        "TOO_SOON": "The deadline must be in the future."
+      },
+      "capacity": {
+        "MIN": "Slots cannot be fewer than the people already in."
+      },
+      "minPlayers": {
+        "INVALID": "The minimum must be at least 2 and not more than the slots.",
+        "MIN": "The minimum is below what the course allows.",
+        "MAX": "The minimum is more than the slots."
+      },
+      "companionsCount": {
+        "INVALID": "People coming with you must be fewer than the slots."
+      },
+      "purpose": {
+        "INVALID": "This purpose is not valid. Pick again.",
+        "REQUIRED": "Pick a purpose."
+      },
+      "description": {
+        "MAX": "Description can be at most 500 characters."
+      },
+      "message": {
+        "MAX": "Message can be at most 300 characters."
+      },
+      "reason": {
+        "REQUIRED": "Enter a reason.",
+        "MAX": "Reason can be at most 300 characters."
       }
     }
   }

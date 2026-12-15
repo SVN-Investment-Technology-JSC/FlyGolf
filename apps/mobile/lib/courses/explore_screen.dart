@@ -5,6 +5,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../api/api_error.dart';
 import '../app/router.dart';
+import '../components/list_parts.dart';
 import '../components/screen_state.dart';
 import '../components/ui/ui.dart';
 import '../i18n/strings.g.dart';
@@ -110,7 +111,7 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
   Widget _body(BuildContext context, CourseSearchState state) {
     final t = context.t;
     final notifier = ref.read(courseSearchProvider.notifier);
-    if (state.loading && state.items.isEmpty) return const _ListSkeleton();
+    if (state.loading && state.items.isEmpty) return const ListSkeleton();
     if (state.error != null) {
       return RefreshIndicator(
         onRefresh: notifier.refresh,
@@ -143,7 +144,10 @@ class _ExploreScreenState extends ConsumerState<ExploreScreen> {
             child: Center(child: CircularProgressIndicator()),
           )
         : state.loadMoreError != null
-        ? _LoadMoreError(onRetry: notifier.loadMore)
+        ? LoadMoreError(
+            text: t.explore.loadMoreError,
+            onRetry: notifier.loadMore,
+          )
         : null;
     return RefreshIndicator(
       onRefresh: notifier.refresh,
@@ -295,77 +299,6 @@ class _AreaChips extends ConsumerWidget {
                 onTap: () => onSelected(a.id.value),
               ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-/// Grey card frames while the first page loads; the search box and chips stay usable.
-class _ListSkeleton extends StatelessWidget {
-  const _ListSkeleton();
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.t;
-    Widget bar(double width, double height) => Container(
-      width: width,
-      height: height,
-      decoration: BoxDecoration(
-        color: AppColors.surfaceMuted,
-        borderRadius: BorderRadius.circular(AppRadius.tag),
-      ),
-    );
-    return Semantics(
-      label: t.common.loading,
-      liveRegion: true,
-      excludeSemantics: true,
-      child: ListView.separated(
-        physics: const NeverScrollableScrollPhysics(),
-        padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
-        itemCount: 3,
-        separatorBuilder: (_, _) => const SizedBox(height: AppSpacing.md),
-        itemBuilder: (_, _) => AppCard(
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            spacing: AppSpacing.sm,
-            children: [bar(200, 22), bar(120, 16), bar(160, 24), bar(220, 16)],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
-class _LoadMoreError extends StatelessWidget {
-  const _LoadMoreError({required this.onRetry});
-
-  final VoidCallback onRetry;
-
-  @override
-  Widget build(BuildContext context) {
-    return Semantics(
-      button: true,
-      liveRegion: true,
-      child: InkWell(
-        onTap: onRetry,
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: Padding(
-          padding: const EdgeInsets.all(AppSpacing.lg),
-          child: Row(
-            mainAxisAlignment: MainAxisAlignment.center,
-            spacing: AppSpacing.sm,
-            children: [
-              const Icon(Ionicons.refresh, size: 18, color: AppColors.danger),
-              Flexible(
-                child: Text(
-                  context.t.explore.loadMoreError,
-                  textAlign: TextAlign.center,
-                  style: AppTypography.body.copyWith(color: AppColors.danger),
-                ),
-              ),
-            ],
-          ),
         ),
       ),
     );

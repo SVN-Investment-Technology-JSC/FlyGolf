@@ -39,11 +39,16 @@ class AppChip extends StatelessWidget {
             onTap: disabled ? null : onTap,
             highlightColor: selected ? null : AppColors.surfaceMuted,
             child: Container(
-              height: 40,
-              padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
+              // A minimum height so a very large label grows the chip instead of being cut.
+              constraints: const BoxConstraints(minHeight: 40),
+              padding: const EdgeInsets.symmetric(
+                horizontal: AppSpacing.lg,
+                vertical: AppSpacing.xs,
+              ),
               // Size to the label: the Container `alignment` makes the chip fill the whole row in a Wrap.
               child: Align(
                 widthFactor: 1,
+                heightFactor: 1,
                 child: Text(
                   label,
                   maxLines: 1,

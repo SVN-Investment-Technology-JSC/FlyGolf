@@ -153,7 +153,7 @@ void main() {
       expect(server.flights, contains(f.id.value));
     });
 
-    test('a full group that already meets the minimum starts ready', () async {
+    test('a full group starts recruiting too, as the API does', () async {
       final f = await call(
         (a) => a.flights.createFlight(
           body: input(
@@ -162,9 +162,68 @@ void main() {
           ),
         ),
       );
-      expect(f.status, FlightStatus.ready);
+      expect(f.status, FlightStatus.recruiting);
       expect(f.openSlots, 0);
     });
+
+    test(
+      'course limits: 422 OUT_OF_COURSE_LIMITS on create and edit',
+      () async {
+        var e = await failure(
+          call((a) => a.flights.createFlight(body: input(capacity: 5))),
+        );
+        expect((e.status, e.code), (422, 'OUT_OF_COURSE_LIMITS'));
+        final f = server.seedFlight(
+          members: const [(FakeFlightApi.golfer, 'accepted')],
+        );
+        server.viewerId = FakeFlightApi.host.id;
+        e = await failure(
+          call(
+            (a) => a.flights.updateFlight(
+              flightId: id(f.id),
+              body: const UpdateFlightInput(rowVersion: 1, capacity: 5),
+            ),
+          ),
+        );
+        expect(e.code, 'OUT_OF_COURSE_LIMITS');
+        e = await failure(
+          call(
+            (a) => a.flights.updateFlight(
+              flightId: id(f.id),
+              body: const UpdateFlightInput(rowVersion: 1, capacity: 1),
+            ),
+          ),
+        );
+        expect(e.fieldError('capacity')?.code, 'MIN');
+      },
+    );
+
+    test(
+      'Idempotency-Key: same key and body returns the same Flight',
+      () async {
+        final a = await call(
+          (x) => x.flights.createFlight(body: input(), idempotencyKey: 'k1'),
+        );
+        final b = await call(
+          (x) => x.flights.createFlight(body: input(), idempotencyKey: 'k1'),
+        );
+        expect(b.id.value, a.id.value);
+        expect(server.flights, hasLength(1));
+        final e = await failure(
+          call(
+            (x) => x.flights.createFlight(
+              body: input(capacity: 3),
+              idempotencyKey: 'k1',
+            ),
+          ),
+        );
+        expect(e.fieldError('Idempotency-Key')?.code, 'CONFLICT');
+        await call(
+          (x) => x.flights.createFlight(body: input(), idempotencyKey: 'k2'),
+        );
+        expect(server.flights, hasLength(2));
+      },
+    );
 
     test(
       'validation: too soon, deadline after tee, min > capacity, bad purpose',

@@ -55,11 +55,13 @@ class FormScaffold extends StatelessWidget {
 }
 
 /// Top bar of a child screen: no title, Back button in the primary color.
-PreferredSizeWidget plainAppBar({Widget? title}) => AppBar(
-  title: title,
-  foregroundColor: AppColors.primary,
-  backgroundColor: AppColors.surface,
-  surfaceTintColor: AppColors.surface,
-  elevation: 0,
-  scrolledUnderElevation: 0,
-);
+PreferredSizeWidget plainAppBar({Widget? title, List<Widget>? actions}) =>
+    AppBar(
+      title: title,
+      actions: actions,
+      foregroundColor: AppColors.primary,
+      backgroundColor: AppColors.surface,
+      surfaceTintColor: AppColors.surface,
+      elevation: 0,
+      scrolledUnderElevation: 0,
+    );

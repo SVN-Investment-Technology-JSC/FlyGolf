@@ -128,6 +128,193 @@
       "loadError": "Không tải được thông tin sân"
     }
   },
+  "flights": {
+    "title": "Flight",
+    "create": "Tạo Flight",
+    "filter": {
+      "date": "Ngày",
+      "course": "Sân",
+      "openOnly": "Còn chỗ",
+      "anyDate": "Mọi ngày",
+      "today": "Hôm nay",
+      "tomorrow": "Ngày mai",
+      "pickDate": "Chọn ngày…",
+      "anyCourse": "Mọi sân",
+      "searchCourse": "Tìm sân theo tên",
+      "reset": "Đặt lại",
+      "title": "Lọc Flight",
+      "dateTitle": "Chọn ngày chơi",
+      "courseTitle": "Chọn sân",
+      "noCourse": "Không tìm thấy sân"
+    },
+    "card": {
+      "slots": "Còn {{open}} chỗ · {{accepted}}/{{capacity}}",
+      "full": "Hết chỗ · {{accepted}}/{{capacity}}",
+      "host": "Host {{name}}",
+      "deadline": "Hạn tuyển {{time}}",
+      "minPlayers": "Tối thiểu {{min}}",
+      "belowMinimum": "Chưa đủ tối thiểu",
+      "youHost": "Bạn là Host",
+      "youMember": "Bạn đã tham gia",
+      "youRequested": "Bạn đã xin vào"
+    },
+    "emptyTitle": "Chưa có Flight phù hợp",
+    "emptyFiltered": "Thử bỏ bớt bộ lọc, hoặc tự tạo Flight.",
+    "emptyAll": "Chưa có Flight nào đang tuyển. Tạo Flight đầu tiên để rủ bạn chơi.",
+    "clearFilters": "Bỏ lọc",
+    "loadMoreError": "Chưa tải thêm được.",
+    "atCourse": {
+      "title": "Flight đang tuyển ở sân",
+      "seeAll": "Xem tất cả ({{count}})",
+      "empty": "Chưa có Flight nào đang tuyển ở sân này.",
+      "error": "Chưa tải được Flight ở sân."
+    }
+  },
+  "flight": {
+    "title": "Chi tiết Flight",
+    "notFoundTitle": "Không tìm thấy Flight",
+    "notFound": "Flight không còn hoặc bạn không xem được.",
+    "teeTimeEstimated": "Giờ dự kiến; sân chưa xác nhận",
+    "teeTimeConfirmed": "Giờ sân đã xác nhận",
+    "info": {
+      "audience": "Đối tượng",
+      "players": "Số người",
+      "playersValue": "{{accepted}}/{{capacity}} · tối thiểu {{min}}",
+      "companions": "Host đi cùng {{count}} người",
+      "deadline": "Hạn tuyển",
+      "purpose": "Mục đích",
+      "description": "Mô tả",
+      "belowMinimum": "Flight chưa đủ số người tối thiểu. Nếu đến hạn tuyển vẫn thiếu, Host có thể hủy Flight.",
+      "openCourse": "Mở chi tiết sân {{name}}"
+    },
+    "banner": {
+      "requested": "Bạn đã gửi yêu cầu. Đang chờ Host duyệt.",
+      "member": "Bạn đã ở trong Flight này.",
+      "full": "Flight đã đủ chỗ.",
+      "closed": "Host đã ngừng nhận người.",
+      "cancelled": "Flight đã hủy lúc {{time}}.",
+      "cancelReason": "Lý do: {{reason}}",
+      "completed": "Flight đã chơi xong."
+    },
+    "requests": {
+      "title": "Yêu cầu tham gia ({{count}})",
+      "noHandicap": "Chưa khai handicap",
+      "handicap": "Handicap {{value}}",
+      "sentAt": "Gửi lúc {{time}}",
+      "accept": "Duyệt",
+      "decline": "Từ chối",
+      "accepted": "Đã duyệt {{name}}.",
+      "declined": "Đã từ chối {{name}}."
+    },
+    "members": {
+      "title": "Thành viên ({{accepted}}/{{capacity}})",
+      "host": "Host",
+      "you": "Bạn",
+      "call": "Gọi {{phone}}",
+      "callError": "Không mở được trình gọi điện.",
+      "hidden": {
+        "not_member": "Số điện thoại chỉ hiện với thành viên Flight.",
+        "not_consented": "Người này chưa đồng ý chia sẻ số điện thoại."
+      }
+    },
+    "action": {
+      "requestJoin": "Xin vào Flight",
+      "cancelRequest": "Hủy yêu cầu",
+      "withdraw": "Rút khỏi Flight",
+      "menu": "Tùy chọn của Host",
+      "edit": "Sửa Flight",
+      "close": "Đóng tuyển",
+      "reopen": "Mở tuyển lại",
+      "cancel": "Hủy Flight",
+      "keep": "Không"
+    },
+    "join": {
+      "title": "Xin vào Flight",
+      "messageLabel": "Lời nhắn cho Host (không bắt buộc)",
+      "messageHint": "Ví dụ: mình chơi khoảng 18 gậy",
+      "send": "Gửi yêu cầu",
+      "sent": "Đã gửi yêu cầu. Chờ Host duyệt."
+    },
+    "cancelRequest": {
+      "done": "Đã hủy yêu cầu."
+    },
+    "withdraw": {
+      "title": "Rút khỏi Flight?",
+      "body": "Chỗ của bạn sẽ mở lại cho người khác. Host sẽ được báo.",
+      "policy": "Chính sách hủy của sân: {{policy}}",
+      "confirm": "Rút khỏi Flight",
+      "done": "Bạn đã rút khỏi Flight."
+    },
+    "close": {
+      "title": "Đóng tuyển?",
+      "body": "Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối. Không mở lại được.",
+      "confirm": "Đóng tuyển",
+      "done": "Đã đóng tuyển."
+    },
+    "reopen": {
+      "title": "Mở tuyển lại?",
+      "body": "Xác nhận của sân sẽ bị hủy và Flight quay về Đang tuyển. Bạn sẽ cần gửi lại yêu cầu cho sân.",
+      "confirm": "Mở tuyển lại",
+      "done": "Đã mở tuyển lại."
+    },
+    "cancel": {
+      "title": "Hủy Flight?",
+      "body": "Mọi thành viên sẽ được báo. Không hoàn tác được.",
+      "reasonLabel": "Lý do hủy",
+      "reasonHint": "Ví dụ: trời mưa lớn",
+      "confirm": "Hủy Flight",
+      "done": "Đã hủy Flight.",
+      "reasonRequired": "Nhập lý do hủy."
+    }
+  },
+  "createFlight": {
+    "title": "Tạo Flight",
+    "editTitle": "Sửa Flight",
+    "course": "Sân",
+    "pickCourse": "Chọn sân",
+    "courseClosed": "Sân đang tạm đóng, chưa tạo Flight được.",
+    "date": "Ngày chơi",
+    "time": "Giờ dự kiến",
+    "intake": "Sân nhận yêu cầu {{windows}}",
+    "noIntake": "Sân chưa công bố khung giờ nhận yêu cầu ngày này.",
+    "audience": "Đối tượng",
+    "capacity": "Số chỗ (kể cả bạn)",
+    "minPlayers": "Tối thiểu để chơi",
+    "companions": "Số người đi cùng bạn",
+    "companionsHint": "Người bạn rủ sẵn, không cần xin vào.",
+    "courseLimits": "Sân cho phép {{min}}–{{max}} người",
+    "decrease": "Giảm {{label}}",
+    "increase": "Tăng {{label}}",
+    "deadline": "Hạn tuyển",
+    "deadlineHint": "Sau hạn này Flight không nhận thêm người.",
+    "purpose": "Mục đích",
+    "description": "Mô tả (không bắt buộc)",
+    "descriptionHint": "Ví dụ: chơi vui, đi bộ, không cá cược",
+    "courseInfo": "Thông tin sân",
+    "conditions": "Điều kiện",
+    "cancelPolicy": "Chính sách hủy",
+    "submit": "Tạo Flight",
+    "save": "Lưu thay đổi",
+    "created": "Đã tạo Flight.",
+    "saved": "Đã lưu thay đổi.",
+    "noChanges": "Chưa có thay đổi nào.",
+    "lockedNote": "Đổi sân, ngày hoặc giờ chưa làm được trong bản này. Muốn đổi, hãy hủy Flight và tạo Flight mới.",
+    "staleReloaded": "Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.",
+    "error": {
+      "tooSoon": "Giờ chơi phải sau hiện tại ít nhất {{hours}} giờ.",
+      "deadlineAfterTee": "Hạn tuyển phải trước giờ chơi.",
+      "deadlinePast": "Hạn tuyển phải sau hiện tại.",
+      "minAboveCapacity": "Tối thiểu không được lớn hơn số chỗ.",
+      "capacityBelowMembers": "Số chỗ không được ít hơn {{count}} người đang có.",
+      "pickCourse": "Chọn sân.",
+      "pickPurpose": "Chọn mục đích."
+    }
+  },
+  "purpose": {
+    "social": "Giao lưu",
+    "practice": "Luyện tập",
+    "competitive": "Thi đấu"
+  },
   "tabs": {
     "index": "Khám phá",
     "flights": "Flight",
@@ -245,11 +432,6 @@
     "todo": ["Sửa hồ sơ", "Chia sẻ số điện thoại", "Danh sách đã chặn", "Yêu cầu xóa tài khoản"]
   },
   "placeholder": {
-    "flights": {
-      "title": "Flight",
-      "task": "T11 · chiều 14/12 – trưa 16/12",
-      "items": ["Danh sách và lọc (ngày, sân, còn chỗ)", "Chi tiết Flight", "Tạo Flight", "Xin vào, Host duyệt hoặc từ chối, rút"]
-    },
     "trips": {
       "title": "Chuyến của tôi",
       "task": "T18 · 21/12",
@@ -259,12 +441,6 @@
       "title": "Thông báo",
       "task": "T18 · 21/12",
       "items": ["Hộp thông báo", "Đăng ký push token (cần development build)"]
-    },
-    "createFlight": {
-      "title": "Tạo Flight",
-      "task": "T11 · 14/12 – 16/12",
-      "course": "Sân: {{course}}",
-      "items": ["Chọn ngày giờ, số người, đối tượng", "Mở tuyển người chơi"]
     }
   },
   "validation": {
@@ -330,6 +506,39 @@
       "areaId": {
         "INVALID": "Khu vực không hợp lệ. Chọn lại khu vực.",
         "NOT_FOUND": "Khu vực không còn. Chọn khu vực khác."
+      },
+      "teeTime": {
+        "INVALID": "Giờ chơi không hợp lệ.",
+        "TOO_SOON": "Giờ chơi quá gần hiện tại. Chọn giờ muộn hơn."
+      },
+      "recruitDeadline": {
+        "INVALID": "Hạn tuyển phải trước giờ chơi.",
+        "TOO_SOON": "Hạn tuyển phải sau hiện tại."
+      },
+      "capacity": {
+        "MIN": "Số chỗ không được ít hơn số người đang có."
+      },
+      "minPlayers": {
+        "INVALID": "Tối thiểu phải từ 2 và không lớn hơn số chỗ.",
+        "MIN": "Tối thiểu thấp hơn mức sân cho phép.",
+        "MAX": "Tối thiểu lớn hơn số chỗ."
+      },
+      "companionsCount": {
+        "INVALID": "Số người đi cùng phải nhỏ hơn số chỗ."
+      },
+      "purpose": {
+        "INVALID": "Mục đích không hợp lệ. Chọn lại.",
+        "REQUIRED": "Chọn mục đích."
+      },
+      "description": {
+        "MAX": "Mô tả tối đa 500 ký tự."
+      },
+      "message": {
+        "MAX": "Lời nhắn tối đa 300 ký tự."
+      },
+      "reason": {
+        "REQUIRED": "Nhập lý do hủy.",
+        "MAX": "Lý do tối đa 300 ký tự."
       }
     }
   }
