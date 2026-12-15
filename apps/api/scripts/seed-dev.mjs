@@ -1,6 +1,6 @@
-// Dữ liệu mẫu cho máy dev và staging thử nghiệm: tài khoản cho từng vai trò và một sân có đối tác được cấp quyền.
-// Chạy lại không tạo trùng. Không chạy ở production.
-// Dùng: DATABASE_URL=postgresql://... node scripts/seed-dev.mjs   (đăng nhập OTP cố định: AUTH_DEV_FIXED_OTP=123456)
+// Sample data for dev machines and test staging: accounts for each role and one course with a permitted partner.
+// Safe to re-run (no duplicates). Do not run in production.
+// Usage: DATABASE_URL=postgresql://... node scripts/seed-dev.mjs   (fixed OTP login: AUTH_DEV_FIXED_OTP=123456)
 import { fileURLToPath } from 'node:url';
 import pg from 'pg';
 

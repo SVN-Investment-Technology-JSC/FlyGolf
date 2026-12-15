@@ -1,5 +1,5 @@
 # syntax=docker/dockerfile:1
-# Build từ thư mục gốc repo: docker build -f apps/web/Dockerfile .
+# Build from the repo root: docker build -f apps/web/Dockerfile .
 FROM node:24-bookworm-slim AS build
 WORKDIR /workspace
 ENV PNPM_HOME=/pnpm
@@ -18,7 +18,7 @@ RUN pnpm --filter @flygolf/web build
 FROM node:24-bookworm-slim
 ENV NODE_ENV=production PORT=3000 HOSTNAME=0.0.0.0 NEXT_TELEMETRY_DISABLED=1
 WORKDIR /app
-# output: "standalone" (next.config.ts) gom đủ file chạy, giữ nguyên cấu trúc monorepo.
+# output: "standalone" (next.config.ts) collects all runtime files and keeps the monorepo structure.
 COPY --from=build --chown=node:node /workspace/apps/web/.next/standalone ./
 COPY --from=build --chown=node:node /workspace/apps/web/.next/static ./apps/web/.next/static
 USER node

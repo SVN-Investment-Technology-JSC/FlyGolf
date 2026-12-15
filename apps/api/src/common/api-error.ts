@@ -1,6 +1,6 @@
 import { ArgumentsHost, Catch, ExceptionFilter, HttpException, HttpStatus, Logger } from '@nestjs/common';
 
-// Mã lỗi theo docs/api/conventions.md mục 6 (components.schemas.ErrorCode).
+// Error codes per docs/api/conventions.md section 6 (components.schemas.ErrorCode).
 export type ErrorCode =
   | 'BAD_REQUEST' | 'UNAUTHENTICATED' | 'FORBIDDEN' | 'NOT_FOUND' | 'VALIDATION_FAILED'
   | 'OUT_OF_COURSE_LIMITS' | 'FLIGHT_FULL' | 'ALREADY_REQUESTED' | 'HOST_CANNOT_JOIN'
@@ -33,7 +33,7 @@ const BY_STATUS: Record<number, ErrorCode> = {
 
 interface Res { status(code: number): Res; json(body: unknown): void }
 
-// Mọi lỗi trả về dạng { code, message, details } (S3).
+// Every error is returned as { code, message, details } (S3).
 @Catch()
 export class ApiErrorFilter implements ExceptionFilter {
   private readonly log = new Logger('ApiError');

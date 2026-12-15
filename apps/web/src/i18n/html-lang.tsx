@@ -4,8 +4,8 @@ import { useLocale } from 'next-intl';
 import { useEffect } from 'react';
 
 /**
- * `<html lang>` theo ngôn ngữ đang chọn. Thẻ html nằm trong phần tĩnh của trang (cacheComponents)
- * nên không đọc được cookie lúc render; đặt lại trên trình duyệt.
+ * `<html lang>` follows the selected language. The html tag is in the static part of the page (cacheComponents)
+ * so it cannot read the cookie at render; set it again in the browser.
  */
 export function HtmlLang() {
   const locale = useLocale();

@@ -1,8 +1,8 @@
 import { Controller, Get, NotFoundException, Res } from '@nestjs/common';
 import { Public } from './auth.guard';
 
-// Trang thử đăng nhập cho máy dev và CI: GET /api/dev/login. Cùng origin với API nên cookie phiên (web) hoạt động.
-// Tắt hẳn khi NODE_ENV=production (staging và pilot): trả 404.
+// Login test page for dev machines and CI: GET /api/dev/login. Same origin as the API, so (web) session cookies work.
+// Fully disabled when NODE_ENV=production (staging and pilot): returns 404.
 const PAGE = `<!doctype html>
 <html lang="vi">
 <head>
@@ -74,7 +74,7 @@ const PAGE = `<!doctype html>
 <script>
 const $ = (id) => document.getElementById(id);
 const BASE = '/api/v1';
-let tokens = null; // chỉ dùng cho kênh mobile
+let tokens = null; // mobile channel only
 
 const cookie = (name) => document.cookie.split('; ').find((c) => c.startsWith(name + '='))?.split('=')[1];
 
@@ -111,7 +111,7 @@ $('btnVerify').onclick = async () => {
     tokens = json.tokens ?? null;
     showSession(json.user);
   } else if (json?.details?.fields?.some((f) => f.field === 'displayName' || f.field === 'termsVersion')) {
-    $('newUser').hidden = false; // tài khoản mới: cần tên và điều khoản
+    $('newUser').hidden = false; // new account: name and terms required
   }
 };
 

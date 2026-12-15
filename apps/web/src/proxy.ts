@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from 'next/server';
 
-// Kiểm tra lạc quan: chỉ xem có cookie phiên hay không, không gọi API.
-// Kiểm tra vai trò nằm ở layout (RoleGate), quyền thật do API kiểm (NFR-01).
-// Tên cookie giữ đồng bộ với src/lib/auth/session.ts.
+// Optimistic check: only looks for a session cookie, without calling the API.
+// Role checks live in the layout (RoleGate); the API enforces real permissions (NFR-01).
+// Keep cookie names in sync with src/lib/auth/session.ts.
 const SESSION_COOKIE = 'fg_session';
-// fg_session hết hạn sau 30 phút nhưng fg_session_exp còn lâu hơn: có cookie này vẫn cho vào để trang tự làm mới phiên.
+// fg_session expires after 30 minutes but fg_session_exp lasts longer: with this cookie, still let the user in so the page can refresh the session.
 const EXP_COOKIE = 'fg_session_exp';
 const DEV_ROLE_COOKIE = 'fg_dev_role';
 const devAuthEnabled = process.env.NODE_ENV !== 'production';

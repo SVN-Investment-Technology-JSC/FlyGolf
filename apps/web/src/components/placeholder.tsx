@@ -11,7 +11,7 @@ type PageKey =
   | "admin.reports"
   | "admin.auditLog";
 
-/** Trang giữ chỗ: tên màn, đầu việc sẽ làm và các nội dung chính (`pages.<khu>.<màn>`). Bỏ khi làm màn thật. */
+/** Placeholder page: screen name, planned task and main content (`pages.<area>.<screen>`). Remove when building the real screen. */
 export function Placeholder({ page }: { page: PageKey }) {
   const t = useTranslations(`pages.${page}`);
   const items = t.raw("items") as string[];

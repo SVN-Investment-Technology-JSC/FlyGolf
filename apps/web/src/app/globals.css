@@ -3,14 +3,14 @@
 @import "shadcn/tailwind.css";
 
 /*
- * Chỉ chế độ sáng (BRD v4 mục 2). Không có khối `.dark`: biến thể `dark:` trong component
- * shadcn chỉ bật khi có class `.dark`, mà web không bao giờ đặt class này.
+ * Light mode only (BRD v4 section 2). No `.dark` block: `dark:` variants in shadcn
+ * components only apply with a `.dark` class, which the web never sets.
  */
 @custom-variant dark (&:is(.dark *));
 
 /*
- * Màu và bo góc lấy từ packages/tokens/src/index.ts. Sửa token ở đó trước, rồi cập nhật ở đây.
- * Khối :root là biến của shadcn/ui, trỏ về token FlyGolf. Không thêm màu ngoài token.
+ * Colors and radii come from packages/tokens/src/index.ts. Change the token there first, then update here.
+ * The :root block holds shadcn/ui variables pointing to FlyGolf tokens. Do not add colors outside the tokens.
  */
 :root {
   --background: #F4F6F5;            /* colors.surfaceMuted */
@@ -23,9 +23,9 @@
   --primary-foreground: #FFFFFF;    /* colors.textOnPrimary */
   --secondary: #E8F5EE;             /* colors.primarySoft */
   --secondary-foreground: #0F7B4F;
-  --muted: #F4F6F5;                 /* colors.surfaceMuted (nền) */
-  --muted-foreground: #5F6D66;      /* colors.textMuted (chữ phụ) */
-  --accent: #E8F5EE;                /* nền hover, không phải colors.accent */
+  --muted: #F4F6F5;                 /* colors.surfaceMuted (background) */
+  --muted-foreground: #5F6D66;      /* colors.textMuted (secondary text) */
+  --accent: #E8F5EE;                /* hover background, not colors.accent */
   --accent-foreground: #14231C;
   --destructive: #C0392B;           /* colors.danger */
   --border: #E6EBE8;                /* colors.border */
@@ -81,7 +81,7 @@
   --radius-2xl: calc(var(--radius) * 1.8);
 }
 
-/* Tên riêng của FlyGolf, không trùng tên biến shadcn. */
+/* FlyGolf-specific names that do not clash with shadcn variables. */
 @theme {
   --color-primary-pressed: #0B6340;  /* colors.primaryPressed */
   --color-primary-soft: #E8F5EE;     /* colors.primarySoft */
@@ -90,7 +90,7 @@
   --color-surface-muted: #F4F6F5;    /* colors.surfaceMuted */
   --color-surface-input: #FAFBFA;    /* colors.surfaceInput */
   --color-line: #E6EBE8;             /* colors.border */
-  --color-brand-accent: #F5A623;     /* colors.accent: chỉ làm nền, không dùng cho chữ */
+  --color-brand-accent: #F5A623;     /* colors.accent: background only, not for text */
   --color-warning-soft: #FFF3DC;     /* colors.warningSoft */
   --color-warning: #8A5A00;          /* colors.warningText */
   --color-danger: #C0392B;           /* colors.danger */
@@ -113,7 +113,7 @@
   }
 }
 
-/* Người dùng bật "giảm chuyển động": tắt hiệu ứng mở drawer và chuyển màu. */
+/* User enabled "reduce motion": disable the drawer open animation and color transitions. */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

@@ -5,11 +5,11 @@ Monorepo pnpm cho FlyGolf MVP (kế hoạch v4, BRD v4).
 ```
 apps/
   api/        ← SE1, NestJS + PostgreSQL: khung API, migrations/ (schema T04)
-  mobile/     ← SE2, Expo SDK 58: app golfer và Host
+  mobile/     ← SE2, Flutter (bản ghim trong .fvmrc): app golfer và Host
   web/        ← SE2, Next.js 16: Portal đối tác (/portal) và Admin (/admin)
 packages/
   tokens/     ← màu, chữ, bo góc, khoảng cách dùng chung
-  api-client/ ← type sinh từ OpenAPI của SE1
+  api-client/ ← type TypeScript (cho web) sinh từ OpenAPI của SE1
 ```
 
 Tài liệu kiến trúc (BRD, Workflow, Dataflow): [docs/Kiến trúc hệ thống](docs/Kiến%20trúc%20hệ%20thống).
@@ -60,7 +60,7 @@ pnpm test
 pnpm ui:check
 ```
 
-**8. App mobile.** `pnpm mobile`, rồi bấm `i` (iOS Simulator) hoặc `a` (Android emulator). Cần Xcode hoặc Android Studio như mục "Cài đặt" bên dưới. Máy thật hoặc emulator gọi API bằng IP của máy tính (Android emulator dùng `10.0.2.2`), không dùng `localhost`.
+**8. App mobile.** Mở sẵn iOS Simulator hoặc Android emulator, rồi `pnpm mobile` (chạy `fvm flutter run` trong `apps/mobile`; có nhiều máy thì chọn trong danh sách). Cần FVM, Xcode hoặc Android Studio như mục "Cài đặt" bên dưới. Không đặt gì thì app gọi gateway local: iOS Simulator dùng `localhost:8080`, Android emulator dùng `10.0.2.2:8080`. Điện thoại thật cần IP LAN của máy tính: `cd apps/mobile && fvm flutter run --dart-define=API_URL=http://<IP>:8080/api/v1`.
 
 Dừng: Ctrl+C dừng api và web; `pnpm dev:down` dừng db và gateway.
 
@@ -220,23 +220,25 @@ pnpm --dir apps/api test        # schema và đăng nhập, khoảng 54 test
 
 ## Cài đặt (làm app mobile và web bằng pnpm)
 
-Cần Node 24 (xem `.nvmrc`; `engines` cho phép từ 22), pnpm 12, Xcode có iOS Simulator, Android Studio với JDK 17.
+Cần Node 24 (xem `.nvmrc`; `engines` cho phép từ 22), pnpm 12. App mobile cần thêm [FVM](https://fvm.app) (bản Flutter ghim trong `.fvmrc`, cài bằng `fvm install` ở gốc repo), Xcode có iOS Simulator và CocoaPods, Android Studio với JDK 21.
 
 ```bash
 pnpm install
-pnpm mobile        # Expo dev server: i = iOS Simulator, a = Android emulator
+pnpm mobile        # fvm flutter run trong apps/mobile
+pnpm mobile:test   # analyze + test của app mobile
+pnpm mobile:gen    # sinh lại token Dart, chữ (slang), model API
 pnpm web           # http://localhost:3000
 pnpm typecheck
 pnpm ui:check      # unslop-anything detect, chỉ chặn lỗi critical
 ```
 
-Cài thư viện cho app mobile bằng `npx expo install <gói>` trong `apps/mobile`, không dùng `pnpm add`, để lấy đúng bản hợp với SDK.
+Cài thư viện cho app mobile bằng `fvm flutter pub add <gói>` trong `apps/mobile`. App mobile không phải gói pnpm nên `pnpm typecheck`, `pnpm lint`, `pnpm test` không chạy nó; dùng `pnpm mobile:test`. Xem thêm `apps/mobile/AGENTS.md`.
 
-Push notification không chạy trên Expo Go: test T16/T18 bằng development build (`npx expo run:ios`, `npx expo run:android` hoặc `eas build --profile development`).
+Push notification (T16/T18) dùng FCM, cần dự án Firebase và chạy trên máy thật hoặc emulator có Google Play (0006).
 
 ## Quy ước
 
-- `nodeLinker: hoisted` trong `pnpm-workspace.yaml` (Metro cần node_modules phẳng).
+- `nodeLinker: hoisted` trong `pnpm-workspace.yaml`: đặt từ thời app Expo, giữ để không đổi cách cài của web và api.
 - pnpm chặn gói phát hành dưới 24 giờ (minimumReleaseAge). Gói mới phải đợi đủ thời gian này mới cài được. Next hiện ghim ở 16.5.0.
-- Token: sửa ở `packages/tokens/src/index.ts`, rồi cập nhật khối `@theme` trong `apps/web/src/app/globals.css`.
+- Token: sửa ở `packages/tokens/src/index.ts`, rồi cập nhật khối `@theme` trong `apps/web/src/app/globals.css` và chạy `pnpm tokens:dart` cho mobile.
 - Thiết kế: quyết định thiết kế nằm trong `AGENTS.md`. `pnpm ui:check` chạy unslop-anything 3.4.1 qua npx; cảnh báo có chủ đích được tắt bằng comment `unslop-anything-ignore <rule-id>` ngay trong code.

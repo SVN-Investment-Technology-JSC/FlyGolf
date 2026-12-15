@@ -1,8 +1,8 @@
-// Sinh tài liệu DB từ schema thật: tạo DB tạm, chạy migration, đọc catalog Postgres rồi ghi
-//   docs/db/schema.md  (từ điển dữ liệu: cột, ràng buộc, chỉ mục)
-//   docs/db/erd.md     (sơ đồ quan hệ và sơ đồ trạng thái, dạng Mermaid)
-// Ghi chú cột lấy từ comment `-- ...` cuối dòng trong migrations/*.sql.
-// Dùng: DATABASE_URL=postgresql://... node scripts/gen-db-docs.mjs [thư-mục-ra]
+// Generate DB docs from the real schema: create a temp DB, run migrations, read the Postgres catalog, then write
+//   docs/db/schema.md  (data dictionary: columns, constraints, indexes)
+//   docs/db/erd.md     (relationship and state diagrams, in Mermaid)
+// Column notes come from trailing `-- ...` comments in migrations/*.sql.
+// Usage: DATABASE_URL=postgresql://... node scripts/gen-db-docs.mjs [output-dir]
 import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
@@ -17,7 +17,7 @@ const outDir = path.resolve(process.argv[2] ?? path.join(here, '..', '..', '..',
 const base = process.env.DATABASE_URL;
 if (!base) throw new Error('Thiếu DATABASE_URL');
 
-// ---------------------------------------------------------------- Mô tả thủ công
+// ---------------------------------------------------------------- Manual descriptions
 const GROUPS = [
   ['Danh tính và đăng nhập', ['users', 'consents', 'golfer_profiles', 'otp_challenges', 'sessions']],
   ['Sân', ['areas', 'courses', 'course_photos', 'course_time_windows', 'course_notices', 'audience_configs']],
@@ -108,7 +108,7 @@ const LATER_NOTES = {
   'sessions.last_used_at': 'lần làm mới gần nhất (0002)',
 };
 
-// ---------------------------------------------------------------- Đọc comment cột từ SQL
+// ---------------------------------------------------------------- Read column comments from SQL
 async function parseComments() {
   const dir = path.join(here, '..', 'migrations');
   const files = (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort();
@@ -125,7 +125,7 @@ async function parseComments() {
       if (m && !['CONSTRAINT', 'PRIMARY', 'UNIQUE', 'CHECK'].includes(m[1])) notes[table][m[1]] = m[2].trim();
     }
   }
-  // Cột thêm ở migration sau (ALTER TABLE) và ghi chú của 0001 đã lỗi thời: khai báo ở đây.
+  // Columns added in later migrations (ALTER TABLE) and outdated notes from 0001: declared here.
   for (const [k, v] of Object.entries(LATER_NOTES)) {
     const [t, c] = k.split('.');
     notes[t] ??= {};
@@ -147,7 +147,7 @@ function renderSvg(input, output, cfg) {
     execFileSync('npx', ['-y', '@mermaid-js/mermaid-cli@11', '-p', `"${cfg}"`, '-b', 'white', '-i', `"${input}"`, '-o', `"${output}"`],
       { stdio: 'pipe', shell: true, env: { ...process.env, PUPPETEER_SKIP_DOWNLOAD: '1' } });
   } catch (err) {
-    // mmdc có thể báo lỗi dọn tiến trình dù đã ghi file; chỉ coi là lỗi khi không có SVG.
+    // mmdc may report a process cleanup error even after writing the file; treat it as an error only when there is no SVG.
     if (!existsSync(output)) throw new Error(`Không vẽ được ${input}: ${err.stderr?.toString() ?? err.message}`);
   }
 }
@@ -155,7 +155,7 @@ function renderSvg(input, output, cfg) {
 const esc = (s) => String(s ?? '').replace(/\|/g, '\\|').replace(/\r?\n/g, ' ');
 const code = (s) => '`' + esc(s) + '`';
 
-// ---------------------------------------------------------------- Chạy
+// ---------------------------------------------------------------- Run
 const dbName = `flygolf_doc_${randomBytes(4).toString('hex')}`;
 const url = new URL(base);
 url.pathname = `/${dbName}`;
@@ -296,7 +296,7 @@ ${GROUPS.map(([g, t]) => `- **${g}**: ${t.map((x) => `[${x}](#${x})`).join(', ')
     const nullable = k.colnames.some((cn) => !colsBy[k.tbl].find((c) => c.col === cn).notnull);
     const unique = (consBy[k.tbl] ?? []).some((u) => ['p', 'u'].includes(u.kind) && u.colnames.length === k.colnames.length && u.colnames.every((cn, i) => cn === k.colnames[i]));
     const right = unique ? 'o|' : 'o{';
-    const left = nullable ? '|o' : '||'; // cột khoá ngoại cho phép trống thì bên cha là tuỳ chọn
+    const left = nullable ? '|o' : '||'; // a nullable foreign key column makes the parent side optional
     return `  ${k.ref} ${left}--${right} ${k.tbl} : "${k.colnames.join(', ')}"`;
   };
 
@@ -325,7 +325,7 @@ ${'```'}
   let n = 2;
   for (const [title, list] of Object.entries(scope)) {
     const inSet = new Set(list);
-    // gồm bảng được nhóm trỏ tới (ngoài nhóm) để thấy đủ quan hệ
+    // include tables the group points to (outside the group) to show all relations
     const rels = fks.filter((k) => inSet.has(k.tbl) && (title === 'Sân' || title === 'Danh tính và đăng nhập' ? true : inSet.has(k.ref)));
     const names = new Set(list);
     rels.forEach((k) => names.add(k.ref));
@@ -339,7 +339,7 @@ ${'```'}
   const diagDir = path.join(outDir, 'diagrams');
   await mkdir(diagDir, { recursive: true });
 
-  // Mỗi khối mermaid thành một file .mmd và (nếu có trình duyệt) một ảnh SVG, để xem được ở mọi bản xem trước Markdown.
+  // Each mermaid block becomes a .mmd file and (if a browser is available) an SVG image, so it renders in any Markdown preview.
   const fence = '```';
   const mm = [];
   let heading = 'so-do';

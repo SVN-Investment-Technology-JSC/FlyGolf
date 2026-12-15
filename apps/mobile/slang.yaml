@@ -1,0 +1,15 @@
+# Localization (0005, 0006): UI text in lib/i18n/{vi,en}.json, keys nested by screen.
+# Regenerate: `fvm dart run slang`. Do not edit strings*.g.dart.
+base_locale: vi
+fallback_strategy: base_locale
+input_directory: lib/i18n
+input_file_pattern: .json
+output_directory: lib/i18n
+output_file_name: strings.g.dart
+string_interpolation: double_braces
+flat_map: true
+translate_var: t
+timestamp: false
+statistics: false
+# Preload both languages (small files) so switching language is synchronous, with no wait.
+lazy: false

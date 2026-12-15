@@ -5,12 +5,12 @@ import { canAccess, type Area } from '@/lib/auth/roles';
 import { getViewer } from '@/lib/auth/session';
 
 /**
- * Lớp chặn thứ hai sau `proxy.ts`: phiên không hợp lệ thì về /login, sai vai trò thì sang
- * /forbidden. Bọc nội dung trang để người sai vai trò không nhận được gì của trang.
- * Đọc phiên nên phải nằm trong `<Suspense>`.
+ * Second guard after `proxy.ts`: an invalid session goes to /login, a wrong role goes to
+ * /forbidden. Wraps the page content so users with the wrong role receive nothing from the page.
+ * Reads the session, so it must sit inside `<Suspense>`.
  *
- * Next bản dev coi trang bị chặn là trang bị bỏ và báo lỗi kiểm tra điều hướng tức thì, nên các
- * trang trong khu vực đặt `export const instant = false` (L1, Run v1).
+ * Next dev treats a blocked page as abandoned and reports an instant navigation check error, so
+ * pages in the area set `export const instant = false` (L1, Run v1).
  */
 export async function RoleGate({ area, children }: { area: Area; children: ReactNode }) {
   const viewer = await getViewer();

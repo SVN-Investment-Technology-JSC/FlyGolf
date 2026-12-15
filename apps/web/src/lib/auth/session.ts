@@ -3,14 +3,14 @@ import { cache } from 'react';
 
 import { isRole, type Role } from './roles';
 
-// Đọc phiên ở server. Chỉ gọi từ Server Component hoặc Server Action.
+// Reads the session on the server. Call only from a Server Component or Server Action.
 //
-// Phiên thật (chờ D06, SE1 T06): cookie httpOnly `SESSION_COOKIE` do API đặt (quyết định 0002-S2),
-// web gọi `GET /me` kèm cookie để lấy `{ id, displayName, roles }`. 401 thì coi như chưa đăng nhập.
-// Tên cookie và endpoint đang chờ SE1 xác nhận; khi chốt chỉ sửa file này và `src/proxy.ts`.
+// Real session (waiting on D06, SE1 T06): httpOnly cookie `SESSION_COOKIE` set by the API (decision 0002-S2),
+// the web calls `GET /me` with the cookie to get `{ id, displayName, roles }`. 401 means not signed in.
+// Cookie name and endpoint await SE1 confirmation; once settled, change only this file and `src/proxy.ts`.
 //
-// Trước khi có D06, bản dev dùng cookie `DEV_ROLE_COOKIE` do trang /login đặt.
-// Bản production bỏ qua cookie này hoàn toàn.
+// Before D06, dev uses the `DEV_ROLE_COOKIE` cookie set by the /login page.
+// Production ignores this cookie entirely.
 
 export const SESSION_COOKIE = 'fg_session';
 export const DEV_ROLE_COOKIE = 'fg_dev_role';
@@ -32,11 +32,11 @@ const DEV_VIEWERS: Record<Role, Viewer> = {
   admin_operator: { id: 'dev-admin-operator', displayName: 'Nguyễn Hà', roles: ['admin_operator'] },
 };
 
-/** Người đang đăng nhập, hoặc `null`. Gọi nhiều lần trong một request chỉ đọc một lần. */
+/** The signed-in user, or `null`. Multiple calls in one request read only once. */
 export const getViewer = cache(async (): Promise<Viewer | null> => {
   const jar = await cookies();
 
-  // Phiên thật: gọi GET /me kèm cookie. 401 hoặc lỗi mạng thì coi như chưa đăng nhập.
+  // Real session: call GET /me with the cookie. 401 or a network error means not signed in.
   const session = jar.get(SESSION_COOKIE)?.value;
   if (session) {
     try {
@@ -49,7 +49,7 @@ export const getViewer = cache(async (): Promise<Viewer | null> => {
         return { id: me.id, displayName: me.displayName, roles: me.roles.filter(isRole) };
       }
     } catch {
-      // API không trả lời: xử lý như chưa có phiên
+      // API did not respond: treat as no session
     }
   }
 

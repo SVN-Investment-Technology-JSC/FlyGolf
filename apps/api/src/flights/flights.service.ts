@@ -87,7 +87,7 @@ function mapFlightSummary(r: FlightSummaryRow, viewerId: string): FlightSummaryD
 export class FlightsService {
   constructor(private readonly db: DbService) {}
 
-  /** GET /v1/flight-purposes: danh mục mục đích chơi đang bật, sắp theo sort_order. */
+  /** GET /v1/flight-purposes: list of enabled play purposes, ordered by sort_order. */
   async listFlightPurposes(): Promise<{ items: FlightPurposeItemDto[] }> {
     const { rows } = await this.db.pool.query<{ code: string; label: string; sort_order: number }>(
       `SELECT code, label, sort_order
@@ -100,7 +100,7 @@ export class FlightsService {
     };
   }
 
-  /** Đọc toàn bộ quy tắc Flight từ bảng system_settings (không viết cứng trong code). */
+  /** Read all Flight rules from the system_settings table (not hard-coded). */
   async loadFlightRules(): Promise<InternalFlightRules> {
     const { rows } = await this.db.pool.query<{ key: string; value: unknown }>(
       `SELECT key, value FROM system_settings
@@ -118,7 +118,7 @@ export class FlightsService {
     };
   }
 
-  /** GET /v1/settings/flight-rules: trả phần quy tắc thời gian cho client. */
+  /** GET /v1/settings/flight-rules: return the time rules part to the client. */
   async getFlightRules(): Promise<FlightRulesDto> {
     const r = await this.loadFlightRules();
     return {
@@ -127,7 +127,7 @@ export class FlightsService {
     };
   }
 
-  // ------------------------------------------------------------ Danh sách & Chi tiết Flight
+  // ------------------------------------------------------------ Flight list & detail
 
   async listFlights(
     viewerId: string,
@@ -347,7 +347,7 @@ export class FlightsService {
         let phone: string | null = null;
         let phoneHiddenReason: 'not_member' | 'not_consented' | null = null;
         if (m.status === 'requested' && m.user_id !== viewerId) {
-          // BR-10: chỉ chia sẻ SĐT giữa Host và thành viên đã duyệt (accepted).
+          // BR-10: share phone numbers only between the Host and approved (accepted) members.
           phoneHiddenReason = 'not_member';
         } else if (!viewerIsOfficialMember) {
           phoneHiddenReason = 'not_member';
@@ -459,7 +459,7 @@ export class FlightsService {
     return actions;
   }
 
-  // ------------------------------------------------------------ Vòng đời Flight của Host (Bước 3)
+  // ------------------------------------------------------------ Host Flight lifecycle (Step 3)
 
   private async getAudienceLimits(
     c: PoolClient,
@@ -588,7 +588,7 @@ export class FlightsService {
 
       if (key) {
         await c.query(`DELETE FROM idempotency_keys WHERE user_id = $1 AND key = $2 AND expires_at <= now()`, [userId, key]);
-        // Dùng ON CONFLICT DO NOTHING rồi SELECT FOR UPDATE để tránh 23505 (500) khi 2 request gửi trùng key cùng lúc.
+        // Use ON CONFLICT DO NOTHING then SELECT FOR UPDATE to avoid 23505 (500) when 2 requests send the same key at once.
         await c.query(
           `INSERT INTO idempotency_keys (user_id, key, request_hash) VALUES ($1, $2, $3)
            ON CONFLICT (user_id, key) DO NOTHING`,
@@ -642,7 +642,7 @@ export class FlightsService {
       }
 
       const hostRow = (await c.query<{ is_test: boolean }>(`SELECT is_test FROM users WHERE id = $1`, [userId])).rows[0];
-      // Hợp đồng API: tạo Flight luôn vào thẳng trạng thái recruiting.
+      // API contract: creating a Flight always goes straight to recruiting.
       const initialStatus: FlightStatus = 'recruiting';
 
       const inserted = (
@@ -973,7 +973,7 @@ export class FlightsService {
     return this.getFlight(flightId, userId);
   }
 
-  /** Đề nghị sửa #2: Host mở tuyển lại khi Flight đang confirmed -> recruiting, nhả yêu cầu sân. */
+  /** Change request #2: Host reopens recruitment when the Flight is confirmed -> recruiting, releasing the course request. */
   async reopenRecruitment(flightId: string, userId: string): Promise<FlightDetailDto> {
     if (!isUuid(flightId)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
 
@@ -1100,7 +1100,7 @@ export class FlightsService {
     return this.getFlight(flightId, userId);
   }
 
-  // ------------------------------------------------------------ Thành viên & Duyệt suất cuối nguyên tử (Bước 4)
+  // ------------------------------------------------------------ Members & atomic last-slot approval (Step 4)
 
   async requestJoin(flightId: string, userId: string, body: Record<string, unknown>): Promise<FlightDetailDto> {
     if (!isUuid(flightId)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
@@ -1144,7 +1144,7 @@ export class FlightsService {
         throw new ApiError(409, 'HOST_CANNOT_JOIN', 'Host không thể tự xin vào Flight của mình.');
       }
 
-      // Thứ tự lỗi theo conventions mục 6: kiểm RECRUITMENT_CLOSED trước FLIGHT_FULL.
+      // Error order per conventions section 6: check RECRUITMENT_CLOSED before FLIGHT_FULL.
       const recruitmentClosed =
         f.audience === 'full_group' ||
         (f.status !== 'recruiting' && f.status !== 'ready') ||
@@ -1244,9 +1244,9 @@ export class FlightsService {
   }
 
   /**
-   * Host duyệt thành viên — nguyên tử tại DB (BR-04, NFR-08):
-   * SELECT ... FROM flights WHERE id = $1 FOR UPDATE khóa hàng Flight trước khi đếm accepted,
-   * đảm bảo khi nhiều request duyệt bắn đồng thời vào suất cuối, chỉ đúng 1 người được duyệt.
+   * Host approves a member — atomic in the DB (BR-04, NFR-08):
+   * SELECT ... FROM flights WHERE id = $1 FOR UPDATE locks the Flight row before counting accepted,
+   * so when several approve requests hit the last slot at once, exactly 1 person is approved.
    */
   async acceptMember(flightId: string, memberId: string, hostId: string): Promise<FlightDetailDto> {
     if (!isUuid(flightId) || !isUuid(memberId)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy yêu cầu.');
@@ -1284,7 +1284,7 @@ export class FlightsService {
       ).rows[0];
       if (!m) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy thành viên.');
 
-      // Idempotent theo trạng thái (conventions mục 10)
+      // Idempotent by status (conventions section 10)
       if (m.status === 'accepted') {
         await c.query('COMMIT');
         return this.getFlight(flightId, hostId);
@@ -1481,7 +1481,7 @@ export class FlightsService {
         if (f.status === 'ready') {
           await c.query(`UPDATE flights SET status = 'recruiting' WHERE id = $1`, [flightId]);
         } else if (f.status === 'confirmed') {
-          // PO chốt 04/12/2026 (schema-mapping.md): giữ confirmed + bật below_min_flag để Host quyết định.
+          // PO decided 04/12/2026 (schema-mapping.md): keep confirmed + set below_min_flag so the Host decides.
           await c.query(`UPDATE flights SET below_min_flag = true WHERE id = $1`, [flightId]);
           await c.query(
             `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)

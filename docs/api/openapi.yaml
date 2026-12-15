@@ -77,7 +77,7 @@ paths:
       description: |
         Không cần đăng nhập. `client` quyết định cách trả phiên:
         - `web`: API đặt bốn cookie (`fg_session`, `fg_refresh`, `fg_csrf`, `fg_session_exp`) bằng `Set-Cookie`; `tokens` là `null`.
-        - `mobile`: trả `tokens` trong body; app lưu bằng `expo-secure-store` và gửi `Authorization: Bearer`.
+        - `mobile`: trả `tokens` trong body; app lưu trong kho bảo mật của máy (Keychain, Keystore) và gửi `Authorization: Bearer`.
 
         Số điện thoại chưa có tài khoản: tạo tài khoản `golfer`; bắt buộc `displayName` và `termsVersion`
         (thiếu thì 422 `VALIDATION_FAILED` với `field: displayName` hoặc `termsVersion`, `code: REQUIRED`).
@@ -152,7 +152,7 @@ paths:
       description: |
         Idempotent: đã đăng xuất hoặc token hết hạn vẫn trả 204 và vẫn xóa cookie.
         Web: cần `X-CSRF-Token`; Bearer thì không cần. Xóa cả bốn cookie bằng `Max-Age=0` cùng `Path` lúc đặt.
-        Mobile gọi kèm `DELETE /me/devices/{expoPushToken}` (0002-S4, làm ở T16).
+        Mobile gọi kèm `DELETE /me/devices/{pushToken}` (0002-S4, làm ở T16; token FCM thay `expoPushToken` theo 0006).
       security: []
       parameters:
         - $ref: '#/components/parameters/CsrfToken'

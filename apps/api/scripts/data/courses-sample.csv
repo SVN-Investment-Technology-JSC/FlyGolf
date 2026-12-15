@@ -1,0 +1,4 @@
+name,address,area,city,latitude,longitude,holes,contact_phone,contact_email,opening_hours,photo_urls,publish
+Sân Mẫu Danh Bạ Thủ Đức,"12 Đường Mẫu, Thủ Đức, TP. Hồ Chí Minh",Thủ Đức,TP. Hồ Chí Minh,10.8500,106.7600,18,028 3899 0002,,T2-CN 05:30-18:30,https://picsum.photos/seed/mau-td1/800/450|https://picsum.photos/seed/mau-td2/800/450,yes
+Sân Mẫu Danh Bạ Sóc Sơn,"5 Đường Mẫu, Sóc Sơn, Hà Nội",Sóc Sơn,Hà Nội,21.2500,105.8400,36,024 3899 0003,lienhe@example.com,"T2-T6 06:00-18:00; T7,CN 05:00-18:30",https://picsum.photos/seed/mau-ss1/800/450,yes
+Sân Mẫu Danh Bạ Chưa Đủ Thông Tin,"9 Đường Mẫu, Gò Vấp, TP. Hồ Chí Minh",Gò Vấp,TP. Hồ Chí Minh,,,,,,,,yes

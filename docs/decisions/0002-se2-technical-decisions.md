@@ -14,10 +14,10 @@ S8 và S9 là phân công và lịch, không phải quyết định kỹ thuật
 
 | Tracker | Quyết định | Đề xuất | Ai chốt | Trạng thái |
 |---|---|---|---|---|
-| S1 | Kênh giao diện cho golfer | App Expo | SE1, SE2, PO | Đã chấp nhận |
-| S2 | Lưu token | Mobile `expo-secure-store`; web cookie httpOnly | SE1, SE2 | Đã chấp nhận |
+| S1 | Kênh giao diện cho golfer | App Expo | SE1, SE2, PO | Đã đổi: thay bởi 0006 (2026-12-10) |
+| S2 | Lưu token | Mobile `expo-secure-store`; web cookie httpOnly | SE1, SE2 | Đã chấp nhận; phần mobile thay bởi 0006 |
 | S3 | Định dạng lỗi API | Mã lỗi + `message` tiếng Việt dự phòng | SE1, SE2 | Đã chấp nhận |
-| S4 | Endpoint push token | `POST/DELETE /me/devices`; SE1 T16, SE2 T18 | SE1, SE2 | Đã chấp nhận |
+| S4 | Endpoint push token | `POST/DELETE /me/devices`; SE1 T16, SE2 T18 | SE1, SE2 | Đã chấp nhận; token và dịch vụ gửi thay bởi 0006 |
 | S5 | Phân trang, lọc, múi giờ, tiền | Theo `docs/api/conventions.md` | SE1, SE2 | Đã chấp nhận |
 | S6 | Ảnh sân trên Portal | MVP không cho tải lên | SE2, SE1, PO | Đã chấp nhận |
 | S7 | Thanh tab golfer | 5 tab như hiện tại | SE2, PO | Đã chấp nhận |
@@ -28,7 +28,7 @@ S8 và S9 là phân công và lịch, không phải quyết định kỹ thuật
 
 ## S1. Kênh giao diện cho golfer
 
-- **Trạng thái:** Đã chấp nhận (2026-12-04) · trùng quyết định D2 của `0001`
+- **Trạng thái:** Đã chấp nhận (2026-12-04) · trùng quyết định D2 của `0001`. Đã đổi, thay bởi 0006 (2026-12-10): app golfer viết bằng Flutter
 
 **Đề xuất.** App Expo (SDK 58, expo-router) cho golfer. Không làm PWA trước.
 
@@ -44,7 +44,7 @@ S8 và S9 là phân công và lịch, không phải quyết định kỹ thuật
 
 ## S2. Lưu token đăng nhập
 
-- **Trạng thái:** Đã chấp nhận (2026-12-04)
+- **Trạng thái:** Đã chấp nhận (2026-12-04). Phần mobile thay bởi 0006 (2026-12-10): lưu bằng `flutter_secure_storage`; cách gửi token không đổi
 
 **Đề xuất.**
 - **Mobile:** access token ngắn (khoảng 30 phút) và refresh token xoay vòng (khoảng 30 ngày), lưu bằng `expo-secure-store`. Gửi qua header `Authorization: Bearer`.
@@ -84,7 +84,7 @@ S8 và S9 là phân công và lịch, không phải quyết định kỹ thuật
 
 ## S4. Endpoint đăng ký push token
 
-- **Trạng thái:** Đã chấp nhận (2026-12-04)
+- **Trạng thái:** Đã chấp nhận (2026-12-04). Token và dịch vụ gửi thay bởi 0006 (2026-12-10): token FCM, server gửi qua FCM; hai endpoint giữ, SE1 sửa hợp đồng ở T16
 
 **Bối cảnh.** Kế hoạch chung chưa có đầu việc cho đăng ký push token.
 

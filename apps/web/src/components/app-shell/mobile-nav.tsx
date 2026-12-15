@@ -11,7 +11,7 @@ import type { Area } from '@/lib/auth/roles';
 
 import { NavLinks } from './nav-links';
 
-/** Trên điện thoại: nút menu mở drawer từ trái. Bấm một mục thì drawer đóng. */
+/** On phones: the menu button opens a drawer from the left. Tapping an item closes the drawer. */
 export function MobileNav({ area, labels }: { area: Area; labels: Record<string, string> }) {
   const [open, setOpen] = useState(false);
   const t = useTranslations('shell');
@@ -34,7 +34,7 @@ export function MobileNav({ area, labels }: { area: Area; labels: Record<string,
         <nav aria-label={t('mainMenu')}>
           <NavLinks area={area} labels={labels} onNavigate={() => setOpen(false)} />
         </nav>
-        {/* Thanh trên điện thoại hẹp: chọn ngôn ngữ đặt trong drawer. */}
+        {/* The phone top bar is narrow: the language picker lives in the drawer. */}
         <LanguageSwitch tone="dark" className="mt-auto self-start" />
       </SheetContent>
     </Sheet>

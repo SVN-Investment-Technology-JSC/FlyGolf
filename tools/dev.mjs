@@ -1,8 +1,8 @@
-// pnpm dev: một lệnh dựng môi trường dev đầy đủ (mẫu: enterprise-platform/tools/dev.mjs).
+// pnpm dev: one command that brings up the full dev environment (template: enterprise-platform/tools/dev.mjs).
 //   Docker : db (PostgreSQL) + gateway (nginx, http://localhost:8080)
-//   Host   : migration, api (tsc --watch + node --watch, cổng 3333) và web (next dev, cổng 3000), có hot-reload
-//   dev:web chỉ chạy web trên host và dùng api trong Docker (pnpm stack:api), dành cho người không sửa api.
-// Dùng: pnpm dev | pnpm dev:api | pnpm dev:web | pnpm dev:infra | pnpm dev:down
+//   Host   : migration, api (tsc --watch + node --watch, port 3333) and web (next dev, port 3000), with hot-reload
+//   dev:web runs only web on the host and uses the api in Docker (pnpm stack:api), for people not changing the api.
+// Usage: pnpm dev | pnpm dev:api | pnpm dev:web | pnpm dev:infra | pnpm dev:down
 import { spawn, spawnSync } from 'node:child_process';
 import { existsSync, copyFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -37,8 +37,8 @@ function need(ok, msg) {
 function infra(keepApi = false) {
   if (!existsSync(join(root, '.env'))) copyFileSync(join(root, '.env.example'), join(root, '.env'));
   need(run('docker', ['info'], { stdio: 'ignore' }).status === 0, 'Docker chưa chạy: mở Docker Desktop rồi chạy lại.');
-  // Nếu stack đầy đủ (pnpm stack:up) đang chạy thì nhường cổng cho api, web trên host.
-  // keepApi: dev:web giữ api trong Docker (pnpm stack:api) vì api không chạy trên host.
+  // If the full stack (pnpm stack:up) is running, free its ports for the api and web on the host.
+  // keepApi: dev:web keeps the api in Docker (pnpm stack:api) because the api does not run on the host.
   run('docker', ['compose', '-f', 'infrastructure/docker/compose.local.yml', 'stop', ...(keepApi ? [] : ['api']), 'web', 'gateway'], { stdio: 'ignore' });
   console.log('▶ Docker: db + gateway');
   need(run('docker', [...COMPOSE, 'up', '-d', '--build', '--wait', 'db', 'gateway']).status === 0, 'Không dựng được db và gateway.');

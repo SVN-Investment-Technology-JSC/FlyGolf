@@ -25,3 +25,4 @@ See `docs/decisions/0005-i18n-vi-en.md`.
 - Page titles use `generateMetadata` with `getTranslations`, not a static `metadata` object with text.
 - API errors: `apiErrorMessage` in `src/lib/api-error.ts` translates by `code`.
 - `src/i18n/i18n.test.ts` fails on Vietnamese text outside the message files (comments and tests are skipped).
+- Code comments are written in English. Vietnamese belongs only in the message files.

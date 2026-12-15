@@ -19,7 +19,7 @@ export async function generateMetadata(): Promise<Metadata> {
 
 const DEV_ROLES: Role[] = ["partner", "admin_manager", "admin_operator", "golfer"];
 
-// Đăng nhập bằng số điện thoại và OTP (API T06). Các nút vai trò giả chỉ có ở bản dev.
+// Sign in with phone number and OTP (API T06). The fake role buttons exist only in dev.
 export default function LoginPage({ searchParams }: PageProps<"/login">) {
   const t = useTranslations("login");
   return (
@@ -62,7 +62,7 @@ async function LoginBody({ searchParams }: Pick<PageProps<"/login">, "searchPara
   );
 }
 
-// Chỉ ở bản dev: vào nhanh bằng cookie giả, không qua API.
+// Dev only: quick sign-in with a fake cookie, bypassing the API.
 function DevRoles({ next }: { next: string | null }) {
   const t = useTranslations();
   return (

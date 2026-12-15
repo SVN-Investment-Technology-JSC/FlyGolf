@@ -1,0 +1,336 @@
+{
+  "common": {
+    "back": "Quay lại",
+    "retry": "Thử lại",
+    "retrying": "Đang thử lại…",
+    "loading": "Đang tải…",
+    "processing": "Đang xử lý…",
+    "required": "Bắt buộc",
+    "signOut": "Đăng xuất",
+    "signingOut": "Đang đăng xuất…"
+  },
+  "language": {
+    "label": "Ngôn ngữ",
+    "vi": "Tiếng Việt",
+    "en": "English"
+  },
+  "boot": {
+    "loading": "Đang mở FlyGolf…",
+    "errorTitle": "Chưa mở được tài khoản"
+  },
+  "screenState": {
+    "errorTitle": "Chưa tải được"
+  },
+  "statusTag": {
+    "a11y": "Trạng thái: {{label}}",
+    "flight": {
+      "draft": "Nháp",
+      "recruiting": "Đang tuyển",
+      "ready": "Đủ người",
+      "confirmed": "Sân đã xác nhận",
+      "completed": "Đã chơi",
+      "cancelled": "Đã hủy"
+    },
+    "courseRequest": {
+      "pending": "Chờ sân xác nhận",
+      "confirmed": "Sân đã xác nhận",
+      "rejected": "Sân từ chối",
+      "change_requested": "Sân đề xuất giờ khác",
+      "cancelled": "Đã hủy yêu cầu"
+    },
+    "course": {
+      "active": "Hoạt động",
+      "limited": "Hoạt động giới hạn",
+      "closed": "Tạm đóng"
+    }
+  },
+  "dataSource": {
+    "partner": "Đối tác sân",
+    "admin": "FlyGolf nhập",
+    "directory": "Thông tin danh bạ",
+    "platform_default": "Mặc định của FlyGolf"
+  },
+  "weekday": {
+    "mon": "T2",
+    "tue": "T3",
+    "wed": "T4",
+    "thu": "T5",
+    "fri": "T6",
+    "sat": "T7",
+    "sun": "CN"
+  },
+  "explore": {
+    "title": "Khám phá sân",
+    "searchLabel": "Tìm sân",
+    "searchPlaceholder": "Tìm theo tên sân",
+    "clearSearch": "Xoá từ khoá",
+    "areaFilter": "Lọc theo khu vực",
+    "allAreas": "Tất cả",
+    "emptyTitle": "Không tìm thấy sân phù hợp",
+    "emptyQueryArea": "Không có sân nào tên \"{{query}}\" ở {{area}}. Thử bỏ lọc khu vực hoặc đổi từ khoá.",
+    "emptyQuery": "Không có sân nào tên \"{{query}}\". Thử đổi từ khoá.",
+    "emptyArea": "Chưa có sân nào ở {{area}}.",
+    "emptyAll": "Chưa có sân nào được công bố.",
+    "showAllAreas": "Xem tất cả khu vực",
+    "loadError": "Không tải được danh sách sân",
+    "loadMoreError": "Chưa tải thêm được. Chạm để thử lại."
+  },
+  "course": {
+    "areaHoles": "{{area}} · {{holes}} hố",
+    "holes": "{{holes}} hố",
+    "verified": "Đối tác đã xác minh",
+    "directory": "Thông tin danh bạ",
+    "maintenanceSoon": "Có lịch bảo trì trong 7 ngày tới",
+    "priceFrom": "Giá tham khảo từ",
+    "perPerson": "/người",
+    "noPrice": "Chưa có giá tham khảo",
+    "updatedAt": "Cập nhật lúc {{time}} · {{source}}",
+    "statusUpdatedAt": "Tình trạng cập nhật lúc {{time}}",
+    "statusUpdatedAtSource": "Tình trạng cập nhật lúc {{time}} · {{source}}",
+    "detail": {
+      "title": "Chi tiết sân",
+      "photo": "Ảnh sân {{name}}",
+      "noPhoto": "Sân chưa có ảnh",
+      "openingHours": "Giờ hoạt động",
+      "noOpeningHours": "Chưa có giờ hoạt động",
+      "contact": "Liên hệ",
+      "call": "Gọi {{phone}}",
+      "callError": "Không mở được trình gọi điện.",
+      "directions": "Chỉ đường",
+      "directionsHint": "Mở ứng dụng bản đồ",
+      "directionsError": "Không mở được ứng dụng bản đồ.",
+      "intakeTitle": "Khung giờ nhận yêu cầu",
+      "intakeNote": "Sân xác nhận theo yêu cầu, không phải đặt chỗ ngay.",
+      "maintenanceTitle": "Bảo trì",
+      "maintenanceRange": "{{from}} – {{to}}",
+      "maintenanceFrom": "Từ {{from}}",
+      "closedTitle": "Sân tạm đóng cửa",
+      "unverifiedNote": "Sân chưa có đối tác trên FlyGolf. Thông tin có thể chưa mới; yêu cầu sân sẽ được FlyGolf liên hệ giúp.",
+      "pricesTitle": "Giá và điều kiện tham khảo",
+      "noPrices": "Sân chưa có giá và điều kiện tham khảo.",
+      "audience": {
+        "single_join": "Lẻ ghép flight",
+        "full_group": "Nhóm đủ người"
+      },
+      "price": "Giá tham khảo",
+      "pricePerPerson": "{{price}}/người",
+      "players": "Số người",
+      "playersRange": "{{min}}–{{max}} người, kể cả Host",
+      "eligibility": "Điều kiện",
+      "cancellation": "Hủy",
+      "none": "Không có",
+      "configUpdatedAt": "Cập nhật lúc {{time}} · {{source}} · Không phải giá cam kết",
+      "createFlight": "Tạo Flight ở sân này",
+      "closedNoFlight": "Sân đang tạm đóng nên chưa tạo Flight được.",
+      "notFoundTitle": "Sân này không còn hiển thị",
+      "notFoundBody": "Sân có thể đã bị ẩn khỏi danh bạ.",
+      "backToExplore": "Quay lại Khám phá",
+      "loadError": "Không tải được thông tin sân"
+    }
+  },
+  "tabs": {
+    "index": "Khám phá",
+    "flights": "Flight",
+    "trips": "Chuyến",
+    "notifications": "Thông báo",
+    "profile": "Hồ sơ"
+  },
+  "auth": {
+    "login": {
+      "title": "Chào mừng đến FlyGolf",
+      "lead": "Đăng nhập bằng số điện thoại. Chúng tôi gửi mã 6 số để xác nhận, không cần mật khẩu.",
+      "phoneLabel": "Số điện thoại",
+      "phoneHelper": "Số di động Việt Nam",
+      "submit": "Nhận mã OTP",
+      "submitting": "Đang gửi mã…"
+    },
+    "otp": {
+      "title": "Nhập mã xác nhận",
+      "sentTo": "Mã 6 số đã gửi đến {{phone}}.",
+      "a11yInput": "Mã OTP 6 số, đã nhập {{count}} số",
+      "verifying": "Đang xác nhận…",
+      "resendIn": "Gửi lại mã sau {{time}}",
+      "resend": "Gửi lại mã",
+      "resending": "Đang gửi…",
+      "changePhone": "Đổi số điện thoại"
+    },
+    "register": {
+      "title": "Tạo tài khoản",
+      "lead": "Số này chưa có tài khoản FlyGolf. Cho chúng tôi biết tên của bạn để tạo tài khoản.",
+      "nameLabel": "Tên hiển thị",
+      "namePlaceholder": "Ví dụ: Nguyễn Văn An",
+      "nameHelper": "Thành viên trong Flight thấy tên này.",
+      "nameTooLong": "Tên tối đa {{max}} ký tự.",
+      "termsSection": "Điều khoản",
+      "agreeTerms": "Tôi đồng ý Điều khoản sử dụng",
+      "viewTerms": "Xem điều khoản",
+      "agreePrivacy": "Tôi đồng ý Chính sách riêng tư",
+      "viewPrivacy": "Xem chính sách",
+      "submit": "Tạo tài khoản",
+      "submitting": "Đang tạo tài khoản…",
+      "submitHint": "Nhập tên và đồng ý cả hai văn bản để tiếp tục"
+    }
+  },
+  "legal": {
+    "version": "Phiên bản {{version}}",
+    "terms": {
+      "title": "Điều khoản sử dụng",
+      "sections": [
+        {
+          "heading": "Bản tạm",
+          "body": "Đây là bản tạm (phiên bản {{version}}) dùng trong giai đoạn thử nghiệm. Văn bản chính thức sẽ được cập nhật trước khi mở rộng; khi đó app sẽ hỏi lại bạn."
+        },
+        {
+          "heading": "FlyGolf làm gì",
+          "body": "FlyGolf giúp golfer tìm sân, tạo hoặc xin vào Flight, và gửi yêu cầu giờ chơi tới sân. Sân tự xác nhận yêu cầu; FlyGolf không giữ chỗ thay sân."
+        },
+        {
+          "heading": "Không có thanh toán trong app",
+          "body": "FlyGolf không thu tiền, không nhận đặt cọc và không hoàn tiền. Giá hiển thị là giá tham khảo, kèm thời điểm cập nhật; giá cuối cùng do sân báo."
+        },
+        {
+          "heading": "Ứng xử",
+          "body": "Bạn chịu trách nhiệm về thông tin mình đăng. Hành vi quấy rối, spam hoặc gian lận có thể bị báo cáo, chặn và khoá tài khoản."
+        }
+      ]
+    },
+    "privacy": {
+      "title": "Chính sách riêng tư",
+      "sections": [
+        {
+          "heading": "Bản tạm",
+          "body": "Đây là bản tạm (phiên bản {{version}}) dùng trong giai đoạn thử nghiệm. Văn bản chính thức sẽ được cập nhật trước khi mở rộng."
+        },
+        {
+          "heading": "Thông tin chúng tôi lưu",
+          "body": "Số điện thoại để đăng nhập; tên, ảnh, khu vực và handicap tự khai trong hồ sơ; các Flight và yêu cầu sân bạn tạo. FlyGolf không thu giấy tờ tùy thân."
+        },
+        {
+          "heading": "Số điện thoại của bạn",
+          "body": "Số điện thoại được ẩn. Chỉ thành viên đã được duyệt trong cùng Flight thấy số của bạn, và chỉ khi bạn bật chia sẻ trong mục Hồ sơ."
+        },
+        {
+          "heading": "Xoá tài khoản",
+          "body": "Bạn có thể yêu cầu xoá tài khoản trong mục Hồ sơ. FlyGolf xử lý trong 7 ngày."
+        }
+      ]
+    }
+  },
+  "onboarding": {
+    "profile": {
+      "title": "Hoàn thiện hồ sơ",
+      "lead": "Thông tin này giúp người chơi khác biết bạn trước khi vào cùng Flight.",
+      "loadingAreas": "Đang tải danh sách khu vực…",
+      "pickAvatar": "Chọn ảnh đại diện",
+      "changeAvatar": "Đổi ảnh",
+      "cropTitle": "Cắt ảnh đại diện",
+      "cropDone": "Xong",
+      "cropCancel": "Hủy",
+      "avatarHint": "Ảnh không bắt buộc. JPG, PNG hoặc WebP, tối đa 2 MB.",
+      "areaSection": "Khu vực bạn hay chơi",
+      "noAreas": "Chưa có khu vực nào. Bạn có thể bỏ trống và chọn sau.",
+      "handicapLabel": "Handicap (không bắt buộc)",
+      "handicapPlaceholder": "Ví dụ: 18.5",
+      "handicapHelper": "Tự khai, không phải chỉ số chính thức. Từ 0 đến 54.",
+      "submit": "Hoàn tất",
+      "submitting": "Đang lưu…",
+      "submitHint": "Chọn khu vực để tiếp tục"
+    }
+  },
+  "profile": {
+    "title": "Hồ sơ",
+    "area": "Khu vực: {{area}}",
+    "handicap": "Handicap tự khai: {{value}}",
+    "devKit": "Bộ component (dev)",
+    "todo": ["Sửa hồ sơ", "Chia sẻ số điện thoại", "Danh sách đã chặn", "Yêu cầu xóa tài khoản"]
+  },
+  "placeholder": {
+    "flights": {
+      "title": "Flight",
+      "task": "T11 · chiều 14/12 – trưa 16/12",
+      "items": ["Danh sách và lọc (ngày, sân, còn chỗ)", "Chi tiết Flight", "Tạo Flight", "Xin vào, Host duyệt hoặc từ chối, rút"]
+    },
+    "trips": {
+      "title": "Chuyến của tôi",
+      "task": "T18 · 21/12",
+      "items": ["Sắp tới, Đã chơi, Đã hủy", "Hủy hoặc rút khỏi Flight", "Xác nhận đổi giờ", "Ghi nhận đã chơi"]
+    },
+    "notifications": {
+      "title": "Thông báo",
+      "task": "T18 · 21/12",
+      "items": ["Hộp thông báo", "Đăng ký push token (cần development build)"]
+    },
+    "createFlight": {
+      "title": "Tạo Flight",
+      "task": "T11 · 14/12 – 16/12",
+      "course": "Sân: {{course}}",
+      "items": ["Chọn ngày giờ, số người, đối tượng", "Mở tuyển người chơi"]
+    }
+  },
+  "validation": {
+    "phone": {
+      "INVALID": "Số chưa đúng. Nhập số di động 10 số, ví dụ 0912 345 678."
+    },
+    "handicap": {
+      "NOT_NUMBER": "Handicap phải là số, ví dụ 18 hoặc 18.5.",
+      "PRECISION": "Handicap chỉ có tối đa 1 chữ số thập phân.",
+      "RANGE": "Handicap phải từ 0 đến 54."
+    },
+    "avatar": {
+      "MAX_SIZE": "Ảnh tối đa 2 MB. Chọn ảnh khác hoặc cắt nhỏ hơn.",
+      "INVALID_TYPE": "Chỉ nhận ảnh JPG, PNG hoặc WebP."
+    }
+  },
+  "errors": {
+    "unknown": "Có lỗi xảy ra. Vui lòng thử lại.",
+    "code": {
+      "NETWORK": "Không kết nối được. Kiểm tra mạng rồi thử lại.",
+      "BAD_REQUEST": "Yêu cầu chưa hợp lệ. Vui lòng thử lại.",
+      "UNAUTHENTICATED": "Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.",
+      "FORBIDDEN": "Bạn không có quyền thực hiện thao tác này.",
+      "NOT_FOUND": "Không tìm thấy dữ liệu. Có thể nó đã bị xoá.",
+      "VALIDATION_FAILED": "Thông tin chưa hợp lệ. Kiểm tra lại các ô đã nhập.",
+      "OUT_OF_COURSE_LIMITS": "Ngoài giới hạn sân cho phép.",
+      "FLIGHT_FULL": "Flight đã đủ người.",
+      "ALREADY_REQUESTED": "Bạn đã gửi yêu cầu này rồi.",
+      "HOST_CANNOT_JOIN": "Host không thể xin vào Flight của chính mình.",
+      "RECRUITMENT_CLOSED": "Flight đã ngừng nhận người.",
+      "COURSE_UNAVAILABLE": "Sân hiện không nhận yêu cầu.",
+      "INVALID_STATE": "Trạng thái đã thay đổi. Kéo để tải lại rồi thử lại.",
+      "STALE_VERSION": "Flight vừa được người khác sửa. Tải lại rồi thử lại.",
+      "RATE_LIMITED": "Bạn thao tác quá nhanh. Vui lòng thử lại sau.",
+      "INTERNAL_ERROR": "Hệ thống đang gặp sự cố. Vui lòng thử lại sau."
+    },
+    "rateLimited": {
+      "otpRequest": "Bạn đã yêu cầu mã quá nhiều lần. Vui lòng thử lại sau.",
+      "otpVerify": "Bạn đã nhập sai quá nhiều lần. Vui lòng yêu cầu mã mới."
+    },
+    "field": {
+      "code": {
+        "INVALID": "Mã OTP không đúng.",
+        "EXPIRED": "Mã OTP đã hết hạn. Vui lòng gửi lại mã."
+      },
+      "phone": {
+        "INVALID": "Số chưa đúng. Nhập số di động 10 số, ví dụ 0912 345 678."
+      },
+      "displayName": {
+        "REQUIRED": "Nhập tên hiển thị.",
+        "MAX": "Tên quá dài."
+      },
+      "handicap": {
+        "INVALID": "Handicap phải là số, ví dụ 18 hoặc 18.5.",
+        "PRECISION": "Handicap chỉ có tối đa 1 chữ số thập phân.",
+        "RANGE": "Handicap phải từ 0 đến 54."
+      },
+      "file": {
+        "REQUIRED": "Chọn một ảnh.",
+        "MAX_SIZE": "Ảnh tối đa 2 MB. Chọn ảnh khác hoặc cắt nhỏ hơn.",
+        "INVALID_TYPE": "Chỉ nhận ảnh JPG, PNG hoặc WebP."
+      },
+      "areaId": {
+        "INVALID": "Khu vực không hợp lệ. Chọn lại khu vực.",
+        "NOT_FOUND": "Khu vực không còn. Chọn khu vực khác."
+      }
+    }
+  }
+}

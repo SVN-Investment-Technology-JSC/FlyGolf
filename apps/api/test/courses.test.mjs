@@ -225,7 +225,7 @@ describe('API Sân và Quyền theo sân', () => {
     assert.equal(myCourses.json.items.length, 1);
     assert.equal(myCourses.json.items[0].permissionRole, 'owner');
 
-    // Cập nhật trạng thái sân -> statusSource chuyển thành partner
+    // Update course status -> statusSource becomes partner
     const st = await call('PATCH', `/v1/partner/courses/${courseTsn}/status`, {
       token: partnerA.token,
       body: { operatingStatus: 'limited', statusNote: 'Bảo trì 9 hố đầu' },
@@ -234,7 +234,7 @@ describe('API Sân và Quyền theo sân', () => {
     assert.equal(st.json.operatingStatus, 'limited');
     assert.equal(st.json.statusSource, 'partner');
 
-    // Tạo thông báo bảo trì -> maintenanceActive = true
+    // Create a maintenance notice -> maintenanceActive = true
     const notice = await call('POST', `/v1/partner/courses/${courseTsn}/notices`, {
       token: partnerA.token,
       body: {
@@ -245,7 +245,7 @@ describe('API Sân và Quyền theo sân', () => {
     });
     assert.equal(notice.status, 201);
 
-    // Cập nhật giá theo đối tượng -> priceSource = partner
+    // Update audience prices -> priceSource = partner
     const cfg = await call('PUT', `/v1/partner/courses/${courseTsn}/audience-configs/single_join`, {
       token: partnerA.token,
       body: {
@@ -269,13 +269,13 @@ describe('API Sân và Quyền theo sân', () => {
     assert.equal(detail.json.priceFromVnd, 2200000);
     assert.equal(detail.json.priceSource, 'partner');
 
-    // Xóa thông báo bảo trì
+    // Delete the maintenance notice
     const del = await call('DELETE', `/v1/partner/courses/${courseTsn}/notices/${notice.json.id}`, {
       token: partnerA.token,
     });
     assert.equal(del.status, 204);
 
-    // Thu hồi quyền -> bị 403 ngay lập tức
+    // Revoke permission -> 403 immediately
     await db.query(`UPDATE course_permissions SET revoked_at = now() WHERE course_id = $1 AND user_id = $2`, [
       courseTsn,
       partnerA.userId,

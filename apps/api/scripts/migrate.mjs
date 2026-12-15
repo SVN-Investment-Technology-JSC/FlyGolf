@@ -1,13 +1,13 @@
-// Chạy các file migrations/*.sql theo thứ tự tên, mỗi file một transaction.
-// Dùng: DATABASE_URL=postgresql://... node scripts/migrate.mjs
-// Cũng export runMigrations() để test dùng lại.
+// Run migrations/*.sql files in name order, one transaction per file.
+// Usage: DATABASE_URL=postgresql://... node scripts/migrate.mjs
+// Also exports runMigrations() for reuse in tests.
 import { readdir, readFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import path from 'node:path';
 import pg from 'pg';
 
 const dir = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'migrations');
-const LOCK_KEY = 5471001; // khóa advisory: hai tiến trình migrate cùng lúc sẽ nối đuôi nhau
+const LOCK_KEY = 5471001; // advisory lock: two concurrent migrate processes run one after the other
 
 export async function runMigrations(connectionString, log = console.log) {
   const files = (await readdir(dir)).filter((f) => f.endsWith('.sql')).sort();
