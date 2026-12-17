@@ -5,11 +5,20 @@ import { CoursesModule } from './courses/courses.module';
 import { FlightsModule } from './flights/flights.module';
 import { PartnerClaimsModule } from './partner-claims/partner-claims.module';
 import { CourseRequestsModule } from './course-requests/course-requests.module';
+import { NotificationsModule } from './notifications/notifications.module';
 import { HealthController } from './health.controller';
 import { DevLoginController } from './auth/dev-login.controller';
 
 @Module({
-  imports: [DatabaseModule, AuthModule, CoursesModule, FlightsModule, PartnerClaimsModule, CourseRequestsModule],
+  imports: [
+    DatabaseModule,
+    AuthModule,
+    CoursesModule,
+    FlightsModule,
+    PartnerClaimsModule,
+    CourseRequestsModule,
+    NotificationsModule,
+  ],
   controllers: [HealthController, DevLoginController],
 })
 export class AppModule {}
