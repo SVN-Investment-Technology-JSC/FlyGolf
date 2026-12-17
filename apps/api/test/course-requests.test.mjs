@@ -349,4 +349,51 @@ describe('T13 Chia sẻ liên hệ & T14 API Yêu cầu sân', () => {
     assert.equal(auditRes.rows[0].actor_id, adminOp.userId);
     assert.equal(auditRes.rows[0].action, 'course_request_external_confirmed');
   });
+
+  test('T14 (BR-06): Sân đã xác nhận lúc Flight còn thiếu người -> Host hạ minPlayers thì Flight chuyển sang confirmed', async () => {
+    const fRes = await call('POST', '/v1/flights', {
+      token: host.token,
+      body: {
+        courseId: courseWithPartner,
+        teeTime: futureIso(60),
+        audience: 'single_join',
+        capacity: 4,
+        minPlayers: 3,
+        recruitDeadline: futureIso(30),
+        purpose: 'social',
+      },
+    });
+    assert.equal(fRes.status, 201);
+    const fId = fRes.json.id;
+
+    // Host sends course request while Flight has only 1/3 players (recruiting)
+    const rCr = await call('POST', `/v1/flights/${fId}/course-request`, {
+      token: host.token,
+      body: { hostPhoneConsent: true },
+    });
+    assert.equal(rCr.status, 201);
+    const reqId = rCr.json.courseRequest.id;
+
+    // Partner confirms course request -> Flight stays recruiting (1 < minPlayers 3)
+    const rConfirm = await call('POST', `/v1/partner/course-requests/${reqId}/confirm`, {
+      token: partnerA.token,
+    });
+    assert.equal(rConfirm.status, 200);
+    assert.equal(rConfirm.json.flight.status, 'recruiting');
+
+    // Accept memberA so occupied = 2 (< minPlayers 3), then Host lowers minPlayers to 2 -> must become confirmed!
+    await call('POST', `/v1/flights/${fId}/join-requests`, { token: memberA.token, body: {} });
+    const fDetail = await call('GET', `/v1/flights/${fId}`, { token: host.token });
+    const mem = fDetail.json.members.find((m) => m.user.id === memberA.userId);
+    const rAcc = await call('POST', `/v1/flights/${fId}/members/${mem.id}/accept`, { token: host.token });
+    assert.equal(rAcc.status, 200);
+    assert.equal(rAcc.json.status, 'recruiting');
+
+    const rPatch = await call('PATCH', `/v1/flights/${fId}`, {
+      token: host.token,
+      body: { rowVersion: rAcc.json.rowVersion, minPlayers: 2 },
+    });
+    assert.equal(rPatch.status, 200);
+    assert.equal(rPatch.json.status, 'confirmed');
+  });
 });

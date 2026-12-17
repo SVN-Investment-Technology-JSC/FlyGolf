@@ -847,7 +847,16 @@ export class FlightsService {
         newCourseId !== f.course_id || oldVnDate !== newVnDate || diffMinutes > rules.importantChangeMinutes;
 
       const nextScheduleVersion = isImportantChange ? f.schedule_version + 1 : f.schedule_version;
-      const nextStatus: FlightStatus = acceptedCount + newCompanions >= newMinPlayers ? 'ready' : 'recruiting';
+      let nextStatus: FlightStatus = 'recruiting';
+      if (acceptedCount + newCompanions >= newMinPlayers) {
+        const hasConfirmedReq = !isImportantChange
+          ? await c.query(
+              `SELECT 1 FROM course_requests WHERE flight_id = $1 AND status = 'confirmed' LIMIT 1`,
+              [flightId],
+            )
+          : null;
+        nextStatus = hasConfirmedReq?.rowCount ? 'confirmed' : 'ready';
+      }
 
       const upd = await c.query(
         `UPDATE flights
@@ -872,6 +881,23 @@ export class FlightsService {
       );
       if (upd.rowCount !== 1) {
         throw new ApiError(409, 'STALE_VERSION', 'Flight vừa bị cập nhật đồng thời, vui lòng thử lại.');
+      }
+
+      if (nextStatus === 'confirmed') {
+        const declined = await c.query<{ id: string; user_id: string }>(
+          `UPDATE flight_members
+              SET status = 'declined', decided_at = now(), decided_by = $2
+            WHERE flight_id = $1 AND status = 'requested'
+           RETURNING id, user_id`,
+          [flightId, userId],
+        );
+        for (const row of declined.rows) {
+          await c.query(
+            `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+             VALUES ('flight.member_declined', 'flight', $1, $2, 'golfer', $3, $4)`,
+            [flightId, userId, JSON.stringify({ memberId: row.id, userId: row.user_id, reason: 'flight_confirmed' }), f.is_test],
+          );
+        }
       }
 
       if (isImportantChange) {
