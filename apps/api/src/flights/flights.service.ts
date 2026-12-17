@@ -4,6 +4,7 @@ import { ApiError, FieldError } from '../common/api-error';
 import { isUuid, parsePagination, toVnIso } from '../common/time';
 import { sha256 } from '../auth/tokens';
 import { DbService } from '../database/db.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import type { Audience } from '../courses/dto/courses.dto';
 import { MVP_AUDIENCES } from '../courses/dto/courses.dto';
 import type {
@@ -85,7 +86,10 @@ function mapFlightSummary(r: FlightSummaryRow, viewerId: string): FlightSummaryD
 
 @Injectable()
 export class FlightsService {
-  constructor(private readonly db: DbService) {}
+  constructor(
+    private readonly db: DbService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   /** GET /v1/flight-purposes: list of enabled play purposes, ordered by sort_order. */
   async listFlightPurposes(): Promise<{ items: FlightPurposeItemDto[] }> {
@@ -718,6 +722,7 @@ export class FlightsService {
 
     const rules = await this.loadFlightRules();
 
+    let notifySchedule: { scheduleVersion: number; userIds: string[] } | null = null;
     const c = await this.db.pool.connect();
     try {
       await c.query('BEGIN');
@@ -934,6 +939,10 @@ export class FlightsService {
             f.is_test,
           ],
         );
+        notifySchedule = {
+          scheduleVersion: nextScheduleVersion,
+          userIds: affected.rows.map((r) => r.user_id).filter((id): id is string => Boolean(id)),
+        };
       }
 
       await c.query(
@@ -948,6 +957,15 @@ export class FlightsService {
       throw e;
     } finally {
       c.release();
+    }
+
+    if (notifySchedule && notifySchedule.userIds.length) {
+      await this.notifications.dispatchMany(notifySchedule.userIds, {
+        type: 'flight_schedule_changed',
+        payload: { flightId, scheduleVersion: notifySchedule.scheduleVersion },
+        channels: ['in_app', 'push', 'email'],
+        dedupeKeyPrefix: `flight_schedule:${flightId}:v${notifySchedule.scheduleVersion}`,
+      });
     }
 
     return this.getFlight(flightId, userId);
@@ -1065,6 +1083,7 @@ export class FlightsService {
       throw ApiError.validation([{ field: 'reason', code: 'REQUIRED', message: 'Vui lòng nhập lý do hủy (tối đa 300 ký tự).' }]);
     }
 
+    let cancelledNotifyIds: string[] = [];
     const c = await this.db.pool.connect();
     try {
       await c.query('BEGIN');
@@ -1087,6 +1106,10 @@ export class FlightsService {
         });
       }
 
+      const acceptedMembers = await c.query<{ user_id: string | null }>(
+        `SELECT user_id FROM flight_members WHERE flight_id = $1 AND is_host = false AND status = 'accepted'`,
+        [flightId],
+      );
       await c.query(
         `UPDATE flights
             SET status = 'cancelled', below_min_flag = false, cancel_reason = $2,
@@ -1101,6 +1124,10 @@ export class FlightsService {
          RETURNING id, user_id`,
         [flightId, userId],
       );
+      cancelledNotifyIds = [
+        ...acceptedMembers.rows.map((r) => r.user_id),
+        ...declined.rows.map((r) => r.user_id),
+      ].filter((id): id is string => Boolean(id));
       for (const row of declined.rows) {
         await c.query(
           `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
@@ -1129,6 +1156,15 @@ export class FlightsService {
       throw e;
     } finally {
       c.release();
+    }
+
+    if (cancelledNotifyIds.length) {
+      await this.notifications.dispatchMany(cancelledNotifyIds, {
+        type: 'flight_cancelled',
+        payload: { flightId, reason },
+        channels: ['in_app', 'push', 'email'],
+        dedupeKeyPrefix: `flight_cancelled:${flightId}`,
+      });
     }
 
     return this.getFlight(flightId, userId);
@@ -1285,6 +1321,7 @@ export class FlightsService {
   async acceptMember(flightId: string, memberId: string, hostId: string): Promise<FlightDetailDto> {
     if (!isUuid(flightId) || !isUuid(memberId)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy yêu cầu.');
 
+    let acceptedUserId: string | null = null;
     const c = await this.db.pool.connect();
     try {
       await c.query('BEGIN');
@@ -1311,8 +1348,8 @@ export class FlightsService {
       if (f.host_id !== hostId) throw ApiError.forbidden('Chỉ Host mới được duyệt thành viên.');
 
       const m = (
-        await c.query<{ id: string; status: MemberStatus }>(
-          `SELECT id, status FROM flight_members WHERE id = $1 AND flight_id = $2 FOR UPDATE`,
+        await c.query<{ id: string; user_id: string | null; status: MemberStatus }>(
+          `SELECT id, user_id, status FROM flight_members WHERE id = $1 AND flight_id = $2 FOR UPDATE`,
           [memberId, flightId],
         )
       ).rows[0];
@@ -1387,6 +1424,7 @@ export class FlightsService {
          VALUES ('flight.member_accepted', 'flight', $1, $2, 'golfer', $3, $4)`,
         [flightId, hostId, JSON.stringify({ memberId }), f.is_test],
       );
+      acceptedUserId = m.user_id;
 
       await c.query('COMMIT');
     } catch (e) {
@@ -1396,12 +1434,23 @@ export class FlightsService {
       c.release();
     }
 
+    if (acceptedUserId) {
+      await this.notifications.dispatch({
+        userId: acceptedUserId,
+        type: 'member_accepted',
+        payload: { flightId, memberId },
+        channels: ['in_app', 'push', 'email'],
+        dedupeKeyPrefix: `member_accepted:${flightId}:${memberId}`,
+      });
+    }
+
     return this.getFlight(flightId, hostId);
   }
 
   async declineMember(flightId: string, memberId: string, hostId: string): Promise<FlightDetailDto> {
     if (!isUuid(flightId) || !isUuid(memberId)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy yêu cầu.');
 
+    let declinedUserId: string | null = null;
     const c = await this.db.pool.connect();
     try {
       await c.query('BEGIN');
@@ -1415,8 +1464,8 @@ export class FlightsService {
       if (f.host_id !== hostId) throw ApiError.forbidden('Chỉ Host mới được từ chối yêu cầu.');
 
       const m = (
-        await c.query<{ id: string; status: MemberStatus }>(
-          `SELECT id, status FROM flight_members WHERE id = $1 AND flight_id = $2 FOR UPDATE`,
+        await c.query<{ id: string; user_id: string | null; status: MemberStatus }>(
+          `SELECT id, user_id, status FROM flight_members WHERE id = $1 AND flight_id = $2 FOR UPDATE`,
           [memberId, flightId],
         )
       ).rows[0];
@@ -1441,6 +1490,7 @@ export class FlightsService {
          VALUES ('flight.member_declined', 'flight', $1, $2, 'golfer', $3, $4)`,
         [flightId, hostId, JSON.stringify({ memberId }), f.is_test],
       );
+      declinedUserId = m.user_id;
 
       await c.query('COMMIT');
     } catch (e) {
@@ -1448,6 +1498,16 @@ export class FlightsService {
       throw e;
     } finally {
       c.release();
+    }
+
+    if (declinedUserId) {
+      await this.notifications.dispatch({
+        userId: declinedUserId,
+        type: 'member_declined',
+        payload: { flightId, memberId },
+        channels: ['in_app', 'push'],
+        dedupeKeyPrefix: `member_declined:${flightId}:${memberId}`,
+      });
     }
 
     return this.getFlight(flightId, hostId);

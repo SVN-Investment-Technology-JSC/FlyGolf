@@ -2,12 +2,12 @@
 
 import '../../auth/models/uuid.dart';
 import '../../courses/models/audience.dart';
-import '../../courses/models/date_time2.dart';
 import '../../flights/models/course_brief.dart';
 import '../../flights/models/course_request_status.dart';
 import '../../flights/models/flight_status.dart';
 import '../../flights/models/flight_viewer_role.dart';
 import '../../flights/models/user_brief.dart';
+import '../../notifications/models/date_time2.dart';
 
 class TripFlight {
   const TripFlight({

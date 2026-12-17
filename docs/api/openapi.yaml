@@ -229,6 +229,95 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
+  /me/devices:
+    post:
+      tags: [Notifications]
+      operationId: registerPushDevice
+      summary: Đăng ký hoặc cập nhật token FCM thiết bị nhận thông báo đẩy (0002-S4, 0006)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pushToken, platform]
+              properties:
+                pushToken: { type: string, minLength: 10, maxLength: 512 }
+                platform: { $ref: '#/components/schemas/DevicePlatform' }
+      responses:
+        '204': { description: Đã ghi nhận token thiết bị }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /me/devices/{pushToken}:
+    delete:
+      tags: [Notifications]
+      operationId: revokePushDevice
+      summary: Thu hồi token thiết bị khi đăng xuất (0002-S4, 0006)
+      parameters:
+        - $ref: '#/components/parameters/PushToken'
+      responses:
+        '204': { description: Đã thu hồi (idempotent) }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      summary: Danh sách thông báo trong app của tôi (T16)
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [unreadCount, items]
+                    properties:
+                      unreadCount: { type: integer, minimum: 0 }
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/NotificationItem' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /notifications/{notificationId}/read:
+    post:
+      tags: [Notifications]
+      operationId: markNotificationRead
+      summary: Đánh dấu đã đọc 1 thông báo
+      parameters:
+        - $ref: '#/components/parameters/NotificationId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationItem' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /notifications/read-all:
+    post:
+      tags: [Notifications]
+      operationId: markAllNotificationsRead
+      summary: Đánh dấu đã đọc tất cả thông báo
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updatedCount]
+                properties:
+                  updatedCount: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
   /areas:
     get:
       tags: [Courses]
@@ -1147,6 +1236,16 @@ components:
       name: pageSize
       in: query
       schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+    NotificationId:
+      name: notificationId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Uuid' }
+    PushToken:
+      name: pushToken
+      in: path
+      required: true
+      schema: { type: string, minLength: 10, maxLength: 512 }
     CourseId:
       name: courseId
       in: path
@@ -1846,3 +1945,23 @@ components:
               items:
                 type: string
                 enum: [verify, reject]
+
+    # ---------- Thông báo & Thiết bị đẩy (T16) ----------
+    DevicePlatform:
+      type: string
+      enum: [ios, android]
+
+    NotificationItem:
+      type: object
+      required: [id, type, payload, readAt, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        type: { type: string }
+        payload:
+          type: object
+          additionalProperties: true
+        readAt:
+          oneOf:
+            - $ref: '#/components/schemas/DateTime'
+            - type: 'null'
+        createdAt: { $ref: '#/components/schemas/DateTime' }
