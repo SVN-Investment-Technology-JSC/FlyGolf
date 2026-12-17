@@ -913,9 +913,13 @@ export class FlightsService {
           [flightId, nextScheduleVersion],
         );
         await c.query(
-          `UPDATE course_requests SET status = 'cancelled'
-            WHERE flight_id = $1 AND status IN ('pending', 'change_requested')`,
-          [flightId],
+          `UPDATE course_requests
+              SET status = 'cancelled',
+                  revoked_by = CASE WHEN status = 'confirmed' THEN $2 ELSE revoked_by END,
+                  revoked_at = CASE WHEN status = 'confirmed' THEN now() ELSE revoked_at END,
+                  revoke_reason = CASE WHEN status = 'confirmed' THEN $3 ELSE revoke_reason END
+            WHERE flight_id = $1 AND status IN ('pending', 'change_requested', 'confirmed')`,
+          [flightId, userId, 'Host đổi lịch Flight'],
         );
         await c.query(
           `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)

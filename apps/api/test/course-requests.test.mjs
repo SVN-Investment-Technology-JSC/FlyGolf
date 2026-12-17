@@ -396,4 +396,63 @@ describe('T13 Chia sẻ liên hệ & T14 API Yêu cầu sân', () => {
     assert.equal(rPatch.status, 200);
     assert.equal(rPatch.json.status, 'confirmed');
   });
+
+  test('T14 (BR-06): Host đổi lịch quan trọng khi yêu cầu sân đã confirmed -> hủy yêu cầu cũ, Flight về ready và Host gửi lại được yêu cầu mới', async () => {
+    const fRes = await call('POST', '/v1/flights', {
+      token: host.token,
+      body: {
+        courseId: courseWithPartner,
+        teeTime: futureIso(60),
+        audience: 'single_join',
+        capacity: 4,
+        minPlayers: 3,
+        recruitDeadline: futureIso(30),
+        purpose: 'social',
+      },
+    });
+    assert.equal(fRes.status, 201);
+    const fId = fRes.json.id;
+
+    // Host sends course request and Partner confirms while Flight is still recruiting (1/3)
+    const rCr1 = await call('POST', `/v1/flights/${fId}/course-request`, {
+      token: host.token,
+      body: { hostPhoneConsent: true },
+    });
+    assert.equal(rCr1.status, 201);
+    const req1Id = rCr1.json.courseRequest.id;
+
+    const rConfirm1 = await call('POST', `/v1/partner/course-requests/${req1Id}/confirm`, {
+      token: partnerA.token,
+    });
+    assert.equal(rConfirm1.status, 200);
+    assert.equal(rConfirm1.json.status, 'confirmed');
+
+    // Accept memberA so occupied = 2, then Host makes an important schedule change + lowers minPlayers to 2
+    await call('POST', `/v1/flights/${fId}/join-requests`, { token: memberA.token, body: {} });
+    const fDetail = await call('GET', `/v1/flights/${fId}`, { token: host.token });
+    const mem = fDetail.json.members.find((m) => m.user.id === memberA.userId);
+    const rAcc = await call('POST', `/v1/flights/${fId}/members/${mem.id}/accept`, { token: host.token });
+    assert.equal(rAcc.status, 200);
+
+    const rPatch = await call('PATCH', `/v1/flights/${fId}`, {
+      token: host.token,
+      body: {
+        rowVersion: rAcc.json.rowVersion,
+        minPlayers: 2,
+        teeTime: futureIso(96),
+      },
+    });
+    assert.equal(rPatch.status, 200);
+    assert.equal(rPatch.json.status, 'ready');
+    assert.equal(rPatch.json.courseRequest.status, 'cancelled');
+    assert.equal(rPatch.json.allowedActions.includes('send_course_request'), true);
+
+    // Host must be able to send a new course request for the new schedule
+    const rCr2 = await call('POST', `/v1/flights/${fId}/course-request`, {
+      token: host.token,
+      body: { hostPhoneConsent: true, note: 'Xin xác nhận lại theo lịch mới' },
+    });
+    assert.equal(rCr2.status, 201);
+    assert.equal(rCr2.json.courseRequest.status, 'pending');
+  });
 });
