@@ -235,6 +235,40 @@
       "tooLong": "At most {max} characters.",
       "charCount": "{count}/{max}"
     },
-    "loadError": "Could not load the course data. Try again in a few minutes."
+    "loadError": "Could not load the course data. Try again in a few minutes.",
+    "course": {
+      "metaTitle": "Course information",
+      "title": "Course information",
+      "lead": "What golfers see about your course on FlyGolf.",
+      "pendingTitle": "Course not published yet",
+      "pendingLead": "FlyGolf is completing this course's information. It will appear here once the course is published.",
+      "coverAlt": "Photo of {name}",
+      "general": "General",
+      "name": "Course name",
+      "area": "Area",
+      "areaValue": "{area}, {city}",
+      "address": "Address",
+      "holes": "Holes",
+      "holesValue": "{count} holes",
+      "contact": "Contact",
+      "contactPhone": "Official phone number",
+      "callPhone": "Call {phone}",
+      "notProvided": "Not provided",
+      "openingHours": "Opening hours",
+      "intakeWindows": "Request intake hours",
+      "intakeHint": "Hours when the course accepts play requests from golfers. This is not a tee sheet.",
+      "noteTitle": "Changing this information",
+      "noteManaged": "The course name, address, photos and location are managed by FlyGolf. Contact FlyGolf to change them.",
+      "noteUpcoming": "Editing the contact phone number and opening hours yourself will be added to this page.",
+      "weekdays": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      }
+    }
   }
 }

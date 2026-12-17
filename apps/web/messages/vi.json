@@ -235,6 +235,40 @@
       "tooLong": "Tối đa {max} ký tự.",
       "charCount": "{count}/{max}"
     },
-    "loadError": "Không tải được dữ liệu sân. Thử lại sau ít phút."
+    "loadError": "Không tải được dữ liệu sân. Thử lại sau ít phút.",
+    "course": {
+      "metaTitle": "Thông tin sân",
+      "title": "Thông tin sân",
+      "lead": "Thông tin golfer thấy về sân của bạn trên FlyGolf.",
+      "pendingTitle": "Sân chưa được công bố",
+      "pendingLead": "FlyGolf đang hoàn thiện thông tin sân. Thông tin sẽ hiện ở đây khi sân được công bố.",
+      "coverAlt": "Ảnh sân {name}",
+      "general": "Thông tin chung",
+      "name": "Tên sân",
+      "area": "Khu vực",
+      "areaValue": "{area}, {city}",
+      "address": "Địa chỉ",
+      "holes": "Số hố",
+      "holesValue": "{count} hố",
+      "contact": "Liên hệ",
+      "contactPhone": "Số điện thoại chính thức",
+      "callPhone": "Gọi {phone}",
+      "notProvided": "Chưa cung cấp",
+      "openingHours": "Giờ mở cửa",
+      "intakeWindows": "Khung giờ nhận yêu cầu",
+      "intakeHint": "Khung giờ sân nhận yêu cầu chơi từ golfer, không phải lịch tee time.",
+      "noteTitle": "Thay đổi thông tin",
+      "noteManaged": "Tên sân, địa chỉ, ảnh và vị trí do FlyGolf quản lý. Muốn thay đổi, hãy liên hệ FlyGolf.",
+      "noteUpcoming": "Việc tự sửa số điện thoại liên hệ và giờ mở cửa sẽ được bổ sung tại trang này.",
+      "weekdays": {
+        "mon": "T2",
+        "tue": "T3",
+        "wed": "T4",
+        "thu": "T5",
+        "fri": "T6",
+        "sat": "T7",
+        "sun": "CN"
+      }
+    }
   }
 }

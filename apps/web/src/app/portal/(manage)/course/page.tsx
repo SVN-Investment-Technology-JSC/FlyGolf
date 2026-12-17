@@ -1,11 +1,33 @@
-import { Placeholder } from "@/components/placeholder";
+import type { Metadata } from 'next';
+import { getTranslations } from 'next-intl/server';
 
-// RoleGate blocks the page for the wrong role, and Next dev reports an instant navigation check error (L1).
-// When building the real screen, revisit the blocking approach so this line can go.
+import { CourseInfo } from '@/components/portal/course/course-info';
+import { CoursePending } from '@/components/portal/course/course-pending';
+import { apiGet } from '@/lib/api/server';
+import type { CourseDetail } from '@/lib/api/types';
+import { requireCourse } from '@/lib/portal/courses';
+
+// Reads the session and the course permission, so it cannot be prerendered for instant navigation (L1).
 export const instant = false;
 
-export default function PortalCoursePage() {
+export async function generateMetadata(): Promise<Metadata> {
+  return { title: (await getTranslations('portal.course'))('metaTitle') };
+}
+
+// Read-only course information (T15). The shell wraps the page in <Suspense>; API errors go to portal/error.tsx.
+export default async function PortalCoursePage() {
+  const { course } = await requireCourse();
+  // 404 means the course is not published yet: the public detail endpoint hides unpublished courses.
+  const detail = await apiGet<CourseDetail>(`/courses/${course.id}`, '/portal/course');
+  const t = await getTranslations('portal.course');
+
   return (
-    <Placeholder page="portal.course" />
+    <div className="mx-auto w-full max-w-2xl space-y-4">
+      <header className="space-y-1">
+        <h1 className="text-2xl font-bold break-words">{t('title')}</h1>
+        <p className="text-base text-muted-foreground">{t('lead')}</p>
+      </header>
+      {detail ? <CourseInfo course={detail} /> : <CoursePending course={course} />}
+    </div>
   );
 }
