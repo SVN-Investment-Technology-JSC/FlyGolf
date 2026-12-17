@@ -364,6 +364,61 @@
           "courseGone": "This course is no longer on FlyGolf. Choose another course."
         }
       }
+    },
+    "status": {
+      "title": "Course status and maintenance",
+      "lead": "Golfers see the status and maintenance schedule of {course} on the course page, with the update time.",
+      "forbidden": "You no longer have permission to manage this course. The page will reload.",
+      "current": {
+        "heading": "Current status"
+      },
+      "form": {
+        "heading": "Update status",
+        "legend": "Course status",
+        "note": "Note for golfers",
+        "notePlaceholder": "For example: back nine closed for turf maintenance.",
+        "noteHint": "A reason is required when the course is Limited or Closed.",
+        "noteRequired": "Enter a note when the course is Limited or Closed, so golfers know why.",
+        "save": "Save status",
+        "saved": "Course status saved."
+      },
+      "notices": {
+        "heading": "Maintenance schedule",
+        "lead": "Current and upcoming notices. Times are in Vietnam time.",
+        "empty": "No current or upcoming maintenance.",
+        "unpublished": "FlyGolf has not published this course yet, so notices are not listed. You can still create one; it shows once the course is published.",
+        "ongoing": "In progress",
+        "upcoming": "Upcoming",
+        "from": "Starts",
+        "to": "Ends",
+        "noEnd": "End not known yet",
+        "delete": "Delete",
+        "deleteLabel": "Delete notice {title}",
+        "deleteAsk": "Delete this notice? Golfers will no longer see it.",
+        "confirmDelete": "Confirm delete",
+        "deleting": "Deleting…",
+        "keep": "Keep"
+      },
+      "add": {
+        "open": "Add maintenance",
+        "heading": "Add maintenance",
+        "description": "Golfers see this notice on the course page.",
+        "title": "Title",
+        "titlePlaceholder": "For example: Irrigation maintenance",
+        "message": "Details",
+        "messagePlaceholder": "Which area is closed and how it affects play.",
+        "startsAt": "Starts",
+        "endsAt": "Ends",
+        "timeHint": "Vietnam time (GMT+7).",
+        "endsAtHint": "Leave empty if the end time is not known yet.",
+        "submit": "Save notice",
+        "saved": "Maintenance notice added.",
+        "errors": {
+          "required": "This is required.",
+          "invalid": "The time is not valid. Pick a date and time.",
+          "endBeforeStart": "The end time must be the same as or after the start time."
+        }
+      }
     }
   }
 }

@@ -364,6 +364,61 @@
           "courseGone": "Sân này không còn trên FlyGolf. Chọn sân khác."
         }
       }
+    },
+    "status": {
+      "title": "Tình trạng sân và bảo trì",
+      "lead": "Golfer thấy tình trạng và lịch bảo trì của {course} trên trang sân, kèm giờ cập nhật.",
+      "forbidden": "Bạn không còn quyền quản lý sân này. Trang sẽ tải lại.",
+      "current": {
+        "heading": "Tình trạng hiện tại"
+      },
+      "form": {
+        "heading": "Cập nhật tình trạng",
+        "legend": "Tình trạng sân",
+        "note": "Ghi chú cho golfer",
+        "notePlaceholder": "Ví dụ: Đóng 9 hố sau để bảo trì cỏ.",
+        "noteHint": "Cần ghi lý do khi sân Giới hạn hoặc Đóng.",
+        "noteRequired": "Nhập ghi chú khi sân Giới hạn hoặc Đóng, để golfer biết lý do.",
+        "save": "Lưu tình trạng",
+        "saved": "Đã lưu tình trạng sân."
+      },
+      "notices": {
+        "heading": "Lịch bảo trì",
+        "lead": "Thông báo đang diễn ra và sắp tới. Giờ theo giờ Việt Nam.",
+        "empty": "Chưa có lịch bảo trì nào đang diễn ra hoặc sắp tới.",
+        "unpublished": "Sân chưa được FlyGolf công khai nên chưa hiện danh sách thông báo. Bạn vẫn có thể tạo thông báo; thông báo sẽ hiện khi sân được công khai.",
+        "ongoing": "Đang diễn ra",
+        "upcoming": "Sắp tới",
+        "from": "Bắt đầu",
+        "to": "Kết thúc",
+        "noEnd": "Chưa rõ giờ kết thúc",
+        "delete": "Xoá",
+        "deleteLabel": "Xoá thông báo {title}",
+        "deleteAsk": "Xoá thông báo này? Golfer sẽ không thấy nữa.",
+        "confirmDelete": "Xác nhận xoá",
+        "deleting": "Đang xoá…",
+        "keep": "Giữ lại"
+      },
+      "add": {
+        "open": "Thêm lịch bảo trì",
+        "heading": "Thêm lịch bảo trì",
+        "description": "Golfer thấy thông báo này trên trang sân.",
+        "title": "Tiêu đề",
+        "titlePlaceholder": "Ví dụ: Bảo trì hệ thống tưới",
+        "message": "Nội dung",
+        "messagePlaceholder": "Khu vực nào đóng, ảnh hưởng gì đến lượt chơi.",
+        "startsAt": "Bắt đầu",
+        "endsAt": "Kết thúc",
+        "timeHint": "Giờ Việt Nam (GMT+7).",
+        "endsAtHint": "Bỏ trống nếu chưa biết giờ kết thúc.",
+        "submit": "Lưu thông báo",
+        "saved": "Đã thêm lịch bảo trì.",
+        "errors": {
+          "required": "Thông tin này bắt buộc.",
+          "invalid": "Thời gian chưa đúng. Chọn ngày và giờ.",
+          "endBeforeStart": "Giờ kết thúc phải bằng hoặc sau giờ bắt đầu."
+        }
+      }
     }
   }
 }
