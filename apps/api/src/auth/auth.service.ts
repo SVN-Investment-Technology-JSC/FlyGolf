@@ -15,8 +15,8 @@ export type ClientKind = 'web' | 'mobile';
 export const ROLES = ['golfer', 'partner', 'admin_manager', 'admin_operator'] as const;
 export type Role = (typeof ROLES)[number];
 
-export interface GolferProfile { areaId: string | null; region: string | null; handicap: number | null }
-export interface Me { id: string; displayName: string; avatarUrl: string | null; roles: Role[]; profile?: GolferProfile | null }
+export interface GolferProfile { areaId: string | null; region: string | null; handicap: number | null; phoneShareConsent?: boolean }
+export interface Me { id: string; displayName: string; avatarUrl: string | null; roles: Role[]; phoneShareConsent?: boolean; profile?: GolferProfile | null }
 
 export interface IssuedSession {
   user: Me;
@@ -283,9 +283,14 @@ export class AuthService {
         area_id: string | null;
         region: string | null;
         handicap: string | null;
+        phone_share_consent: boolean;
       }>(
         `SELECT u.id, u.display_name, u.avatar_url, u.roles,
-                (gp.user_id IS NOT NULL) AS has_profile, gp.area_id, gp.region, gp.handicap
+                (gp.user_id IS NOT NULL) AS has_profile, gp.area_id, gp.region, gp.handicap,
+                EXISTS (
+                  SELECT 1 FROM consents con
+                   WHERE con.user_id = u.id AND con.type = 'phone_share' AND con.revoked_at IS NULL
+                ) AS phone_share_consent
            FROM users u
            LEFT JOIN golfer_profiles gp ON gp.user_id = u.id
           WHERE u.id = $1`,
@@ -295,8 +300,13 @@ export class AuthService {
     if (!r) throw ApiError.unauthenticated();
     return {
       ...toMe(r),
+      phoneShareConsent: r.phone_share_consent,
       profile: r.has_profile
-        ? { areaId: r.area_id, region: r.region, handicap: r.handicap === null ? null : Number(r.handicap) }
+        ? {
+            areaId: r.area_id,
+            region: r.region,
+            handicap: r.handicap === null ? null : Number(r.handicap),
+          }
         : null,
     };
   }
@@ -306,6 +316,7 @@ export class AuthService {
     const hasAreaId = Object.prototype.hasOwnProperty.call(body, 'areaId');
     const hasRegion = Object.prototype.hasOwnProperty.call(body, 'region');
     const hasHandicap = Object.prototype.hasOwnProperty.call(body, 'handicap');
+    const hasPhoneShareConsent = Object.prototype.hasOwnProperty.call(body, 'phoneShareConsent');
 
     // Accepts areaId (UUID referencing areas.id) or region (string or UUID).
     let areaId: string | null | undefined;
@@ -372,6 +383,15 @@ export class AuthService {
       }
     }
 
+    let phoneShareConsent: boolean | undefined;
+    if (hasPhoneShareConsent) {
+      if (typeof body.phoneShareConsent !== 'boolean') {
+        errors.push({ field: 'phoneShareConsent', code: 'INVALID', message: 'phoneShareConsent phải là boolean.' });
+      } else {
+        phoneShareConsent = body.phoneShareConsent;
+      }
+    }
+
     if (errors.length) throw ApiError.validation(errors);
 
     const { rows } = await this.db.pool.query<{ area_id: string | null; region: string | null; handicap: string | null }>(
@@ -384,8 +404,40 @@ export class AuthService {
        RETURNING area_id, region, handicap`,
       [userId, areaId ?? null, region ?? null, handicap ?? null, updateArea, updateRegion, hasHandicap],
     );
+
+    if (phoneShareConsent === true) {
+      await this.db.pool.query(
+        `INSERT INTO consents (user_id, type, version)
+         SELECT $1, 'phone_share', '1.0'
+          WHERE NOT EXISTS (
+            SELECT 1 FROM consents WHERE user_id = $1 AND type = 'phone_share' AND revoked_at IS NULL
+          )`,
+        [userId],
+      );
+    } else if (phoneShareConsent === false) {
+      await this.db.pool.query(
+        `UPDATE consents SET revoked_at = now()
+          WHERE user_id = $1 AND type = 'phone_share' AND revoked_at IS NULL`,
+        [userId],
+      );
+    }
+
     const p = rows[0];
-    return { areaId: p.area_id, region: p.region, handicap: p.handicap === null ? null : Number(p.handicap) };
+    const result: GolferProfile = {
+      areaId: p.area_id,
+      region: p.region,
+      handicap: p.handicap === null ? null : Number(p.handicap),
+    };
+    if (hasPhoneShareConsent) {
+      const consentRes = await this.db.pool.query<{ active: boolean }>(
+        `SELECT EXISTS (
+           SELECT 1 FROM consents WHERE user_id = $1 AND type = 'phone_share' AND revoked_at IS NULL
+         ) AS active`,
+        [userId],
+      );
+      result.phoneShareConsent = consentRes.rows[0]?.active ?? false;
+    }
+    return result;
   }
 
   // ------------------------------------------------------------ Avatar

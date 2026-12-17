@@ -14,6 +14,8 @@ export type FlightAction =
   | 'edit'
   | 'close_recruitment'
   | 'reopen_recruitment'
+  | 'send_course_request'
+  | 'respond_course_proposal'
   | 'cancel_flight';
 
 export interface UserBriefDto {
@@ -74,6 +76,7 @@ export interface CourseRequestBriefDto {
   status: CourseRequestStatus;
   requestedTeeTime: string;
   proposedTeeTime: string | null;
+  playerCount: number;
   partnerNote: string | null;
   respondedAt: string | null;
   confirmedVia: 'partner' | 'admin_external' | null;

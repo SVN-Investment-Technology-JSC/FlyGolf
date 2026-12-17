@@ -5,6 +5,7 @@ import '../../courses/models/date_time2.dart';
 import '../../flights/models/course_brief.dart';
 import '../../flights/models/course_request_status.dart';
 import '../../flights/models/user_brief.dart';
+import 'partner_course_request_confirmed_via.dart';
 import 'partner_course_request_flight.dart';
 import 'partner_course_request_host.dart';
 
@@ -17,9 +18,11 @@ class PartnerCourseRequest {
     required this.host,
     required this.requestedTeeTime,
     required this.proposedTeeTime,
+    required this.playerCount,
     required this.note,
     required this.partnerNote,
     required this.rejectReason,
+    required this.confirmedVia,
     required this.createdAt,
     required this.respondedAt,
     required this.respondedBy,
@@ -45,6 +48,9 @@ class PartnerCourseRequest {
     if (!json.containsKey("rejectReason")) {
       throw ArgumentError("Missing required property: rejectReason");
     }
+    if (!json.containsKey("confirmedVia")) {
+      throw ArgumentError("Missing required property: confirmedVia");
+    }
     if (!json.containsKey("createdAt")) {
       throw ArgumentError("Missing required property: createdAt");
     }
@@ -68,9 +74,13 @@ class PartnerCourseRequest {
       proposedTeeTime: json["proposedTeeTime"] == null
           ? null
           : DateTime2.fromJson(json["proposedTeeTime"]),
+      playerCount: json["playerCount"] as int,
       note: json["note"] as String?,
       partnerNote: json["partnerNote"] as String?,
       rejectReason: json["rejectReason"] as String?,
+      confirmedVia: json["confirmedVia"] == null
+          ? null
+          : PartnerCourseRequestConfirmedVia.fromJson(json["confirmedVia"]),
       createdAt: DateTime2.fromJson(json["createdAt"]),
       respondedAt: json["respondedAt"] == null
           ? null
@@ -99,11 +109,15 @@ class PartnerCourseRequest {
 
   final DateTime2? proposedTeeTime;
 
+  final int playerCount;
+
   final String? note;
 
   final String? partnerNote;
 
   final String? rejectReason;
+
+  final PartnerCourseRequestConfirmedVia? confirmedVia;
 
   final DateTime2 createdAt;
 
@@ -119,9 +133,11 @@ class PartnerCourseRequest {
     "host",
     "requestedTeeTime",
     "proposedTeeTime",
+    "playerCount",
     "note",
     "partnerNote",
     "rejectReason",
+    "confirmedVia",
     "createdAt",
     "respondedAt",
     "respondedBy",
@@ -139,9 +155,11 @@ class PartnerCourseRequest {
     "host": this.host.toJson(),
     "requestedTeeTime": this.requestedTeeTime.toJson(),
     "proposedTeeTime": this.proposedTeeTime?.toJson(),
+    "playerCount": this.playerCount,
     "note": this.note,
     "partnerNote": this.partnerNote,
     "rejectReason": this.rejectReason,
+    "confirmedVia": this.confirmedVia?.toJson(),
     "createdAt": this.createdAt.toJson(),
     "respondedAt": this.respondedAt?.toJson(),
     "respondedBy": this.respondedBy?.toJson(),

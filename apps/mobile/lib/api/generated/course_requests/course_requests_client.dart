@@ -59,7 +59,7 @@ class CourseRequestsClient {
     CancelToken? cancelToken,
     Options? options,
     required models.Uuid flightId,
-    models.SendCourseRequestRequest? body,
+    required models.SendCourseRequestRequest body,
   }) async {
     if (const {
       '',
@@ -86,7 +86,7 @@ class CourseRequestsClient {
           Uri.encodeComponent((flightId.toJson()).toString()) +
           "/course-request",
       options: _options,
-      data: body == null ? null : convert.jsonEncode(body),
+      data: convert.jsonEncode(body),
       cancelToken: cancelToken,
     );
     return models.FlightDetail.fromJson(response.data as Map<String, Object?>);

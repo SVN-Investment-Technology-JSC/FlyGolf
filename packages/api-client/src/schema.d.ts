@@ -679,6 +679,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/course-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin xem yêu cầu sân cần xác nhận ngoài (FR-41) */
+        get: operations["listAdminCourseRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/course-requests/{requestId}/external-confirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin ghi nhận xác nhận ngoài app cho sân chưa có đối tác (FR-41) */
+        post: operations["adminExternalConfirmCourseRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/partner-claims": {
         parameters: {
             query?: never;
@@ -838,11 +872,15 @@ export interface components {
             areaId: components["schemas"]["Uuid"] | null;
             region: string | null;
             handicap: number | null;
+            /** @description Cho phép chia sẻ SĐT với thành viên cùng Flight */
+            phoneShareConsent?: boolean;
         };
         GolferProfileUpdate: {
             areaId?: components["schemas"]["Uuid"] | null;
             region?: string | null;
             handicap?: number | null;
+            /** @description Bật/tắt chia sẻ SĐT với thành viên cùng Flight (BR-10) */
+            phoneShareConsent?: boolean;
         };
         Me: {
             id: components["schemas"]["Uuid"];
@@ -850,6 +888,7 @@ export interface components {
             /** Format: uri */
             avatarUrl: string | null;
             roles: components["schemas"]["AccountRole"][];
+            phoneShareConsent?: boolean;
             /** @description Có trong `GET /me` (`null` nếu chưa thiết lập hồ sơ) */
             profile?: components["schemas"]["GolferProfile"] | null;
         };
@@ -1047,6 +1086,8 @@ export interface components {
             requestedTeeTime: components["schemas"]["DateTime"];
             /** @description Giờ sân đề xuất khi `change_requested` */
             proposedTeeTime: components["schemas"]["DateTime"] | null;
+            /** @description Số người lúc gửi yêu cầu */
+            playerCount?: number;
             partnerNote: string | null;
             respondedAt: components["schemas"]["DateTime"] | null;
             /**
@@ -1155,15 +1196,19 @@ export interface components {
                 status: components["schemas"]["FlightStatus"];
             };
             host: components["schemas"]["UserBrief"] & {
-                /** @description Số Host để sân liên hệ xác nhận (câu hỏi mở cho PO về đồng ý chia sẻ) */
+                /** @description Số Host để sân liên hệ xác nhận (đã đồng ý qua hostPhoneConsent) */
                 phone: string | null;
             };
             requestedTeeTime: components["schemas"]["DateTime"];
             proposedTeeTime: components["schemas"]["DateTime"] | null;
+            /** @description Số người lúc gửi yêu cầu */
+            playerCount: number;
             /** @description Ghi chú của Host */
             note: string | null;
             partnerNote: string | null;
             rejectReason: string | null;
+            /** @enum {string|null} */
+            confirmedVia: "partner" | "admin_external" | null;
             createdAt: components["schemas"]["DateTime"];
             respondedAt: components["schemas"]["DateTime"] | null;
             respondedBy: components["schemas"]["UserBrief"] | null;
@@ -2032,9 +2077,14 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: {
+        requestBody: {
             content: {
                 "application/json": {
+                    /**
+                     * @description Host đồng ý để sân thấy số điện thoại (Q4)
+                     * @enum {boolean}
+                     */
+                    hostPhoneConsent: true;
                     /** @description Ghi chú cho sân */
                     note?: string;
                 };
@@ -2053,6 +2103,7 @@ export interface operations {
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
             409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
         };
     };
     acceptCourseProposal: {
@@ -2250,6 +2301,68 @@ export interface operations {
             };
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listAdminCourseRequests: {
+        parameters: {
+            query?: {
+                status?: string;
+                /** @description `false` = chỉ sân chưa có đối tác */
+                hasPartner?: boolean;
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMeta"] & {
+                        items: components["schemas"]["PartnerCourseRequest"][];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    adminExternalConfirmCourseRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                requestId: components["parameters"]["RequestId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": {
+                    /** @description Ghi chú nguồn/người xác nhận ngoài sân */
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartnerCourseRequest"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
         };
     };
     createPartnerClaim: {

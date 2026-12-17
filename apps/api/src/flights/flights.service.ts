@@ -323,11 +323,12 @@ export class FlightsService {
         status: CourseRequestStatus;
         requested_tee_time: Date;
         proposed_tee_time: Date | null;
+        player_count: number;
         partner_note: string | null;
         responded_at: Date | null;
         confirmed_via: 'partner' | 'admin_external' | null;
       }>(
-        `SELECT id, status, requested_tee_time, proposed_tee_time, partner_note, responded_at, confirmed_via
+        `SELECT id, status, requested_tee_time, proposed_tee_time, player_count, partner_note, responded_at, confirmed_via
            FROM course_requests
           WHERE flight_id = $1
           ORDER BY created_at DESC
@@ -376,6 +377,7 @@ export class FlightsService {
           status: cr.status,
           requestedTeeTime: toVnIso(cr.requested_tee_time)!,
           proposedTeeTime: toVnIso(cr.proposed_tee_time),
+          playerCount: cr.player_count,
           partnerNote: cr.partner_note,
           respondedAt: toVnIso(cr.responded_at),
           confirmedVia: cr.confirmed_via,
@@ -447,6 +449,8 @@ export class FlightsService {
       }
       if (isRecruitingOpen && ctx.openSlots > 0 && ctx.pendingRequestCount > 0) actions.push('accept_member');
       if (isRecruitingState && ctx.pendingRequestCount > 0) actions.push('decline_member');
+      if (isRecruitingState && !hasActiveCourseReq) actions.push('send_course_request');
+      if (isRecruitingState && ctx.courseRequestStatus === 'change_requested') actions.push('respond_course_proposal');
     } else if (ctx.role === 'member') {
       if (ctx.status === 'recruiting' || ctx.status === 'ready' || ctx.status === 'confirmed') {
         actions.push('withdraw');
@@ -843,7 +847,16 @@ export class FlightsService {
         newCourseId !== f.course_id || oldVnDate !== newVnDate || diffMinutes > rules.importantChangeMinutes;
 
       const nextScheduleVersion = isImportantChange ? f.schedule_version + 1 : f.schedule_version;
-      const nextStatus: FlightStatus = acceptedCount + newCompanions >= newMinPlayers ? 'ready' : 'recruiting';
+      let nextStatus: FlightStatus = 'recruiting';
+      if (acceptedCount + newCompanions >= newMinPlayers) {
+        const hasConfirmedReq = !isImportantChange
+          ? await c.query(
+              `SELECT 1 FROM course_requests WHERE flight_id = $1 AND status = 'confirmed' LIMIT 1`,
+              [flightId],
+            )
+          : null;
+        nextStatus = hasConfirmedReq?.rowCount ? 'confirmed' : 'ready';
+      }
 
       const upd = await c.query(
         `UPDATE flights
@@ -870,6 +883,23 @@ export class FlightsService {
         throw new ApiError(409, 'STALE_VERSION', 'Flight vừa bị cập nhật đồng thời, vui lòng thử lại.');
       }
 
+      if (nextStatus === 'confirmed') {
+        const declined = await c.query<{ id: string; user_id: string }>(
+          `UPDATE flight_members
+              SET status = 'declined', decided_at = now(), decided_by = $2
+            WHERE flight_id = $1 AND status = 'requested'
+           RETURNING id, user_id`,
+          [flightId, userId],
+        );
+        for (const row of declined.rows) {
+          await c.query(
+            `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+             VALUES ('flight.member_declined', 'flight', $1, $2, 'golfer', $3, $4)`,
+            [flightId, userId, JSON.stringify({ memberId: row.id, userId: row.user_id, reason: 'flight_confirmed' }), f.is_test],
+          );
+        }
+      }
+
       if (isImportantChange) {
         const affected = await c.query<{ id: string; user_id: string }>(
           `UPDATE flight_members SET confirmed_schedule_version = NULL
@@ -883,9 +913,13 @@ export class FlightsService {
           [flightId, nextScheduleVersion],
         );
         await c.query(
-          `UPDATE course_requests SET status = 'cancelled'
-            WHERE flight_id = $1 AND status IN ('pending', 'change_requested')`,
-          [flightId],
+          `UPDATE course_requests
+              SET status = 'cancelled',
+                  revoked_by = CASE WHEN status = 'confirmed' THEN $2 ELSE revoked_by END,
+                  revoked_at = CASE WHEN status = 'confirmed' THEN now() ELSE revoked_at END,
+                  revoke_reason = CASE WHEN status = 'confirmed' THEN $3 ELSE revoke_reason END
+            WHERE flight_id = $1 AND status IN ('pending', 'change_requested', 'confirmed')`,
+          [flightId, userId, 'Host đổi lịch Flight'],
         );
         await c.query(
           `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)

@@ -710,7 +710,6 @@ paths:
   /flights/{flightId}/course-request:
     post:
       tags: [CourseRequests]
-      x-status: draft
       operationId: sendCourseRequest
       summary: Host gửi yêu cầu sân (S4)
       description: |
@@ -720,11 +719,14 @@ paths:
       parameters:
         - $ref: '#/components/parameters/FlightId'
       requestBody:
+        required: true
         content:
           application/json:
             schema:
               type: object
+              required: [hostPhoneConsent]
               properties:
+                hostPhoneConsent: { type: boolean, enum: [true], description: Host đồng ý để sân thấy số điện thoại (Q4) }
                 note: { type: string, maxLength: 300, description: Ghi chú cho sân }
       responses:
         '201':
@@ -735,11 +737,11 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /flights/{flightId}/course-request/accept-proposal:
     post:
       tags: [CourseRequests]
-      x-status: draft
       operationId: acceptCourseProposal
       summary: Host nhận giờ sân đề xuất
       description: Flight đổi `teeTime` theo `proposedTeeTime`; yêu cầu sân thành `confirmed`; thành viên được báo (BR-08).
@@ -757,7 +759,6 @@ paths:
   /flights/{flightId}/course-request/decline-proposal:
     post:
       tags: [CourseRequests]
-      x-status: draft
       operationId: declineCourseProposal
       summary: Host từ chối giờ sân đề xuất
       description: Yêu cầu sân thành `cancelled`; Host có thể gửi yêu cầu mới.
@@ -775,7 +776,6 @@ paths:
   /partner/course-requests:
     get:
       tags: [CourseRequests]
-      x-status: draft
       operationId: listPartnerCourseRequests
       summary: Đối tác xem yêu cầu sân (S7)
       description: Chỉ sân đối tác được cấp quyền (BR-07, NFR-01). `pending` sắp cũ trước; còn lại mới trước.
@@ -809,7 +809,6 @@ paths:
   /partner/course-requests/{requestId}/confirm:
     post:
       tags: [CourseRequests]
-      x-status: draft
       operationId: confirmCourseRequest
       summary: Đối tác xác nhận
       description: Đủ `minPlayers` thì Flight `→ confirmed` (FR-42). Lưu người, thời điểm, nguồn; ghi audit log.
@@ -828,7 +827,6 @@ paths:
   /partner/course-requests/{requestId}/reject:
     post:
       tags: [CourseRequests]
-      x-status: draft
       operationId: rejectCourseRequest
       summary: Đối tác từ chối
       parameters:
@@ -855,7 +853,6 @@ paths:
   /partner/course-requests/{requestId}/propose-time:
     post:
       tags: [CourseRequests]
-      x-status: draft
       operationId: proposeCourseTime
       summary: Đối tác đề xuất giờ khác
       parameters:
@@ -884,7 +881,6 @@ paths:
   /partner/course-requests/{requestId}/revoke:
     post:
       tags: [CourseRequests]
-      x-status: draft
       operationId: revokeCourseConfirmation
       summary: Đối tác thu hồi xác nhận
       description: Flight `confirmed → ready` nếu còn đủ `minPlayers`, ngược lại `confirmed → recruiting`; thành viên được báo (BR-06, FR-42).
@@ -907,6 +903,62 @@ paths:
               schema: { $ref: '#/components/schemas/PartnerCourseRequest' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/course-requests:
+    get:
+      tags: [CourseRequestsAdmin]
+      operationId: listAdminCourseRequests
+      summary: Admin xem yêu cầu sân cần xác nhận ngoài (FR-41)
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: hasPartner
+          in: query
+          description: '`false` = chỉ sân chưa có đối tác'
+          schema: { type: boolean }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/PartnerCourseRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/course-requests/{requestId}/external-confirm:
+    post:
+      tags: [CourseRequestsAdmin]
+      operationId: adminExternalConfirmCourseRequest
+      summary: Admin ghi nhận xác nhận ngoài app cho sân chưa có đối tác (FR-41)
+      parameters:
+        - $ref: '#/components/parameters/RequestId'
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                note: { type: string, maxLength: 300, description: Ghi chú nguồn/người xác nhận ngoài sân }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/PartnerCourseRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   # ---------- Đối tác nhận quyền & Admin xác minh (T12) ----------
   /partner-claims:
@@ -1242,6 +1294,7 @@ components:
             - type: 'null'
         region: { type: [string, 'null'] }
         handicap: { type: [number, 'null'], minimum: 0, maximum: 54 }
+        phoneShareConsent: { type: boolean, description: Cho phép chia sẻ SĐT với thành viên cùng Flight }
     GolferProfileUpdate:
       type: object
       properties:
@@ -1251,6 +1304,7 @@ components:
             - type: 'null'
         region: { type: [string, 'null'], maxLength: 100 }
         handicap: { type: [number, 'null'], minimum: 0, maximum: 54, multipleOf: 0.1 }
+        phoneShareConsent: { type: boolean, description: Bật/tắt chia sẻ SĐT với thành viên cùng Flight (BR-10) }
     Me:
       type: object
       required: [id, displayName, avatarUrl, roles]
@@ -1262,6 +1316,7 @@ components:
           type: array
           minItems: 1
           items: { $ref: '#/components/schemas/AccountRole' }
+        phoneShareConsent: { type: boolean }
         profile:
           oneOf:
             - $ref: '#/components/schemas/GolferProfile'
@@ -1525,7 +1580,6 @@ components:
 
     CourseRequestBrief:
       type: object
-      x-status: draft
       required: [id, status, requestedTeeTime, proposedTeeTime, partnerNote, respondedAt, confirmedVia]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
@@ -1536,6 +1590,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/DateTime'
             - type: 'null'
+        playerCount: { type: integer, minimum: 1, description: Số người lúc gửi yêu cầu }
         partnerNote: { type: [string, 'null'] }
         respondedAt:
           oneOf:
@@ -1675,11 +1730,10 @@ components:
             - $ref: '#/components/schemas/TripNeedsAction'
             - type: 'null'
 
-    # ---------- Phác thảo: yêu cầu sân (T14) ----------
+    # ---------- Yêu cầu sân (T14) ----------
     PartnerCourseRequest:
       type: object
-      x-status: draft
-      required: [id, status, course, flight, host, requestedTeeTime, proposedTeeTime, note, partnerNote, rejectReason, createdAt, respondedAt, respondedBy]
+      required: [id, status, course, flight, host, requestedTeeTime, proposedTeeTime, playerCount, note, partnerNote, rejectReason, confirmedVia, createdAt, respondedAt, respondedBy]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         status: { $ref: '#/components/schemas/CourseRequestStatus' }
@@ -1702,15 +1756,19 @@ components:
               properties:
                 phone:
                   type: [string, 'null']
-                  description: Số Host để sân liên hệ xác nhận (câu hỏi mở cho PO về đồng ý chia sẻ)
+                  description: Số Host để sân liên hệ xác nhận (đã đồng ý qua hostPhoneConsent)
         requestedTeeTime: { $ref: '#/components/schemas/DateTime' }
         proposedTeeTime:
           oneOf:
             - $ref: '#/components/schemas/DateTime'
             - type: 'null'
+        playerCount: { type: integer, minimum: 1, description: Số người lúc gửi yêu cầu }
         note: { type: [string, 'null'], description: Ghi chú của Host }
         partnerNote: { type: [string, 'null'] }
         rejectReason: { type: [string, 'null'] }
+        confirmedVia:
+          type: [string, 'null']
+          enum: [partner, admin_external, null]
         createdAt: { $ref: '#/components/schemas/DateTime' }
         respondedAt:
           oneOf:
