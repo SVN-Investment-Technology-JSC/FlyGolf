@@ -3,11 +3,13 @@ import { getTranslations } from 'next-intl/server';
 import { Suspense, type ReactNode } from 'react';
 
 import { Skeleton } from '@/components/ui/skeleton';
-import { canAccess, type Area } from '@/lib/auth/roles';
+import { canAccess, canManageCourses, type Area } from '@/lib/auth/roles';
 import { getViewer } from '@/lib/auth/session';
+import { getPartnerCoursesSafe } from '@/lib/portal/courses';
 
+import { CoursePicker } from './course-picker';
 import { MobileNav } from './mobile-nav';
-import { NAV } from './nav';
+import { NAV, PORTAL_CLAIM_ONLY } from './nav';
 import { NavLinks } from './nav-links';
 import { RoleGate } from './role-gate';
 import { UserMenu } from './user-menu';
@@ -35,8 +37,12 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
           <Suspense fallback={<div className="size-11 md:hidden" />}>
             <GatedNav area={area} mobile />
           </Suspense>
-          <p className="text-base font-semibold md:hidden">{brand}</p>
-          {/* Slot for the course picker when a partner manages several courses (T17). */}
+          <p className="hidden text-base font-semibold sm:block md:hidden">{brand}</p>
+          {area === 'portal' ? (
+            <Suspense fallback={null}>
+              <CoursePicker />
+            </Suspense>
+          ) : null}
           <div className="ml-auto">
             <Suspense fallback={<Skeleton className="h-11 w-40" />}>
               <UserMenu area={area} />
@@ -59,11 +65,15 @@ async function GatedNav({ area, mobile = false }: { area: Area; mobile?: boolean
   if (!viewer || !canAccess(viewer.roles, area)) return null;
   // Translate item names on the server, only for the right role: the browser never receives another area's menu text.
   const tNav = await getTranslations('nav');
-  const labels = Object.fromEntries(
-    area === 'portal'
-      ? NAV.portal.map((i) => [i.href, tNav(`portal.${i.key}`)])
-      : NAV.admin.map((i) => [i.href, tNav(`admin.${i.key}`)]),
-  );
+  let labels: Record<string, string>;
+  if (area === 'portal') {
+    // Without a permitted course the Portal is only the claim page (T15, decision 0003).
+    const manages = canManageCourses(viewer.roles) && (await getPartnerCoursesSafe()).length > 0;
+    const items = manages ? NAV.portal : NAV.portal.filter((i) => (PORTAL_CLAIM_ONLY as readonly string[]).includes(i.href));
+    labels = Object.fromEntries(items.map((i) => [i.href, tNav(`portal.${i.key}`)]));
+  } else {
+    labels = Object.fromEntries(NAV.admin.map((i) => [i.href, tNav(`admin.${i.key}`)]));
+  }
   if (mobile) return <MobileNav area={area} labels={labels} />;
   const t = await getTranslations('shell');
   return (

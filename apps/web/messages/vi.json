@@ -41,7 +41,8 @@
       "requests": "Yêu cầu sân",
       "course": "Thông tin sân",
       "pricing": "Giá và cấu hình",
-      "status": "Tình trạng, bảo trì"
+      "status": "Tình trạng, bảo trì",
+      "claim": "Nhận quyền sân"
     },
     "admin": {
       "partners": "Xác minh đối tác",
@@ -203,5 +204,37 @@
         "REQUIRED": "Đồng ý điều khoản và chính sách riêng tư để tiếp tục."
       }
     }
+  },
+  "portal": {
+    "coursePicker": {
+      "label": "Sân đang quản lý"
+    },
+    "courseStatus": {
+      "active": "Hoạt động",
+      "limited": "Giới hạn",
+      "closed": "Đóng"
+    },
+    "claimStatus": {
+      "pending": "Đang chờ xác minh",
+      "verified": "Đã xác minh",
+      "rejected": "Bị từ chối"
+    },
+    "source": {
+      "partner": "đối tác sân",
+      "admin": "FlyGolf",
+      "directory": "danh bạ sân",
+      "platform_default": "mặc định FlyGolf"
+    },
+    "updatedAt": "Cập nhật lúc {time} · nguồn {source}",
+    "form": {
+      "required": "Bắt buộc",
+      "optional": "Không bắt buộc",
+      "saving": "Đang lưu…",
+      "saved": "Đã lưu.",
+      "cancel": "Huỷ",
+      "tooLong": "Tối đa {max} ký tự.",
+      "charCount": "{count}/{max}"
+    },
+    "loadError": "Không tải được dữ liệu sân. Thử lại sau ít phút."
   }
 }
