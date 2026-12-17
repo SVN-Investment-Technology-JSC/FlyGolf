@@ -1,4 +1,5 @@
 import { Injectable } from '@nestjs/common';
+import { normalizePhone } from '../auth/auth.service';
 import { ApiError, FieldError } from '../common/api-error';
 import { isUuid, parsePagination, toVnIso } from '../common/time';
 import { DbService } from '../database/db.service';
@@ -400,6 +401,220 @@ export class CoursesService {
         statusSource: updated.status_source,
         statusNote: updated.status_note,
       };
+    } catch (e) {
+      await c.query('ROLLBACK').catch(() => undefined);
+      throw e;
+    } finally {
+      c.release();
+    }
+  }
+
+  async updateContact(
+    courseId: string,
+    actorId: string,
+    body: { contactPhone?: unknown; contactEmail?: unknown },
+  ): Promise<{ courseId: string; contactPhone: string | null; contactEmail: string | null }> {
+    const hasPhone = Object.prototype.hasOwnProperty.call(body, 'contactPhone');
+    const hasEmail = Object.prototype.hasOwnProperty.call(body, 'contactEmail');
+    if (!hasPhone && !hasEmail) {
+      throw ApiError.validation([
+        { field: 'body', code: 'MIN_PROPERTIES', message: 'Cần ít nhất contactPhone hoặc contactEmail để cập nhật.' },
+      ]);
+    }
+
+    const errors: FieldError[] = [];
+    let nextPhone: string | null | undefined;
+    if (hasPhone) {
+      if (body.contactPhone === null || body.contactPhone === '') {
+        nextPhone = null;
+      } else {
+        const normalized = normalizePhone(body.contactPhone);
+        if (!normalized) {
+          errors.push({ field: 'contactPhone', code: 'INVALID', message: 'Số điện thoại liên hệ không hợp lệ.' });
+        } else {
+          nextPhone = normalized;
+        }
+      }
+    }
+
+    let nextEmail: string | null | undefined;
+    if (hasEmail) {
+      if (body.contactEmail === null || body.contactEmail === '') {
+        nextEmail = null;
+      } else if (typeof body.contactEmail === 'string') {
+        const trimmed = body.contactEmail.trim().toLowerCase();
+        if (trimmed.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed)) {
+          errors.push({ field: 'contactEmail', code: 'INVALID', message: 'Email liên hệ không đúng định dạng.' });
+        } else {
+          nextEmail = trimmed;
+        }
+      } else {
+        errors.push({ field: 'contactEmail', code: 'INVALID', message: 'Email liên hệ không đúng định dạng.' });
+      }
+    }
+
+    if (errors.length) throw ApiError.validation(errors);
+
+    const c = await this.db.pool.connect();
+    try {
+      await c.query('BEGIN');
+      const prev = (
+        await c.query<{ contact_phone: string | null; contact_email: string | null }>(
+          `SELECT contact_phone, contact_email FROM courses WHERE id = $1 FOR UPDATE`,
+          [courseId],
+        )
+      ).rows[0];
+      if (!prev) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy sân.');
+
+      const updated = (
+        await c.query<{ contact_phone: string | null; contact_email: string | null }>(
+          `UPDATE courses
+              SET contact_phone = CASE WHEN $2 THEN $3 ELSE contact_phone END,
+                  contact_email = CASE WHEN $4 THEN $5 ELSE contact_email END,
+                  updated_by = $6
+            WHERE id = $1
+            RETURNING contact_phone, contact_email`,
+          [courseId, hasPhone, nextPhone ?? null, hasEmail, nextEmail ?? null, actorId],
+        )
+      ).rows[0];
+
+      await c.query(
+        `INSERT INTO audit_logs (actor_id, action, target_type, target_id, before, after)
+         VALUES ($1, 'course.contact_updated', 'course', $2, $3, $4)`,
+        [
+          actorId,
+          courseId,
+          JSON.stringify({ contactPhone: prev.contact_phone, contactEmail: prev.contact_email }),
+          JSON.stringify({ contactPhone: updated.contact_phone, contactEmail: updated.contact_email }),
+        ],
+      );
+
+      await c.query('COMMIT');
+      return {
+        courseId,
+        contactPhone: updated.contact_phone,
+        contactEmail: updated.contact_email,
+      };
+    } catch (e) {
+      await c.query('ROLLBACK').catch(() => undefined);
+      throw e;
+    } finally {
+      c.release();
+    }
+  }
+
+  private validateTimeWindowList(raw: unknown, fieldName: 'openingHours' | 'intakeWindows', errors: FieldError[]): OpeningHoursDto[] {
+    if (!Array.isArray(raw)) {
+      errors.push({ field: fieldName, code: 'INVALID', message: `${fieldName} phải là danh sách.` });
+      return [];
+    }
+    if (raw.length > 20) {
+      errors.push({ field: fieldName, code: 'MAX_ITEMS', message: `${fieldName} tối đa 20 khung giờ.` });
+      return [];
+    }
+    const timeRe = /^([01]\d|2[0-3]):[0-5]\d$/;
+    const parsed: OpeningHoursDto[] = [];
+    raw.forEach((item, idx) => {
+      const obj = (item && typeof item === 'object' ? item : {}) as Record<string, unknown>;
+      const prefix = `${fieldName}[${idx}]`;
+
+      const weekdaysRaw = obj.weekdays;
+      let weekdays: number[] = [];
+      if (!Array.isArray(weekdaysRaw) || weekdaysRaw.length === 0) {
+        errors.push({ field: `${prefix}.weekdays`, code: 'INVALID', message: 'Phải chọn ít nhất 1 ngày trong tuần (1..7).' });
+      } else {
+        const validNums = weekdaysRaw.every((d) => typeof d === 'number' && Number.isInteger(d) && d >= 1 && d <= 7);
+        const unique = new Set(weekdaysRaw);
+        if (!validNums || unique.size !== weekdaysRaw.length) {
+          errors.push({ field: `${prefix}.weekdays`, code: 'INVALID', message: 'Thứ trong tuần phải là số nguyên 1..7 và không trùng.' });
+        } else {
+          weekdays = [...(weekdaysRaw as number[])].sort((a, b) => a - b);
+        }
+      }
+
+      const opensAt = typeof obj.opensAt === 'string' ? obj.opensAt.trim() : '';
+      const closesAt = typeof obj.closesAt === 'string' ? obj.closesAt.trim() : '';
+      const validOpen = timeRe.test(opensAt);
+      const validClose = timeRe.test(closesAt);
+      if (!validOpen) {
+        errors.push({ field: `${prefix}.opensAt`, code: 'INVALID', message: 'Giờ mở phải có định dạng HH:mm.' });
+      }
+      if (!validClose) {
+        errors.push({ field: `${prefix}.closesAt`, code: 'INVALID', message: 'Giờ đóng phải có định dạng HH:mm.' });
+      }
+      if (validOpen && validClose && opensAt >= closesAt) {
+        errors.push({ field: `${prefix}.closesAt`, code: 'INVALID_RANGE', message: 'Giờ đóng phải sau giờ mở.' });
+      }
+
+      parsed.push({ weekdays, opensAt, closesAt });
+    });
+    return parsed;
+  }
+
+  async replaceTimeWindows(
+    courseId: string,
+    actorId: string,
+    body: { openingHours?: unknown; intakeWindows?: unknown },
+  ): Promise<{ courseId: string; openingHours: OpeningHoursDto[]; intakeWindows: OpeningHoursDto[] }> {
+    const errors: FieldError[] = [];
+    const openingHours = this.validateTimeWindowList(body.openingHours, 'openingHours', errors);
+    const intakeWindows = this.validateTimeWindowList(body.intakeWindows, 'intakeWindows', errors);
+    if (errors.length) throw ApiError.validation(errors);
+
+    const c = await this.db.pool.connect();
+    try {
+      await c.query('BEGIN');
+      const courseRes = await c.query<{ id: string }>(`SELECT id FROM courses WHERE id = $1 FOR UPDATE`, [courseId]);
+      if (!courseRes.rows[0]) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy sân.');
+
+      const prevRes = await c.query<{ kind: 'opening' | 'intake'; weekdays: number[]; opens_at: string; closes_at: string }>(
+        `SELECT kind, weekdays, to_char(opens_at, 'HH24:MI') AS opens_at, to_char(closes_at, 'HH24:MI') AS closes_at
+           FROM course_time_windows
+          WHERE course_id = $1
+          ORDER BY kind ASC, opens_at ASC`,
+        [courseId],
+      );
+      const prevOpening = prevRes.rows.filter((r) => r.kind === 'opening').map((r) => ({
+        weekdays: r.weekdays.map(Number),
+        opensAt: r.opens_at,
+        closesAt: r.closes_at,
+      }));
+      const prevIntake = prevRes.rows.filter((r) => r.kind === 'intake').map((r) => ({
+        weekdays: r.weekdays.map(Number),
+        opensAt: r.opens_at,
+        closesAt: r.closes_at,
+      }));
+
+      await c.query(`DELETE FROM course_time_windows WHERE course_id = $1`, [courseId]);
+
+      for (const w of openingHours) {
+        await c.query(
+          `INSERT INTO course_time_windows (course_id, kind, weekdays, opens_at, closes_at)
+           VALUES ($1, 'opening', $2::smallint[], $3::time, $4::time)`,
+          [courseId, w.weekdays, w.opensAt, w.closesAt],
+        );
+      }
+      for (const w of intakeWindows) {
+        await c.query(
+          `INSERT INTO course_time_windows (course_id, kind, weekdays, opens_at, closes_at)
+           VALUES ($1, 'intake', $2::smallint[], $3::time, $4::time)`,
+          [courseId, w.weekdays, w.opensAt, w.closesAt],
+        );
+      }
+
+      await c.query(
+        `INSERT INTO audit_logs (actor_id, action, target_type, target_id, before, after)
+         VALUES ($1, 'course.time_windows_updated', 'course', $2, $3, $4)`,
+        [
+          actorId,
+          courseId,
+          JSON.stringify({ openingHours: prevOpening, intakeWindows: prevIntake }),
+          JSON.stringify({ openingHours, intakeWindows }),
+        ],
+      );
+
+      await c.query('COMMIT');
+      return { courseId, openingHours, intakeWindows };
     } catch (e) {
       await c.query('ROLLBACK').catch(() => undefined);
       throw e;

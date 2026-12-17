@@ -28,6 +28,26 @@ export class PartnerCoursesController {
   }
 
   @UseGuards(CoursePermissionGuard)
+  @Patch(':courseId')
+  updateContact(
+    @Param('courseId') courseId: string,
+    @Body() body: Record<string, unknown> | undefined,
+    @Req() req: AuthedRequest,
+  ) {
+    return this.courses.updateContact(courseId, req.auth!.userId, body ?? {});
+  }
+
+  @UseGuards(CoursePermissionGuard)
+  @Put(':courseId/time-windows')
+  replaceTimeWindows(
+    @Param('courseId') courseId: string,
+    @Body() body: Record<string, unknown> | undefined,
+    @Req() req: AuthedRequest,
+  ) {
+    return this.courses.replaceTimeWindows(courseId, req.auth!.userId, body ?? {});
+  }
+
+  @UseGuards(CoursePermissionGuard)
   @Patch(':courseId/status')
   updateStatus(
     @Param('courseId') courseId: string,

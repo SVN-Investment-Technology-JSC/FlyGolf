@@ -286,4 +286,109 @@ describe('API Sân và Quyền theo sân', () => {
     });
     assert.equal(revoked.status, 403);
   });
+
+  test('đối tác sửa thông tin liên hệ và giờ hoạt động/khung nhận yêu cầu (T15)', async () => {
+    // Re-grant permission for partnerA
+    await db.query(
+      `INSERT INTO course_permissions (course_id, user_id, role, granted_by)
+       VALUES ($1, $2, 'owner', $3)`,
+      [courseTsn, partnerA.userId, adminUser.userId],
+    );
+
+    // 401 unauthenticated, 403 golfer & partnerOther
+    const unauth = await call('PATCH', `/v1/partner/courses/${courseTsn}`, {
+      body: { contactPhone: '0901234567' },
+    });
+    assert.equal(unauth.status, 401);
+
+    const gForb = await call('PUT', `/v1/partner/courses/${courseTsn}/time-windows`, {
+      token: golfer.token,
+      body: { openingHours: [], intakeWindows: [] },
+    });
+    assert.equal(gForb.status, 403);
+
+    const oForb = await call('PATCH', `/v1/partner/courses/${courseTsn}`, {
+      token: partnerOther.token,
+      body: { contactEmail: 'booking@tsn.vn' },
+    });
+    assert.equal(oForb.status, 403);
+
+    // 422 validation with exact field names
+    const badContact = await call('PATCH', `/v1/partner/courses/${courseTsn}`, {
+      token: partnerA.token,
+      body: { contactPhone: '123', contactEmail: 'not-an-email' },
+    });
+    assert.equal(badContact.status, 422);
+    assert.deepEqual(
+      badContact.json.details.fields.map((f) => f.field),
+      ['contactPhone', 'contactEmail'],
+    );
+
+    const badWindows = await call('PUT', `/v1/partner/courses/${courseTsn}/time-windows`, {
+      token: partnerA.token,
+      body: {
+        openingHours: [
+          { weekdays: [1, 2], opensAt: '06:00', closesAt: '18:00' },
+          { weekdays: [3], opensAt: '18:00', closesAt: '06:00' },
+        ],
+        intakeWindows: [{ weekdays: [1, 1], opensAt: '08:00', closesAt: '17:00' }],
+      },
+    });
+    assert.equal(badWindows.status, 422);
+    assert.deepEqual(
+      badWindows.json.details.fields.map((f) => f.field),
+      ['openingHours[1].closesAt', 'intakeWindows[0].weekdays'],
+    );
+
+    // Valid contact update -> normalized +84, visible in GET /v1/courses/:id, audit logged
+    const okContact = await call('PATCH', `/v1/partner/courses/${courseTsn}`, {
+      token: partnerA.token,
+      body: { contactPhone: '0901234567', contactEmail: 'Booking@TSN.vn' },
+    });
+    assert.equal(okContact.status, 200);
+    assert.equal(okContact.json.contactPhone, '+84901234567');
+    assert.equal(okContact.json.contactEmail, 'booking@tsn.vn');
+
+    // Valid time windows update -> visible in GET /v1/courses/:id, audit logged
+    const okWindows = await call('PUT', `/v1/partner/courses/${courseTsn}/time-windows`, {
+      token: partnerA.token,
+      body: {
+        openingHours: [
+          { weekdays: [1, 2, 3, 4, 5], opensAt: '05:30', closesAt: '18:30' },
+          { weekdays: [6, 7], opensAt: '05:00', closesAt: '19:00' },
+        ],
+        intakeWindows: [{ weekdays: [1, 2, 3, 4, 5, 6, 7], opensAt: '08:00', closesAt: '20:00' }],
+      },
+    });
+    assert.equal(okWindows.status, 200);
+    assert.equal(okWindows.json.openingHours.length, 2);
+    assert.equal(okWindows.json.intakeWindows.length, 1);
+
+    const detail = await call('GET', `/v1/courses/${courseTsn}`, { token: golfer.token });
+    assert.equal(detail.status, 200);
+    assert.equal(detail.json.contactPhone, '+84901234567');
+    assert.equal(detail.json.openingHours.length, 2);
+    assert.equal(detail.json.intakeWindows.length, 1);
+
+    // Verify audit_logs recorded both updates with correct actor_id
+    const logs = await db.query(
+      `SELECT action, actor_id FROM audit_logs
+        WHERE target_type = 'course' AND target_id = $1
+          AND action IN ('course.contact_updated', 'course.time_windows_updated')
+        ORDER BY at ASC`,
+      [courseTsn],
+    );
+    assert.equal(logs.rows.length, 2);
+    assert.equal(logs.rows[0].actor_id, partnerA.userId);
+    assert.equal(logs.rows[1].actor_id, partnerA.userId);
+
+    // Empty arrays clear windows cleanly
+    const clearWin = await call('PUT', `/v1/partner/courses/${courseTsn}/time-windows`, {
+      token: partnerA.token,
+      body: { openingHours: [], intakeWindows: [] },
+    });
+    assert.equal(clearWin.status, 200);
+    assert.deepEqual(clearWin.json.openingHours, []);
+    assert.deepEqual(clearWin.json.intakeWindows, []);
+  });
 });
