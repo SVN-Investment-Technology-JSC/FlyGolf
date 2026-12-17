@@ -269,6 +269,45 @@
         "sat": "T7",
         "sun": "CN"
       }
+    },
+    "pricing": {
+      "metaTitle": "Giá và cấu hình · FlyGolf",
+      "title": "Giá và cấu hình",
+      "description": "Số người, giá tham khảo và điều kiện cho từng kiểu chơi tại {course}. Golfer thấy các thông tin này ở trang sân.",
+      "notPublished": "Sân chưa được đăng trên FlyGolf nên chưa có dữ liệu hiện tại. Bạn vẫn có thể nhập trước, thông tin sẽ hiển thị khi sân được đăng.",
+      "audience": {
+        "single_join": {
+          "name": "Lẻ ghép flight",
+          "description": "Golfer đi một mình hoặc ít người, xin vào Flight để ghép đủ nhóm."
+        },
+        "full_group": {
+          "name": "Nhóm đủ người",
+          "description": "Host đến cùng nhóm đã đủ người, gửi yêu cầu chơi cho cả nhóm."
+        }
+      },
+      "current": "Hiện tại: {min}–{max} người · {price} mỗi người",
+      "noPrice": "chưa có giá",
+      "usingDefaults": "Sân đang dùng cấu hình mặc định của FlyGolf. Bấm Lưu để dùng cấu hình riêng của sân.",
+      "minPlayers": "Số người tối thiểu",
+      "maxPlayers": "Số người tối đa",
+      "price": "Giá tham khảo mỗi người",
+      "pricePlaceholder": "Ví dụ 1.500.000",
+      "currency": "VNĐ",
+      "priceNote": "Đây là giá tham khảo, không phải giá cam kết. Chỉ tính bằng VNĐ, để trống nếu chưa có giá.",
+      "eligibility": "Điều kiện tham gia",
+      "eligibilityHint": "Ví dụ: handicap mong muốn, trang phục.",
+      "cancellation": "Chính sách huỷ",
+      "cancellationHint": "Ví dụ: huỷ trước 24 giờ.",
+      "save": "Lưu",
+      "saved": "Đã lưu. Golfer sẽ thấy thông tin mới ở trang sân.",
+      "forbidden": "Bạn không còn quyền quản lý sân này. Trang sẽ tải lại.",
+      "errors": {
+        "required": "Nhập số người.",
+        "integer": "Nhập số nguyên, ví dụ 4.",
+        "minAtLeastOne": "Số người phải từ 1 trở lên.",
+        "maxBelowMin": "Số người tối đa phải lớn hơn hoặc bằng số người tối thiểu.",
+        "price": "Giá phải là số nguyên VNĐ từ 0 trở lên."
+      }
     }
   }
 }

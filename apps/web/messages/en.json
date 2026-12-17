@@ -269,6 +269,45 @@
         "sat": "Sat",
         "sun": "Sun"
       }
+    },
+    "pricing": {
+      "metaTitle": "Pricing and settings · FlyGolf",
+      "title": "Pricing and settings",
+      "description": "Group size, reference price and conditions for each way to play at {course}. Golfers see this on the course page.",
+      "notPublished": "This course is not published on FlyGolf yet, so there is no current data. You can still fill this in now; it will show once the course is published.",
+      "audience": {
+        "single_join": {
+          "name": "Join a Flight",
+          "description": "Golfers playing alone or in a small party ask to join a Flight to make up a group."
+        },
+        "full_group": {
+          "name": "Full group",
+          "description": "A Host comes with a complete group and sends one play request for everyone."
+        }
+      },
+      "current": "Now: {min}–{max} players · {price} per person",
+      "noPrice": "no price yet",
+      "usingDefaults": "This course is using FlyGolf default settings. Press Save to use the course's own settings.",
+      "minPlayers": "Minimum players",
+      "maxPlayers": "Maximum players",
+      "price": "Reference price per person",
+      "pricePlaceholder": "For example 1.500.000",
+      "currency": "VND",
+      "priceNote": "This is a reference price, not a committed price. VND only; leave it empty if there is no price yet.",
+      "eligibility": "Who can join",
+      "eligibilityHint": "For example: preferred handicap, dress code.",
+      "cancellation": "Cancellation policy",
+      "cancellationHint": "For example: cancel at least 24 hours ahead.",
+      "save": "Save",
+      "saved": "Saved. Golfers will see the new details on the course page.",
+      "forbidden": "You no longer have permission to manage this course. The page will reload.",
+      "errors": {
+        "required": "Enter the number of players.",
+        "integer": "Enter a whole number, for example 4.",
+        "minAtLeastOne": "The number of players must be at least 1.",
+        "maxBelowMin": "Maximum players must be greater than or equal to minimum players.",
+        "price": "The price must be a whole number of VND, 0 or more."
+      }
     }
   }
 }
