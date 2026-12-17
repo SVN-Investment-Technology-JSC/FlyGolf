@@ -308,6 +308,62 @@
         "maxBelowMin": "Maximum players must be greater than or equal to minimum players.",
         "price": "The price must be a whole number of VND, 0 or more."
       }
+    },
+    "claim": {
+      "metaTitle": "Claim a course",
+      "title": "Claim a course",
+      "lead": "Ask to manage the course you work at on FlyGolf. FlyGolf gives you access once you are verified.",
+      "empty": {
+        "title": "You have not sent any claim yet",
+        "body": "Choose the course you work at and tell us your position there. FlyGolf will call the course's official phone number to verify."
+      },
+      "pending": {
+        "title": "Waiting for verification",
+        "body": "FlyGolf will call the course's official phone number to confirm that you work there. The result will show on this page.",
+        "noDocuments": "You do not need to send ID or course documents."
+      },
+      "verified": {
+        "title": "You are verified",
+        "body": "You can manage your course now, no need to sign in again.",
+        "cta": "Go to course management"
+      },
+      "list": {
+        "title": "Your claims",
+        "position": "Your position:",
+        "sentAt": "Sent at:",
+        "decidedAt": "Decided at:",
+        "rejectReason": "Reason:",
+        "rejectNoReason": "Contact FlyGolf for the reason."
+      },
+      "form": {
+        "open": "Claim a course",
+        "again": "Send again",
+        "title": "Claim a course to manage",
+        "description": "No documents needed. FlyGolf verifies by calling the course's official phone number.",
+        "course": "Course",
+        "searchPlaceholder": "Type a course name",
+        "searchHint": "Type a course name, then pick it from the list.",
+        "searching": "Searching courses…",
+        "results": "Course search results",
+        "noResults": "No matching course. Try another name.",
+        "searchError": "Could not search courses.",
+        "retrySearch": "Search again",
+        "selected": "Selected: {name}",
+        "position": "Your position at the course",
+        "positionHint": "For example: Course manager, Head of bookings",
+        "message": "Message to FlyGolf",
+        "messagePlaceholder": "Anything that helps FlyGolf verify faster, for example when you can take a call",
+        "submit": "Send claim",
+        "sending": "Sending…",
+        "success": "Claim sent. FlyGolf will call the course's official phone number to verify.",
+        "errors": {
+          "courseRequired": "Choose the course you want to manage.",
+          "positionRequired": "Enter your position at the course.",
+          "alreadyPending": "You already have a claim waiting for verification for this course.",
+          "alreadyManaging": "You already manage this course.",
+          "courseGone": "This course is no longer on FlyGolf. Choose another course."
+        }
+      }
     }
   }
 }

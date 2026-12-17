@@ -308,6 +308,62 @@
         "maxBelowMin": "Số người tối đa phải lớn hơn hoặc bằng số người tối thiểu.",
         "price": "Giá phải là số nguyên VNĐ từ 0 trở lên."
       }
+    },
+    "claim": {
+      "metaTitle": "Nhận quản lý sân",
+      "title": "Nhận quản lý sân",
+      "lead": "Gửi yêu cầu để quản lý sân bạn đang làm việc trên FlyGolf. FlyGolf xác minh xong sẽ cấp quyền cho bạn.",
+      "empty": {
+        "title": "Bạn chưa gửi yêu cầu nào",
+        "body": "Chọn sân bạn đang làm việc và cho biết vị trí của bạn tại sân. FlyGolf sẽ gọi số điện thoại chính thức của sân để xác minh."
+      },
+      "pending": {
+        "title": "Đang chờ xác minh",
+        "body": "FlyGolf sẽ gọi số điện thoại chính thức của sân để xác nhận bạn làm việc tại đó. Kết quả sẽ hiện trên trang này.",
+        "noDocuments": "Bạn không cần gửi giấy tờ tuỳ thân hay giấy tờ của sân."
+      },
+      "verified": {
+        "title": "Bạn đã được xác minh",
+        "body": "Bạn có thể quản lý sân ngay, không cần đăng nhập lại.",
+        "cta": "Vào quản lý sân"
+      },
+      "list": {
+        "title": "Yêu cầu đã gửi",
+        "position": "Vị trí của bạn:",
+        "sentAt": "Gửi lúc:",
+        "decidedAt": "Xử lý lúc:",
+        "rejectReason": "Lý do từ chối:",
+        "rejectNoReason": "Liên hệ FlyGolf để biết lý do từ chối."
+      },
+      "form": {
+        "open": "Gửi yêu cầu nhận sân",
+        "again": "Gửi lại yêu cầu",
+        "title": "Yêu cầu nhận quản lý sân",
+        "description": "Không cần giấy tờ. FlyGolf xác minh bằng cách gọi số điện thoại chính thức của sân.",
+        "course": "Sân",
+        "searchPlaceholder": "Nhập tên sân",
+        "searchHint": "Nhập tên sân rồi chọn trong danh sách.",
+        "searching": "Đang tìm sân…",
+        "results": "Kết quả tìm sân",
+        "noResults": "Không tìm thấy sân phù hợp. Thử tên khác.",
+        "searchError": "Không tìm được sân.",
+        "retrySearch": "Tìm lại",
+        "selected": "Đã chọn: {name}",
+        "position": "Vị trí của bạn tại sân",
+        "positionHint": "Ví dụ: Quản lý sân, Trưởng bộ phận đặt sân",
+        "message": "Lời nhắn cho FlyGolf",
+        "messagePlaceholder": "Thông tin giúp FlyGolf xác minh nhanh hơn, ví dụ giờ có thể nghe máy",
+        "submit": "Gửi yêu cầu",
+        "sending": "Đang gửi…",
+        "success": "Đã gửi yêu cầu. FlyGolf sẽ gọi số điện thoại chính thức của sân để xác minh.",
+        "errors": {
+          "courseRequired": "Chọn sân bạn muốn quản lý.",
+          "positionRequired": "Nhập vị trí của bạn tại sân.",
+          "alreadyPending": "Bạn đã có yêu cầu đang chờ xác minh cho sân này.",
+          "alreadyManaging": "Bạn đang quản lý sân này rồi.",
+          "courseGone": "Sân này không còn trên FlyGolf. Chọn sân khác."
+        }
+      }
     }
   }
 }
