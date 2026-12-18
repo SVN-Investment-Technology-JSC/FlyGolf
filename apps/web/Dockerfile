@@ -9,9 +9,11 @@ RUN npm install -g pnpm@12.18.0 && pnpm config set store-dir /pnpm/store
 COPY package.json pnpm-lock.yaml pnpm-workspace.yaml ./
 COPY apps/web/package.json apps/web/package.json
 COPY packages/tokens/package.json packages/tokens/package.json
+COPY packages/api-client/package.json packages/api-client/package.json
 RUN --mount=type=cache,id=flygolf-pnpm,target=/pnpm/store,sharing=locked \
     pnpm install --frozen-lockfile --filter @flygolf/web...
 COPY packages/tokens packages/tokens
+COPY packages/api-client packages/api-client
 COPY apps/web apps/web
 RUN pnpm --filter @flygolf/web build
 
