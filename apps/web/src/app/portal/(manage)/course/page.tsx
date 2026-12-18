@@ -14,7 +14,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return { title: (await getTranslations('portal.course'))('metaTitle') };
 }
 
-// Read-only course information (T15). The shell wraps the page in <Suspense>; API errors go to portal/error.tsx.
+// Course information with contact and hours editing (T15). The shell wraps the page in <Suspense>; API errors go to portal/error.tsx.
 export default async function PortalCoursePage() {
   const { course } = await requireCourse();
   // 404 means the course is not published yet: the public detail endpoint hides unpublished courses.

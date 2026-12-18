@@ -1,7 +1,7 @@
 import { Info } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 
-/** Explains which fields FlyGolf manages and that editing contact and hours comes later (no date promised). */
+/** Explains which fields FlyGolf manages and which ones the partner edits on this page. */
 export function CourseNote() {
   const t = useTranslations('portal.course');
   return (
@@ -10,7 +10,7 @@ export function CourseNote() {
       <div className="min-w-0 space-y-1.5">
         <h2 className="text-base font-semibold text-ink">{t('noteTitle')}</h2>
         <p className="text-base text-ink">{t('noteManaged')}</p>
-        <p className="text-base text-ink">{t('noteUpcoming')}</p>
+        <p className="text-base text-ink">{t('noteEditable')}</p>
       </div>
     </aside>
   );

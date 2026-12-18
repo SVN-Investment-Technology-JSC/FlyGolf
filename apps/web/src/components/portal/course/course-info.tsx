@@ -3,14 +3,22 @@ import { useTranslations } from 'next-intl';
 
 import type { CourseDetail } from '@/lib/api/types';
 
+import { toLocalPhone } from './contact-form';
 import { CourseNote } from './course-note';
+import { EditContact } from './edit-contact';
+import { EditTimeWindows } from './edit-time-windows';
 import { HoursList } from './hours-list';
 import { InfoRow, SectionCard } from './section-card';
 
-/** Read-only course information as published on FlyGolf (`GET /courses/{id}`). */
+/**
+ * Course information as published on FlyGolf (`GET /courses/{id}`). The partner edits the contact phone and
+ * email, opening hours and intake windows; the rest is managed by FlyGolf.
+ */
 export function CourseInfo({ course }: { course: CourseDetail }) {
   const t = useTranslations('portal.course');
   const tel = course.contactPhone?.replace(/[^\d+]/g, '');
+  // Stored as +84…; shown the way Vietnamese numbers are written locally.
+  const phone = toLocalPhone(course.contactPhone);
   return (
     <div className="space-y-4">
       {course.coverPhotoUrl ? (
@@ -32,16 +40,16 @@ export function CourseInfo({ course }: { course: CourseDetail }) {
         </dl>
       </SectionCard>
 
-      <SectionCard icon={Phone} title={t('contact')}>
+      <SectionCard icon={Phone} title={t('contact')} action={<EditContact courseId={course.id} phone={course.contactPhone} />}>
         <dl>
           <InfoRow label={t('contactPhone')}>
             {course.contactPhone && tel ? (
               <a
                 href={`tel:${tel}`}
-                aria-label={t('callPhone', { phone: course.contactPhone })}
+                aria-label={t('callPhone', { phone })}
                 className="inline-flex min-h-11 items-center font-semibold text-primary underline-offset-4 hover:underline"
               >
-                {course.contactPhone}
+                {phone}
               </a>
             ) : (
               <span className="text-muted-foreground">{t('notProvided')}</span>
@@ -50,11 +58,19 @@ export function CourseInfo({ course }: { course: CourseDetail }) {
         </dl>
       </SectionCard>
 
-      <SectionCard icon={Clock} title={t('openingHours')}>
+      <SectionCard
+        icon={Clock}
+        title={t('openingHours')}
+        action={<EditTimeWindows courseId={course.id} kind="openingHours" openingHours={course.openingHours} intakeWindows={course.intakeWindows} />}
+      >
         <HoursList windows={course.openingHours} />
       </SectionCard>
 
-      <SectionCard icon={CalendarClock} title={t('intakeWindows')}>
+      <SectionCard
+        icon={CalendarClock}
+        title={t('intakeWindows')}
+        action={<EditTimeWindows courseId={course.id} kind="intakeWindows" openingHours={course.openingHours} intakeWindows={course.intakeWindows} />}
+      >
         <p className="text-sm text-muted-foreground">{t('intakeHint')}</p>
         <HoursList windows={course.intakeWindows} />
       </SectionCard>

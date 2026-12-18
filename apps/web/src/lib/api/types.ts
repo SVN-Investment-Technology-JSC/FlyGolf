@@ -54,3 +54,12 @@ export type AudienceConfigInput = {
   referencePricePerPersonVnd: number | null;
   cancellationPolicyText: string | null;
 };
+
+// TEMPORARY as well: from SE1 branch `feat/api-partner-course-info` (45d7c51), not merged yet.
+// Replace with `Schemas['PartnerCourseContactUpdate']` and `Schemas['PartnerTimeWindowsUpdate']` after the merge.
+
+/** `PATCH /partner/courses/{courseId}` body. Fields left out keep their value; null clears. */
+export type ContactUpdateInput = { contactPhone?: string | null; contactEmail?: string | null };
+
+/** `PUT /partner/courses/{courseId}/time-windows` body. Replaces both lists. */
+export type TimeWindowsInput = { openingHours: OpeningHours[]; intakeWindows: OpeningHours[] };

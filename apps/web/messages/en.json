@@ -259,7 +259,7 @@
       "intakeHint": "Hours when the course accepts play requests from golfers. This is not a tee sheet.",
       "noteTitle": "Changing this information",
       "noteManaged": "The course name, address, photos and location are managed by FlyGolf. Contact FlyGolf to change them.",
-      "noteUpcoming": "Editing the contact phone number and opening hours yourself will be added to this page.",
+      "noteEditable": "The phone number and hours you edit here show on the course page right away.",
       "weekdays": {
         "mon": "Mon",
         "tue": "Tue",
@@ -268,6 +268,51 @@
         "fri": "Fri",
         "sat": "Sat",
         "sun": "Sun"
+      },
+      "edit": {
+        "open": "Edit",
+        "openContact": "Edit contact details",
+        "openOpening": "Edit opening hours",
+        "openIntake": "Edit request hours",
+        "contactTitle": "Edit contact details",
+        "contactDescription": "FlyGolf calls this number to verify, and golfers see it on the course page.",
+        "phone": "Official phone number",
+        "phoneHint": "10-digit mobile number, for example 0912 345 678.",
+        "email": "Email for requests",
+        "emailHint": "Leave empty to keep the current email.",
+        "openingTitle": "Edit opening hours",
+        "openingDescription": "Golfers see these opening hours on the course page.",
+        "intakeTitle": "Edit request hours",
+        "intakeDescription": "Hours when the course takes play requests from golfers, not the tee sheet.",
+        "window": "Window {n}",
+        "weekdaysLegend": "Days of the week",
+        "opensAt": "From",
+        "closesAt": "To",
+        "addWindow": "Add hours",
+        "removeWindow": "Remove window {n}",
+        "emptyList": "No hours yet. Saving an empty list shows “Not provided” on the course page.",
+        "limit": "Up to {max} windows.",
+        "save": "Save",
+        "savedContact": "Contact details saved.",
+        "savedOpening": "Opening hours saved.",
+        "savedIntake": "Request hours saved.",
+        "errors": {
+          "required": "Enter a phone number.",
+          "invalidPhone": "This number is not valid. Enter a 10-digit mobile number, for example 0912 345 678.",
+          "invalidEmail": "This email is not valid, for example course@example.vn.",
+          "noWeekday": "Choose at least one day.",
+          "timeRequired": "Enter a time.",
+          "closesBeforeOpens": "The end time must be after the start time."
+        },
+        "weekdayNames": {
+          "mon": "Monday",
+          "tue": "Tuesday",
+          "wed": "Wednesday",
+          "thu": "Thursday",
+          "fri": "Friday",
+          "sat": "Saturday",
+          "sun": "Sunday"
+        }
       }
     },
     "pricing": {

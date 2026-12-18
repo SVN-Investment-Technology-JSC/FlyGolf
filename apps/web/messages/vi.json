@@ -259,7 +259,7 @@
       "intakeHint": "Khung giờ sân nhận yêu cầu chơi từ golfer, không phải lịch tee time.",
       "noteTitle": "Thay đổi thông tin",
       "noteManaged": "Tên sân, địa chỉ, ảnh và vị trí do FlyGolf quản lý. Muốn thay đổi, hãy liên hệ FlyGolf.",
-      "noteUpcoming": "Việc tự sửa số điện thoại liên hệ và giờ mở cửa sẽ được bổ sung tại trang này.",
+      "noteEditable": "Số điện thoại và giờ bạn sửa ở đây hiện ngay trên trang sân.",
       "weekdays": {
         "mon": "T2",
         "tue": "T3",
@@ -268,6 +268,51 @@
         "fri": "T6",
         "sat": "T7",
         "sun": "CN"
+      },
+      "edit": {
+        "open": "Sửa",
+        "openContact": "Sửa thông tin liên hệ",
+        "openOpening": "Sửa giờ mở cửa",
+        "openIntake": "Sửa khung giờ nhận yêu cầu",
+        "contactTitle": "Sửa thông tin liên hệ",
+        "contactDescription": "FlyGolf gọi số này khi cần xác minh, golfer thấy số này trên trang sân.",
+        "phone": "Số điện thoại chính thức",
+        "phoneHint": "Số di động 10 số, ví dụ 0912 345 678.",
+        "email": "Email nhận yêu cầu",
+        "emailHint": "Để trống thì giữ nguyên email hiện có.",
+        "openingTitle": "Sửa giờ mở cửa",
+        "openingDescription": "Golfer thấy giờ mở cửa này trên trang sân.",
+        "intakeTitle": "Sửa khung giờ nhận yêu cầu",
+        "intakeDescription": "Khung giờ sân nhận yêu cầu chơi từ golfer, không phải lịch tee time.",
+        "window": "Khung {n}",
+        "weekdaysLegend": "Ngày trong tuần",
+        "opensAt": "Từ",
+        "closesAt": "Đến",
+        "addWindow": "Thêm khung giờ",
+        "removeWindow": "Xoá khung {n}",
+        "emptyList": "Chưa có khung giờ nào. Lưu khi trống thì trang sân hiện “Chưa cung cấp”.",
+        "limit": "Tối đa {max} khung giờ.",
+        "save": "Lưu",
+        "savedContact": "Đã lưu thông tin liên hệ.",
+        "savedOpening": "Đã lưu giờ mở cửa.",
+        "savedIntake": "Đã lưu khung giờ nhận yêu cầu.",
+        "errors": {
+          "required": "Nhập số điện thoại.",
+          "invalidPhone": "Số chưa đúng. Nhập số di động 10 số, ví dụ 0912 345 678.",
+          "invalidEmail": "Email chưa đúng định dạng, ví dụ san@example.vn.",
+          "noWeekday": "Chọn ít nhất một ngày.",
+          "timeRequired": "Nhập giờ.",
+          "closesBeforeOpens": "Giờ kết thúc phải sau giờ bắt đầu."
+        },
+        "weekdayNames": {
+          "mon": "Thứ Hai",
+          "tue": "Thứ Ba",
+          "wed": "Thứ Tư",
+          "thu": "Thứ Năm",
+          "fri": "Thứ Sáu",
+          "sat": "Thứ Bảy",
+          "sun": "Chủ Nhật"
+        }
       }
     },
     "pricing": {

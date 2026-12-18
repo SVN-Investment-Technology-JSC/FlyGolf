@@ -21,7 +21,7 @@ export const CLIENT_KEYS = [
 ] as const;
 
 // Keys for client components of the Portal, sent only on /portal pages (portal/layout.tsx), not on /login or /admin.
-export const PORTAL_CLIENT_KEYS = ['portal.form', 'portal.pricing', 'portal.claim.form', 'portal.courseStatus', 'portal.status.forbidden', 'portal.status.form', 'portal.status.notices', 'portal.status.add'] as const;
+export const PORTAL_CLIENT_KEYS = ['portal.form', 'portal.pricing', 'portal.claim.form', 'portal.courseStatus', 'portal.status.forbidden', 'portal.status.form', 'portal.status.notices', 'portal.status.add', 'portal.course.edit', 'portal.course.weekdays'] as const;
 
 type Tree = { [key: string]: unknown };
 
