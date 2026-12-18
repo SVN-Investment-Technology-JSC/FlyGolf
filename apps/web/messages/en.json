@@ -41,7 +41,8 @@
       "requests": "Course requests",
       "course": "Course info",
       "pricing": "Pricing and settings",
-      "status": "Status and maintenance"
+      "status": "Status and maintenance",
+      "claim": "Claim a course"
     },
     "admin": {
       "partners": "Partner verification",
@@ -201,6 +202,267 @@
       },
       "termsVersion": {
         "REQUIRED": "Agree to the terms and privacy policy to continue."
+      }
+    }
+  },
+  "portal": {
+    "coursePicker": {
+      "label": "Course you manage"
+    },
+    "courseStatus": {
+      "active": "Open",
+      "limited": "Limited",
+      "closed": "Closed"
+    },
+    "claimStatus": {
+      "pending": "Waiting for verification",
+      "verified": "Verified",
+      "rejected": "Rejected"
+    },
+    "source": {
+      "partner": "course partner",
+      "admin": "FlyGolf",
+      "directory": "course directory",
+      "platform_default": "FlyGolf default"
+    },
+    "updatedAt": "Updated {time} · source: {source}",
+    "form": {
+      "required": "Required",
+      "optional": "Optional",
+      "saving": "Saving…",
+      "saved": "Saved.",
+      "cancel": "Cancel",
+      "tooLong": "At most {max} characters.",
+      "charCount": "{count}/{max}"
+    },
+    "loadError": "Could not load the course data. Try again in a few minutes.",
+    "course": {
+      "metaTitle": "Course information",
+      "title": "Course information",
+      "lead": "What golfers see about your course on FlyGolf.",
+      "pendingTitle": "Course not published yet",
+      "pendingLead": "FlyGolf is completing this course's information. It will appear here once the course is published.",
+      "coverAlt": "Photo of {name}",
+      "general": "General",
+      "name": "Course name",
+      "area": "Area",
+      "areaValue": "{area}, {city}",
+      "address": "Address",
+      "holes": "Holes",
+      "holesValue": "{count} holes",
+      "contact": "Contact",
+      "contactPhone": "Official phone number",
+      "callPhone": "Call {phone}",
+      "notProvided": "Not provided",
+      "openingHours": "Opening hours",
+      "intakeWindows": "Request intake hours",
+      "intakeHint": "Hours when the course accepts play requests from golfers. This is not a tee sheet.",
+      "noteTitle": "Changing this information",
+      "noteManaged": "The course name, address, photos and location are managed by FlyGolf. Contact FlyGolf to change them.",
+      "noteEditable": "The phone number and hours you edit here show on the course page right away.",
+      "weekdays": {
+        "mon": "Mon",
+        "tue": "Tue",
+        "wed": "Wed",
+        "thu": "Thu",
+        "fri": "Fri",
+        "sat": "Sat",
+        "sun": "Sun"
+      },
+      "edit": {
+        "open": "Edit",
+        "openContact": "Edit contact details",
+        "openOpening": "Edit opening hours",
+        "openIntake": "Edit request hours",
+        "contactTitle": "Edit contact details",
+        "contactDescription": "FlyGolf calls this number to verify, and golfers see it on the course page.",
+        "phone": "Official phone number",
+        "phoneHint": "10-digit mobile number, for example 0912 345 678.",
+        "email": "Email for requests",
+        "emailHint": "Leave empty to keep the current email.",
+        "openingTitle": "Edit opening hours",
+        "openingDescription": "Golfers see these opening hours on the course page.",
+        "intakeTitle": "Edit request hours",
+        "intakeDescription": "Hours when the course takes play requests from golfers, not the tee sheet.",
+        "window": "Window {n}",
+        "weekdaysLegend": "Days of the week",
+        "opensAt": "From",
+        "closesAt": "To",
+        "addWindow": "Add hours",
+        "removeWindow": "Remove window {n}",
+        "emptyList": "No hours yet. Saving an empty list shows “Not provided” on the course page.",
+        "limit": "Up to {max} windows.",
+        "save": "Save",
+        "savedContact": "Contact details saved.",
+        "savedOpening": "Opening hours saved.",
+        "savedIntake": "Request hours saved.",
+        "errors": {
+          "required": "Enter a phone number.",
+          "invalidPhone": "This number is not valid. Enter a 10-digit mobile number, for example 0912 345 678.",
+          "invalidEmail": "This email is not valid, for example course@example.vn.",
+          "noWeekday": "Choose at least one day.",
+          "timeRequired": "Enter a time.",
+          "closesBeforeOpens": "The end time must be after the start time."
+        },
+        "weekdayNames": {
+          "mon": "Monday",
+          "tue": "Tuesday",
+          "wed": "Wednesday",
+          "thu": "Thursday",
+          "fri": "Friday",
+          "sat": "Saturday",
+          "sun": "Sunday"
+        }
+      }
+    },
+    "pricing": {
+      "metaTitle": "Pricing and settings · FlyGolf",
+      "title": "Pricing and settings",
+      "description": "Group size, reference price and conditions for each way to play at {course}. Golfers see this on the course page.",
+      "notPublished": "This course is not published on FlyGolf yet, so there is no current data. You can still fill this in now; it will show once the course is published.",
+      "audience": {
+        "single_join": {
+          "name": "Join a Flight",
+          "description": "Golfers playing alone or in a small party ask to join a Flight to make up a group."
+        },
+        "full_group": {
+          "name": "Full group",
+          "description": "A Host comes with a complete group and sends one play request for everyone."
+        }
+      },
+      "current": "Now: {min}–{max} players · {price} per person",
+      "noPrice": "no price yet",
+      "usingDefaults": "This course is using FlyGolf default settings. Press Save to use the course's own settings.",
+      "minPlayers": "Minimum players",
+      "maxPlayers": "Maximum players",
+      "price": "Reference price per person",
+      "pricePlaceholder": "For example 1.500.000",
+      "currency": "VND",
+      "priceNote": "This is a reference price, not a committed price. VND only; leave it empty if there is no price yet.",
+      "eligibility": "Who can join",
+      "eligibilityHint": "For example: preferred handicap, dress code.",
+      "cancellation": "Cancellation policy",
+      "cancellationHint": "For example: cancel at least 24 hours ahead.",
+      "save": "Save",
+      "saved": "Saved. Golfers will see the new details on the course page.",
+      "forbidden": "You no longer have permission to manage this course. The page will reload.",
+      "errors": {
+        "required": "Enter the number of players.",
+        "integer": "Enter a whole number, for example 4.",
+        "minAtLeastOne": "The number of players must be at least 1.",
+        "maxBelowMin": "Maximum players must be greater than or equal to minimum players.",
+        "price": "The price must be a whole number of VND, 0 or more."
+      }
+    },
+    "claim": {
+      "metaTitle": "Claim a course",
+      "title": "Claim a course",
+      "lead": "Ask to manage the course you work at on FlyGolf. FlyGolf gives you access once you are verified.",
+      "empty": {
+        "title": "You have not sent any claim yet",
+        "body": "Choose the course you work at and tell us your position there. FlyGolf will call the course's official phone number to verify."
+      },
+      "pending": {
+        "title": "Waiting for verification",
+        "body": "FlyGolf will call the course's official phone number to confirm that you work there. The result will show on this page.",
+        "noDocuments": "You do not need to send ID or course documents."
+      },
+      "verified": {
+        "title": "You are verified",
+        "body": "You can manage your course now, no need to sign in again.",
+        "cta": "Go to course management"
+      },
+      "list": {
+        "title": "Your claims",
+        "position": "Your position:",
+        "sentAt": "Sent at:",
+        "decidedAt": "Decided at:",
+        "rejectReason": "Reason:",
+        "rejectNoReason": "Contact FlyGolf for the reason."
+      },
+      "form": {
+        "open": "Claim a course",
+        "again": "Send again",
+        "title": "Claim a course to manage",
+        "description": "No documents needed. FlyGolf verifies by calling the course's official phone number.",
+        "course": "Course",
+        "searchPlaceholder": "Type a course name",
+        "searchHint": "Type a course name, then pick it from the list.",
+        "searching": "Searching courses…",
+        "results": "Course search results",
+        "noResults": "No matching course. Try another name.",
+        "searchError": "Could not search courses.",
+        "retrySearch": "Search again",
+        "selected": "Selected: {name}",
+        "position": "Your position at the course",
+        "positionHint": "For example: Course manager, Head of bookings",
+        "message": "Message to FlyGolf",
+        "messagePlaceholder": "Anything that helps FlyGolf verify faster, for example when you can take a call",
+        "submit": "Send claim",
+        "sending": "Sending…",
+        "success": "Claim sent. FlyGolf will call the course's official phone number to verify.",
+        "errors": {
+          "courseRequired": "Choose the course you want to manage.",
+          "positionRequired": "Enter your position at the course.",
+          "alreadyPending": "You already have a claim waiting for verification for this course.",
+          "alreadyManaging": "You already manage this course.",
+          "courseGone": "This course is no longer on FlyGolf. Choose another course."
+        }
+      }
+    },
+    "status": {
+      "title": "Course status and maintenance",
+      "lead": "Golfers see the status and maintenance schedule of {course} on the course page, with the update time.",
+      "forbidden": "You no longer have permission to manage this course. The page will reload.",
+      "current": {
+        "heading": "Current status"
+      },
+      "form": {
+        "heading": "Update status",
+        "legend": "Course status",
+        "note": "Note for golfers",
+        "notePlaceholder": "For example: back nine closed for turf maintenance.",
+        "noteHint": "A reason is required when the course is Limited or Closed.",
+        "noteRequired": "Enter a note when the course is Limited or Closed, so golfers know why.",
+        "save": "Save status",
+        "saved": "Course status saved."
+      },
+      "notices": {
+        "heading": "Maintenance schedule",
+        "lead": "Current and upcoming notices. Times are in Vietnam time.",
+        "empty": "No current or upcoming maintenance.",
+        "unpublished": "FlyGolf has not published this course yet, so notices are not listed. You can still create one; it shows once the course is published.",
+        "ongoing": "In progress",
+        "upcoming": "Upcoming",
+        "from": "Starts",
+        "to": "Ends",
+        "noEnd": "End not known yet",
+        "delete": "Delete",
+        "deleteLabel": "Delete notice {title}",
+        "deleteAsk": "Delete this notice? Golfers will no longer see it.",
+        "confirmDelete": "Confirm delete",
+        "deleting": "Deleting…",
+        "keep": "Keep"
+      },
+      "add": {
+        "open": "Add maintenance",
+        "heading": "Add maintenance",
+        "description": "Golfers see this notice on the course page.",
+        "title": "Title",
+        "titlePlaceholder": "For example: Irrigation maintenance",
+        "message": "Details",
+        "messagePlaceholder": "Which area is closed and how it affects play.",
+        "startsAt": "Starts",
+        "endsAt": "Ends",
+        "timeHint": "Vietnam time (GMT+7).",
+        "endsAtHint": "Leave empty if the end time is not known yet.",
+        "submit": "Save notice",
+        "saved": "Maintenance notice added.",
+        "errors": {
+          "required": "This is required.",
+          "invalid": "The time is not valid. Pick a date and time.",
+          "endBeforeStart": "The end time must be the same as or after the start time."
+        }
       }
     }
   }

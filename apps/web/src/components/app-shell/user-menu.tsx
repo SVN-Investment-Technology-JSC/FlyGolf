@@ -22,7 +22,10 @@ export async function UserMenu({ area }: { area: Area }) {
         <p className="truncate text-sm font-semibold">{viewer.displayName}</p>
         {role ? <p className="text-sm text-muted-foreground">{role}</p> : null}
       </div>
-      <LanguageSwitch className="hidden sm:inline-flex" />
+      {/* Wrapped: LanguageSwitch sets inline-flex itself, which overrides a `hidden` passed in. Phones use the menu drawer's copy. */}
+      <div className="hidden sm:block">
+        <LanguageSwitch />
+      </div>
       <SignOutButton />
     </div>
   );

@@ -41,7 +41,8 @@
       "requests": "Yêu cầu sân",
       "course": "Thông tin sân",
       "pricing": "Giá và cấu hình",
-      "status": "Tình trạng, bảo trì"
+      "status": "Tình trạng, bảo trì",
+      "claim": "Nhận quyền sân"
     },
     "admin": {
       "partners": "Xác minh đối tác",
@@ -201,6 +202,267 @@
       },
       "termsVersion": {
         "REQUIRED": "Đồng ý điều khoản và chính sách riêng tư để tiếp tục."
+      }
+    }
+  },
+  "portal": {
+    "coursePicker": {
+      "label": "Sân đang quản lý"
+    },
+    "courseStatus": {
+      "active": "Hoạt động",
+      "limited": "Giới hạn",
+      "closed": "Đóng"
+    },
+    "claimStatus": {
+      "pending": "Đang chờ xác minh",
+      "verified": "Đã xác minh",
+      "rejected": "Bị từ chối"
+    },
+    "source": {
+      "partner": "đối tác sân",
+      "admin": "FlyGolf",
+      "directory": "danh bạ sân",
+      "platform_default": "mặc định FlyGolf"
+    },
+    "updatedAt": "Cập nhật lúc {time} · nguồn {source}",
+    "form": {
+      "required": "Bắt buộc",
+      "optional": "Không bắt buộc",
+      "saving": "Đang lưu…",
+      "saved": "Đã lưu.",
+      "cancel": "Huỷ",
+      "tooLong": "Tối đa {max} ký tự.",
+      "charCount": "{count}/{max}"
+    },
+    "loadError": "Không tải được dữ liệu sân. Thử lại sau ít phút.",
+    "course": {
+      "metaTitle": "Thông tin sân",
+      "title": "Thông tin sân",
+      "lead": "Thông tin golfer thấy về sân của bạn trên FlyGolf.",
+      "pendingTitle": "Sân chưa được công bố",
+      "pendingLead": "FlyGolf đang hoàn thiện thông tin sân. Thông tin sẽ hiện ở đây khi sân được công bố.",
+      "coverAlt": "Ảnh sân {name}",
+      "general": "Thông tin chung",
+      "name": "Tên sân",
+      "area": "Khu vực",
+      "areaValue": "{area}, {city}",
+      "address": "Địa chỉ",
+      "holes": "Số hố",
+      "holesValue": "{count} hố",
+      "contact": "Liên hệ",
+      "contactPhone": "Số điện thoại chính thức",
+      "callPhone": "Gọi {phone}",
+      "notProvided": "Chưa cung cấp",
+      "openingHours": "Giờ mở cửa",
+      "intakeWindows": "Khung giờ nhận yêu cầu",
+      "intakeHint": "Khung giờ sân nhận yêu cầu chơi từ golfer, không phải lịch tee time.",
+      "noteTitle": "Thay đổi thông tin",
+      "noteManaged": "Tên sân, địa chỉ, ảnh và vị trí do FlyGolf quản lý. Muốn thay đổi, hãy liên hệ FlyGolf.",
+      "noteEditable": "Số điện thoại và giờ bạn sửa ở đây hiện ngay trên trang sân.",
+      "weekdays": {
+        "mon": "T2",
+        "tue": "T3",
+        "wed": "T4",
+        "thu": "T5",
+        "fri": "T6",
+        "sat": "T7",
+        "sun": "CN"
+      },
+      "edit": {
+        "open": "Sửa",
+        "openContact": "Sửa thông tin liên hệ",
+        "openOpening": "Sửa giờ mở cửa",
+        "openIntake": "Sửa khung giờ nhận yêu cầu",
+        "contactTitle": "Sửa thông tin liên hệ",
+        "contactDescription": "FlyGolf gọi số này khi cần xác minh, golfer thấy số này trên trang sân.",
+        "phone": "Số điện thoại chính thức",
+        "phoneHint": "Số di động 10 số, ví dụ 0912 345 678.",
+        "email": "Email nhận yêu cầu",
+        "emailHint": "Để trống thì giữ nguyên email hiện có.",
+        "openingTitle": "Sửa giờ mở cửa",
+        "openingDescription": "Golfer thấy giờ mở cửa này trên trang sân.",
+        "intakeTitle": "Sửa khung giờ nhận yêu cầu",
+        "intakeDescription": "Khung giờ sân nhận yêu cầu chơi từ golfer, không phải lịch tee time.",
+        "window": "Khung {n}",
+        "weekdaysLegend": "Ngày trong tuần",
+        "opensAt": "Từ",
+        "closesAt": "Đến",
+        "addWindow": "Thêm khung giờ",
+        "removeWindow": "Xoá khung {n}",
+        "emptyList": "Chưa có khung giờ nào. Lưu khi trống thì trang sân hiện “Chưa cung cấp”.",
+        "limit": "Tối đa {max} khung giờ.",
+        "save": "Lưu",
+        "savedContact": "Đã lưu thông tin liên hệ.",
+        "savedOpening": "Đã lưu giờ mở cửa.",
+        "savedIntake": "Đã lưu khung giờ nhận yêu cầu.",
+        "errors": {
+          "required": "Nhập số điện thoại.",
+          "invalidPhone": "Số chưa đúng. Nhập số di động 10 số, ví dụ 0912 345 678.",
+          "invalidEmail": "Email chưa đúng định dạng, ví dụ san@example.vn.",
+          "noWeekday": "Chọn ít nhất một ngày.",
+          "timeRequired": "Nhập giờ.",
+          "closesBeforeOpens": "Giờ kết thúc phải sau giờ bắt đầu."
+        },
+        "weekdayNames": {
+          "mon": "Thứ Hai",
+          "tue": "Thứ Ba",
+          "wed": "Thứ Tư",
+          "thu": "Thứ Năm",
+          "fri": "Thứ Sáu",
+          "sat": "Thứ Bảy",
+          "sun": "Chủ Nhật"
+        }
+      }
+    },
+    "pricing": {
+      "metaTitle": "Giá và cấu hình · FlyGolf",
+      "title": "Giá và cấu hình",
+      "description": "Số người, giá tham khảo và điều kiện cho từng kiểu chơi tại {course}. Golfer thấy các thông tin này ở trang sân.",
+      "notPublished": "Sân chưa được đăng trên FlyGolf nên chưa có dữ liệu hiện tại. Bạn vẫn có thể nhập trước, thông tin sẽ hiển thị khi sân được đăng.",
+      "audience": {
+        "single_join": {
+          "name": "Lẻ ghép flight",
+          "description": "Golfer đi một mình hoặc ít người, xin vào Flight để ghép đủ nhóm."
+        },
+        "full_group": {
+          "name": "Nhóm đủ người",
+          "description": "Host đến cùng nhóm đã đủ người, gửi yêu cầu chơi cho cả nhóm."
+        }
+      },
+      "current": "Hiện tại: {min}–{max} người · {price} mỗi người",
+      "noPrice": "chưa có giá",
+      "usingDefaults": "Sân đang dùng cấu hình mặc định của FlyGolf. Bấm Lưu để dùng cấu hình riêng của sân.",
+      "minPlayers": "Số người tối thiểu",
+      "maxPlayers": "Số người tối đa",
+      "price": "Giá tham khảo mỗi người",
+      "pricePlaceholder": "Ví dụ 1.500.000",
+      "currency": "VNĐ",
+      "priceNote": "Đây là giá tham khảo, không phải giá cam kết. Chỉ tính bằng VNĐ, để trống nếu chưa có giá.",
+      "eligibility": "Điều kiện tham gia",
+      "eligibilityHint": "Ví dụ: handicap mong muốn, trang phục.",
+      "cancellation": "Chính sách huỷ",
+      "cancellationHint": "Ví dụ: huỷ trước 24 giờ.",
+      "save": "Lưu",
+      "saved": "Đã lưu. Golfer sẽ thấy thông tin mới ở trang sân.",
+      "forbidden": "Bạn không còn quyền quản lý sân này. Trang sẽ tải lại.",
+      "errors": {
+        "required": "Nhập số người.",
+        "integer": "Nhập số nguyên, ví dụ 4.",
+        "minAtLeastOne": "Số người phải từ 1 trở lên.",
+        "maxBelowMin": "Số người tối đa phải lớn hơn hoặc bằng số người tối thiểu.",
+        "price": "Giá phải là số nguyên VNĐ từ 0 trở lên."
+      }
+    },
+    "claim": {
+      "metaTitle": "Nhận quản lý sân",
+      "title": "Nhận quản lý sân",
+      "lead": "Gửi yêu cầu để quản lý sân bạn đang làm việc trên FlyGolf. FlyGolf xác minh xong sẽ cấp quyền cho bạn.",
+      "empty": {
+        "title": "Bạn chưa gửi yêu cầu nào",
+        "body": "Chọn sân bạn đang làm việc và cho biết vị trí của bạn tại sân. FlyGolf sẽ gọi số điện thoại chính thức của sân để xác minh."
+      },
+      "pending": {
+        "title": "Đang chờ xác minh",
+        "body": "FlyGolf sẽ gọi số điện thoại chính thức của sân để xác nhận bạn làm việc tại đó. Kết quả sẽ hiện trên trang này.",
+        "noDocuments": "Bạn không cần gửi giấy tờ tuỳ thân hay giấy tờ của sân."
+      },
+      "verified": {
+        "title": "Bạn đã được xác minh",
+        "body": "Bạn có thể quản lý sân ngay, không cần đăng nhập lại.",
+        "cta": "Vào quản lý sân"
+      },
+      "list": {
+        "title": "Yêu cầu đã gửi",
+        "position": "Vị trí của bạn:",
+        "sentAt": "Gửi lúc:",
+        "decidedAt": "Xử lý lúc:",
+        "rejectReason": "Lý do từ chối:",
+        "rejectNoReason": "Liên hệ FlyGolf để biết lý do từ chối."
+      },
+      "form": {
+        "open": "Gửi yêu cầu nhận sân",
+        "again": "Gửi lại yêu cầu",
+        "title": "Yêu cầu nhận quản lý sân",
+        "description": "Không cần giấy tờ. FlyGolf xác minh bằng cách gọi số điện thoại chính thức của sân.",
+        "course": "Sân",
+        "searchPlaceholder": "Nhập tên sân",
+        "searchHint": "Nhập tên sân rồi chọn trong danh sách.",
+        "searching": "Đang tìm sân…",
+        "results": "Kết quả tìm sân",
+        "noResults": "Không tìm thấy sân phù hợp. Thử tên khác.",
+        "searchError": "Không tìm được sân.",
+        "retrySearch": "Tìm lại",
+        "selected": "Đã chọn: {name}",
+        "position": "Vị trí của bạn tại sân",
+        "positionHint": "Ví dụ: Quản lý sân, Trưởng bộ phận đặt sân",
+        "message": "Lời nhắn cho FlyGolf",
+        "messagePlaceholder": "Thông tin giúp FlyGolf xác minh nhanh hơn, ví dụ giờ có thể nghe máy",
+        "submit": "Gửi yêu cầu",
+        "sending": "Đang gửi…",
+        "success": "Đã gửi yêu cầu. FlyGolf sẽ gọi số điện thoại chính thức của sân để xác minh.",
+        "errors": {
+          "courseRequired": "Chọn sân bạn muốn quản lý.",
+          "positionRequired": "Nhập vị trí của bạn tại sân.",
+          "alreadyPending": "Bạn đã có yêu cầu đang chờ xác minh cho sân này.",
+          "alreadyManaging": "Bạn đang quản lý sân này rồi.",
+          "courseGone": "Sân này không còn trên FlyGolf. Chọn sân khác."
+        }
+      }
+    },
+    "status": {
+      "title": "Tình trạng sân và bảo trì",
+      "lead": "Golfer thấy tình trạng và lịch bảo trì của {course} trên trang sân, kèm giờ cập nhật.",
+      "forbidden": "Bạn không còn quyền quản lý sân này. Trang sẽ tải lại.",
+      "current": {
+        "heading": "Tình trạng hiện tại"
+      },
+      "form": {
+        "heading": "Cập nhật tình trạng",
+        "legend": "Tình trạng sân",
+        "note": "Ghi chú cho golfer",
+        "notePlaceholder": "Ví dụ: Đóng 9 hố sau để bảo trì cỏ.",
+        "noteHint": "Cần ghi lý do khi sân Giới hạn hoặc Đóng.",
+        "noteRequired": "Nhập ghi chú khi sân Giới hạn hoặc Đóng, để golfer biết lý do.",
+        "save": "Lưu tình trạng",
+        "saved": "Đã lưu tình trạng sân."
+      },
+      "notices": {
+        "heading": "Lịch bảo trì",
+        "lead": "Thông báo đang diễn ra và sắp tới. Giờ theo giờ Việt Nam.",
+        "empty": "Chưa có lịch bảo trì nào đang diễn ra hoặc sắp tới.",
+        "unpublished": "Sân chưa được FlyGolf công khai nên chưa hiện danh sách thông báo. Bạn vẫn có thể tạo thông báo; thông báo sẽ hiện khi sân được công khai.",
+        "ongoing": "Đang diễn ra",
+        "upcoming": "Sắp tới",
+        "from": "Bắt đầu",
+        "to": "Kết thúc",
+        "noEnd": "Chưa rõ giờ kết thúc",
+        "delete": "Xoá",
+        "deleteLabel": "Xoá thông báo {title}",
+        "deleteAsk": "Xoá thông báo này? Golfer sẽ không thấy nữa.",
+        "confirmDelete": "Xác nhận xoá",
+        "deleting": "Đang xoá…",
+        "keep": "Giữ lại"
+      },
+      "add": {
+        "open": "Thêm lịch bảo trì",
+        "heading": "Thêm lịch bảo trì",
+        "description": "Golfer thấy thông báo này trên trang sân.",
+        "title": "Tiêu đề",
+        "titlePlaceholder": "Ví dụ: Bảo trì hệ thống tưới",
+        "message": "Nội dung",
+        "messagePlaceholder": "Khu vực nào đóng, ảnh hưởng gì đến lượt chơi.",
+        "startsAt": "Bắt đầu",
+        "endsAt": "Kết thúc",
+        "timeHint": "Giờ Việt Nam (GMT+7).",
+        "endsAtHint": "Bỏ trống nếu chưa biết giờ kết thúc.",
+        "submit": "Lưu thông báo",
+        "saved": "Đã thêm lịch bảo trì.",
+        "errors": {
+          "required": "Thông tin này bắt buộc.",
+          "invalid": "Thời gian chưa đúng. Chọn ngày và giờ.",
+          "endBeforeStart": "Giờ kết thúc phải bằng hoặc sau giờ bắt đầu."
+        }
       }
     }
   }

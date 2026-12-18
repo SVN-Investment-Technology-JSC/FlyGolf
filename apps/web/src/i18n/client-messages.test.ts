@@ -5,14 +5,14 @@ import { describe, expect, it } from 'vitest';
 
 import en from '../../messages/en.json';
 import vi from '../../messages/vi.json';
-import { CLIENT_KEYS, pickMessages } from './client-messages';
+import { CLIENT_KEYS, PORTAL_CLIENT_KEYS, pickMessages } from './client-messages';
 
 const has = (tree: unknown, path: string) =>
   path.split('.').reduce<unknown>((n, k) => (n && typeof n === 'object' ? (n as Record<string, unknown>)[k] : undefined), tree) !== undefined;
 
 describe('chữ gửi xuống trình duyệt (0004-N2)', () => {
   it('mọi khoá trong CLIENT_KEYS có ở cả hai ngôn ngữ', () => {
-    expect(CLIENT_KEYS.filter((k) => !has(vi, k) || !has(en, k))).toEqual([]);
+    expect([...CLIENT_KEYS, ...PORTAL_CLIENT_KEYS].filter((k) => !has(vi, k) || !has(en, k))).toEqual([]);
   });
 
   it('không gửi chữ các màn Portal/Admin, menu, câu gợi ý dev', () => {
@@ -23,8 +23,13 @@ describe('chữ gửi xuống trình duyệt (0004-N2)', () => {
     expect(Object.keys(pickMessages(vi)).sort()).toEqual(['common', 'errors', 'language', 'login', 'pageError', 'shell']);
   });
 
+  it('chữ Portal chỉ gửi ở trang Portal', () => {
+    expect(Object.keys(pickMessages(vi, PORTAL_CLIENT_KEYS))).toEqual(['portal']);
+    expect(PORTAL_CLIENT_KEYS.every((k) => k.startsWith('portal.'))).toBe(true);
+  });
+
   it('khoá mà component client gọi đều có trong bộ gửi xuống', () => {
-    const picked = pickMessages(vi);
+    const picked = pickMessages(vi, [...CLIENT_KEYS, ...PORTAL_CLIENT_KEYS]);
     const missing: string[] = [];
     const walk = (dir: string): string[] =>
       readdirSync(dir).flatMap((n: string) => (statSync(join(dir, n)).isDirectory() ? walk(join(dir, n)) : [join(dir, n)]));

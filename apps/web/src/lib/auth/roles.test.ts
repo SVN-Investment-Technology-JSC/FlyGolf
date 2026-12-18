@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { canAccess, homeFor, isRole, roleFor, safeNext } from './roles';
+import { canAccess, canManageCourses, homeFor, isRole, roleFor, safeNext } from './roles';
 
 describe('canAccess', () => {
   it('cho đúng vai trò vào đúng khu vực', () => {
@@ -8,10 +8,11 @@ describe('canAccess', () => {
     expect(canAccess(['admin_manager'], 'admin')).toBe(true);
     expect(canAccess(['admin_operator'], 'admin')).toBe(true);
     expect(canAccess(['golfer', 'partner'], 'portal')).toBe(true);
+    // A golfer enters the Portal only to claim a course (T15).
+    expect(canAccess(['golfer'], 'portal')).toBe(true);
   });
 
   it('chặn sai vai trò', () => {
-    expect(canAccess(['golfer'], 'portal')).toBe(false);
     expect(canAccess(['golfer'], 'admin')).toBe(false);
     expect(canAccess(['admin_manager'], 'portal')).toBe(false);
     expect(canAccess(['admin_operator'], 'portal')).toBe(false);
@@ -26,7 +27,8 @@ describe('homeFor', () => {
     expect(homeFor(['partner'])).toBe('/portal/requests');
     expect(homeFor(['admin_operator'])).toBe('/admin/partners');
     expect(homeFor(['partner', 'admin_manager'])).toBe('/admin/partners');
-    expect(homeFor(['golfer'])).toBeNull();
+    expect(homeFor(['golfer'])).toBe('/portal/claim');
+    expect(homeFor(['golfer', 'partner'])).toBe('/portal/requests');
     expect(homeFor([])).toBeNull();
   });
 });
@@ -36,7 +38,18 @@ describe('roleFor', () => {
     expect(roleFor(['admin_manager'], 'admin')).toBe('admin_manager');
     expect(roleFor(['admin_operator'], 'admin')).toBe('admin_operator');
     expect(roleFor(['golfer', 'partner'], 'portal')).toBe('partner');
-    expect(roleFor(['golfer'], 'portal')).toBeNull();
+    expect(roleFor(['partner', 'golfer'], 'portal')).toBe('partner');
+    expect(roleFor(['golfer'], 'portal')).toBe('golfer');
+    expect(roleFor(['admin_manager'], 'portal')).toBeNull();
+  });
+});
+
+describe('canManageCourses', () => {
+  it('chỉ đối tác mới vào trang quản lý sân', () => {
+    expect(canManageCourses(['partner'])).toBe(true);
+    expect(canManageCourses(['golfer', 'partner'])).toBe(true);
+    expect(canManageCourses(['golfer'])).toBe(false);
+    expect(canManageCourses(['admin_manager'])).toBe(false);
   });
 });
 
