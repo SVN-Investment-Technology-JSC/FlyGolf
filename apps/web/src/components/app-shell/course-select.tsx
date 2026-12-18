@@ -1,7 +1,7 @@
 'use client';
 
 import { ChevronDown } from 'lucide-react';
-import { useRef, useTransition } from 'react';
+import { useId, useRef, useTransition } from 'react';
 
 import { selectCourse } from '@/lib/portal/actions';
 
@@ -17,14 +17,16 @@ export function CourseSelect({
 }) {
   const form = useRef<HTMLFormElement>(null);
   const [pending, start] = useTransition();
+  // The picker is rendered twice (phone row and top bar), so each copy needs its own id.
+  const id = useId();
 
   return (
-    <form ref={form} action={(fd) => start(() => selectCourse(fd))} className="relative min-w-0 max-w-[60vw] sm:max-w-xs">
-      <label htmlFor="course-picker" className="sr-only">
+    <form ref={form} action={(fd) => start(() => selectCourse(fd))} className="relative w-full min-w-0 sm:w-64">
+      <label htmlFor={id} className="sr-only">
         {label}
       </label>
       <select
-        id="course-picker"
+        id={id}
         name="courseId"
         defaultValue={currentId}
         disabled={pending}

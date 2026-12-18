@@ -3,7 +3,7 @@
 import { cn } from 'cn';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { useState, type FormEvent } from 'react';
+import { useRef, useState, type FormEvent } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Field } from '@/components/ui/field';
@@ -45,6 +45,7 @@ export function ClaimForm({ variant = 'primary', initialCourse }: { variant?: 'p
   const [position, setPosition] = useState('');
   const [message, setMessage] = useState('');
   const [busy, setBusy] = useState(false);
+  const inFlight = useRef(false);
   const [success, setSuccess] = useState(false);
   // Local errors are keys, translated at render so they follow a language change; API errors are already text.
   const [local, setLocal] = useState<Partial<Record<FieldName, ClaimFieldError>>>({});
@@ -80,7 +81,8 @@ export function ClaimForm({ variant = 'primary', initialCourse }: { variant?: 'p
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    if (busy) return;
+    // State updates are async: a ref blocks a second submit in the same tick (double tap).
+    if (inFlight.current) return;
     const input = { courseId: course?.id ?? null, positionAtCourse: position, message };
     const errors = validateClaim(input);
     setLocal(errors);
@@ -88,8 +90,10 @@ export function ClaimForm({ variant = 'primary', initialCourse }: { variant?: 'p
     setFormError(null);
     if (Object.keys(errors).length > 0) return;
 
+    inFlight.current = true;
     setBusy(true);
     const res = await apiFetch<PartnerClaimDetail>('/partner-claims', { method: 'POST', body: toClaimBody(input) });
+    inFlight.current = false;
     setBusy(false);
     if (res.ok) {
       setOpen(false);

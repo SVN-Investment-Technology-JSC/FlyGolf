@@ -39,9 +39,11 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
           </Suspense>
           <p className="hidden text-base font-semibold sm:block md:hidden">{brand}</p>
           {area === 'portal' ? (
-            <Suspense fallback={null}>
-              <CoursePicker />
-            </Suspense>
+            <div className="hidden min-w-0 sm:block">
+              <Suspense fallback={null}>
+                <CoursePicker />
+              </Suspense>
+            </div>
           ) : null}
           <div className="ml-auto">
             <Suspense fallback={<Skeleton className="h-11 w-40" />}>
@@ -49,6 +51,12 @@ export function AppShell({ area, children }: { area: Area; children: ReactNode }
             </Suspense>
           </div>
         </header>
+        {area === 'portal' ? (
+          // Phones: the top bar has no room left, so the course picker gets its own full-width row.
+          <Suspense fallback={null}>
+            <CoursePicker className="border-b border-line bg-card px-4 py-2 sm:hidden" />
+          </Suspense>
+        ) : null}
 
         <main className="flex-1 p-4 md:p-8">
           <Suspense fallback={<PageSkeleton />}>

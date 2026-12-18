@@ -10,7 +10,7 @@ import { CourseSelect } from './course-select';
  * The course a partner is working on, in the top bar (S6). Only permitted courses are listed;
  * with two or more the partner can switch. Reads the session, so it sits inside `<Suspense>`.
  */
-export async function CoursePicker() {
+export async function CoursePicker({ className }: { className?: string }) {
   const courses = await getPartnerCoursesSafe();
   const current = pickCourse(courses, (await cookies()).get(COURSE_COOKIE)?.value);
   if (!current) return null;
@@ -18,17 +18,21 @@ export async function CoursePicker() {
 
   if (courses.length === 1) {
     return (
-      <p className="min-w-0 truncate text-base font-semibold" title={current.name}>
-        <span className="sr-only">{t('label')}: </span>
-        {current.name}
-      </p>
+      <div className={className}>
+        <p className="min-w-0 truncate text-base font-semibold" title={current.name}>
+          <span className="sr-only">{t('label')}: </span>
+          {current.name}
+        </p>
+      </div>
     );
   }
   return (
-    <CourseSelect
+    <div className={className}>
+      <CourseSelect
       label={t('label')}
       currentId={current.id}
-      options={courses.map((c) => ({ id: c.id, name: c.name }))}
-    />
+        options={courses.map((c) => ({ id: c.id, name: c.name }))}
+      />
+    </div>
   );
 }
