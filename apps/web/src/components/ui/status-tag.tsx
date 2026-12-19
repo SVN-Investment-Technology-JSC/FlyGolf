@@ -13,6 +13,8 @@ const CLAIM: Record<'pending' | 'verified' | 'rejected', Tone> = {
 export const TAG_TONES = {
   course: statusTag.course as Record<keyof typeof statusTag.course, Tone>,
   claim: CLAIM,
+  courseRequest: statusTag.courseRequest as Record<keyof typeof statusTag.courseRequest, Tone>,
+  flight: statusTag.flight as Record<keyof typeof statusTag.flight, Tone>,
 };
 
 /** Status tag: color plus text, never color alone (AGENTS). The text is passed in, translated by the caller. */

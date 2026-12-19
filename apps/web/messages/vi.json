@@ -464,6 +464,135 @@
           "endBeforeStart": "Giờ kết thúc phải bằng hoặc sau giờ bắt đầu."
         }
       }
+    },
+    "requests": {
+      "metaTitle": "Yêu cầu sân",
+      "title": "Yêu cầu sân",
+      "lead": "Yêu cầu chơi golfer gửi đến {course}. Yêu cầu cũ nhất ở trên cùng.",
+      "tabs": {
+        "label": "Nhóm yêu cầu",
+        "pending": "Đang chờ ({count})",
+        "proposed": "Đề xuất",
+        "done": "Đã xử lý"
+      },
+      "empty": {
+        "pending": {
+          "title": "Chưa có yêu cầu nào cần xử lý",
+          "body": "Khi golfer gửi yêu cầu chơi ở sân của bạn, yêu cầu sẽ hiện ở đây."
+        },
+        "proposed": {
+          "title": "Không có đề xuất nào đang chờ Host",
+          "body": "Khi bạn đề xuất giờ khác, yêu cầu nằm ở đây cho đến khi Host trả lời."
+        },
+        "done": {
+          "title": "Chưa có yêu cầu nào đã xử lý",
+          "body": "Yêu cầu bạn đã xác nhận, từ chối hoặc đã huỷ sẽ hiện ở đây."
+        }
+      },
+      "list": {
+        "label": "Danh sách yêu cầu",
+        "shown": "Đang hiện {shown} trên {total} yêu cầu",
+        "more": "Xem thêm"
+      },
+      "status": {
+        "pending": "Chờ sân xác nhận",
+        "change_requested": "Chờ Host trả lời giờ mới",
+        "confirmed": "Sân đã xác nhận",
+        "rejected": "Sân từ chối",
+        "cancelled": "Đã huỷ yêu cầu"
+      },
+      "flightStatus": {
+        "draft": "Nháp",
+        "recruiting": "Đang tuyển",
+        "ready": "Đủ người",
+        "confirmed": "Sân đã xác nhận",
+        "completed": "Đã chơi",
+        "cancelled": "Đã huỷ"
+      },
+      "flightTag": "Flight: {status}",
+      "audience": {
+        "single_join": "Lẻ ghép flight",
+        "full_group": "Nhóm đủ người",
+        "team": "Đoàn"
+      },
+      "card": {
+        "teeTime": "{weekday}, {date} · {time}",
+        "summary": "{teeTime} · {count} người · Host {name}",
+        "players": "{playerCount} người dự kiến · hiện có {acceptedCount} · tối thiểu {minPlayers}",
+        "host": "Host: {name}",
+        "callHost": "Gọi Host {name}, số {phone}",
+        "noPhone": "Host chưa chia sẻ số điện thoại",
+        "hostNote": "Ghi chú của Host: “{note}”",
+        "sentAt": "Gửi lúc {time}",
+        "proposedTime": "Giờ đề xuất: {time}",
+        "proposedBy": "{name} đề xuất lúc {time}",
+        "partnerNote": "Ghi chú của sân: “{note}”",
+        "waitingHost": "Đang chờ Host đồng ý hoặc từ chối giờ mới.",
+        "confirmedBy": "{name} xác nhận lúc {time}",
+        "confirmedByAdmin": "FlyGolf xác nhận thay sân lúc {time}",
+        "rejectedBy": "{name} từ chối lúc {time}",
+        "rejectReason": "Lý do: {reason}",
+        "cancelled": "Đã huỷ yêu cầu, sân không cần xử lý thêm."
+      },
+      "act": {
+        "confirm": "Xác nhận",
+        "confirmLabel": "Xác nhận yêu cầu {summary}",
+        "confirming": "Đang xác nhận…",
+        "propose": "Đề xuất giờ",
+        "proposeLabel": "Đề xuất giờ cho yêu cầu {summary}",
+        "reject": "Từ chối",
+        "rejectLabel": "Từ chối yêu cầu {summary}",
+        "revoke": "Thu hồi xác nhận",
+        "revokeLabel": "Thu hồi xác nhận yêu cầu {summary}",
+        "back": "Quay lại",
+        "sending": "Đang gửi…",
+        "conflict": "Yêu cầu này đã được xử lý hoặc Host đã huỷ Flight. Danh sách đã được tải lại.",
+        "success": {
+          "confirmed": "Đã xác nhận yêu cầu {summary}.",
+          "rejected": "Đã từ chối yêu cầu {summary}. Host nhận được lý do.",
+          "proposed": "Đã gửi giờ đề xuất cho Host. Yêu cầu chuyển sang tab Đề xuất.",
+          "revoked": "Đã thu hồi xác nhận yêu cầu {summary}."
+        },
+        "errors": {
+          "presetRequired": "Chọn một lý do.",
+          "extraRequired": "Ghi rõ lý do để Host biết.",
+          "timeRequired": "Chọn ngày giờ mới.",
+          "timeInvalid": "Ngày giờ chưa đúng. Chọn lại ngày và giờ.",
+          "sameTime": "Giờ mới phải khác giờ Host yêu cầu.",
+          "past": "Giờ mới phải sau thời điểm hiện tại.",
+          "reasonRequired": "Nhập lý do thu hồi."
+        },
+        "rejectSheet": {
+          "title": "Từ chối yêu cầu?",
+          "description": "Host nhận lý do bạn chọn.",
+          "legend": "Lý do",
+          "presets": {
+            "full": "Kín giờ",
+            "maintenance": "Sân bảo trì",
+            "tournament": "Có giải đấu",
+            "other": "Khác"
+          },
+          "extra": "Ghi thêm",
+          "extraRequired": "Bắt buộc khi chọn Khác",
+          "submit": "Từ chối yêu cầu"
+        },
+        "proposeSheet": {
+          "title": "Đề xuất giờ khác",
+          "description": "Host đồng ý thì yêu cầu được xác nhận theo giờ mới.",
+          "request": "Yêu cầu: {summary}",
+          "time": "Ngày giờ mới",
+          "timeHint": "Giờ Việt Nam.",
+          "note": "Ghi chú cho Host",
+          "notePlaceholder": "Ví dụ: Khung 06:30 đã kín",
+          "submit": "Gửi đề xuất"
+        },
+        "revokeSheet": {
+          "title": "Thu hồi xác nhận?",
+          "warning": "Flight sẽ quay về “Đủ người” hoặc “Đang tuyển” và người chơi được báo. Chỉ thu hồi khi sân thật sự không đón được nhóm này.",
+          "reason": "Lý do thu hồi",
+          "submit": "Thu hồi xác nhận"
+        }
+      }
     }
   }
 }
