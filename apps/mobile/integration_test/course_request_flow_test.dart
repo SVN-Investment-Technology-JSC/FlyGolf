@@ -168,6 +168,10 @@ void main() {
       );
 
       // Host sees the proposal and takes the new time.
+      // The send button sits mid-screen, so the list may be scrolled: go back to the top first,
+      // otherwise the pull only scrolls and never reaches the refresh indicator.
+      await tester.drag(find.byType(ListView).first, const Offset(0, 1500));
+      await settle(tester);
       await pullToRefresh(tester);
       await waitFor(tester, find.text('Nhận giờ mới'));
       expect(find.text('“Khung giờ này đã kín”'), findsOneWidget);
