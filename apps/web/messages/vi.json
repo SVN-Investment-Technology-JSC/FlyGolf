@@ -518,7 +518,7 @@
       "card": {
         "teeTime": "{weekday}, {date} · {time}",
         "summary": "{teeTime} · {count} người · Host {name}",
-        "players": "{playerCount} người dự kiến · hiện có {acceptedCount} · tối thiểu {minPlayers}",
+        "players": "{capacity} người dự kiến · hiện có {acceptedCount} · tối thiểu {minPlayers}",
         "host": "Host: {name}",
         "callHost": "Gọi Host {name}, số {phone}",
         "noPhone": "Host chưa chia sẻ số điện thoại",

@@ -518,7 +518,7 @@
       "card": {
         "teeTime": "{weekday}, {date} · {time}",
         "summary": "{teeTime} · {count} players · Host {name}",
-        "players": "{playerCount} players expected · {acceptedCount} joined · minimum {minPlayers}",
+        "players": "{capacity} players expected · {acceptedCount} joined · minimum {minPlayers}",
         "host": "Host: {name}",
         "callHost": "Call Host {name} at {phone}",
         "noPhone": "The Host has not shared a phone number",

@@ -2,6 +2,7 @@ import { Phone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
+import { toLocalPhone } from '@/components/portal/course/contact-form';
 import { StatusTag, TAG_TONES } from '@/components/ui/status-tag';
 import type { PartnerCourseRequest } from '@/lib/api/types';
 import { formatVnDateTime } from '@/lib/format';
@@ -26,7 +27,7 @@ export function RequestCard({ request: r }: { request: PartnerCourseRequest }) {
     return t('card.teeTime', { weekday: tDay(p.weekday), date: p.date, time: p.time });
   };
   const requested = teeTime(r.requestedTeeTime);
-  const summary = t('card.summary', { teeTime: requested, count: r.playerCount, name: r.host.displayName });
+  const summary = t('card.summary', { teeTime: requested, count: r.flight.capacity, name: r.host.displayName });
   const headingId = `request-${r.id}`;
 
   return (
@@ -46,7 +47,8 @@ export function RequestCard({ request: r }: { request: PartnerCourseRequest }) {
       <div className="space-y-1">
         <p>
           {t('card.players', {
-            playerCount: r.playerCount,
+            // `playerCount` is a snapshot taken when the Host sent the request; the plan is the Flight size.
+            capacity: r.flight.capacity,
             acceptedCount: r.flight.acceptedCount,
             minPlayers: r.flight.minPlayers,
           })}
@@ -60,10 +62,10 @@ export function RequestCard({ request: r }: { request: PartnerCourseRequest }) {
           <a
             href={telHref(r.host.phone)}
             className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary tabular-nums underline-offset-4 hover:underline"
-            aria-label={t('card.callHost', { name: r.host.displayName, phone: r.host.phone })}
+            aria-label={t('card.callHost', { name: r.host.displayName, phone: toLocalPhone(r.host.phone) })}
           >
             <Phone aria-hidden className="size-4" />
-            {r.host.phone}
+            {toLocalPhone(r.host.phone)}
           </a>
         ) : (
           <p className="text-sm text-muted-foreground">{t('card.noPhone')}</p>
