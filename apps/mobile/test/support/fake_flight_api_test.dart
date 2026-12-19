@@ -149,6 +149,7 @@ void main() {
         FlightAction.edit,
         FlightAction.closeRecruitment,
         FlightAction.cancelFlight,
+        FlightAction.sendCourseRequest,
       ]);
       expect(server.flights, contains(f.id.value));
     });

@@ -265,6 +265,56 @@
       "confirm": "Cancel Flight",
       "done": "Flight cancelled.",
       "reasonRequired": "Enter a reason."
+    },
+    "courseRequest": {
+      "title": "Course request",
+      "none": "No course request sent",
+      "noneHint": "You can send it before the Flight is full. The course confirms within its booking hours.",
+      "send": "Send course request",
+      "resend": "Send again",
+      "wantedTime": "Wanted time: {{time}}",
+      "pendingHint": "The course will confirm, decline or propose another time.",
+      "confirmedAt": "Course confirmed at {{time}}",
+      "confirmed": "Course confirmed",
+      "viaAdmin": "FlyGolf confirmed on the course's behalf",
+      "rejected": "The course declined the request.",
+      "rejectedHint": "You can send it again or contact the course.",
+      "proposed": "The course proposes {{proposed}} instead of {{requested}}",
+      "partnerNote": "“{{note}}”",
+      "respondedAt": "Replied at {{time}}",
+      "waitingHost": "Waiting for the Host to answer the new time.",
+      "acceptProposal": "Take new time",
+      "declineProposal": "Decline",
+      "cancelled": "Request cancelled",
+      "invalidState": "The course request just changed. The latest details are loaded.",
+      "accept": {
+        "title": "Take the new time?",
+        "body": "The Flight time will change to {{time}}. Flight members will be told.",
+        "confirm": "Take new time",
+        "done": "New time taken. Members will be told."
+      },
+      "decline": {
+        "title": "Decline the new time?",
+        "body": "The request will be cancelled. You can send a new one.",
+        "confirm": "Decline new time",
+        "done": "New time declined. The course request is cancelled."
+      },
+      "sheet": {
+        "title": "Send a request to {{course}}",
+        "wantedTime": "Wanted time",
+        "players": "Expected players",
+        "playersValue": "{{capacity}} ({{accepted}} so far)",
+        "noteLabel": "Note for the course (optional)",
+        "noteHint": "For example: need a golf cart",
+        "noteCount": "{{count}}/{{max}} characters",
+        "noteTooLong": "The note can have at most {{max}} characters (now {{count}}).",
+        "consent": "Let the course see my phone number to contact me about this request",
+        "consentRequired": "Please agree so the course can contact you to confirm.",
+        "info": "This is a request, not a booking. The course will confirm, decline or propose another time.",
+        "submit": "Send request",
+        "sending": "Sending…",
+        "done": "Request sent to the course."
+      }
     }
   },
   "createFlight": {

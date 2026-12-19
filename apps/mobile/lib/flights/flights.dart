@@ -318,6 +318,31 @@ class FlightDetailNotifier extends AsyncNotifier<FlightDetail> {
     );
   }
 
+  /// Host sends the course request (T17). The API takes the wanted time and player count from the
+  /// Flight; [hostPhoneConsent] is always true because the form blocks sending without it.
+  Future<void> sendCourseRequest(String? note) {
+    final text = (note ?? '').trim();
+    return _run(
+      (api) => api.courseRequests.sendCourseRequest(
+        flightId: Uuid(id),
+        body: SendCourseRequestRequest(
+          hostPhoneConsent: SendCourseRequestRequestHostPhoneConsent.true2,
+          note: text.isEmpty ? null : text,
+        ),
+      ),
+    );
+  }
+
+  /// Host takes the time the course proposed: the Flight moves to it and members are told (BR-08).
+  Future<void> acceptCourseProposal() => _run(
+    (api) => api.courseRequests.acceptCourseProposal(flightId: Uuid(id)),
+  );
+
+  /// Host turns down the proposed time: the request is cancelled and may be sent again.
+  Future<void> declineCourseProposal() => _run(
+    (api) => api.courseRequests.declineCourseProposal(flightId: Uuid(id)),
+  );
+
   /// Runs an action. On success shows the new Flight; on an error that means the Flight changed
   /// meanwhile (full, closed, edited elsewhere) reads it again. Always rethrows [ApiError] so the
   /// screen can show the message.

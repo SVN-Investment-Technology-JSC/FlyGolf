@@ -21,6 +21,8 @@ import '../util/phone.dart';
 import 'flight_card.dart';
 import 'flights.dart';
 
+part 'course_request_section.dart';
+
 /// Longest join message and cancel reason the API accepts.
 const flightTextMax = 300;
 
@@ -32,17 +34,19 @@ void _snack(BuildContext context, String text) {
 
 /// Runs a Flight action; shows [done] on success and the translated error otherwise.
 /// Returns whether it succeeded. Never throws, so a `Button` simply unlocks afterwards.
+/// [errorText] may replace the generic message for some errors (return null to keep it).
 Future<bool> _act(
   BuildContext context,
   Future<void> Function() action, {
   String? done,
+  String? Function(ApiError error)? errorText,
 }) async {
   try {
     await action();
     if (context.mounted && done != null) _snack(context, done);
     return true;
   } on ApiError catch (e) {
-    if (context.mounted) _snack(context, messageFor(e));
+    if (context.mounted) _snack(context, errorText?.call(e) ?? messageFor(e));
     return false;
   }
 }
@@ -149,6 +153,7 @@ class _Body extends StatelessWidget {
           for (final w in [
             _Header(flight: f, fromCourse: fromCourse),
             ?_Banner.of(context, f),
+            ?CourseRequestSection.of(f),
             _InfoCard(flight: f),
             if (isHost && pending.isNotEmpty)
               _RequestsCard(flight: f, requests: pending),
