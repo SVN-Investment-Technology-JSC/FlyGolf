@@ -581,7 +581,7 @@
           "description": "Host đồng ý thì yêu cầu được xác nhận theo giờ mới.",
           "request": "Yêu cầu: {summary}",
           "time": "Ngày giờ mới",
-          "timeHint": "Giờ Việt Nam.",
+          "timeHint": "Theo múi giờ {zone}.",
           "note": "Ghi chú cho Host",
           "notePlaceholder": "Ví dụ: Khung 06:30 đã kín",
           "submit": "Gửi đề xuất"

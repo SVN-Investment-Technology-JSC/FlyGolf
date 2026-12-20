@@ -18,6 +18,8 @@ import {
   validateRevoke,
 } from './request-logic';
 
+const VN = 'Asia/Ho_Chi_Minh';
+
 describe('tab và trang', () => {
   it('tab lạ hoặc trống về Đang chờ', () => {
     expect(parseTab(undefined)).toBe('pending');
@@ -66,10 +68,12 @@ describe('tab và trang', () => {
 });
 
 describe('teeTimeParts', () => {
-  it('theo giờ Việt Nam, kể cả khi giờ UTC đã sang ngày khác', () => {
-    expect(teeTimeParts('2026-12-05T23:30:00Z')).toEqual({ weekday: 'sun', date: '06/12/2026', time: '06:30' });
-    expect(teeTimeParts('2026-12-06T06:30:00+07:00')).toEqual({ weekday: 'sun', date: '06/12/2026', time: '06:30' });
-    expect(teeTimeParts('2026-12-05T06:30:00+07:00').weekday).toBe('sat');
+  it('theo múi giờ truyền vào, kể cả khi giờ UTC đã sang ngày khác', () => {
+    expect(teeTimeParts('2026-12-05T23:30:00Z', VN)).toEqual({ weekday: 'sun', date: '06/12/2026', time: '06:30' });
+    expect(teeTimeParts('2026-12-06T06:30:00+07:00', VN)).toEqual({ weekday: 'sun', date: '06/12/2026', time: '06:30' });
+    expect(teeTimeParts('2026-12-05T06:30:00+07:00', VN).weekday).toBe('sat');
+    // 23:30 UTC on Saturday is already Sunday 08:30 in Seoul.
+    expect(teeTimeParts('2026-12-05T23:30:00Z', 'Asia/Seoul')).toEqual({ weekday: 'sun', date: '06/12/2026', time: '08:30' });
   });
 });
 
@@ -104,19 +108,22 @@ describe('validatePropose', () => {
   const requested = '2026-12-26T06:30:00+07:00';
   const now = new Date('2026-12-19T10:00:00+07:00').getTime();
 
-  it('hợp lệ: gửi ISO giờ Việt Nam, ghi chú trống thì bỏ', () => {
-    expect(validatePropose({ proposedTeeTime: '2026-12-26T07:10', partnerNote: '  ' }, requested, now)).toEqual({
+  it('hợp lệ: gửi ISO kèm độ lệch múi giờ, ghi chú trống thì bỏ', () => {
+    expect(validatePropose({ proposedTeeTime: '2026-12-26T07:10', partnerNote: '  ' }, requested, now, VN)).toEqual({
       errors: {},
       body: { proposedTeeTime: '2026-12-26T07:10:00+07:00' },
     });
-    expect(validatePropose({ proposedTeeTime: '2026-12-26T07:10', partnerNote: ' Khung 06:30 đã kín ' }, requested, now).body).toEqual({
+    expect(validatePropose({ proposedTeeTime: '2026-12-26T07:10', partnerNote: ' Khung 06:30 đã kín ' }, requested, now, VN).body).toEqual({
       proposedTeeTime: '2026-12-26T07:10:00+07:00',
       partnerNote: 'Khung 06:30 đã kín',
     });
   });
 
   it('giờ mới bắt buộc, hợp lệ, khác giờ yêu cầu và ở tương lai', () => {
-    const v = (proposedTeeTime: string) => validatePropose({ proposedTeeTime, partnerNote: '' }, requested, now).errors;
+    expect(validatePropose({ proposedTeeTime: '2026-12-26T07:10', partnerNote: '' }, requested, now, 'Asia/Seoul').body).toEqual({
+      proposedTeeTime: '2026-12-26T07:10:00+09:00',
+    });
+    const v = (proposedTeeTime: string) => validatePropose({ proposedTeeTime, partnerNote: '' }, requested, now, VN).errors;
     expect(v('')).toEqual({ proposedTeeTime: 'required' });
     expect(v('26/12/2026 07:10')).toEqual({ proposedTeeTime: 'invalid' });
     expect(v('2026-12-26T06:30')).toEqual({ proposedTeeTime: 'sameTime' });
@@ -125,7 +132,7 @@ describe('validatePropose', () => {
   });
 
   it('ghi chú tối đa 300 ký tự', () => {
-    const r = validatePropose({ proposedTeeTime: '2026-12-26T07:10', partnerNote: 'a'.repeat(PARTNER_NOTE_MAX + 1) }, requested, now);
+    const r = validatePropose({ proposedTeeTime: '2026-12-26T07:10', partnerNote: 'a'.repeat(PARTNER_NOTE_MAX + 1) }, requested, now, VN);
     expect(r).toEqual({ errors: { partnerNote: 'tooLong' }, body: null });
   });
 });

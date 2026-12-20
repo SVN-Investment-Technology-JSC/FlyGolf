@@ -3,7 +3,7 @@
 // the API checks again.
 import type { PartnerCourseRequest } from '@/lib/api/types';
 // Relative import: vitest has no '@/' alias.
-import { fromVnInput } from '../../../lib/format';
+import { fromDateTimeInput } from '../../../lib/format';
 
 export const REQUEST_TABS = ['pending', 'proposed', 'done'] as const;
 export type RequestTab = (typeof REQUEST_TABS)[number];
@@ -60,14 +60,13 @@ export function canRevoke(r: Pick<PartnerCourseRequest, 'status' | 'flight'>): b
   return r.status === 'confirmed' && r.flight.status !== 'completed' && r.flight.status !== 'cancelled';
 }
 
-const VN_TZ = 'Asia/Ho_Chi_Minh';
 const WEEKDAYS = { Mon: 'mon', Tue: 'tue', Wed: 'wed', Thu: 'thu', Fri: 'fri', Sat: 'sat', Sun: 'sun' } as const;
 export type WeekdayKey = (typeof WEEKDAYS)[keyof typeof WEEKDAYS];
 
-/** ISO time → weekday key, "06/12/2026" and "06:30" in Vietnam time, whatever the machine time zone. */
-export function teeTimeParts(iso: string): { weekday: WeekdayKey; date: string; time: string } {
+/** ISO time → weekday key, "06/12/2026" and "06:30" in [timeZone] (the viewer's), whatever the machine time zone. */
+export function teeTimeParts(iso: string, timeZone: string): { weekday: WeekdayKey; date: string; time: string } {
   const parts = new Intl.DateTimeFormat('en-GB', {
-    timeZone: VN_TZ,
+    timeZone,
     weekday: 'short',
     year: 'numeric',
     month: '2-digit',
@@ -122,16 +121,17 @@ export type ProposeField = 'proposedTeeTime' | 'partnerNote';
 export const PROPOSE_FIELDS: readonly ProposeField[] = ['proposedTeeTime', 'partnerNote'];
 
 /**
- * New tee time (a `datetime-local` value read as Vietnam time) must be valid, in the future and different from
+ * New tee time (a `datetime-local` value read in [timeZone], the viewer's) must be valid, in the future and different from
  * the requested time. The note is optional; an empty note is left out of the body.
  */
 export function validatePropose(
   values: { proposedTeeTime: string; partnerNote: string },
   requestedTeeTime: string,
   now: number,
+  timeZone: string,
 ): { errors: Partial<Record<ProposeField, ErrorKind>>; body: { proposedTeeTime: string; partnerNote?: string } | null } {
   const errors: Partial<Record<ProposeField, ErrorKind>> = {};
-  const iso = values.proposedTeeTime ? fromVnInput(values.proposedTeeTime) : null;
+  const iso = values.proposedTeeTime ? fromDateTimeInput(values.proposedTeeTime, timeZone) : null;
   if (!values.proposedTeeTime) errors.proposedTeeTime = 'required';
   else if (!iso) errors.proposedTeeTime = 'invalid';
   else if (new Date(iso).getTime() === new Date(requestedTeeTime).getTime()) errors.proposedTeeTime = 'sameTime';

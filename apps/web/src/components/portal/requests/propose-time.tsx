@@ -9,7 +9,8 @@ import { Field } from '@/components/ui/field';
 import { FormMessage } from '@/components/ui/form-message';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { toVnInput } from '@/lib/format';
+import { useViewerTimeZone } from '@/i18n/use-time-zone';
+import { formatTimeZone, toDateTimeInput } from '@/lib/format';
 
 import { PARTNER_NOTE_MAX, PROPOSE_FIELDS, validatePropose, type ErrorKind, type ProposeField } from './request-logic';
 import { RequestSheet } from './request-sheet';
@@ -23,7 +24,7 @@ const TIME_ERRORS: Record<ErrorKind, string> = {
   tooLong: 'timeInvalid',
 };
 
-/** "Propose time" button and its sheet: a new tee time in Vietnam time, plus an optional note for the Host. */
+/** "Propose time" button and its sheet: a new tee time in the viewer's time zone, plus an optional note for the Host. */
 export function ProposeTime({
   requestId,
   requestedTeeTime,
@@ -39,6 +40,7 @@ export function ProposeTime({
 }) {
   const t = useTranslations('portal.requests.act');
   const tForm = useTranslations('portal.form');
+  const timeZone = useViewerTimeZone();
   const { busy, run, clear, api } = useRequestAction(requestId, 'propose-time', { shownFields: PROPOSE_FIELDS, onSettled });
 
   const [open, setOpen] = useState(false);
@@ -48,7 +50,7 @@ export function ProposeTime({
 
   function openSheet() {
     // Start from the requested time: the partner usually moves it by a few minutes.
-    setTime(toVnInput(requestedTeeTime));
+    setTime(toDateTimeInput(requestedTeeTime, timeZone));
     setNote('');
     setErrors({});
     clear();
@@ -58,7 +60,7 @@ export function ProposeTime({
   async function submit(e: React.FormEvent) {
     e.preventDefault();
     if (busy) return;
-    const { errors: next, body } = validatePropose({ proposedTeeTime: time, partnerNote: note }, requestedTeeTime, Date.now());
+    const { errors: next, body } = validatePropose({ proposedTeeTime: time, partnerNote: note }, requestedTeeTime, Date.now(), timeZone);
     setErrors(next);
     if (!body) return;
     if (await run(body, t('success.proposed'))) setOpen(false);
@@ -88,7 +90,7 @@ export function ProposeTime({
         busyLabel={t('sending')}
         backLabel={t('back')}
       >
-        <Field label={t('proposeSheet.time')} hint={t('proposeSheet.timeHint')} error={timeError}>
+        <Field label={t('proposeSheet.time')} hint={t('proposeSheet.timeHint', { zone: formatTimeZone(timeZone) })} error={timeError}>
           {(control) => (
             <Input
               {...control}

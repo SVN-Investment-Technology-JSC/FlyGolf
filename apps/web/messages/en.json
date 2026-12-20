@@ -581,7 +581,7 @@
           "description": "If the Host accepts, the request is confirmed at the new time.",
           "request": "Request: {summary}",
           "time": "New date and time",
-          "timeHint": "Vietnam time.",
+          "timeHint": "In the {zone} time zone.",
           "note": "Note for the Host",
           "notePlaceholder": "For example: 06:30 is fully booked",
           "submit": "Send proposal"

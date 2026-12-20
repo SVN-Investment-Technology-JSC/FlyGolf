@@ -2,10 +2,11 @@ import { Phone } from 'lucide-react';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 
-import { toLocalPhone } from '@/components/portal/course/contact-form';
+import { formatPhone } from '@/components/portal/course/contact-form';
 import { StatusTag, TAG_TONES } from '@/components/ui/status-tag';
 import type { PartnerCourseRequest } from '@/lib/api/types';
-import { formatVnDateTime } from '@/lib/format';
+import { useViewerTimeZone } from '@/i18n/use-time-zone';
+import { formatDateTime } from '@/lib/format';
 
 import { PendingActions } from './pending-actions';
 import { canRevoke, teeTimeParts } from './request-logic';
@@ -21,9 +22,10 @@ const telHref = (phone: string) => `tel:${phone.replace(/[^\d+]/g, '')}`;
 export function RequestCard({ request: r }: { request: PartnerCourseRequest }) {
   const t = useTranslations('portal.requests');
   const tDay = useTranslations('portal.course.weekdays');
+  const timeZone = useViewerTimeZone();
 
   const teeTime = (iso: string) => {
-    const p = teeTimeParts(iso);
+    const p = teeTimeParts(iso, timeZone);
     return t('card.teeTime', { weekday: tDay(p.weekday), date: p.date, time: p.time });
   };
   const requested = teeTime(r.requestedTeeTime);
@@ -62,16 +64,16 @@ export function RequestCard({ request: r }: { request: PartnerCourseRequest }) {
           <a
             href={telHref(r.host.phone)}
             className="inline-flex min-h-11 items-center gap-2 font-semibold text-primary tabular-nums underline-offset-4 hover:underline"
-            aria-label={t('card.callHost', { name: r.host.displayName, phone: toLocalPhone(r.host.phone) })}
+            aria-label={t('card.callHost', { name: r.host.displayName, phone: formatPhone(r.host.phone) })}
           >
             <Phone aria-hidden className="size-4" />
-            {toLocalPhone(r.host.phone)}
+            {formatPhone(r.host.phone)}
           </a>
         ) : (
           <p className="text-sm text-muted-foreground">{t('card.noPhone')}</p>
         )}
         {r.note ? <p className="break-words whitespace-pre-line">{t('card.hostNote', { note: r.note })}</p> : null}
-        <p className="text-sm text-muted-foreground">{t('card.sentAt', { time: formatVnDateTime(r.createdAt) })}</p>
+        <p className="text-sm text-muted-foreground">{t('card.sentAt', { time: formatDateTime(r.createdAt, timeZone) })}</p>
       </div>
 
       <History request={r} teeTime={teeTime} />
@@ -87,7 +89,8 @@ export function RequestCard({ request: r }: { request: PartnerCourseRequest }) {
 /** What happened to the request after it was sent: who handled it and when (BR-07). */
 function History({ request: r, teeTime }: { request: PartnerCourseRequest; teeTime: (iso: string) => string }) {
   const t = useTranslations('portal.requests.card');
-  const at = r.respondedAt ? formatVnDateTime(r.respondedAt) : null;
+  const timeZone = useViewerTimeZone();
+  const at = r.respondedAt ? formatDateTime(r.respondedAt, timeZone) : null;
   const by = r.respondedBy?.displayName ?? '';
   const lines: ReactNode[] = [];
 
