@@ -1,8 +1,8 @@
-import { getTranslations } from 'next-intl/server';
+import { getTimeZone, getTranslations } from 'next-intl/server';
 
 import { StatusTag, TAG_TONES } from '@/components/ui/status-tag';
 import type { PartnerClaim } from '@/lib/api/types';
-import { formatVnDateTime } from '@/lib/format';
+import { formatDateTime } from '@/lib/format';
 
 import { canClaimAgain } from './claim-logic';
 import { ClaimForm } from './claim-form';
@@ -11,6 +11,7 @@ import { ClaimForm } from './claim-form';
 export async function ClaimList({ claims }: { claims: PartnerClaim[] }) {
   const t = await getTranslations('portal.claim.list');
   const tStatus = await getTranslations('portal.claimStatus');
+  const timeZone = await getTimeZone();
 
   return (
     <section aria-labelledby="claim-list-title" className="space-y-3">
@@ -38,12 +39,12 @@ export async function ClaimList({ claims }: { claims: PartnerClaim[] }) {
                 </div>
                 <div>
                   <dt className="inline text-muted-foreground">{t('sentAt')} </dt>
-                  <dd className="inline tabular-nums">{formatVnDateTime(c.createdAt)}</dd>
+                  <dd className="inline tabular-nums">{formatDateTime(c.createdAt, timeZone)}</dd>
                 </div>
                 {c.decidedAt ? (
                   <div>
                     <dt className="inline text-muted-foreground">{t('decidedAt')} </dt>
-                    <dd className="inline tabular-nums">{formatVnDateTime(c.decidedAt)}</dd>
+                    <dd className="inline tabular-nums">{formatDateTime(c.decidedAt, timeZone)}</dd>
                   </div>
                 ) : null}
               </dl>

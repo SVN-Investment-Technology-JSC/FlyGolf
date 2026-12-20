@@ -2,7 +2,7 @@
 // Limits mirror apps/api/src/courses/courses.service.ts (updateOperatingStatus, createNotice); the API checks again.
 import type { CourseOperatingStatus, CreateNoticeInput, UpdateCourseStatusInput } from '@/lib/api/types';
 // Relative import: vitest has no '@/' alias.
-import { fromVnInput } from '../../../lib/format';
+import { fromDateTimeInput } from '../../../lib/format';
 
 export const STATUS_NOTE_MAX = 500;
 export const NOTICE_TITLE_MAX = 150;
@@ -30,14 +30,17 @@ export function validateStatus(
   return { errors, body: { operatingStatus: status, statusNote: trimmed || null } };
 }
 
-/** Raw form values; times are `<input type="datetime-local">` values read as Vietnam time. */
+/** Raw form values; times are `<input type="datetime-local">` values read in the viewer's time zone. */
 export type NoticeValues = { title: string; message: string; startsAt: string; endsAt: string };
 export type NoticeField = keyof NoticeValues;
 export type NoticeErrors = Partial<Record<NoticeField, FieldErrorKind>>;
 
 export const NOTICE_FIELDS: readonly NoticeField[] = ['title', 'message', 'startsAt', 'endsAt'];
 
-export function validateNotice(v: NoticeValues): { errors: NoticeErrors; body: CreateNoticeInput | null } {
+export function validateNotice(
+  v: NoticeValues,
+  timeZone: string,
+): { errors: NoticeErrors; body: CreateNoticeInput | null } {
   const errors: NoticeErrors = {};
   const title = v.title.trim();
   const message = v.message.trim();
@@ -48,13 +51,13 @@ export function validateNotice(v: NoticeValues): { errors: NoticeErrors; body: C
   if (!message) errors.message = 'required';
   else if (message.length > NOTICE_MESSAGE_MAX) errors.message = 'tooLong';
 
-  const startsAt = v.startsAt ? fromVnInput(v.startsAt) : null;
+  const startsAt = v.startsAt ? fromDateTimeInput(v.startsAt, timeZone) : null;
   if (!v.startsAt) errors.startsAt = 'required';
   else if (!startsAt) errors.startsAt = 'invalid';
 
   let endsAt: string | null = null;
   if (v.endsAt) {
-    endsAt = fromVnInput(v.endsAt);
+    endsAt = fromDateTimeInput(v.endsAt, timeZone);
     if (!endsAt) errors.endsAt = 'invalid';
     else if (startsAt && new Date(endsAt).getTime() < new Date(startsAt).getTime()) errors.endsAt = 'endBeforeStart';
   }

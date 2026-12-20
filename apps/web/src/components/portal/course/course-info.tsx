@@ -3,7 +3,7 @@ import { useTranslations } from 'next-intl';
 
 import type { CourseDetail } from '@/lib/api/types';
 
-import { toLocalPhone } from './contact-form';
+import { formatPhone } from './contact-form';
 import { CourseNote } from './course-note';
 import { EditContact } from './edit-contact';
 import { EditTimeWindows } from './edit-time-windows';
@@ -18,7 +18,7 @@ export function CourseInfo({ course }: { course: CourseDetail }) {
   const t = useTranslations('portal.course');
   const tel = course.contactPhone?.replace(/[^\d+]/g, '');
   // Stored as +84…; shown the way Vietnamese numbers are written locally.
-  const phone = toLocalPhone(course.contactPhone);
+  const phone = formatPhone(course.contactPhone);
   return (
     <div className="space-y-4">
       {course.coverPhotoUrl ? (

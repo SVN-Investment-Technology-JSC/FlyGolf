@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest';
 
 import { NOTICE_MESSAGE_MAX, NOTICE_TITLE_MAX, STATUS_NOTE_MAX, validateNotice, validateStatus } from './validation';
 
+const TZ = 'Asia/Ho_Chi_Minh';
+
 describe('validateStatus', () => {
   it('Hoạt động không cần ghi chú, ghi chú trống gửi null', () => {
     expect(validateStatus('active', '   ')).toEqual({ errors: {}, body: { operatingStatus: 'active', statusNote: null } });
@@ -24,35 +26,41 @@ const base = { title: 'Bảo trì tưới', message: 'Đóng 9 hố sau', starts
 
 describe('validateNotice', () => {
   it('hợp lệ: giờ đọc theo giờ Việt Nam, kết thúc trống gửi null', () => {
-    expect(validateNotice(base)).toEqual({
+    expect(validateNotice(base, TZ)).toEqual({
       errors: {},
       body: { title: 'Bảo trì tưới', message: 'Đóng 9 hố sau', startsAt: '2026-12-20T07:30:00+07:00', endsAt: null },
     });
   });
 
   it('thiếu tiêu đề, nội dung, giờ bắt đầu', () => {
-    expect(validateNotice({ title: ' ', message: '', startsAt: '', endsAt: '' })).toEqual({
+    expect(validateNotice({ title: ' ', message: '', startsAt: '', endsAt: '' }, TZ)).toEqual({
       errors: { title: 'required', message: 'required', startsAt: 'required' },
       body: null,
     });
   });
 
   it('giới hạn độ dài tiêu đề 150 và nội dung 1000', () => {
-    expect(validateNotice({ ...base, title: 'a'.repeat(NOTICE_TITLE_MAX) }).errors).toEqual({});
-    expect(validateNotice({ ...base, title: 'a'.repeat(NOTICE_TITLE_MAX + 1) }).errors).toEqual({ title: 'tooLong' });
-    expect(validateNotice({ ...base, message: 'a'.repeat(NOTICE_MESSAGE_MAX + 1) }).errors).toEqual({ message: 'tooLong' });
+    expect(validateNotice({ ...base, title: 'a'.repeat(NOTICE_TITLE_MAX) }, TZ).errors).toEqual({});
+    expect(validateNotice({ ...base, title: 'a'.repeat(NOTICE_TITLE_MAX + 1) }, TZ).errors).toEqual({ title: 'tooLong' });
+    expect(validateNotice({ ...base, message: 'a'.repeat(NOTICE_MESSAGE_MAX + 1) }, TZ).errors).toEqual({ message: 'tooLong' });
   });
 
   it('kết thúc trước bắt đầu bị chặn, bằng bắt đầu thì được', () => {
-    expect(validateNotice({ ...base, endsAt: '2026-12-20T07:29' }).errors).toEqual({ endsAt: 'endBeforeStart' });
-    expect(validateNotice({ ...base, endsAt: '2026-12-20T07:30' }).body?.endsAt).toBe('2026-12-20T07:30:00+07:00');
-    expect(validateNotice({ ...base, endsAt: '2026-12-21T17:00' }).errors).toEqual({});
+    expect(validateNotice({ ...base, endsAt: '2026-12-20T07:29' }, TZ).errors).toEqual({ endsAt: 'endBeforeStart' });
+    expect(validateNotice({ ...base, endsAt: '2026-12-20T07:30' }, TZ).body?.endsAt).toBe('2026-12-20T07:30:00+07:00');
+    expect(validateNotice({ ...base, endsAt: '2026-12-21T17:00' }, TZ).errors).toEqual({});
   });
 
   it('giờ sai định dạng', () => {
-    expect(validateNotice({ ...base, startsAt: '20/12/2026', endsAt: 'x' }).errors).toEqual({
+    expect(validateNotice({ ...base, startsAt: '20/12/2026', endsAt: 'x' }, TZ).errors).toEqual({
       startsAt: 'invalid',
       endsAt: 'invalid',
     });
+  });
+
+  it('đọc giờ theo múi giờ người nhập', () => {
+    expect(validateNotice({ title: 'a', message: 'b', startsAt: '2026-12-20T07:30', endsAt: '' }, 'Asia/Seoul').body?.startsAt).toBe(
+      '2026-12-20T07:30:00+09:00',
+    );
   });
 });

@@ -1,6 +1,6 @@
 import { Info } from 'lucide-react';
 import type { Metadata } from 'next';
-import { getTranslations } from 'next-intl/server';
+import { getTimeZone, getTranslations } from 'next-intl/server';
 
 import { AddNotice } from '@/components/portal/status/add-notice';
 import { NoticeList, type NoticeItem } from '@/components/portal/status/notice-list';
@@ -9,6 +9,7 @@ import { StatusTag, TAG_TONES } from '@/components/ui/status-tag';
 import { UpdatedAt } from '@/components/ui/updated-at';
 import { apiGet } from '@/lib/api/server';
 import type { CourseDetail } from '@/lib/api/types';
+import { formatTimeZone } from '@/lib/format';
 import { requireCourse } from '@/lib/portal/courses';
 
 // Reads the session and the course permission, so it cannot be prerendered for instant navigation (L1).
@@ -72,7 +73,7 @@ export default async function PortalStatusPage() {
           <h2 id="notices-heading" className="text-lg font-bold">
             {ts('notices.heading')}
           </h2>
-          <p className="text-sm text-muted-foreground">{ts('notices.lead')}</p>
+          <p className="text-sm text-muted-foreground">{ts('notices.lead', { zone: formatTimeZone(await getTimeZone()) })}</p>
         </div>
         <AddNotice key={course.id} courseId={course.id} />
         {notices ? (

@@ -1,8 +1,9 @@
 import { CalendarClock } from 'lucide-react';
 import { useTranslations } from 'next-intl';
+import { useViewerTimeZone } from '@/i18n/use-time-zone';
 
 import type { MaintenanceNotice } from '@/lib/api/types';
-import { formatVnDateTime } from '@/lib/format';
+import { formatDateTime } from '@/lib/format';
 
 import { DeleteNotice } from './delete-notice';
 
@@ -12,6 +13,7 @@ export type NoticeItem = MaintenanceNotice & { ongoing: boolean };
 /** Current and upcoming maintenance notices of the course, as golfers see them (FR-31). */
 export function NoticeList({ courseId, notices }: { courseId: string; notices: NoticeItem[] }) {
   const t = useTranslations('portal.status.notices');
+  const timeZone = useViewerTimeZone();
 
   if (notices.length === 0) {
     return (
@@ -43,9 +45,9 @@ export function NoticeList({ courseId, notices }: { courseId: string; notices: N
             <p className="text-sm break-words whitespace-pre-line">{n.message}</p>
             <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-sm">
               <dt className="text-muted-foreground">{t('from')}</dt>
-              <dd className="font-medium tabular-nums">{formatVnDateTime(n.startsAt)}</dd>
+              <dd className="font-medium tabular-nums">{formatDateTime(n.startsAt, timeZone)}</dd>
               <dt className="text-muted-foreground">{t('to')}</dt>
-              <dd className="font-medium tabular-nums">{n.endsAt ? formatVnDateTime(n.endsAt) : t('noEnd')}</dd>
+              <dd className="font-medium tabular-nums">{n.endsAt ? formatDateTime(n.endsAt, timeZone) : t('noEnd')}</dd>
             </dl>
             <DeleteNotice courseId={courseId} noticeId={n.id} title={n.title} />
           </li>

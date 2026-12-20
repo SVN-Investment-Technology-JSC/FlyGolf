@@ -3,7 +3,7 @@ import { getLocale, getTranslations } from 'next-intl/server';
 
 import { UpdatedAt } from '@/components/ui/updated-at';
 import type { AudienceConfig } from '@/lib/api/types';
-import { formatVnd } from '@/lib/format';
+import { formatMoney } from '@/lib/format';
 
 import { AudienceConfigForm } from './audience-config-form';
 import type { MvpAudience } from './audience-form';
@@ -42,7 +42,7 @@ export async function AudienceCard({
                 max: config.maxPlayers,
                 price:
                   config.referencePricePerPersonVnd != null
-                    ? formatVnd(config.referencePricePerPersonVnd, locale)
+                    ? formatMoney(config.referencePricePerPersonVnd, locale, 'VND')
                     : t('noPrice'),
               })}
             </p>

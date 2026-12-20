@@ -3,7 +3,7 @@
 
 import type { AudienceConfig, AudienceConfigInput } from '@/lib/api/types';
 // Relative import: vitest runs without the @/ alias.
-import { groupDigits, parseVnd } from '../../../lib/format';
+import { groupDigits, parseAmount } from '../../../lib/format';
 
 /** Audiences open in the MVP, in display order (BRD FR-12). `team` is P1 and not shown. */
 export const MVP_AUDIENCES = ['single_join', 'full_group'] as const;
@@ -76,7 +76,7 @@ export function validateAudienceForm(values: AudienceFormValues): AudienceFormRe
   if ('error' in max) errors.maxPlayers = max.error;
   if ('value' in min && 'value' in max && max.value < min.value) errors.maxPlayers = 'maxBelowMin';
 
-  const price = parseVnd(values.referencePricePerPersonVnd);
+  const price = parseAmount(values.referencePricePerPersonVnd);
   if (price !== null && (!Number.isSafeInteger(price) || price < 0)) errors.referencePricePerPersonVnd = 'price';
 
   if (values.eligibilityText.trim().length > TEXT_MAX) errors.eligibilityText = 'tooLong';

@@ -13,7 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { apiFetch } from '@/lib/api/client';
 
-import { CONTACT_EMAIL_MAX, toLocalPhone, validateContact, type ContactErrors, type ContactField } from './contact-form';
+import { CONTACT_EMAIL_MAX, formatPhone, validateContact, type ContactErrors, type ContactField } from './contact-form';
 
 const SHOWN_FIELDS: readonly ContactField[] = ['contactPhone', 'contactEmail'];
 
@@ -51,7 +51,7 @@ export function EditContact({ courseId, phone }: { courseId: string; phone: stri
   };
 
   function openSheet() {
-    setValues({ contactPhone: toLocalPhone(phone), contactEmail: '' });
+    setValues({ contactPhone: formatPhone(phone), contactEmail: '' });
     setErrors({});
     setFailure(null);
     setSaved(false);

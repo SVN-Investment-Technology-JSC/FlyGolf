@@ -3,6 +3,7 @@
 import { Plus } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
+import { useViewerTimeZone } from '@/i18n/use-time-zone';
 import { useRef, useState } from 'react';
 
 import { Button } from '@/components/ui/button';
@@ -12,6 +13,7 @@ import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetDescription, SheetHeader, SheetTitle } from '@/components/ui/sheet';
 import { Textarea } from '@/components/ui/textarea';
 import { apiFetch } from '@/lib/api/client';
+import { formatTimeZone } from '@/lib/format';
 
 import { useApiError, type ApiFailure } from './use-api-error';
 import {
@@ -32,6 +34,7 @@ export function AddNotice({ courseId }: { courseId: string }) {
   const router = useRouter();
   const t = useTranslations('portal.status.add');
   const tForm = useTranslations('portal.form');
+  const timeZone = useViewerTimeZone();
   const { onFailure, translate } = useApiError(NOTICE_FIELDS);
 
   const [open, setOpen] = useState(false);
@@ -65,7 +68,7 @@ export function AddNotice({ courseId }: { courseId: string }) {
     e.preventDefault();
     if (inFlight.current) return;
     setFailure(null);
-    const { errors: next, body } = validateNotice(values);
+    const { errors: next, body } = validateNotice(values, timeZone);
     setErrors(next);
     if (!body) return;
 
@@ -143,7 +146,7 @@ export function AddNotice({ courseId }: { courseId: string }) {
               )}
             </Field>
 
-            <Field label={t('startsAt')} hint={t('timeHint')} error={errorOf('startsAt')}>
+            <Field label={t('startsAt')} hint={t('timeHint', { zone: formatTimeZone(timeZone) })} error={errorOf('startsAt')}>
               {(control) => (
                 <Input
                   {...control}
