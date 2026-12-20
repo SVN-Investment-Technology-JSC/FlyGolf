@@ -29,7 +29,7 @@ import {
 
 const EMPTY: NoticeValues = { title: '', message: '', startsAt: '', endsAt: '' };
 
-/** "Add maintenance notice" button and its bottom sheet form (FR-31). Times are entered in Vietnam time. */
+/** "Add maintenance notice" button and its bottom sheet form (FR-31). Times are entered in the viewer's time zone. */
 export function AddNotice({ courseId }: { courseId: string }) {
   const router = useRouter();
   const t = useTranslations('portal.status.add');

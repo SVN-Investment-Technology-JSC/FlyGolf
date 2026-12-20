@@ -25,7 +25,7 @@ describe('validateStatus', () => {
 const base = { title: 'Bảo trì tưới', message: 'Đóng 9 hố sau', startsAt: '2026-12-20T07:30', endsAt: '' };
 
 describe('validateNotice', () => {
-  it('hợp lệ: giờ đọc theo giờ Việt Nam, kết thúc trống gửi null', () => {
+  it('hợp lệ: giờ đọc theo múi giờ truyền vào, kết thúc trống gửi null', () => {
     expect(validateNotice(base, TZ)).toEqual({
       errors: {},
       body: { title: 'Bảo trì tưới', message: 'Đóng 9 hố sau', startsAt: '2026-12-20T07:30:00+07:00', endsAt: null },
