@@ -21,6 +21,7 @@ function claim(id: string, courseId: string, status: PartnerClaim['status'], cre
     course: { id: courseId, name: `Course ${courseId}`, area: { id: 'a1', name: 'Area', city: 'City' }, contactPhone: null, partnerCount: 0 },
     positionAtCourse: 'Manager',
     message: null,
+    rejectReason: null,
     createdAt,
     decidedAt: null,
     decidedBy: null,
