@@ -7,6 +7,7 @@ import { Suspense, type ReactNode } from "react";
 
 import { pickMessages } from "@/i18n/client-messages";
 import { HtmlLang } from "@/i18n/html-lang";
+import { TimeZoneSync } from "@/i18n/time-zone-sync";
 import "./globals.css";
 
 const inter = Inter({
@@ -38,6 +39,7 @@ async function I18n({ children }: { children: ReactNode }) {
   return (
     <NextIntlClientProvider messages={messages}>
       <HtmlLang />
+      <TimeZoneSync />
       {children}
     </NextIntlClientProvider>
   );

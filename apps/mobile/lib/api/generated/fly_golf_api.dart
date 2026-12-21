@@ -13,6 +13,7 @@ import 'exports.dart'
         NotificationsClient,
         PartnerClient,
         PartnerAdminClient,
+        PartnerCoursesClient,
         TripsClient;
 
 export 'exports.dart';
@@ -42,5 +43,7 @@ final class FlyGolfApi {
   late final clients.PartnerClient partner = clients.PartnerClient(_client);
   late final clients.PartnerAdminClient partnerAdmin =
       clients.PartnerAdminClient(_client);
+  late final clients.PartnerCoursesClient partnerCourses =
+      clients.PartnerCoursesClient(_client);
   late final clients.TripsClient trips = clients.TripsClient(_client);
 }
