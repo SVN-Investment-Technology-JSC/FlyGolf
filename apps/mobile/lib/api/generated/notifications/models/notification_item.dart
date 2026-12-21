@@ -2,6 +2,7 @@
 
 import '../../auth/models/uuid.dart';
 import 'date_time2.dart';
+import 'notification_type.dart';
 
 class NotificationItem {
   const NotificationItem({
@@ -25,7 +26,7 @@ class NotificationItem {
     }
     return NotificationItem(
       id: Uuid.fromJson(json["id"]),
-      type: json["type"] as String,
+      type: NotificationType.fromJson(json["type"]),
       payload: (json["payload"] as Map<String, Object?>).map(
         (key, item) => MapEntry(key, item),
       ),
@@ -42,7 +43,7 @@ class NotificationItem {
 
   final Uuid id;
 
-  final String type;
+  final NotificationType type;
 
   final Map<String, Object?> payload;
 
@@ -64,7 +65,7 @@ class NotificationItem {
     for (final entry in additionalProperties.entries)
       if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
     "id": this.id.toJson(),
-    "type": this.type,
+    "type": this.type.toJson(),
     "payload": this.payload.map((key, item) => MapEntry(key, item)),
     "readAt": this.readAt?.toJson(),
     "createdAt": this.createdAt.toJson(),

@@ -2198,14 +2198,35 @@ components:
       type: string
       enum: [ios, android]
 
+    NotificationType:
+      type: string
+      enum:
+        - member_requested
+        - member_accepted
+        - member_declined
+        - member_declined_expired
+        - member_withdrawn
+        - flight_cancelled
+        - flight_schedule_changed
+        - flight_reminder_24h
+        - recruitment_expired
+        - course_request_new
+        - course_request_confirmed
+        - course_request_rejected
+        - course_request_proposed_time
+        - course_request_proposal_accepted
+        - course_request_revoked
+        - course_request_cancelled_by_host
+
     NotificationItem:
       type: object
       required: [id, type, payload, readAt, createdAt]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
-        type: { type: string }
+        type: { $ref: '#/components/schemas/NotificationType' }
         payload:
           type: object
+          description: Gồm `flightId`, `courseName`, `teeTime` và các trường ngữ cảnh theo `type`
           additionalProperties: true
         readAt:
           oneOf:

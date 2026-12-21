@@ -47,11 +47,13 @@ export class NotificationJobsService implements OnModuleInit, OnModuleDestroy {
       flight_id: string;
       course_name: string;
       tee_time: Date;
+      schedule_version: number;
       user_ids: string[];
     }>(
       `SELECT f.id AS flight_id,
               c.name AS course_name,
               f.tee_time,
+              f.schedule_version,
               array_agg(DISTINCT fm.user_id) FILTER (WHERE fm.user_id IS NOT NULL) AS user_ids
          FROM flights f
          JOIN courses c ON c.id = f.course_id
@@ -60,7 +62,7 @@ export class NotificationJobsService implements OnModuleInit, OnModuleDestroy {
           AND f.tee_time > $1
           AND f.tee_time <= $2
           AND fm.status = 'accepted'
-        GROUP BY f.id, c.name, f.tee_time`,
+        GROUP BY f.id, c.name, f.tee_time, f.schedule_version`,
       [now.toISOString(), horizon.toISOString()],
     );
 
@@ -73,9 +75,10 @@ export class NotificationJobsService implements OnModuleInit, OnModuleDestroy {
           flightId: row.flight_id,
           courseName: row.course_name,
           teeTime: row.tee_time.toISOString(),
+          scheduleVersion: row.schedule_version,
         },
         channels: ['in_app', 'push', 'email'],
-        dedupeKeyPrefix: `reminder_24h:${row.flight_id}`,
+        dedupeKeyPrefix: `reminder_24h:${row.flight_id}:v${row.schedule_version}`,
       });
       count += 1;
     }

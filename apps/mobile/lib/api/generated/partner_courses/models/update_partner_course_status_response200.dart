@@ -3,7 +3,7 @@
 import '../../auth/models/uuid.dart';
 import '../../courses/models/course_operating_status.dart';
 import '../../courses/models/data_source.dart';
-import '../../courses/models/date_time2.dart';
+import '../../notifications/models/date_time2.dart';
 
 class UpdatePartnerCourseStatusResponse200 {
   const UpdatePartnerCourseStatusResponse200({

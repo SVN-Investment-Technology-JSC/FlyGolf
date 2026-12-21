@@ -90,7 +90,7 @@ describe('T16 Thông báo (in_app, push, email) & Jobs chạy lại an toàn', (
   before(async () => {
     host = await loginAs('+84984444101', ['golfer'], 'Host T16', 'host.t16@example.com');
     memberA = await loginAs('+84984444102', ['golfer'], 'Member T16', 'member.t16@example.com');
-    partnerA = await loginAs('+84984444103', ['partner'], 'Partner T16');
+    partnerA = await loginAs('+84984444103', ['partner'], 'Partner T16', 'partner.t16@example.com');
     adminOp = await loginAs('+84984444104', ['admin_operator'], 'Admin T16');
 
     areaId = (
@@ -169,8 +169,10 @@ describe('T16 Thông báo (in_app, push, email) & Jobs chạy lại an toàn', (
     assert.equal(fRes.status, 201);
     const flightId = fRes.json.id;
 
-    // Member joins -> Host accepts -> memberA gets in_app + push + email
+    // Member joins -> Host gets member_requested -> Host accepts -> memberA gets in_app + push + email with courseName & teeTime
     await call('POST', `/v1/flights/${flightId}/join-requests`, { token: memberA.token, body: {} });
+    const hostNotifsAfterJoin = await call('GET', '/v1/notifications', { token: host.token });
+    assert.equal(hostNotifsAfterJoin.json.items.some((n) => n.type === 'member_requested' && n.payload.courseName === 'Sân Thủ Đức T16'), true);
     const detailAfterJoin = await call('GET', `/v1/flights/${flightId}`, { token: host.token });
     const memRow = detailAfterJoin.json.members.find((m) => m.user.id === memberA.userId);
 
@@ -178,16 +180,17 @@ describe('T16 Thông báo (in_app, push, email) & Jobs chạy lại an toàn', (
       token: host.token,
     });
     assert.equal(rAccept.status, 200);
-    assert.equal(pushSender.sent.some((p) => p.userId === memberA.userId && p.type === 'member_accepted'), true);
+    assert.equal(pushSender.sent.some((p) => p.userId === memberA.userId && p.type === 'member_accepted' && p.payload.courseName === 'Sân Thủ Đức T16'), true);
     assert.equal(emailSender.sent.some((e) => e.userId === memberA.userId && e.type === 'member_accepted'), true);
 
-    // Host sends course request -> Partner confirms -> Host & memberA get course_request_confirmed
+    // Host sends course request -> Partner gets course_request_new via email + in_app -> Partner confirms -> Host & memberA get course_request_confirmed
     const rCr = await call('POST', `/v1/flights/${flightId}/course-request`, {
       token: host.token,
       body: { hostPhoneConsent: true },
     });
     assert.equal(rCr.status, 201);
     const reqId = rCr.json.courseRequest.id;
+    assert.equal(emailSender.sent.some((e) => e.userId === partnerA.userId && e.type === 'course_request_new'), true);
 
     const rConfirm = await call('POST', `/v1/partner/course-requests/${reqId}/confirm`, {
       token: partnerA.token,
@@ -223,6 +226,51 @@ describe('T16 Thông báo (in_app, push, email) & Jobs chạy lại an toàn', (
     assert.equal(rCancel.status, 200);
     assert.equal(
       emailSender.sent.some((e) => e.userId === memberA.userId && e.type === 'flight_cancelled'),
+      true,
+    );
+
+    // Test A2 (course_request_cancelled_by_host) & A3 (member_withdrawn) on a fresh flight
+    const f2Res = await call('POST', '/v1/flights', {
+      token: host.token,
+      body: {
+        courseId,
+        teeTime: futureIso(20),
+        audience: 'single_join',
+        capacity: 4,
+        minPlayers: 2,
+        recruitDeadline: futureIso(10),
+        purpose: 'social',
+      },
+    });
+    const f2Id = f2Res.json.id;
+    await call('POST', `/v1/flights/${f2Id}/join-requests`, { token: memberA.token, body: {} });
+    const f2Detail = await call('GET', `/v1/flights/${f2Id}`, { token: host.token });
+    const m2Id = f2Detail.json.members.find((m) => m.user.id === memberA.userId).id;
+    await call('POST', `/v1/flights/${f2Id}/members/${m2Id}/accept`, { token: host.token });
+    const cr2 = await call('POST', `/v1/flights/${f2Id}/course-request`, {
+      token: host.token,
+      body: { hostPhoneConsent: true },
+    });
+    await call('POST', `/v1/partner/course-requests/${cr2.json.courseRequest.id}/confirm`, {
+      token: partnerA.token,
+    });
+    // Member withdraws -> Host gets member_withdrawn with belowMin = true
+    const rWith = await call('POST', `/v1/flights/${f2Id}/withdraw`, {
+      token: memberA.token,
+      body: { reason: 'Bận đột xuất' },
+    });
+    assert.equal(rWith.status, 200);
+    assert.equal(
+      emailSender.sent.some((e) => e.userId === host.userId && e.type === 'member_withdrawn' && e.payload.belowMin === true),
+      true,
+    );
+    // Host cancels flight while course_request is confirmed -> Partner gets course_request_cancelled_by_host
+    await call('POST', `/v1/flights/${f2Id}/cancel`, {
+      token: host.token,
+      body: { reason: 'Hủy nhóm' },
+    });
+    assert.equal(
+      emailSender.sent.some((e) => e.userId === partnerA.userId && e.type === 'course_request_cancelled_by_host'),
       true,
     );
 
@@ -282,6 +330,12 @@ describe('T16 Thông báo (in_app, push, email) & Jobs chạy lại an toàn', (
     const sentEmailCount2 = emailSender.sent.filter((e) => e.type === 'flight_reminder_24h').length;
     assert.equal(sentPushCount2, sentPushCount1);
     assert.equal(sentEmailCount2, sentEmailCount1);
+
+    // Bump schedule_version (A6: Host changed teeTime) -> reminder must fire again for the new version
+    await db.query(`UPDATE flights SET schedule_version = schedule_version + 1 WHERE id = $1`, [flightId]);
+    await jobsService.runTeeTimeReminders(new Date());
+    const sentEmailCount3 = emailSender.sent.filter((e) => e.type === 'flight_reminder_24h').length;
+    assert.equal(sentEmailCount3 > sentEmailCount2, true);
 
     // Move flight back to recruiting with expired deadline in the past
     await db.query(

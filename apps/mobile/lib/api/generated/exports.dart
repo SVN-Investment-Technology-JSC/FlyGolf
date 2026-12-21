@@ -80,6 +80,7 @@ export 'notifications/models/device_platform.dart';
 export 'notifications/models/list_notifications_response200.dart';
 export 'notifications/models/mark_all_notifications_read_response200.dart';
 export 'notifications/models/notification_item.dart';
+export 'notifications/models/notification_type.dart';
 export 'notifications/models/page_meta.dart';
 export 'notifications/models/register_push_device_request.dart';
 export 'notifications/notifications_client.dart';

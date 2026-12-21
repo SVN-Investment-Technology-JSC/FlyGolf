@@ -169,31 +169,35 @@ export class NotificationsService {
     channels?: NotificationChannel[];
     dedupeKeyPrefix: string;
   }): Promise<void> {
-    const channels = params.channels ?? ['in_app', 'push', 'email'];
-    for (const channel of channels) {
-      const dedupeKey = `${params.dedupeKeyPrefix}:${channel}`;
-      const ins = await this.db.pool.query<{ id: string }>(
-        `INSERT INTO notifications (user_id, type, payload, channel, dedupe_key, sent_at)
-         VALUES ($1, $2, $3::jsonb, $4, $5, $6)
-         ON CONFLICT (user_id, dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING
-         RETURNING id`,
-        [
-          params.userId,
-          params.type,
-          JSON.stringify(params.payload),
-          channel,
-          dedupeKey,
-          channel === 'in_app' ? new Date() : null,
-        ],
-      );
-      const insertedId = ins.rows[0]?.id;
-      if (!insertedId) continue; // Already dispatched (NFR-09)
+    try {
+      const channels = params.channels ?? ['in_app', 'push', 'email'];
+      for (const channel of channels) {
+        const dedupeKey = `${params.dedupeKeyPrefix}:${channel}`;
+        const ins = await this.db.pool.query<{ id: string }>(
+          `INSERT INTO notifications (user_id, type, payload, channel, dedupe_key, sent_at)
+           VALUES ($1, $2, $3::jsonb, $4, $5, $6)
+           ON CONFLICT (user_id, dedupe_key) WHERE dedupe_key IS NOT NULL DO NOTHING
+           RETURNING id`,
+          [
+            params.userId,
+            params.type,
+            JSON.stringify(params.payload),
+            channel,
+            dedupeKey,
+            channel === 'in_app' ? new Date() : null,
+          ],
+        );
+        const insertedId = ins.rows[0]?.id;
+        if (!insertedId) continue; // Already dispatched (NFR-09)
 
-      if (channel === 'push') {
-        await this.deliverPush(insertedId, params.userId, params.type, params.payload);
-      } else if (channel === 'email') {
-        await this.deliverEmail(insertedId, params.userId, params.type, params.payload);
+        if (channel === 'push') {
+          await this.deliverPush(insertedId, params.userId, params.type, params.payload);
+        } else if (channel === 'email') {
+          await this.deliverEmail(insertedId, params.userId, params.type, params.payload);
+        }
       }
+    } catch (err) {
+      this.log.error(`Notification dispatch failed (${params.type} -> ${params.userId}): ${String(err)}`);
     }
   }
 
@@ -232,13 +236,28 @@ export class NotificationsService {
         [userId],
       );
       for (const dev of rows) {
-        await this.pushSender.send({
-          token: dev.token,
-          platform: dev.platform,
-          userId,
-          type,
-          payload,
-        });
+        try {
+          await this.pushSender.send({
+            token: dev.token,
+            platform: dev.platform,
+            userId,
+            type,
+            payload,
+          });
+        } catch (sendErr: unknown) {
+          const code = (sendErr as { code?: string })?.code;
+          if (
+            code === 'messaging/registration-token-not-registered' ||
+            code === 'messaging/invalid-registration-token'
+          ) {
+            await this.db.pool.query(
+              `UPDATE push_devices SET revoked_at = now() WHERE token = $1 AND revoked_at IS NULL`,
+              [dev.token],
+            );
+          } else {
+            throw sendErr;
+          }
+        }
       }
       await this.db.pool.query(`UPDATE notifications SET sent_at = now() WHERE id = $1`, [notificationId]);
     } catch (err) {

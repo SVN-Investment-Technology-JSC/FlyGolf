@@ -1497,9 +1497,12 @@ export interface components {
         };
         /** @enum {string} */
         DevicePlatform: "ios" | "android";
+        /** @enum {string} */
+        NotificationType: "member_requested" | "member_accepted" | "member_declined" | "member_declined_expired" | "member_withdrawn" | "flight_cancelled" | "flight_schedule_changed" | "flight_reminder_24h" | "recruitment_expired" | "course_request_new" | "course_request_confirmed" | "course_request_rejected" | "course_request_proposed_time" | "course_request_proposal_accepted" | "course_request_revoked" | "course_request_cancelled_by_host";
         NotificationItem: {
             id: components["schemas"]["Uuid"];
-            type: string;
+            type: components["schemas"]["NotificationType"];
+            /** @description Gồm `flightId`, `courseName`, `teeTime` và các trường ngữ cảnh theo `type` */
             payload: {
                 [key: string]: unknown;
             };
