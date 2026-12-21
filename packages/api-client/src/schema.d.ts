@@ -1387,6 +1387,7 @@ export interface components {
             /** @description Vai trò người đăng ký tại sân */
             positionAtCourse: string;
             message: string | null;
+            rejectReason: string | null;
             createdAt: components["schemas"]["DateTime"];
             decidedAt: components["schemas"]["DateTime"] | null;
             decidedBy: components["schemas"]["UserBrief"] | null;

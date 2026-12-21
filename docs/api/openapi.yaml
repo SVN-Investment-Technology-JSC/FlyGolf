@@ -2032,7 +2032,7 @@ components:
 
     PartnerClaim:
       type: object
-      required: [id, status, applicant, course, positionAtCourse, message, createdAt, decidedAt, decidedBy]
+      required: [id, status, applicant, course, positionAtCourse, message, rejectReason, createdAt, decidedAt, decidedBy]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         status: { $ref: '#/components/schemas/PartnerVerificationStatus' }
@@ -2054,6 +2054,7 @@ components:
                 partnerCount: { type: integer, minimum: 0, description: Số đối tác đã được cấp quyền sân này }
         positionAtCourse: { type: string, description: Vai trò người đăng ký tại sân }
         message: { type: [string, 'null'] }
+        rejectReason: { type: [string, 'null'] }
         createdAt: { $ref: '#/components/schemas/DateTime' }
         decidedAt:
           oneOf:

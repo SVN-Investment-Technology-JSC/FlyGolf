@@ -71,6 +71,7 @@ function mapClaim(r: ClaimRow): PartnerClaimDto {
     },
     positionAtCourse: r.position_at_course,
     message: r.message,
+    rejectReason: r.reject_reason,
     createdAt: toVnIso(r.created_at)!,
     decidedAt: toVnIso(r.decided_at),
     decidedBy: r.decided_by_id
