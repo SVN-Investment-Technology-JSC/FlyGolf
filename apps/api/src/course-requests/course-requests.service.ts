@@ -6,6 +6,7 @@ import { DbService } from '../database/db.service';
 import type { Audience } from '../courses/dto/courses.dto';
 import type { CourseRequestStatus, FlightDetailDto, FlightStatus } from '../flights/dto/flights.dto';
 import { FlightsService } from '../flights/flights.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
   AdminExternalConfirmInput,
   COURSE_REQUEST_STATUSES,
@@ -143,7 +144,45 @@ export class CourseRequestsService {
   constructor(
     private readonly db: DbService,
     private readonly flights: FlightsService,
+    private readonly notifications: NotificationsService,
   ) {}
+
+  private async getFlightRecipientIds(flightId: string, includeHost = true): Promise<string[]> {
+    const { rows } = await this.db.pool.query<{ user_id: string | null }>(
+      `SELECT user_id
+         FROM flight_members
+        WHERE flight_id = $1
+          AND status = 'accepted'
+          AND ($2::boolean OR is_host = false)
+          AND user_id IS NOT NULL`,
+      [flightId, includeHost],
+    );
+    return rows.map((r) => r.user_id).filter((id): id is string => Boolean(id));
+  }
+
+  private async getCoursePartnerUserIds(courseId: string): Promise<string[]> {
+    const { rows } = await this.db.pool.query<{ user_id: string }>(
+      `SELECT DISTINCT user_id
+         FROM course_permissions
+        WHERE course_id = $1 AND revoked_at IS NULL`,
+      [courseId],
+    );
+    return rows.map((r) => r.user_id);
+  }
+
+  private async getFlightMeta(flightId: string): Promise<{ courseName: string; teeTime: string }> {
+    const { rows } = await this.db.pool.query<{ course_name: string; tee_time: Date }>(
+      `SELECT c.name AS course_name, f.tee_time
+         FROM flights f
+         JOIN courses c ON c.id = f.course_id
+        WHERE f.id = $1`,
+      [flightId],
+    );
+    return {
+      courseName: rows[0]?.course_name ?? '',
+      teeTime: rows[0]?.tee_time ? rows[0].tee_time.toISOString() : '',
+    };
+  }
 
   private async withTx<T>(fn: (client: PoolClient) => Promise<T>): Promise<T> {
     const client = await this.db.pool.connect();
@@ -302,23 +341,25 @@ export class CourseRequestsService {
     }
     if (fields.length) throw ApiError.validation(fields);
 
+    let sentInfo: { requestId: string; courseId: string; courseName: string; teeTime: string; playerCount: number } | null = null;
     await this.withTx(async (client) => {
       const fRes = await client.query<{
         id: string;
         host_id: string;
         course_id: string;
+        course_name: string;
         status: FlightStatus;
         tee_time: Date;
         schedule_version: number;
         companions_count: number;
         operating_status: string;
       }>(
-        `SELECT f.id, f.host_id, f.course_id, f.status, f.tee_time, f.schedule_version, f.companions_count,
+        `SELECT f.id, f.host_id, f.course_id, c.name AS course_name, f.status, f.tee_time, f.schedule_version, f.companions_count,
                 c.operating_status
            FROM flights f
            JOIN courses c ON c.id = f.course_id
           WHERE f.id = $1
-          FOR UPDATE`,
+          FOR UPDATE OF f`,
         [flightId],
       );
       const f = fRes.rows[0];
@@ -360,7 +401,33 @@ export class CourseRequestsService {
          VALUES ('course_request.sent', 'course_request', $1, $2, 'host', $3::jsonb)`,
         [reqId, userId, JSON.stringify({ flightId, courseId: f.course_id, playerCount })],
       );
+      sentInfo = {
+        requestId: reqId,
+        courseId: f.course_id,
+        courseName: f.course_name,
+        teeTime: f.tee_time.toISOString(),
+        playerCount,
+      };
     });
+
+    if (sentInfo) {
+      const info = sentInfo as {
+        requestId: string;
+        courseId: string;
+        courseName: string;
+        teeTime: string;
+        playerCount: number;
+      };
+      const partnerIds = await this.getCoursePartnerUserIds(info.courseId);
+      if (partnerIds.length) {
+        await this.notifications.dispatchMany(partnerIds, {
+          type: 'course_request_new',
+          payload: info,
+          channels: ['in_app', 'email'],
+          dedupeKeyPrefix: `cr_new:${info.requestId}`,
+        });
+      }
+    }
 
     return this.flights.getFlight(flightId, userId);
   }
@@ -370,6 +437,7 @@ export class CourseRequestsService {
       throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
     }
 
+    let acceptedProposalInfo: { requestId: string; flightStatus: FlightStatus; proposedTeeTime: string } | null = null;
     await this.withTx(async (client) => {
       const fRes = await client.query<{
         id: string;
@@ -445,7 +513,28 @@ export class CourseRequestsService {
          VALUES ('course_request.proposal_accepted', 'course_request', $1, $2, 'host', $3::jsonb)`,
         [cr.id, userId, JSON.stringify({ flightId, courseId: f.course_id, flightStatus: nextFlightStatus })],
       );
+      acceptedProposalInfo = {
+        requestId: cr.id,
+        flightStatus: nextFlightStatus,
+        proposedTeeTime: cr.proposed_tee_time.toISOString(),
+      };
     });
+
+    if (acceptedProposalInfo) {
+      const info = acceptedProposalInfo as { requestId: string; flightStatus: FlightStatus; proposedTeeTime: string };
+      const [memberIds, meta] = await Promise.all([
+        this.getFlightRecipientIds(flightId, false),
+        this.getFlightMeta(flightId),
+      ]);
+      if (memberIds.length) {
+        await this.notifications.dispatchMany(memberIds, {
+          type: 'course_request_proposal_accepted',
+          payload: { flightId, courseName: meta.courseName, teeTime: meta.teeTime, ...info },
+          channels: ['in_app', 'push', 'email'],
+          dedupeKeyPrefix: `cr_proposal_accepted:${info.requestId}`,
+        });
+      }
+    }
 
     return this.flights.getFlight(flightId, userId);
   }
@@ -560,6 +649,7 @@ export class CourseRequestsService {
   }
 
   async confirmRequest(userId: string, requestId: string): Promise<PartnerCourseRequestDto> {
+    let confirmedInfo: { flightId: string; flightStatus: FlightStatus } | null = null;
     await this.withTx(async (client) => {
       const cr = await this.lockPartnerRequest(client, userId, requestId, 'pending');
       await client.query(
@@ -579,7 +669,31 @@ export class CourseRequestsService {
         before: { status: 'pending' },
         after: { status: 'confirmed', confirmedVia: 'partner', flightStatus },
       });
+      confirmedInfo = { flightId: cr.flight_id, flightStatus };
     });
+
+    if (confirmedInfo) {
+      const info = confirmedInfo as { flightId: string; flightStatus: FlightStatus };
+      const [recipientIds, meta] = await Promise.all([
+        this.getFlightRecipientIds(info.flightId, true),
+        this.getFlightMeta(info.flightId),
+      ]);
+      if (recipientIds.length) {
+        await this.notifications.dispatchMany(recipientIds, {
+          type: 'course_request_confirmed',
+          payload: {
+            requestId,
+            flightId: info.flightId,
+            courseName: meta.courseName,
+            teeTime: meta.teeTime,
+            flightStatus: info.flightStatus,
+            confirmedVia: 'partner',
+          },
+          channels: ['in_app', 'push', 'email'],
+          dedupeKeyPrefix: `cr_confirmed:${requestId}`,
+        });
+      }
+    }
 
     return this.getPartnerRequestById(requestId);
   }
@@ -596,8 +710,9 @@ export class CourseRequestsService {
       ]);
     }
 
+    let rejectedFlightId: string | null = null;
     await this.withTx(async (client) => {
-      await this.lockPartnerRequest(client, userId, requestId, 'pending');
+      const cr = await this.lockPartnerRequest(client, userId, requestId, 'pending');
       await client.query(
         `UPDATE course_requests
             SET status = 'rejected',
@@ -615,9 +730,26 @@ export class CourseRequestsService {
         before: { status: 'pending' },
         after: { status: 'rejected', rejectReason: reason },
       });
+      rejectedFlightId = cr.flight_id;
     });
 
-    return this.getPartnerRequestById(requestId);
+    const result = await this.getPartnerRequestById(requestId);
+    if (rejectedFlightId) {
+      await this.notifications.dispatch({
+        userId: result.host.id,
+        type: 'course_request_rejected',
+        payload: {
+          requestId,
+          flightId: rejectedFlightId,
+          courseName: result.course.name,
+          teeTime: result.requestedTeeTime,
+          reason,
+        },
+        channels: ['in_app', 'push', 'email'],
+        dedupeKeyPrefix: `cr_rejected:${requestId}:${result.host.id}`,
+      });
+    }
+    return result;
   }
 
   async proposeTime(
@@ -649,8 +781,9 @@ export class CourseRequestsService {
     }
     if (fields.length) throw ApiError.validation(fields);
 
+    let proposedFlightId: string | null = null;
     await this.withTx(async (client) => {
-      await this.lockPartnerRequest(client, userId, requestId, 'pending');
+      const cr = await this.lockPartnerRequest(client, userId, requestId, 'pending');
       await client.query(
         `UPDATE course_requests
             SET status = 'change_requested',
@@ -669,9 +802,27 @@ export class CourseRequestsService {
         before: { status: 'pending' },
         after: { status: 'change_requested', proposedTeeTime: proposedDate!.toISOString(), partnerNote },
       });
+      proposedFlightId = cr.flight_id;
     });
 
-    return this.getPartnerRequestById(requestId);
+    const result = await this.getPartnerRequestById(requestId);
+    if (proposedFlightId) {
+      await this.notifications.dispatch({
+        userId: result.host.id,
+        type: 'course_request_proposed_time',
+        payload: {
+          requestId,
+          flightId: proposedFlightId,
+          courseName: result.course.name,
+          teeTime: result.requestedTeeTime,
+          proposedTeeTime: proposedDate!.toISOString(),
+          partnerNote,
+        },
+        channels: ['in_app', 'push', 'email'],
+        dedupeKeyPrefix: `cr_proposed:${requestId}:${result.host.id}`,
+      });
+    }
+    return result;
   }
 
   async revokeConfirmation(
@@ -686,6 +837,7 @@ export class CourseRequestsService {
       ]);
     }
 
+    let revokedInfo: { flightId: string; flightStatus: FlightStatus } | null = null;
     await this.withTx(async (client) => {
       const cr = await this.lockPartnerRequest(client, userId, requestId, 'confirmed');
       await client.query(
@@ -729,7 +881,31 @@ export class CourseRequestsService {
         before: { status: 'confirmed' },
         after: { status: 'cancelled', revokeReason: reason, flightStatus: nextFlightStatus },
       });
+      revokedInfo = { flightId: cr.flight_id, flightStatus: nextFlightStatus };
     });
+
+    if (revokedInfo) {
+      const info = revokedInfo as { flightId: string; flightStatus: FlightStatus };
+      const [recipientIds, meta] = await Promise.all([
+        this.getFlightRecipientIds(info.flightId, true),
+        this.getFlightMeta(info.flightId),
+      ]);
+      if (recipientIds.length) {
+        await this.notifications.dispatchMany(recipientIds, {
+          type: 'course_request_revoked',
+          payload: {
+            requestId,
+            flightId: info.flightId,
+            courseName: meta.courseName,
+            teeTime: meta.teeTime,
+            reason,
+            flightStatus: info.flightStatus,
+          },
+          channels: ['in_app', 'push', 'email'],
+          dedupeKeyPrefix: `cr_revoked:${requestId}`,
+        });
+      }
+    }
 
     return this.getPartnerRequestById(requestId);
   }
@@ -813,6 +989,7 @@ export class CourseRequestsService {
       note = input.note.trim() || null;
     }
 
+    let extInfo: { flightId: string; flightStatus: FlightStatus } | null = null;
     await this.withTx(async (client) => {
       const crRes = await client.query<{
         id: string;
@@ -862,7 +1039,31 @@ export class CourseRequestsService {
         before: { status: 'pending' },
         after: { status: 'confirmed', confirmedVia: 'admin_external', flightStatus },
       });
+      extInfo = { flightId: cr.flight_id, flightStatus };
     });
+
+    if (extInfo) {
+      const info = extInfo as { flightId: string; flightStatus: FlightStatus };
+      const [recipientIds, meta] = await Promise.all([
+        this.getFlightRecipientIds(info.flightId, true),
+        this.getFlightMeta(info.flightId),
+      ]);
+      if (recipientIds.length) {
+        await this.notifications.dispatchMany(recipientIds, {
+          type: 'course_request_confirmed',
+          payload: {
+            requestId,
+            flightId: info.flightId,
+            courseName: meta.courseName,
+            teeTime: meta.teeTime,
+            flightStatus: info.flightStatus,
+            confirmedVia: 'admin_external',
+          },
+          channels: ['in_app', 'push', 'email'],
+          dedupeKeyPrefix: `cr_confirmed:${requestId}`,
+        });
+      }
+    }
 
     return this.getPartnerRequestById(requestId);
   }

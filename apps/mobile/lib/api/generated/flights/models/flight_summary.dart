@@ -2,7 +2,7 @@
 
 import '../../auth/models/uuid.dart';
 import '../../courses/models/audience.dart';
-import '../../courses/models/date_time2.dart';
+import '../../notifications/models/date_time2.dart';
 import 'course_brief.dart';
 import 'course_request_status.dart';
 import 'flight_status.dart';

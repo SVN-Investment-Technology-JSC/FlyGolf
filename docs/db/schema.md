@@ -3,7 +3,7 @@
 > Tệp sinh tự động từ `apps/api/migrations/*.sql` bằng `pnpm --dir apps/api db:docs`. Không sửa tay: sửa migration rồi sinh lại.
 > Sơ đồ quan hệ và sơ đồ trạng thái: [erd.md](erd.md). Nguồn nghiệp vụ: [hợp đồng API](../api/openapi.yaml), [đối chiếu API và schema](../api/schema-mapping.md).
 
-Hệ quản trị: PostgreSQL 17. 25 bảng, chia 5 nhóm. Phần lớn trạng thái lưu dạng `text` và **không** có CHECK danh sách giá trị (Dataflow D13): bảng chuyển trạng thái hợp lệ nằm trong code. CHECK chỉ dùng cho các bất biến nghiệp vụ.
+Hệ quản trị: PostgreSQL 17. 26 bảng, chia 5 nhóm. Phần lớn trạng thái lưu dạng `text` và **không** có CHECK danh sách giá trị (Dataflow D13): bảng chuyển trạng thái hợp lệ nằm trong code. CHECK chỉ dùng cho các bất biến nghiệp vụ.
 
 ## Quy ước
 
@@ -19,7 +19,7 @@ Hệ quản trị: PostgreSQL 17. 25 bảng, chia 5 nhóm. Phần lớn trạng 
 - **Sân**: [areas](#areas), [courses](#courses), [course_photos](#course_photos), [course_time_windows](#course_time_windows), [course_notices](#course_notices), [audience_configs](#audience_configs)
 - **Đối tác**: [partner_claims](#partner_claims), [course_permissions](#course_permissions)
 - **Flight**: [flights](#flights), [flight_members](#flight_members), [course_requests](#course_requests), [flight_purposes](#flight_purposes), [idempotency_keys](#idempotency_keys)
-- **Kiểm duyệt, thông báo, hệ thống**: [reports](#reports), [blocks](#blocks), [notifications](#notifications), [deletion_requests](#deletion_requests), [system_settings](#system_settings), [events](#events), [audit_logs](#audit_logs)
+- **Kiểm duyệt, thông báo, hệ thống**: [reports](#reports), [blocks](#blocks), [notifications](#notifications), [push_devices](#push_devices), [deletion_requests](#deletion_requests), [system_settings](#system_settings), [events](#events), [audit_logs](#audit_logs)
 
 ---
 
@@ -621,6 +621,31 @@ Thông báo gửi cho người dùng; `dedupe_key` chống gửi trùng khi vi�
 
 - `notifications_dedupe_key`: `UNIQUE USING btree (user_id, dedupe_key) WHERE (dedupe_key IS NOT NULL)`
 - `notifications_user_idx`: `USING btree (user_id, created_at DESC)`
+
+### push_devices
+
+Token thiết bị FCM (iOS/Android) để gửi thông báo đẩy; thu hồi bằng `revoked_at` khi đăng xuất hoặc token hết hạn.
+
+| Cột | Kiểu | Null | Mặc định | Ghi chú |
+|---|---|---|---|---|
+| `id` | `uuid` | không | `gen_random_uuid()` | PK |
+| `user_id` | `uuid` | không |  | FK → users.id |
+| `token` | `text` | không |  |  |
+| `platform` | `text` | không |  |  |
+| `created_at` | `timestamp with time zone` | không | `now()` |  |
+| `updated_at` | `timestamp with time zone` | không | `now()` |  |
+| `revoked_at` | `timestamp with time zone` | có |  |  |
+
+**Ràng buộc**
+
+- `push_devices_platform_check`: `CHECK ((platform = ANY (ARRAY['ios'::text, 'android'::text])))`
+
+**Chỉ mục**
+
+- `push_devices_token_key`: `UNIQUE USING btree (token)`
+- `push_devices_user_active_idx`: `USING btree (user_id) WHERE (revoked_at IS NULL)`
+
+**Trigger**: `push_devices_set_updated_at`
 
 ### deletion_requests
 

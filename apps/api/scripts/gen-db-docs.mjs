@@ -23,7 +23,7 @@ const GROUPS = [
   ['Sân', ['areas', 'courses', 'course_photos', 'course_time_windows', 'course_notices', 'audience_configs']],
   ['Đối tác', ['partner_claims', 'course_permissions']],
   ['Flight', ['flights', 'flight_members', 'course_requests', 'flight_purposes', 'idempotency_keys']],
-  ['Kiểm duyệt, thông báo, hệ thống', ['reports', 'blocks', 'notifications', 'deletion_requests', 'system_settings', 'events', 'audit_logs']],
+  ['Kiểm duyệt, thông báo, hệ thống', ['reports', 'blocks', 'notifications', 'push_devices', 'deletion_requests', 'system_settings', 'events', 'audit_logs']],
 ];
 
 const DESC = {
@@ -48,6 +48,7 @@ const DESC = {
   reports: 'Báo cáo vi phạm người dùng hoặc Flight.',
   blocks: 'Chặn người dùng, có hiệu lực hai chiều khi hiển thị (BR-14).',
   notifications: 'Thông báo gửi cho người dùng; `dedupe_key` chống gửi trùng khi việc nền chạy lại.',
+  push_devices: 'Token thiết bị FCM (iOS/Android) để gửi thông báo đẩy; thu hồi bằng `revoked_at` khi đăng xuất hoặc token hết hạn.',
   deletion_requests: 'Yêu cầu xoá tài khoản, hạn xử lý đúng 7 ngày (NFR-02).',
   system_settings: 'Cấu hình hệ thống dạng khoá/giá trị (GET /settings/flight-rules).',
   events: 'Hộp thư sự kiện (outbox) cho việc nền và thông báo.',

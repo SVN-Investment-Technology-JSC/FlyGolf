@@ -161,6 +161,91 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/me/devices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đăng ký hoặc cập nhật token FCM thiết bị nhận thông báo đẩy (0002-S4, 0006) */
+        post: operations["registerPushDevice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/devices/{pushToken}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Thu hồi token thiết bị khi đăng xuất (0002-S4, 0006) */
+        delete: operations["revokePushDevice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách thông báo trong app của tôi (T16) */
+        get: operations["listNotifications"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/{notificationId}/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đánh dấu đã đọc 1 thông báo */
+        post: operations["markNotificationRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/notifications/read-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đánh dấu đã đọc tất cả thông báo */
+        post: operations["markAllNotificationsRead"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/areas": {
         parameters: {
             query?: never;
@@ -679,6 +764,125 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/partner/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách sân đối tác được cấp quyền quản lý */
+        get: operations["listPartnerCourses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner/courses/{courseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Đối tác cập nhật thông tin liên hệ của sân (T15, FR-31) */
+        patch: operations["updatePartnerCourseContact"];
+        trace?: never;
+    };
+    "/partner/courses/{courseId}/status": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Đối tác cập nhật tình trạng hoạt động của sân (FR-13) */
+        patch: operations["updatePartnerCourseStatus"];
+        trace?: never;
+    };
+    "/partner/courses/{courseId}/time-windows": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Đối tác thay toàn bộ giờ hoạt động và khung nhận yêu cầu của sân (T15, FR-31) */
+        put: operations["replacePartnerCourseTimeWindows"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner/courses/{courseId}/notices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đối tác tạo thông báo bảo trì sân */
+        post: operations["createPartnerCourseNotice"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner/courses/{courseId}/notices/{noticeId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /** Đối tác xoá thông báo bảo trì sân */
+        delete: operations["deletePartnerCourseNotice"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner/courses/{courseId}/audience-configs/{audience}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /** Đối tác cập nhật cấu hình giá và điều kiện theo đối tượng chơi */
+        put: operations["upsertPartnerCourseAudienceConfig"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/admin/course-requests": {
         parameters: {
             query?: never;
@@ -999,6 +1203,40 @@ export interface components {
             /** @description Mỗi đối tượng đang mở ở MVP một phần tử (`single_join`, `full_group`) */
             audienceConfigs: components["schemas"]["AudienceConfig"][];
         };
+        PartnerCourseSummary: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+            address: string;
+            /** @enum {string} */
+            publishStatus: "draft" | "published" | "hidden";
+            operatingStatus: components["schemas"]["CourseOperatingStatus"];
+            statusUpdatedAt: components["schemas"]["DateTime"];
+            statusSource: components["schemas"]["DataSource"];
+            statusNote: string | null;
+            /** @enum {string} */
+            permissionRole: "owner" | "staff";
+            grantedAt: components["schemas"]["DateTime"];
+        };
+        PartnerCourseContactUpdate: {
+            contactPhone?: string | null;
+            /** Format: email */
+            contactEmail?: string | null;
+        };
+        PartnerCourseStatusUpdate: {
+            operatingStatus: components["schemas"]["CourseOperatingStatus"];
+            statusNote?: string | null;
+        };
+        PartnerTimeWindowsUpdate: {
+            openingHours: components["schemas"]["OpeningHours"][];
+            intakeWindows: components["schemas"]["OpeningHours"][];
+        };
+        PartnerAudienceConfigInput: {
+            minPlayers: number;
+            maxPlayers: number;
+            eligibilityText?: string | null;
+            referencePricePerPersonVnd?: components["schemas"]["Vnd"] | null;
+            cancellationPolicyText?: string | null;
+        };
         /**
          * @description `recruiting` Đang tuyển · `ready` Đủ người (chưa phải sân xác nhận) · `confirmed` Sân đã xác nhận ·
          *     `completed` Đã chơi · `cancelled` Đã hủy. `draft` chưa dùng ở UI MVP.
@@ -1234,6 +1472,7 @@ export interface components {
             /** @description Vai trò người đăng ký tại sân */
             positionAtCourse: string;
             message: string | null;
+            rejectReason: string | null;
             createdAt: components["schemas"]["DateTime"];
             decidedAt: components["schemas"]["DateTime"] | null;
             decidedBy: components["schemas"]["UserBrief"] | null;
@@ -1255,6 +1494,20 @@ export interface components {
             rejectReason: string | null;
             auditLog: components["schemas"]["AuditEntry"][];
             allowedActions: ("verify" | "reject")[];
+        };
+        /** @enum {string} */
+        DevicePlatform: "ios" | "android";
+        /** @enum {string} */
+        NotificationType: "member_requested" | "member_accepted" | "member_declined" | "member_declined_expired" | "member_withdrawn" | "flight_cancelled" | "flight_schedule_changed" | "flight_reminder_24h" | "recruitment_expired" | "course_request_new" | "course_request_confirmed" | "course_request_rejected" | "course_request_proposed_time" | "course_request_proposal_accepted" | "course_request_revoked" | "course_request_cancelled_by_host";
+        NotificationItem: {
+            id: components["schemas"]["Uuid"];
+            type: components["schemas"]["NotificationType"];
+            /** @description Gồm `flightId`, `courseName`, `teeTime` và các trường ngữ cảnh theo `type` */
+            payload: {
+                [key: string]: unknown;
+            };
+            readAt: components["schemas"]["DateTime"] | null;
+            createdAt: components["schemas"]["DateTime"];
         };
     };
     responses: {
@@ -1318,7 +1571,10 @@ export interface components {
         CsrfToken: string;
         Page: number;
         PageSize: number;
+        NotificationId: components["schemas"]["Uuid"];
+        PushToken: string;
         CourseId: components["schemas"]["Uuid"];
+        NoticeId: components["schemas"]["Uuid"];
         FlightId: components["schemas"]["Uuid"];
         /** @description ID của bản ghi thành viên Flight (`FlightMember.id`), không phải user ID */
         MemberId: components["schemas"]["Uuid"];
@@ -1538,6 +1794,128 @@ export interface operations {
             };
             401: components["responses"]["Unauthenticated"];
             422: components["responses"]["ValidationFailed"];
+        };
+    };
+    registerPushDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    pushToken: string;
+                    platform: components["schemas"]["DevicePlatform"];
+                };
+            };
+        };
+        responses: {
+            /** @description Đã ghi nhận token thiết bị */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    revokePushDevice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                pushToken: components["parameters"]["PushToken"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã thu hồi (idempotent) */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+        };
+    };
+    listNotifications: {
+        parameters: {
+            query?: {
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMeta"] & {
+                        unreadCount: number;
+                        items: components["schemas"]["NotificationItem"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+        };
+    };
+    markNotificationRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                notificationId: components["parameters"]["NotificationId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["NotificationItem"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    markAllNotificationsRead: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        updatedCount: number;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
         };
     };
     listAreas: {
@@ -2301,6 +2679,223 @@ export interface operations {
             };
             403: components["responses"]["Forbidden"];
             409: components["responses"]["Conflict"];
+        };
+    };
+    listPartnerCourses: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        items: components["schemas"]["PartnerCourseSummary"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    updatePartnerCourseContact: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerCourseContactUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        courseId: components["schemas"]["Uuid"];
+                        contactPhone: string | null;
+                        /** Format: email */
+                        contactEmail: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    updatePartnerCourseStatus: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerCourseStatusUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        courseId: components["schemas"]["Uuid"];
+                        operatingStatus: components["schemas"]["CourseOperatingStatus"];
+                        statusUpdatedAt: components["schemas"]["DateTime"];
+                        statusSource: components["schemas"]["DataSource"];
+                        statusNote: string | null;
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    replacePartnerCourseTimeWindows: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerTimeWindowsUpdate"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        courseId: components["schemas"]["Uuid"];
+                        openingHours: components["schemas"]["OpeningHours"][];
+                        intakeWindows: components["schemas"]["OpeningHours"][];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    createPartnerCourseNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    title: string;
+                    message: string;
+                    startsAt: components["schemas"]["DateTime"];
+                    endsAt?: components["schemas"]["DateTime"] | null;
+                };
+            };
+        };
+        responses: {
+            /** @description Đã tạo thông báo bảo trì */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["MaintenanceNotice"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    deletePartnerCourseNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+                noticeId: components["parameters"]["NoticeId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Đã xoá */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    upsertPartnerCourseAudienceConfig: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+                audience: components["schemas"]["Audience"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartnerAudienceConfigInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AudienceConfig"];
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
         };
     };
     listAdminCourseRequests: {

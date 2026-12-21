@@ -229,6 +229,95 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
+  /me/devices:
+    post:
+      tags: [Notifications]
+      operationId: registerPushDevice
+      summary: Đăng ký hoặc cập nhật token FCM thiết bị nhận thông báo đẩy (0002-S4, 0006)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [pushToken, platform]
+              properties:
+                pushToken: { type: string, minLength: 10, maxLength: 512 }
+                platform: { $ref: '#/components/schemas/DevicePlatform' }
+      responses:
+        '204': { description: Đã ghi nhận token thiết bị }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /me/devices/{pushToken}:
+    delete:
+      tags: [Notifications]
+      operationId: revokePushDevice
+      summary: Thu hồi token thiết bị khi đăng xuất (0002-S4, 0006)
+      parameters:
+        - $ref: '#/components/parameters/PushToken'
+      responses:
+        '204': { description: Đã thu hồi (idempotent) }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /notifications:
+    get:
+      tags: [Notifications]
+      operationId: listNotifications
+      summary: Danh sách thông báo trong app của tôi (T16)
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [unreadCount, items]
+                    properties:
+                      unreadCount: { type: integer, minimum: 0 }
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/NotificationItem' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
+  /notifications/{notificationId}/read:
+    post:
+      tags: [Notifications]
+      operationId: markNotificationRead
+      summary: Đánh dấu đã đọc 1 thông báo
+      parameters:
+        - $ref: '#/components/parameters/NotificationId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/NotificationItem' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /notifications/read-all:
+    post:
+      tags: [Notifications]
+      operationId: markAllNotificationsRead
+      summary: Đánh dấu đã đọc tất cả thông báo
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [updatedCount]
+                properties:
+                  updatedCount: { type: integer, minimum: 0 }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+
   /areas:
     get:
       tags: [Courses]
@@ -904,6 +993,192 @@ paths:
         '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  # ---------- Quản lý sân của đối tác (T08 + T15) ----------
+  /partner/courses:
+    get:
+      tags: [PartnerCourses]
+      operationId: listPartnerCourses
+      summary: Danh sách sân đối tác được cấp quyền quản lý
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [items]
+                properties:
+                  items:
+                    type: array
+                    items: { $ref: '#/components/schemas/PartnerCourseSummary' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /partner/courses/{courseId}:
+    patch:
+      tags: [PartnerCourses]
+      operationId: updatePartnerCourseContact
+      summary: Đối tác cập nhật thông tin liên hệ của sân (T15, FR-31)
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PartnerCourseContactUpdate' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [courseId, contactPhone, contactEmail]
+                properties:
+                  courseId: { $ref: '#/components/schemas/Uuid' }
+                  contactPhone: { type: [string, 'null'] }
+                  contactEmail: { type: [string, 'null'], format: email }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /partner/courses/{courseId}/status:
+    patch:
+      tags: [PartnerCourses]
+      operationId: updatePartnerCourseStatus
+      summary: Đối tác cập nhật tình trạng hoạt động của sân (FR-13)
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PartnerCourseStatusUpdate' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [courseId, operatingStatus, statusUpdatedAt, statusSource, statusNote]
+                properties:
+                  courseId: { $ref: '#/components/schemas/Uuid' }
+                  operatingStatus: { $ref: '#/components/schemas/CourseOperatingStatus' }
+                  statusUpdatedAt: { $ref: '#/components/schemas/DateTime' }
+                  statusSource: { $ref: '#/components/schemas/DataSource' }
+                  statusNote: { type: [string, 'null'] }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /partner/courses/{courseId}/time-windows:
+    put:
+      tags: [PartnerCourses]
+      operationId: replacePartnerCourseTimeWindows
+      summary: Đối tác thay toàn bộ giờ hoạt động và khung nhận yêu cầu của sân (T15, FR-31)
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PartnerTimeWindowsUpdate' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [courseId, openingHours, intakeWindows]
+                properties:
+                  courseId: { $ref: '#/components/schemas/Uuid' }
+                  openingHours:
+                    type: array
+                    items: { $ref: '#/components/schemas/OpeningHours' }
+                  intakeWindows:
+                    type: array
+                    items: { $ref: '#/components/schemas/OpeningHours' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /partner/courses/{courseId}/notices:
+    post:
+      tags: [PartnerCourses]
+      operationId: createPartnerCourseNotice
+      summary: Đối tác tạo thông báo bảo trì sân
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [title, message, startsAt]
+              properties:
+                title: { type: string, minLength: 1, maxLength: 150 }
+                message: { type: string, minLength: 1, maxLength: 1000 }
+                startsAt: { $ref: '#/components/schemas/DateTime' }
+                endsAt:
+                  oneOf:
+                    - $ref: '#/components/schemas/DateTime'
+                    - type: 'null'
+      responses:
+        '201':
+          description: Đã tạo thông báo bảo trì
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/MaintenanceNotice' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /partner/courses/{courseId}/notices/{noticeId}:
+    delete:
+      tags: [PartnerCourses]
+      operationId: deletePartnerCourseNotice
+      summary: Đối tác xoá thông báo bảo trì sân
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+        - $ref: '#/components/parameters/NoticeId'
+      responses:
+        '204': { description: Đã xoá }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /partner/courses/{courseId}/audience-configs/{audience}:
+    put:
+      tags: [PartnerCourses]
+      operationId: upsertPartnerCourseAudienceConfig
+      summary: Đối tác cập nhật cấu hình giá và điều kiện theo đối tượng chơi
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+        - name: audience
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Audience' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/PartnerAudienceConfigInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AudienceConfig' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
   /admin/course-requests:
     get:
       tags: [CourseRequestsAdmin]
@@ -1147,8 +1422,23 @@ components:
       name: pageSize
       in: query
       schema: { type: integer, minimum: 1, maximum: 50, default: 20 }
+    NotificationId:
+      name: notificationId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Uuid' }
+    PushToken:
+      name: pushToken
+      in: path
+      required: true
+      schema: { type: string, minLength: 10, maxLength: 512 }
     CourseId:
       name: courseId
+      in: path
+      required: true
+      schema: { $ref: '#/components/schemas/Uuid' }
+    NoticeId:
+      name: noticeId
       in: path
       required: true
       schema: { $ref: '#/components/schemas/Uuid' }
@@ -1477,6 +1767,61 @@ components:
               description: Mỗi đối tượng đang mở ở MVP một phần tử (`single_join`, `full_group`)
               items: { $ref: '#/components/schemas/AudienceConfig' }
 
+    PartnerCourseSummary:
+      type: object
+      required: [id, name, address, publishStatus, operatingStatus, statusUpdatedAt, statusSource, statusNote, permissionRole, grantedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        address: { type: string }
+        publishStatus: { type: string, enum: [draft, published, hidden] }
+        operatingStatus: { $ref: '#/components/schemas/CourseOperatingStatus' }
+        statusUpdatedAt: { $ref: '#/components/schemas/DateTime' }
+        statusSource: { $ref: '#/components/schemas/DataSource' }
+        statusNote: { type: [string, 'null'] }
+        permissionRole: { type: string, enum: [owner, staff] }
+        grantedAt: { $ref: '#/components/schemas/DateTime' }
+
+    PartnerCourseContactUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        contactPhone: { type: [string, 'null'], maxLength: 30 }
+        contactEmail: { type: [string, 'null'], format: email, maxLength: 254 }
+
+    PartnerCourseStatusUpdate:
+      type: object
+      required: [operatingStatus]
+      properties:
+        operatingStatus: { $ref: '#/components/schemas/CourseOperatingStatus' }
+        statusNote: { type: [string, 'null'], maxLength: 500 }
+
+    PartnerTimeWindowsUpdate:
+      type: object
+      required: [openingHours, intakeWindows]
+      properties:
+        openingHours:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/OpeningHours' }
+        intakeWindows:
+          type: array
+          maxItems: 20
+          items: { $ref: '#/components/schemas/OpeningHours' }
+
+    PartnerAudienceConfigInput:
+      type: object
+      required: [minPlayers, maxPlayers]
+      properties:
+        minPlayers: { type: integer, minimum: 1 }
+        maxPlayers: { type: integer, minimum: 1 }
+        eligibilityText: { type: [string, 'null'] }
+        referencePricePerPersonVnd:
+          oneOf:
+            - $ref: '#/components/schemas/Vnd'
+            - type: 'null'
+        cancellationPolicyText: { type: [string, 'null'] }
+
     # ---------- Flight ----------
     FlightStatus:
       type: string
@@ -1786,7 +2131,7 @@ components:
 
     PartnerClaim:
       type: object
-      required: [id, status, applicant, course, positionAtCourse, message, createdAt, decidedAt, decidedBy]
+      required: [id, status, applicant, course, positionAtCourse, message, rejectReason, createdAt, decidedAt, decidedBy]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         status: { $ref: '#/components/schemas/PartnerVerificationStatus' }
@@ -1808,6 +2153,7 @@ components:
                 partnerCount: { type: integer, minimum: 0, description: Số đối tác đã được cấp quyền sân này }
         positionAtCourse: { type: string, description: Vai trò người đăng ký tại sân }
         message: { type: [string, 'null'] }
+        rejectReason: { type: [string, 'null'] }
         createdAt: { $ref: '#/components/schemas/DateTime' }
         decidedAt:
           oneOf:
@@ -1846,3 +2192,44 @@ components:
               items:
                 type: string
                 enum: [verify, reject]
+
+    # ---------- Thông báo & Thiết bị đẩy (T16) ----------
+    DevicePlatform:
+      type: string
+      enum: [ios, android]
+
+    NotificationType:
+      type: string
+      enum:
+        - member_requested
+        - member_accepted
+        - member_declined
+        - member_declined_expired
+        - member_withdrawn
+        - flight_cancelled
+        - flight_schedule_changed
+        - flight_reminder_24h
+        - recruitment_expired
+        - course_request_new
+        - course_request_confirmed
+        - course_request_rejected
+        - course_request_proposed_time
+        - course_request_proposal_accepted
+        - course_request_revoked
+        - course_request_cancelled_by_host
+
+    NotificationItem:
+      type: object
+      required: [id, type, payload, readAt, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        type: { $ref: '#/components/schemas/NotificationType' }
+        payload:
+          type: object
+          description: Gồm `flightId`, `courseName`, `teeTime` và các trường ngữ cảnh theo `type`
+          additionalProperties: true
+        readAt:
+          oneOf:
+            - $ref: '#/components/schemas/DateTime'
+            - type: 'null'
+        createdAt: { $ref: '#/components/schemas/DateTime' }

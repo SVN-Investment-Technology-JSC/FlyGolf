@@ -40,6 +40,7 @@ export interface PartnerClaimDto {
   course: PartnerClaimCourseDto;
   positionAtCourse: string;
   message: string | null;
+  rejectReason: string | null;
   createdAt: string;
   decidedAt: string | null;
   decidedBy: UserBriefDto | null;
@@ -54,7 +55,6 @@ export interface AuditEntryDto {
 
 export interface PartnerClaimDetailDto extends PartnerClaimDto {
   verificationNote: string | null;
-  rejectReason: string | null;
   auditLog: AuditEntryDto[];
   allowedActions: PartnerClaimAllowedAction[];
 }

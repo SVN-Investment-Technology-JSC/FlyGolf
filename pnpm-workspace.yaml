@@ -7,8 +7,10 @@ nodeLinker: hoisted
 
 # pnpm only runs build scripts of the packages listed here
 allowBuilds:
+  '@firebase/util': false
   "@parcel/watcher": false
   "@swc/core": false
+  protobufjs: false
   sharp: false
   unrs-resolver: false
 
