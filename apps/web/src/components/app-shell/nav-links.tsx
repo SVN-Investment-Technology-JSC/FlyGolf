@@ -7,7 +7,7 @@ import type { Area } from '@/lib/auth/roles';
 
 import { NAV, isActive } from './nav';
 
-/** `labels`: item names by `href`, translated on the server (another area's menu text is not sent to the browser). */
+/** `labels`: item names by `href`, translated on the server for the items this user may see (another area's menu text is not sent to the browser). */
 export function NavLinks({
   area,
   labels,
@@ -18,10 +18,10 @@ export function NavLinks({
   onNavigate?: () => void;
 }) {
   const pathname = usePathname();
-  const items = (NAV[area] as readonly { href: string; icon: (typeof NAV)[Area][number]['icon'] }[]).map((i) => ({
-    ...i,
-    label: labels[i.href] ?? '',
-  }));
+  // Only items with a label are shown: the server leaves out items this user cannot use.
+  const items = (NAV[area] as readonly { href: string; icon: (typeof NAV)[Area][number]['icon'] }[])
+    .filter((i) => i.href in labels)
+    .map((i) => ({ ...i, label: labels[i.href] }));
 
   return (
     <ul className="flex flex-col gap-1">

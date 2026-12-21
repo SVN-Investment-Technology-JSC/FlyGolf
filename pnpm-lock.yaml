@@ -199,6 +199,9 @@ importers:
 
   apps/web:
     dependencies:
+      '@flygolf/api-client':
+        specifier: workspace:*
+        version: link:../../packages/api-client
       '@flygolf/tokens':
         specifier: workspace:*
         version: link:../../packages/tokens
