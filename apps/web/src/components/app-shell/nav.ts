@@ -1,4 +1,5 @@
 import {
+  BadgeCheck,
   ClipboardList,
   Flag,
   Inbox,
@@ -23,6 +24,7 @@ export const NAV = {
     { href: '/portal/course', key: 'course', icon: Info },
     { href: '/portal/pricing', key: 'pricing', icon: SlidersHorizontal },
     { href: '/portal/status', key: 'status', icon: Wrench },
+    { href: '/portal/claim', key: 'claim', icon: BadgeCheck },
   ],
   admin: [
     { href: '/admin/partners', key: 'partners', icon: ShieldCheck },
@@ -32,6 +34,9 @@ export const NAV = {
     { href: '/admin/audit-log', key: 'auditLog', icon: ScrollText },
   ],
 } as const satisfies Record<Area, readonly NavItem[]>;
+
+/** Portal items for someone without a permitted course: only the claim page (T15). */
+export const PORTAL_CLAIM_ONLY = ['/portal/claim'] as const;
 
 export function isActive(pathname: string, href: string): boolean {
   return pathname === href || pathname.startsWith(`${href}/`);
