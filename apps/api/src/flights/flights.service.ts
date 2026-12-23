@@ -482,7 +482,7 @@ export class FlightsService {
       if (isRecruitingState && !hasActiveCourseReq) actions.push('send_course_request');
       if (isRecruitingState && ctx.courseRequestStatus === 'change_requested') actions.push('respond_course_proposal');
       if (
-        (ctx.status === 'confirmed' && ctx.teeTime.getTime() <= now) ||
+        ((ctx.status === 'confirmed' || ctx.status === 'ready') && ctx.teeTime.getTime() <= now) ||
         (ctx.status === 'completed' &&
           ctx.attendanceRecordedAt !== null &&
           now - ctx.attendanceRecordedAt.getTime() <= ATTENDANCE_EDIT_WINDOW_MS)
@@ -1874,8 +1874,8 @@ export class FlightsService {
         throw new ApiError(403, 'FORBIDDEN', 'Chỉ Host mới được ghi nhận đã chơi.');
       }
 
-      if (f.status !== 'confirmed' && f.status !== 'completed') {
-        throw new ApiError(409, 'INVALID_STATE', 'Chỉ Flight đã xác nhận mới được ghi nhận đã chơi.', {
+      if (f.status !== 'confirmed' && f.status !== 'ready' && f.status !== 'completed') {
+        throw new ApiError(409, 'INVALID_STATE', 'Chỉ Flight đủ người hoặc đã xác nhận mới được ghi nhận đã chơi.', {
           currentStatus: f.status,
         });
       }
@@ -1912,6 +1912,7 @@ export class FlightsService {
         ]);
       }
 
+      const isFirstRecord = f.status !== 'completed';
       let attendedCount = 0;
       let noShowCount = 0;
       for (const item of parsedItems) {
@@ -1927,22 +1928,24 @@ export class FlightsService {
           [item.memberId, item.status, userId],
         );
 
-        await c.query(
-          `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
-           VALUES ($1, 'flight', $2, $3, 'host', $4::jsonb, $5)`,
-          [
-            item.status === 'attended' ? 'member.attended' : 'member.no_show',
-            flightId,
-            userId,
-            JSON.stringify({
+        if (isFirstRecord) {
+          await c.query(
+            `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+             VALUES ($1, 'flight', $2, $3, 'host', $4::jsonb, $5)`,
+            [
+              item.status === 'attended' ? 'member.attended' : 'member.no_show',
               flightId,
-              memberId: item.memberId,
-              recordedBy: userId,
-              recordedByRole: 'host',
-            }),
-            f.is_test,
-          ],
-        );
+              userId,
+              JSON.stringify({
+                flightId,
+                memberId: item.memberId,
+                recordedBy: userId,
+                recordedByRole: 'host',
+              }),
+              f.is_test,
+            ],
+          );
+        }
       }
 
       const nobodyPlayed = attendedCount === 0;
@@ -1958,8 +1961,9 @@ export class FlightsService {
 
       await c.query(
         `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
-         VALUES ('flight.completed', 'flight', $1, $2, 'host', $3::jsonb, $4)`,
+         VALUES ($1, 'flight', $2, $3, 'host', $4::jsonb, $5)`,
         [
+          isFirstRecord ? 'flight.completed' : 'flight.attendance_updated',
           flightId,
           userId,
           JSON.stringify({

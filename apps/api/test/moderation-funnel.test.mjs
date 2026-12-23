@@ -390,7 +390,20 @@ describe('T19 Báo cáo, Chặn & Giới hạn spam; T20 Funnel & Điểm danh',
     assert.equal(okAtt.json.status, 'completed');
     assert.equal(okAtt.json.attendanceRecordedBy.id, host.userId);
 
-    // Verify all funnel events recorded with is_test = true
+    // Update attendance within 7 days -> must NOT duplicate flight.completed or member.attended/member.no_show
+    const editAtt = await call('POST', `/v1/flights/${flightId}/attendance`, {
+      token: host.token,
+      body: {
+        items: [
+          { memberId: hostMemberId, status: 'attended' },
+          { memberId: guestMemberId, status: 'attended' },
+        ],
+      },
+    });
+    assert.equal(editAtt.status, 200);
+    assert.equal(editAtt.json.status, 'completed');
+
+    // Verify all funnel events recorded with is_test = true and no duplicate completed/member events
     const evRows = await db.query(
       `SELECT type, payload, is_test FROM events WHERE entity_id IN ($1, $2) ORDER BY occurred_at ASC`,
       [flightId, requestId],
@@ -407,10 +420,64 @@ describe('T19 Báo cáo, Chặn & Giới hạn spam; T20 Funnel & Điểm danh',
       'member.attended',
       'member.no_show',
       'flight.completed',
+      'flight.attendance_updated',
     ]) {
       assert.ok(types.includes(expected), `Thiếu sự kiện funnel: ${expected}`);
     }
+    assert.equal(types.filter((t) => t === 'flight.completed').length, 1);
+    assert.equal(types.filter((t) => t === 'member.attended').length, 1);
+    assert.equal(types.filter((t) => t === 'member.no_show').length, 1);
+    assert.equal(types.filter((t) => t === 'flight.attendance_updated').length, 1);
     assert.ok(evRows.rows.every((r) => r.is_test === true), 'Mọi sự kiện phải kế thừa is_test = true');
+
+    // Ready flight (without course confirmation) can also record attendance after tee_time
+    const readyRes = await call('POST', '/v1/flights', {
+      token: host.token,
+      body: {
+        courseId,
+        teeTime,
+        recruitDeadline,
+        audience: 'single_join',
+        capacity: 4,
+        minPlayers: 2,
+        purpose: 'social',
+      },
+    });
+    assert.equal(readyRes.status, 201);
+    const readyFlightId = readyRes.json.id;
+    const readyHostMemberId = readyRes.json.members[0].id;
+    const readyJoin = await call('POST', `/v1/flights/${readyFlightId}/join-requests`, {
+      token: guest.token,
+      body: { message: 'Xin vào flight ready' },
+    });
+    assert.equal(readyJoin.status, 201);
+    const readyGuestMemberId = readyJoin.json.viewer.memberId;
+    const readyAcc = await call('POST', `/v1/flights/${readyFlightId}/members/${readyGuestMemberId}/accept`, {
+      token: host.token,
+    });
+    assert.equal(readyAcc.status, 200);
+    assert.equal(readyAcc.json.status, 'ready');
+    await db.query(
+      `UPDATE flights
+          SET tee_time = now() - interval '2 hours',
+              recruit_deadline = now() - interval '14 hours'
+        WHERE id = $1`,
+      [readyFlightId],
+    );
+    const readyDetail = await call('GET', `/v1/flights/${readyFlightId}`, { token: host.token });
+    assert.equal(readyDetail.status, 200);
+    assert.ok(readyDetail.json.allowedActions.includes('record_attendance'));
+    const readyAtt = await call('POST', `/v1/flights/${readyFlightId}/attendance`, {
+      token: host.token,
+      body: {
+        items: [
+          { memberId: readyHostMemberId, status: 'attended' },
+          { memberId: readyGuestMemberId, status: 'attended' },
+        ],
+      },
+    });
+    assert.equal(readyAtt.status, 200);
+    assert.equal(readyAtt.json.status, 'completed');
 
     // 7. Cancel another flight and verify cancel reason in flight.cancelled payload
     const f2Res = await call('POST', '/v1/flights', {
