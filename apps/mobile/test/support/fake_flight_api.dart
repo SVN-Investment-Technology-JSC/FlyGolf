@@ -246,6 +246,9 @@ class FakeFlightApi {
       ('POST', 'join-requests') => (201, _join(f, body)),
       ('DELETE', 'join-requests/mine') => (200, _cancelJoin(f)),
       ('POST', 'withdraw') => (200, _withdraw(f, body)),
+      ('POST', 'course-request') => (201, _sendCourseRequest(f, body)),
+      ('POST', 'course-request/accept-proposal') => (200, _acceptProposal(f)),
+      ('POST', 'course-request/decline-proposal') => (200, _declineProposal(f)),
       _ when rest.length == 4 && rest[1] == 'members' && method == 'POST' =>
         switch (rest[3]) {
           'accept' => (200, _accept(f, rest[2])),
@@ -662,6 +665,108 @@ class FakeFlightApi {
     return _detail(f);
   }
 
+  // ------------------------------------------------------- course requests
+
+  /// Mirrors `sendCourseRequest` in SE1's course-requests service.
+  Map<String, Object?> _sendCourseRequest(
+    FakeFlight f,
+    Map<String, Object?> b,
+  ) {
+    final fields = <Map<String, Object?>>[
+      if (b['hostPhoneConsent'] != true) _field('hostPhoneConsent', 'REQUIRED'),
+      if (b['note'] is String && (b['note']! as String).trim().length > 300)
+        _field('note', 'INVALID_LENGTH'),
+    ];
+    if (fields.isNotEmpty) throw _ApiFailure.validation(fields);
+    _requireHost(f);
+    if (f.status != 'recruiting' && f.status != 'ready') {
+      throw _ApiFailure(409, 'INVALID_STATE');
+    }
+    if (courses[f.courseId]!.operatingStatus == 'closed') {
+      throw _ApiFailure(409, 'COURSE_UNAVAILABLE');
+    }
+    if (_activeCourseRequest(f)) throw _ApiFailure(409, 'INVALID_STATE');
+    final note = b['note'];
+    f.courseRequest = {
+      'id': _uuid('r'),
+      'status': 'pending',
+      'requestedTeeTime': _iso(f.teeTime),
+      'proposedTeeTime': null,
+      'playerCount': _acceptedCount(f) + f.companions,
+      'partnerNote': null,
+      'respondedAt': null,
+      'confirmedVia': null,
+    };
+    f.lastCourseRequestNote = note is String && note.trim().isNotEmpty
+        ? note.trim()
+        : null;
+    return _detail(f);
+  }
+
+  Map<String, Object?> _acceptProposal(FakeFlight f) {
+    _requireHost(f);
+    if (f.status != 'recruiting' && f.status != 'ready') {
+      throw _ApiFailure(409, 'INVALID_STATE');
+    }
+    final cr = f.courseRequest;
+    if (cr == null || cr['status'] != 'change_requested') {
+      throw _ApiFailure(409, 'INVALID_STATE');
+    }
+    f
+      ..teeTime = DateTime.parse(cr['proposedTeeTime']! as String)
+      ..scheduleVersion += 1
+      ..rowVersion += 1;
+    if (_acceptedCount(f) + f.companions >= f.minPlayers) {
+      f.status = 'confirmed';
+    }
+    f.courseRequest = {...cr, 'status': 'confirmed', 'confirmedVia': 'partner'};
+    return _detail(f);
+  }
+
+  Map<String, Object?> _declineProposal(FakeFlight f) {
+    _requireHost(f);
+    final cr = f.courseRequest;
+    if (cr == null || cr['status'] != 'change_requested') {
+      throw _ApiFailure(409, 'INVALID_STATE');
+    }
+    f.courseRequest = {...cr, 'status': 'cancelled'};
+    return _detail(f);
+  }
+
+  /// The course's side, for tests: sets the request as a partner or admin would have.
+  void respondCourseRequest(
+    FakeFlight f,
+    String status, {
+    DateTime? proposedTeeTime,
+    String? partnerNote,
+    String? confirmedVia,
+  }) {
+    final cr = f.courseRequest ?? {'requestedTeeTime': _iso(f.teeTime)};
+    f.courseRequest = {
+      'id': cr['id'] ?? _uuid('r'),
+      'status': status,
+      'requestedTeeTime': cr['requestedTeeTime'],
+      'proposedTeeTime': proposedTeeTime == null ? null : _iso(proposedTeeTime),
+      'playerCount': _acceptedCount(f) + f.companions,
+      'partnerNote': partnerNote,
+      'respondedAt': status == 'pending' ? null : _iso(_now()),
+      'confirmedVia': status == 'confirmed'
+          ? (confirmedVia ?? 'partner')
+          : null,
+    };
+    if (status == 'confirmed' &&
+        (f.status == 'recruiting' || f.status == 'ready') &&
+        _acceptedCount(f) + f.companions >= f.minPlayers) {
+      f.status = 'confirmed';
+    }
+  }
+
+  bool _activeCourseRequest(FakeFlight f) => const [
+    'pending',
+    'change_requested',
+    'confirmed',
+  ].contains(f.courseRequest?['status']);
+
   // ---------------------------------------------------------------- helpers
 
   void _requireHost(FakeFlight f) {
@@ -821,6 +926,9 @@ class FakeFlightApi {
         if (live) 'cancel_flight',
         if (recruitingOpen && open > 0 && pending > 0) 'accept_member',
         if (recruitingState && pending > 0) 'decline_member',
+        if (recruitingState && !_activeCourseRequest(f)) 'send_course_request',
+        if (recruitingState && f.courseRequest?['status'] == 'change_requested')
+          'respond_course_proposal',
       ] else if (role == 'member') ...[
         if (live) 'withdraw',
       ] else if (role == 'requested') ...[
@@ -959,6 +1067,9 @@ class FakeFlight {
   int scheduleVersion = 1;
   final List<FakeMember> members = [];
   Map<String, Object?>? courseRequest;
+
+  /// Note sent with the last course request (the Flight details do not return it).
+  String? lastCourseRequestNote;
   String? cancelReason;
   DateTime? cancelledAt;
   final DateTime createdAt;

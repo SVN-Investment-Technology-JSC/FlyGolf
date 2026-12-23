@@ -13,6 +13,9 @@ export type DataSource = Schemas['DataSource'];
 export type CourseOperatingStatus = Schemas['CourseOperatingStatus'];
 export type PartnerVerificationStatus = Schemas['PartnerVerificationStatus'];
 export type PartnerClaimDetail = Schemas['PartnerClaimDetail'];
+export type PartnerCourseRequest = Schemas['PartnerCourseRequest'];
+export type CourseRequestStatus = Schemas['CourseRequestStatus'];
+export type FlightStatus = Schemas['FlightStatus'];
 export type Paged<T> = { page: number; pageSize: number; total: number; items: T[] };
 
 /**

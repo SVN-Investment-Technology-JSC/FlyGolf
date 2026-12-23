@@ -373,6 +373,7 @@ class Translations$flight$vi {
 	late final Translations$flight$close$vi close = Translations$flight$close$vi.internal(_root);
 	late final Translations$flight$reopen$vi reopen = Translations$flight$reopen$vi.internal(_root);
 	late final Translations$flight$cancel$vi cancel = Translations$flight$cancel$vi.internal(_root);
+	late final Translations$flight$courseRequest$vi courseRequest = Translations$flight$courseRequest$vi.internal(_root);
 }
 
 // Path: createFlight
@@ -1211,6 +1212,79 @@ class Translations$flight$cancel$vi {
 	String get reasonRequired => 'Nhập lý do hủy.';
 }
 
+// Path: flight.courseRequest
+class Translations$flight$courseRequest$vi {
+	Translations$flight$courseRequest$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Yêu cầu sân'
+	String get title => 'Yêu cầu sân';
+
+	/// vi: 'Chưa gửi yêu cầu sân'
+	String get none => 'Chưa gửi yêu cầu sân';
+
+	/// vi: 'Có thể gửi trước khi đủ người. Sân xác nhận theo khung giờ tiếp nhận.'
+	String get noneHint => 'Có thể gửi trước khi đủ người. Sân xác nhận theo khung giờ tiếp nhận.';
+
+	/// vi: 'Gửi yêu cầu sân'
+	String get send => 'Gửi yêu cầu sân';
+
+	/// vi: 'Gửi lại yêu cầu'
+	String get resend => 'Gửi lại yêu cầu';
+
+	/// vi: 'Giờ mong muốn: {{time}}'
+	String wantedTime({required Object time}) => 'Giờ mong muốn: ${time}';
+
+	/// vi: 'Sân sẽ xác nhận, từ chối hoặc đề xuất giờ khác.'
+	String get pendingHint => 'Sân sẽ xác nhận, từ chối hoặc đề xuất giờ khác.';
+
+	/// vi: 'Sân đã xác nhận lúc {{time}}'
+	String confirmedAt({required Object time}) => 'Sân đã xác nhận lúc ${time}';
+
+	/// vi: 'Sân đã xác nhận'
+	String get confirmed => 'Sân đã xác nhận';
+
+	/// vi: 'FlyGolf xác nhận thay sân'
+	String get viaAdmin => 'FlyGolf xác nhận thay sân';
+
+	/// vi: 'Sân từ chối yêu cầu.'
+	String get rejected => 'Sân từ chối yêu cầu.';
+
+	/// vi: 'Bạn có thể gửi lại hoặc liên hệ sân.'
+	String get rejectedHint => 'Bạn có thể gửi lại hoặc liên hệ sân.';
+
+	/// vi: 'Sân đề xuất {{proposed}} thay cho {{requested}}'
+	String proposed({required Object proposed, required Object requested}) => 'Sân đề xuất ${proposed} thay cho ${requested}';
+
+	/// vi: '“{{note}}”'
+	String partnerNote({required Object note}) => '“${note}”';
+
+	/// vi: 'Phản hồi lúc {{time}}'
+	String respondedAt({required Object time}) => 'Phản hồi lúc ${time}';
+
+	/// vi: 'Đang chờ Host trả lời giờ mới.'
+	String get waitingHost => 'Đang chờ Host trả lời giờ mới.';
+
+	/// vi: 'Nhận giờ mới'
+	String get acceptProposal => 'Nhận giờ mới';
+
+	/// vi: 'Không nhận'
+	String get declineProposal => 'Không nhận';
+
+	/// vi: 'Đã hủy yêu cầu'
+	String get cancelled => 'Đã hủy yêu cầu';
+
+	/// vi: 'Yêu cầu sân vừa thay đổi. Đã tải lại thông tin mới nhất.'
+	String get invalidState => 'Yêu cầu sân vừa thay đổi. Đã tải lại thông tin mới nhất.';
+
+	late final Translations$flight$courseRequest$accept$vi accept = Translations$flight$courseRequest$accept$vi.internal(_root);
+	late final Translations$flight$courseRequest$decline$vi decline = Translations$flight$courseRequest$decline$vi.internal(_root);
+	late final Translations$flight$courseRequest$sheet$vi sheet = Translations$flight$courseRequest$sheet$vi.internal(_root);
+}
+
 // Path: createFlight.error
 class Translations$createFlight$error$vi {
 	Translations$createFlight$error$vi.internal(this._root);
@@ -1661,6 +1735,99 @@ class Translations$flight$members$hidden$vi {
 
 	/// vi: 'Người này chưa đồng ý chia sẻ số điện thoại.'
 	String get not_consented => 'Người này chưa đồng ý chia sẻ số điện thoại.';
+}
+
+// Path: flight.courseRequest.accept
+class Translations$flight$courseRequest$accept$vi {
+	Translations$flight$courseRequest$accept$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Nhận giờ mới?'
+	String get title => 'Nhận giờ mới?';
+
+	/// vi: 'Giờ Flight sẽ đổi sang {{time}}. Thành viên trong Flight sẽ được báo.'
+	String body({required Object time}) => 'Giờ Flight sẽ đổi sang ${time}. Thành viên trong Flight sẽ được báo.';
+
+	/// vi: 'Nhận giờ mới'
+	String get confirm => 'Nhận giờ mới';
+
+	/// vi: 'Đã nhận giờ mới. Thành viên sẽ được báo.'
+	String get done => 'Đã nhận giờ mới. Thành viên sẽ được báo.';
+}
+
+// Path: flight.courseRequest.decline
+class Translations$flight$courseRequest$decline$vi {
+	Translations$flight$courseRequest$decline$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Không nhận giờ mới?'
+	String get title => 'Không nhận giờ mới?';
+
+	/// vi: 'Yêu cầu bị hủy, bạn có thể gửi yêu cầu mới.'
+	String get body => 'Yêu cầu bị hủy, bạn có thể gửi yêu cầu mới.';
+
+	/// vi: 'Không nhận giờ mới'
+	String get confirm => 'Không nhận giờ mới';
+
+	/// vi: 'Đã không nhận giờ mới. Yêu cầu sân đã hủy.'
+	String get done => 'Đã không nhận giờ mới. Yêu cầu sân đã hủy.';
+}
+
+// Path: flight.courseRequest.sheet
+class Translations$flight$courseRequest$sheet$vi {
+	Translations$flight$courseRequest$sheet$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Gửi yêu cầu cho {{course}}'
+	String title({required Object course}) => 'Gửi yêu cầu cho ${course}';
+
+	/// vi: 'Giờ mong muốn'
+	String get wantedTime => 'Giờ mong muốn';
+
+	/// vi: 'Số người dự kiến'
+	String get players => 'Số người dự kiến';
+
+	/// vi: '{{capacity}} (hiện có {{accepted}})'
+	String playersValue({required Object capacity, required Object accepted}) => '${capacity} (hiện có ${accepted})';
+
+	/// vi: 'Ghi chú cho sân (không bắt buộc)'
+	String get noteLabel => 'Ghi chú cho sân (không bắt buộc)';
+
+	/// vi: 'Ví dụ: cần thuê xe điện'
+	String get noteHint => 'Ví dụ: cần thuê xe điện';
+
+	/// vi: '{{count}}/{{max}} ký tự'
+	String noteCount({required Object count, required Object max}) => '${count}/${max} ký tự';
+
+	/// vi: 'Ghi chú tối đa {{max}} ký tự (đang có {{count}}).'
+	String noteTooLong({required Object max, required Object count}) => 'Ghi chú tối đa ${max} ký tự (đang có ${count}).';
+
+	/// vi: 'Đồng ý để sân thấy số điện thoại của tôi để liên hệ xác nhận'
+	String get consent => 'Đồng ý để sân thấy số điện thoại của tôi để liên hệ xác nhận';
+
+	/// vi: 'Cần đồng ý để sân liên hệ xác nhận yêu cầu.'
+	String get consentRequired => 'Cần đồng ý để sân liên hệ xác nhận yêu cầu.';
+
+	/// vi: 'Đây là yêu cầu, chưa phải đặt chỗ. Sân sẽ xác nhận, từ chối hoặc đề xuất giờ khác.'
+	String get info => 'Đây là yêu cầu, chưa phải đặt chỗ. Sân sẽ xác nhận, từ chối hoặc đề xuất giờ khác.';
+
+	/// vi: 'Gửi yêu cầu'
+	String get submit => 'Gửi yêu cầu';
+
+	/// vi: 'Đang gửi…'
+	String get sending => 'Đang gửi…';
+
+	/// vi: 'Đã gửi yêu cầu cho sân.'
+	String get done => 'Đã gửi yêu cầu cho sân.';
 }
 
 // Path: legal.terms.sections.0
@@ -2216,6 +2383,48 @@ extension on Translations {
 			'flight.cancel.confirm' => 'Hủy Flight',
 			'flight.cancel.done' => 'Đã hủy Flight.',
 			'flight.cancel.reasonRequired' => 'Nhập lý do hủy.',
+			'flight.courseRequest.title' => 'Yêu cầu sân',
+			'flight.courseRequest.none' => 'Chưa gửi yêu cầu sân',
+			'flight.courseRequest.noneHint' => 'Có thể gửi trước khi đủ người. Sân xác nhận theo khung giờ tiếp nhận.',
+			'flight.courseRequest.send' => 'Gửi yêu cầu sân',
+			'flight.courseRequest.resend' => 'Gửi lại yêu cầu',
+			'flight.courseRequest.wantedTime' => ({required Object time}) => 'Giờ mong muốn: ${time}',
+			'flight.courseRequest.pendingHint' => 'Sân sẽ xác nhận, từ chối hoặc đề xuất giờ khác.',
+			'flight.courseRequest.confirmedAt' => ({required Object time}) => 'Sân đã xác nhận lúc ${time}',
+			'flight.courseRequest.confirmed' => 'Sân đã xác nhận',
+			'flight.courseRequest.viaAdmin' => 'FlyGolf xác nhận thay sân',
+			'flight.courseRequest.rejected' => 'Sân từ chối yêu cầu.',
+			'flight.courseRequest.rejectedHint' => 'Bạn có thể gửi lại hoặc liên hệ sân.',
+			'flight.courseRequest.proposed' => ({required Object proposed, required Object requested}) => 'Sân đề xuất ${proposed} thay cho ${requested}',
+			'flight.courseRequest.partnerNote' => ({required Object note}) => '“${note}”',
+			'flight.courseRequest.respondedAt' => ({required Object time}) => 'Phản hồi lúc ${time}',
+			'flight.courseRequest.waitingHost' => 'Đang chờ Host trả lời giờ mới.',
+			'flight.courseRequest.acceptProposal' => 'Nhận giờ mới',
+			'flight.courseRequest.declineProposal' => 'Không nhận',
+			'flight.courseRequest.cancelled' => 'Đã hủy yêu cầu',
+			'flight.courseRequest.invalidState' => 'Yêu cầu sân vừa thay đổi. Đã tải lại thông tin mới nhất.',
+			'flight.courseRequest.accept.title' => 'Nhận giờ mới?',
+			'flight.courseRequest.accept.body' => ({required Object time}) => 'Giờ Flight sẽ đổi sang ${time}. Thành viên trong Flight sẽ được báo.',
+			'flight.courseRequest.accept.confirm' => 'Nhận giờ mới',
+			'flight.courseRequest.accept.done' => 'Đã nhận giờ mới. Thành viên sẽ được báo.',
+			'flight.courseRequest.decline.title' => 'Không nhận giờ mới?',
+			'flight.courseRequest.decline.body' => 'Yêu cầu bị hủy, bạn có thể gửi yêu cầu mới.',
+			'flight.courseRequest.decline.confirm' => 'Không nhận giờ mới',
+			'flight.courseRequest.decline.done' => 'Đã không nhận giờ mới. Yêu cầu sân đã hủy.',
+			'flight.courseRequest.sheet.title' => ({required Object course}) => 'Gửi yêu cầu cho ${course}',
+			'flight.courseRequest.sheet.wantedTime' => 'Giờ mong muốn',
+			'flight.courseRequest.sheet.players' => 'Số người dự kiến',
+			'flight.courseRequest.sheet.playersValue' => ({required Object capacity, required Object accepted}) => '${capacity} (hiện có ${accepted})',
+			'flight.courseRequest.sheet.noteLabel' => 'Ghi chú cho sân (không bắt buộc)',
+			'flight.courseRequest.sheet.noteHint' => 'Ví dụ: cần thuê xe điện',
+			'flight.courseRequest.sheet.noteCount' => ({required Object count, required Object max}) => '${count}/${max} ký tự',
+			'flight.courseRequest.sheet.noteTooLong' => ({required Object max, required Object count}) => 'Ghi chú tối đa ${max} ký tự (đang có ${count}).',
+			'flight.courseRequest.sheet.consent' => 'Đồng ý để sân thấy số điện thoại của tôi để liên hệ xác nhận',
+			'flight.courseRequest.sheet.consentRequired' => 'Cần đồng ý để sân liên hệ xác nhận yêu cầu.',
+			'flight.courseRequest.sheet.info' => 'Đây là yêu cầu, chưa phải đặt chỗ. Sân sẽ xác nhận, từ chối hoặc đề xuất giờ khác.',
+			'flight.courseRequest.sheet.submit' => 'Gửi yêu cầu',
+			'flight.courseRequest.sheet.sending' => 'Đang gửi…',
+			'flight.courseRequest.sheet.done' => 'Đã gửi yêu cầu cho sân.',
 			'createFlight.title' => 'Tạo Flight',
 			'createFlight.editTitle' => 'Sửa Flight',
 			'createFlight.course' => 'Sân',

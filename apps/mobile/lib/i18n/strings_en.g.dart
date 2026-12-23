@@ -240,6 +240,7 @@ class _Translations$flight$en extends Translations$flight$vi {
 	@override late final _Translations$flight$close$en close = _Translations$flight$close$en._(_root);
 	@override late final _Translations$flight$reopen$en reopen = _Translations$flight$reopen$en._(_root);
 	@override late final _Translations$flight$cancel$en cancel = _Translations$flight$cancel$en._(_root);
+	@override late final _Translations$flight$courseRequest$en courseRequest = _Translations$flight$courseRequest$en._(_root);
 }
 
 // Path: createFlight
@@ -702,6 +703,38 @@ class _Translations$flight$cancel$en extends Translations$flight$cancel$vi {
 	@override String get reasonRequired => 'Enter a reason.';
 }
 
+// Path: flight.courseRequest
+class _Translations$flight$courseRequest$en extends Translations$flight$courseRequest$vi {
+	_Translations$flight$courseRequest$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Course request';
+	@override String get none => 'No course request sent';
+	@override String get noneHint => 'You can send it before the Flight is full. The course confirms within its booking hours.';
+	@override String get send => 'Send course request';
+	@override String get resend => 'Send again';
+	@override String wantedTime({required Object time}) => 'Wanted time: ${time}';
+	@override String get pendingHint => 'The course will confirm, decline or propose another time.';
+	@override String confirmedAt({required Object time}) => 'Course confirmed at ${time}';
+	@override String get confirmed => 'Course confirmed';
+	@override String get viaAdmin => 'FlyGolf confirmed on the course\'s behalf';
+	@override String get rejected => 'The course declined the request.';
+	@override String get rejectedHint => 'You can send it again or contact the course.';
+	@override String proposed({required Object proposed, required Object requested}) => 'The course proposes ${proposed} instead of ${requested}';
+	@override String partnerNote({required Object note}) => '“${note}”';
+	@override String respondedAt({required Object time}) => 'Replied at ${time}';
+	@override String get waitingHost => 'Waiting for the Host to answer the new time.';
+	@override String get acceptProposal => 'Take new time';
+	@override String get declineProposal => 'Decline';
+	@override String get cancelled => 'Request cancelled';
+	@override String get invalidState => 'The course request just changed. The latest details are loaded.';
+	@override late final _Translations$flight$courseRequest$accept$en accept = _Translations$flight$courseRequest$accept$en._(_root);
+	@override late final _Translations$flight$courseRequest$decline$en decline = _Translations$flight$courseRequest$decline$en._(_root);
+	@override late final _Translations$flight$courseRequest$sheet$en sheet = _Translations$flight$courseRequest$sheet$en._(_root);
+}
+
 // Path: createFlight.error
 class _Translations$createFlight$error$en extends Translations$createFlight$error$vi {
 	_Translations$createFlight$error$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -976,6 +1009,55 @@ class _Translations$flight$members$hidden$en extends Translations$flight$members
 	// Translations
 	@override String get not_member => 'Phone numbers are shown only to Flight members.';
 	@override String get not_consented => 'This person has not agreed to share their phone number.';
+}
+
+// Path: flight.courseRequest.accept
+class _Translations$flight$courseRequest$accept$en extends Translations$flight$courseRequest$accept$vi {
+	_Translations$flight$courseRequest$accept$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Take the new time?';
+	@override String body({required Object time}) => 'The Flight time will change to ${time}. Flight members will be told.';
+	@override String get confirm => 'Take new time';
+	@override String get done => 'New time taken. Members will be told.';
+}
+
+// Path: flight.courseRequest.decline
+class _Translations$flight$courseRequest$decline$en extends Translations$flight$courseRequest$decline$vi {
+	_Translations$flight$courseRequest$decline$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Decline the new time?';
+	@override String get body => 'The request will be cancelled. You can send a new one.';
+	@override String get confirm => 'Decline new time';
+	@override String get done => 'New time declined. The course request is cancelled.';
+}
+
+// Path: flight.courseRequest.sheet
+class _Translations$flight$courseRequest$sheet$en extends Translations$flight$courseRequest$sheet$vi {
+	_Translations$flight$courseRequest$sheet$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String title({required Object course}) => 'Send a request to ${course}';
+	@override String get wantedTime => 'Wanted time';
+	@override String get players => 'Expected players';
+	@override String playersValue({required Object capacity, required Object accepted}) => '${capacity} (${accepted} so far)';
+	@override String get noteLabel => 'Note for the course (optional)';
+	@override String get noteHint => 'For example: need a golf cart';
+	@override String noteCount({required Object count, required Object max}) => '${count}/${max} characters';
+	@override String noteTooLong({required Object max, required Object count}) => 'The note can have at most ${max} characters (now ${count}).';
+	@override String get consent => 'Let the course see my phone number to contact me about this request';
+	@override String get consentRequired => 'Please agree so the course can contact you to confirm.';
+	@override String get info => 'This is a request, not a booking. The course will confirm, decline or propose another time.';
+	@override String get submit => 'Send request';
+	@override String get sending => 'Sending…';
+	@override String get done => 'Request sent to the course.';
 }
 
 // Path: legal.terms.sections.0
@@ -1443,6 +1525,48 @@ extension on TranslationsEn {
 			'flight.cancel.confirm' => 'Cancel Flight',
 			'flight.cancel.done' => 'Flight cancelled.',
 			'flight.cancel.reasonRequired' => 'Enter a reason.',
+			'flight.courseRequest.title' => 'Course request',
+			'flight.courseRequest.none' => 'No course request sent',
+			'flight.courseRequest.noneHint' => 'You can send it before the Flight is full. The course confirms within its booking hours.',
+			'flight.courseRequest.send' => 'Send course request',
+			'flight.courseRequest.resend' => 'Send again',
+			'flight.courseRequest.wantedTime' => ({required Object time}) => 'Wanted time: ${time}',
+			'flight.courseRequest.pendingHint' => 'The course will confirm, decline or propose another time.',
+			'flight.courseRequest.confirmedAt' => ({required Object time}) => 'Course confirmed at ${time}',
+			'flight.courseRequest.confirmed' => 'Course confirmed',
+			'flight.courseRequest.viaAdmin' => 'FlyGolf confirmed on the course\'s behalf',
+			'flight.courseRequest.rejected' => 'The course declined the request.',
+			'flight.courseRequest.rejectedHint' => 'You can send it again or contact the course.',
+			'flight.courseRequest.proposed' => ({required Object proposed, required Object requested}) => 'The course proposes ${proposed} instead of ${requested}',
+			'flight.courseRequest.partnerNote' => ({required Object note}) => '“${note}”',
+			'flight.courseRequest.respondedAt' => ({required Object time}) => 'Replied at ${time}',
+			'flight.courseRequest.waitingHost' => 'Waiting for the Host to answer the new time.',
+			'flight.courseRequest.acceptProposal' => 'Take new time',
+			'flight.courseRequest.declineProposal' => 'Decline',
+			'flight.courseRequest.cancelled' => 'Request cancelled',
+			'flight.courseRequest.invalidState' => 'The course request just changed. The latest details are loaded.',
+			'flight.courseRequest.accept.title' => 'Take the new time?',
+			'flight.courseRequest.accept.body' => ({required Object time}) => 'The Flight time will change to ${time}. Flight members will be told.',
+			'flight.courseRequest.accept.confirm' => 'Take new time',
+			'flight.courseRequest.accept.done' => 'New time taken. Members will be told.',
+			'flight.courseRequest.decline.title' => 'Decline the new time?',
+			'flight.courseRequest.decline.body' => 'The request will be cancelled. You can send a new one.',
+			'flight.courseRequest.decline.confirm' => 'Decline new time',
+			'flight.courseRequest.decline.done' => 'New time declined. The course request is cancelled.',
+			'flight.courseRequest.sheet.title' => ({required Object course}) => 'Send a request to ${course}',
+			'flight.courseRequest.sheet.wantedTime' => 'Wanted time',
+			'flight.courseRequest.sheet.players' => 'Expected players',
+			'flight.courseRequest.sheet.playersValue' => ({required Object capacity, required Object accepted}) => '${capacity} (${accepted} so far)',
+			'flight.courseRequest.sheet.noteLabel' => 'Note for the course (optional)',
+			'flight.courseRequest.sheet.noteHint' => 'For example: need a golf cart',
+			'flight.courseRequest.sheet.noteCount' => ({required Object count, required Object max}) => '${count}/${max} characters',
+			'flight.courseRequest.sheet.noteTooLong' => ({required Object max, required Object count}) => 'The note can have at most ${max} characters (now ${count}).',
+			'flight.courseRequest.sheet.consent' => 'Let the course see my phone number to contact me about this request',
+			'flight.courseRequest.sheet.consentRequired' => 'Please agree so the course can contact you to confirm.',
+			'flight.courseRequest.sheet.info' => 'This is a request, not a booking. The course will confirm, decline or propose another time.',
+			'flight.courseRequest.sheet.submit' => 'Send request',
+			'flight.courseRequest.sheet.sending' => 'Sending…',
+			'flight.courseRequest.sheet.done' => 'Request sent to the course.',
 			'createFlight.title' => 'Create Flight',
 			'createFlight.editTitle' => 'Edit Flight',
 			'createFlight.course' => 'Course',

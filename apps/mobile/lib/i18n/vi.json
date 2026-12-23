@@ -265,6 +265,56 @@
       "confirm": "Hủy Flight",
       "done": "Đã hủy Flight.",
       "reasonRequired": "Nhập lý do hủy."
+    },
+    "courseRequest": {
+      "title": "Yêu cầu sân",
+      "none": "Chưa gửi yêu cầu sân",
+      "noneHint": "Có thể gửi trước khi đủ người. Sân xác nhận theo khung giờ tiếp nhận.",
+      "send": "Gửi yêu cầu sân",
+      "resend": "Gửi lại yêu cầu",
+      "wantedTime": "Giờ mong muốn: {{time}}",
+      "pendingHint": "Sân sẽ xác nhận, từ chối hoặc đề xuất giờ khác.",
+      "confirmedAt": "Sân đã xác nhận lúc {{time}}",
+      "confirmed": "Sân đã xác nhận",
+      "viaAdmin": "FlyGolf xác nhận thay sân",
+      "rejected": "Sân từ chối yêu cầu.",
+      "rejectedHint": "Bạn có thể gửi lại hoặc liên hệ sân.",
+      "proposed": "Sân đề xuất {{proposed}} thay cho {{requested}}",
+      "partnerNote": "“{{note}}”",
+      "respondedAt": "Phản hồi lúc {{time}}",
+      "waitingHost": "Đang chờ Host trả lời giờ mới.",
+      "acceptProposal": "Nhận giờ mới",
+      "declineProposal": "Không nhận",
+      "cancelled": "Đã hủy yêu cầu",
+      "invalidState": "Yêu cầu sân vừa thay đổi. Đã tải lại thông tin mới nhất.",
+      "accept": {
+        "title": "Nhận giờ mới?",
+        "body": "Giờ Flight sẽ đổi sang {{time}}. Thành viên trong Flight sẽ được báo.",
+        "confirm": "Nhận giờ mới",
+        "done": "Đã nhận giờ mới. Thành viên sẽ được báo."
+      },
+      "decline": {
+        "title": "Không nhận giờ mới?",
+        "body": "Yêu cầu bị hủy, bạn có thể gửi yêu cầu mới.",
+        "confirm": "Không nhận giờ mới",
+        "done": "Đã không nhận giờ mới. Yêu cầu sân đã hủy."
+      },
+      "sheet": {
+        "title": "Gửi yêu cầu cho {{course}}",
+        "wantedTime": "Giờ mong muốn",
+        "players": "Số người dự kiến",
+        "playersValue": "{{capacity}} (hiện có {{accepted}})",
+        "noteLabel": "Ghi chú cho sân (không bắt buộc)",
+        "noteHint": "Ví dụ: cần thuê xe điện",
+        "noteCount": "{{count}}/{{max}} ký tự",
+        "noteTooLong": "Ghi chú tối đa {{max}} ký tự (đang có {{count}}).",
+        "consent": "Đồng ý để sân thấy số điện thoại của tôi để liên hệ xác nhận",
+        "consentRequired": "Cần đồng ý để sân liên hệ xác nhận yêu cầu.",
+        "info": "Đây là yêu cầu, chưa phải đặt chỗ. Sân sẽ xác nhận, từ chối hoặc đề xuất giờ khác.",
+        "submit": "Gửi yêu cầu",
+        "sending": "Đang gửi…",
+        "done": "Đã gửi yêu cầu cho sân."
+      }
     }
   },
   "createFlight": {

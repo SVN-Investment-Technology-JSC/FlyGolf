@@ -464,6 +464,135 @@
           "endBeforeStart": "The end time must be the same as or after the start time."
         }
       }
+    },
+    "requests": {
+      "metaTitle": "Course requests",
+      "title": "Course requests",
+      "lead": "Play requests golfers sent to {course}. The oldest request is at the top.",
+      "tabs": {
+        "label": "Request groups",
+        "pending": "Waiting ({count})",
+        "proposed": "Proposed",
+        "done": "Handled"
+      },
+      "empty": {
+        "pending": {
+          "title": "No requests to handle",
+          "body": "When golfers send a play request for your course, it shows up here."
+        },
+        "proposed": {
+          "title": "No proposals waiting for a Host",
+          "body": "When you propose another time, the request stays here until the Host answers."
+        },
+        "done": {
+          "title": "No handled requests yet",
+          "body": "Requests you confirmed or declined, and cancelled ones, show up here."
+        }
+      },
+      "list": {
+        "label": "Request list",
+        "shown": "Showing {shown} of {total} requests",
+        "more": "Show more"
+      },
+      "status": {
+        "pending": "Waiting for course",
+        "change_requested": "Waiting for Host on new time",
+        "confirmed": "Course confirmed",
+        "rejected": "Course declined",
+        "cancelled": "Request cancelled"
+      },
+      "flightStatus": {
+        "draft": "Draft",
+        "recruiting": "Recruiting",
+        "ready": "Enough players",
+        "confirmed": "Course confirmed",
+        "completed": "Played",
+        "cancelled": "Cancelled"
+      },
+      "flightTag": "Flight: {status}",
+      "audience": {
+        "single_join": "Join a Flight",
+        "full_group": "Full group",
+        "team": "Team"
+      },
+      "card": {
+        "teeTime": "{weekday}, {date} · {time}",
+        "summary": "{teeTime} · {count} players · Host {name}",
+        "players": "{capacity} players expected · {acceptedCount} joined · minimum {minPlayers}",
+        "host": "Host: {name}",
+        "callHost": "Call Host {name} at {phone}",
+        "noPhone": "The Host has not shared a phone number",
+        "hostNote": "Host note: “{note}”",
+        "sentAt": "Sent at {time}",
+        "proposedTime": "Proposed time: {time}",
+        "proposedBy": "{name} proposed at {time}",
+        "partnerNote": "Course note: “{note}”",
+        "waitingHost": "Waiting for the Host to accept or decline the new time.",
+        "confirmedBy": "{name} confirmed at {time}",
+        "confirmedByAdmin": "FlyGolf confirmed for the course at {time}",
+        "rejectedBy": "{name} declined at {time}",
+        "rejectReason": "Reason: {reason}",
+        "cancelled": "Request cancelled, nothing left for the course to do."
+      },
+      "act": {
+        "confirm": "Confirm",
+        "confirmLabel": "Confirm request {summary}",
+        "confirming": "Confirming…",
+        "propose": "Propose time",
+        "proposeLabel": "Propose time for request {summary}",
+        "reject": "Decline",
+        "rejectLabel": "Decline request {summary}",
+        "revoke": "Revoke confirmation",
+        "revokeLabel": "Revoke confirmation of request {summary}",
+        "back": "Back",
+        "sending": "Sending…",
+        "conflict": "This request was already handled or the Host cancelled the Flight. The list has been reloaded.",
+        "success": {
+          "confirmed": "Confirmed request {summary}.",
+          "rejected": "Declined request {summary}. The Host gets the reason.",
+          "proposed": "Sent the proposed time to the Host. The request moved to the Proposed tab.",
+          "revoked": "Revoked the confirmation of request {summary}."
+        },
+        "errors": {
+          "presetRequired": "Choose a reason.",
+          "extraRequired": "Write the reason so the Host knows.",
+          "timeRequired": "Choose the new date and time.",
+          "timeInvalid": "The date and time are not valid. Choose them again.",
+          "sameTime": "The new time must differ from the time the Host asked for.",
+          "past": "The new time must be in the future.",
+          "reasonRequired": "Enter the reason for revoking."
+        },
+        "rejectSheet": {
+          "title": "Decline this request?",
+          "description": "The Host gets the reason you choose.",
+          "legend": "Reason",
+          "presets": {
+            "full": "Fully booked",
+            "maintenance": "Course maintenance",
+            "tournament": "Tournament on",
+            "other": "Other"
+          },
+          "extra": "More details",
+          "extraRequired": "Required for Other",
+          "submit": "Decline request"
+        },
+        "proposeSheet": {
+          "title": "Propose another time",
+          "description": "If the Host accepts, the request is confirmed at the new time.",
+          "request": "Request: {summary}",
+          "time": "New date and time",
+          "timeHint": "In the {zone} time zone.",
+          "note": "Note for the Host",
+          "notePlaceholder": "For example: 06:30 is fully booked",
+          "submit": "Send proposal"
+        },
+        "revokeSheet": {
+          "title": "Revoke the confirmation?",
+          "warning": "The Flight goes back to “Enough players” or “Recruiting” and the players are notified. Only revoke when the course really cannot take this group.",
+          "reason": "Reason for revoking",
+          "submit": "Revoke confirmation"
+        }
+      }
     }
   }
 }
