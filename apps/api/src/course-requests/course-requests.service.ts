@@ -286,14 +286,73 @@ export class CourseRequestsService {
     return cr;
   }
 
-  private async confirmFlightIfReady(client: PoolClient, flightId: string): Promise<FlightStatus> {
+  private async insertEvent(
+    client: PoolClient,
+    params: {
+      type: string;
+      entityType: 'course_request' | 'flight';
+      entityId: string;
+      actorId: string;
+      actorRole: string;
+      payload: Record<string, unknown>;
+      flightId: string;
+    },
+  ): Promise<void> {
+    const fRes = await client.query<{ is_test: boolean }>(
+      `SELECT is_test FROM flights WHERE id = $1`,
+      [params.flightId],
+    );
+    const isTest = fRes.rows[0]?.is_test ?? false;
+    await client.query(
+      `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+       VALUES ($1, $2, $3, $4, $5, $6::jsonb, $7)`,
+      [
+        params.type,
+        params.entityType,
+        params.entityId,
+        params.actorId,
+        params.actorRole,
+        JSON.stringify(params.payload),
+        isTest,
+      ],
+    );
+  }
+
+  private async assertFlightConfirmable(client: PoolClient, flightId: string): Promise<void> {
+    const fRes = await client.query<{ status: FlightStatus; tee_time: Date }>(
+      `SELECT status, tee_time FROM flights WHERE id = $1 FOR UPDATE`,
+      [flightId],
+    );
+    const f = fRes.rows[0];
+    if (!f) {
+      throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+    }
+    if (f.status === 'completed' || f.status === 'cancelled' || f.tee_time.getTime() <= Date.now()) {
+      throw new ApiError(
+        409,
+        'INVALID_STATE',
+        'Flight đã hoàn thành, đã hủy hoặc đã qua giờ chơi, không thể xác nhận yêu cầu sân.',
+        { currentStatus: f.status },
+      );
+    }
+  }
+
+  private async confirmFlightIfReady(
+    client: PoolClient,
+    flightId: string,
+    actorId: string,
+    actorRole: string,
+    requestId: string,
+  ): Promise<FlightStatus> {
     const fRes = await client.query<{
       id: string;
       status: FlightStatus;
       min_players: number;
       companions_count: number;
+      schedule_version: number;
+      is_test: boolean;
     }>(
-      `SELECT id, status, min_players, companions_count
+      `SELECT id, status, min_players, companions_count, schedule_version, is_test
          FROM flights
         WHERE id = $1
         FOR UPDATE`,
@@ -305,6 +364,23 @@ export class CourseRequestsService {
     if ((f.status === 'recruiting' || f.status === 'ready') && occupied >= f.min_players) {
       nextStatus = 'confirmed';
       await client.query(`UPDATE flights SET status = 'confirmed' WHERE id = $1`, [flightId]);
+      await client.query(
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+         VALUES ('flight.confirmed', 'flight', $1, $2, $3, $4::jsonb, $5)`,
+        [
+          flightId,
+          actorId,
+          actorRole,
+          JSON.stringify({
+            flightId,
+            requestId,
+            scheduleVersion: f.schedule_version,
+            confirmedMemberCount: occupied,
+            minPlayers: f.min_players,
+          }),
+          f.is_test,
+        ],
+      );
     }
     return nextStatus;
   }
@@ -396,11 +472,15 @@ export class CourseRequestsService {
         throw err;
       }
 
-      await client.query(
-        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload)
-         VALUES ('course_request.sent', 'course_request', $1, $2, 'host', $3::jsonb)`,
-        [reqId, userId, JSON.stringify({ flightId, courseId: f.course_id, playerCount })],
-      );
+      await this.insertEvent(client, {
+        type: 'course_request.sent',
+        entityType: 'course_request',
+        entityId: reqId,
+        actorId: userId,
+        actorRole: 'golfer',
+        payload: { flightId, courseId: f.course_id, playerCount },
+        flightId,
+      });
       sentInfo = {
         requestId: reqId,
         courseId: f.course_id,
@@ -508,11 +588,15 @@ export class CourseRequestsService {
         after: { status: 'confirmed', teeTime: cr.proposed_tee_time, flightStatus: nextFlightStatus },
       });
 
-      await client.query(
-        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload)
-         VALUES ('course_request.proposal_accepted', 'course_request', $1, $2, 'host', $3::jsonb)`,
-        [cr.id, userId, JSON.stringify({ flightId, courseId: f.course_id, flightStatus: nextFlightStatus })],
-      );
+      await this.insertEvent(client, {
+        type: 'course_request.proposal_accepted',
+        entityType: 'course_request',
+        entityId: cr.id,
+        actorId: userId,
+        actorRole: 'golfer',
+        payload: { flightId, courseId: f.course_id, flightStatus: nextFlightStatus },
+        flightId,
+      });
       acceptedProposalInfo = {
         requestId: cr.id,
         flightStatus: nextFlightStatus,
@@ -652,6 +736,7 @@ export class CourseRequestsService {
     let confirmedInfo: { flightId: string; flightStatus: FlightStatus } | null = null;
     await this.withTx(async (client) => {
       const cr = await this.lockPartnerRequest(client, userId, requestId, 'pending');
+      await this.assertFlightConfirmable(client, cr.flight_id);
       await client.query(
         `UPDATE course_requests
             SET status = 'confirmed',
@@ -661,13 +746,22 @@ export class CourseRequestsService {
           WHERE id = $1`,
         [requestId, userId],
       );
-      const flightStatus = await this.confirmFlightIfReady(client, cr.flight_id);
+      const flightStatus = await this.confirmFlightIfReady(client, cr.flight_id, userId, 'partner', requestId);
       await this.insertAuditLog(client, {
         actorId: userId,
         action: 'course_request_confirmed',
         targetId: requestId,
         before: { status: 'pending' },
         after: { status: 'confirmed', confirmedVia: 'partner', flightStatus },
+      });
+      await this.insertEvent(client, {
+        type: 'course_request.confirmed',
+        entityType: 'course_request',
+        entityId: requestId,
+        actorId: userId,
+        actorRole: 'partner',
+        payload: { flightId: cr.flight_id, source: 'partner', flightStatus },
+        flightId: cr.flight_id,
       });
       confirmedInfo = { flightId: cr.flight_id, flightStatus };
     });
@@ -729,6 +823,15 @@ export class CourseRequestsService {
         note: reason,
         before: { status: 'pending' },
         after: { status: 'rejected', rejectReason: reason },
+      });
+      await this.insertEvent(client, {
+        type: 'course_request.rejected',
+        entityType: 'course_request',
+        entityId: requestId,
+        actorId: userId,
+        actorRole: 'partner',
+        payload: { flightId: cr.flight_id, reason },
+        flightId: cr.flight_id,
       });
       rejectedFlightId = cr.flight_id;
     });
@@ -801,6 +904,15 @@ export class CourseRequestsService {
         note: partnerNote,
         before: { status: 'pending' },
         after: { status: 'change_requested', proposedTeeTime: proposedDate!.toISOString(), partnerNote },
+      });
+      await this.insertEvent(client, {
+        type: 'course_request.change_requested',
+        entityType: 'course_request',
+        entityId: requestId,
+        actorId: userId,
+        actorRole: 'partner',
+        payload: { flightId: cr.flight_id, proposedTeeTime: proposedDate!.toISOString() },
+        flightId: cr.flight_id,
       });
       proposedFlightId = cr.flight_id;
     });
@@ -880,6 +992,15 @@ export class CourseRequestsService {
         note: reason,
         before: { status: 'confirmed' },
         after: { status: 'cancelled', revokeReason: reason, flightStatus: nextFlightStatus },
+      });
+      await this.insertEvent(client, {
+        type: 'course_request.revoked',
+        entityType: 'course_request',
+        entityId: requestId,
+        actorId: userId,
+        actorRole: 'partner',
+        payload: { flightId: cr.flight_id, reason, flightStatus: nextFlightStatus },
+        flightId: cr.flight_id,
       });
       revokedInfo = { flightId: cr.flight_id, flightStatus: nextFlightStatus };
     });
@@ -1010,6 +1131,7 @@ export class CourseRequestsService {
       if (cr.status !== 'pending') {
         throw new ApiError(409, 'INVALID_STATE', 'Chỉ có thể ghi nhận xác nhận ngoài cho yêu cầu đang chờ.');
       }
+      await this.assertFlightConfirmable(client, cr.flight_id);
 
       const partnerRes = await client.query<{ id: string }>(
         `SELECT id FROM course_permissions WHERE course_id = $1 AND revoked_at IS NULL LIMIT 1`,
@@ -1030,7 +1152,7 @@ export class CourseRequestsService {
         [requestId, note, adminUserId],
       );
 
-      const flightStatus = await this.confirmFlightIfReady(client, cr.flight_id);
+      const flightStatus = await this.confirmFlightIfReady(client, cr.flight_id, adminUserId, 'admin', requestId);
       await this.insertAuditLog(client, {
         actorId: adminUserId,
         action: 'course_request_external_confirmed',
@@ -1038,6 +1160,15 @@ export class CourseRequestsService {
         note,
         before: { status: 'pending' },
         after: { status: 'confirmed', confirmedVia: 'admin_external', flightStatus },
+      });
+      await this.insertEvent(client, {
+        type: 'course_request.confirmed',
+        entityType: 'course_request',
+        entityId: requestId,
+        actorId: adminUserId,
+        actorRole: 'admin',
+        payload: { flightId: cr.flight_id, source: 'admin_external', flightStatus },
+        flightId: cr.flight_id,
       });
       extInfo = { flightId: cr.flight_id, flightStatus };
     });

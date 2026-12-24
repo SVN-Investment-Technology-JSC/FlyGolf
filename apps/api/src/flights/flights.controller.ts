@@ -125,4 +125,15 @@ export class FlightsController {
     if (!req.auth) throw ApiError.unauthenticated();
     return this.flights.withdrawFromFlight(flightId, req.auth.userId, body ?? {});
   }
+
+  @Post('flights/:flightId/attendance')
+  @HttpCode(200)
+  recordAttendance(
+    @Param('flightId') flightId: string,
+    @Body() body: Record<string, unknown> | undefined,
+    @Req() req: AuthedRequest,
+  ) {
+    if (!req.auth) throw ApiError.unauthenticated();
+    return this.flights.recordAttendance(flightId, req.auth.userId, body ?? {});
+  }
 }

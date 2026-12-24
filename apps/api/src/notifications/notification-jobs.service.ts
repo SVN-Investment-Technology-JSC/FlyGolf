@@ -105,8 +105,9 @@ export class NotificationJobsService implements OnModuleInit, OnModuleDestroy {
         id: string;
         host_id: string;
         course_name: string;
+        is_test: boolean;
       }>(
-        `SELECT f.id, f.host_id, c.name AS course_name
+        `SELECT f.id, f.host_id, c.name AS course_name, f.is_test
            FROM flights f
            JOIN courses c ON c.id = f.course_id
           WHERE f.status IN ('recruiting', 'ready')
@@ -131,6 +132,12 @@ export class NotificationJobsService implements OnModuleInit, OnModuleDestroy {
             WHERE flight_id = $1 AND status = 'requested' AND user_id IS NOT NULL
             RETURNING user_id`,
           [f.id],
+        );
+
+        await client.query(
+          `INSERT INTO events (type, entity_type, entity_id, actor_role, payload, is_test)
+           VALUES ('flight.recruiting_closed', 'flight', $1, 'system', $2::jsonb, $3)`,
+          [f.id, JSON.stringify({ reason: 'deadline_expired', declinedCount: decRes.rowCount ?? 0 }), f.is_test],
         );
 
         expiredFlights.push({

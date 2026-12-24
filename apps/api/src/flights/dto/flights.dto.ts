@@ -16,6 +16,7 @@ export type FlightAction =
   | 'reopen_recruitment'
   | 'send_course_request'
   | 'respond_course_proposal'
+  | 'record_attendance'
   | 'cancel_flight';
 
 export interface UserBriefDto {

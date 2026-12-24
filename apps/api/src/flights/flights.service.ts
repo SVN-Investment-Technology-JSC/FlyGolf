@@ -27,6 +27,8 @@ export interface InternalFlightRules extends FlightRulesDto {
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const MAX_JOIN_REQUESTS_PER_DAY = 20;
+const MAX_FLIGHTS_PER_DAY = 10;
+const ATTENDANCE_EDIT_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
 
 interface FlightSummaryRow {
   id: string;
@@ -479,6 +481,14 @@ export class FlightsService {
       if (isRecruitingState && ctx.pendingRequestCount > 0) actions.push('decline_member');
       if (isRecruitingState && !hasActiveCourseReq) actions.push('send_course_request');
       if (isRecruitingState && ctx.courseRequestStatus === 'change_requested') actions.push('respond_course_proposal');
+      if (
+        ((ctx.status === 'confirmed' || ctx.status === 'ready') && ctx.teeTime.getTime() <= now) ||
+        (ctx.status === 'completed' &&
+          ctx.attendanceRecordedAt !== null &&
+          now - ctx.attendanceRecordedAt.getTime() <= ATTENDANCE_EDIT_WINDOW_MS)
+      ) {
+        actions.push('record_attendance');
+      }
     } else if (ctx.role === 'member') {
       if (ctx.status === 'recruiting' || ctx.status === 'ready' || ctx.status === 'confirmed') {
         actions.push('withdraw');
@@ -674,6 +684,20 @@ export class FlightsService {
       }
 
       const hostRow = (await c.query<{ is_test: boolean }>(`SELECT is_test FROM users WHERE id = $1`, [userId])).rows[0];
+
+      // Daily flight creation spam limit per user (NFR-03).
+      const dailyFlightsCount = Number(
+        (
+          await c.query<{ cnt: string }>(
+            `SELECT count(*) AS cnt FROM flights WHERE host_id = $1 AND created_at > now() - interval '1 day'`,
+            [userId],
+          )
+        ).rows[0].cnt,
+      );
+      if (dailyFlightsCount >= MAX_FLIGHTS_PER_DAY) {
+        throw ApiError.rateLimited('Bạn đã tạo quá nhiều Flight trong ngày, vui lòng thử lại sau.');
+      }
+
       // API contract: creating a Flight always goes straight to recruiting.
       const initialStatus: FlightStatus = 'recruiting';
 
@@ -717,9 +741,20 @@ export class FlightsService {
       }
 
       await c.query(
-        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, is_test)
-         VALUES ('flight.created', 'flight', $1, $2, 'golfer', $3)`,
-        [createdId, userId, hostRow?.is_test ?? false],
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+         VALUES ('flight.created', 'flight', $1, $2, 'golfer', $3::jsonb, $4)`,
+        [
+          createdId,
+          userId,
+          JSON.stringify({
+            courseId,
+            audience,
+            capacity,
+            minPlayers,
+            teeTime: toVnIso(teeTime),
+          }),
+          hostRow?.is_test ?? false,
+        ],
       );
 
       await c.query('COMMIT');
@@ -1211,9 +1246,9 @@ export class FlightsService {
         [flightId, userId, reason],
       );
       await c.query(
-        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, is_test)
-         VALUES ('flight.cancelled', 'flight', $1, $2, 'golfer', $3)`,
-        [flightId, userId, f.is_test],
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+         VALUES ('flight.cancelled', 'flight', $1, $2, 'golfer', $3::jsonb, $4)`,
+        [flightId, userId, JSON.stringify({ reason, cancelledBy: userId, cancelledByRole: 'host' }), f.is_test],
       );
 
       await c.query('COMMIT');
@@ -1354,9 +1389,9 @@ export class FlightsService {
       }
 
       await c.query(
-        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, is_test)
-         VALUES ('flight.member_requested', 'flight', $1, $2, 'golfer', $3)`,
-        [flightId, userId, f.is_test],
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+         VALUES ('flight.member_requested', 'flight', $1, $2, 'golfer', $3::jsonb, $4)`,
+        [flightId, userId, JSON.stringify({ memberId: newMemberId, userId }), f.is_test],
       );
       joinNotify = { hostId: f.host_id, memberId: newMemberId };
       await c.query('COMMIT');
@@ -1498,6 +1533,7 @@ export class FlightsService {
         [memberId, f.schedule_version, hostId],
       );
 
+      let flightStatusAfter: FlightStatus = f.status;
       const newTotal = acceptedCount + 1 + f.companions_count;
       if (f.status === 'recruiting' && newTotal >= f.min_players) {
         const hasConfirmedReq = await c.query(
@@ -1505,7 +1541,19 @@ export class FlightsService {
           [flightId],
         );
         const nextStatus: FlightStatus = hasConfirmedReq.rowCount ? 'confirmed' : 'ready';
+        flightStatusAfter = nextStatus;
         await c.query(`UPDATE flights SET status = $2 WHERE id = $1`, [flightId, nextStatus]);
+        await c.query(
+          `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+           VALUES ($1, 'flight', $2, $3, 'golfer', $4::jsonb, $5)`,
+          [
+            nextStatus === 'confirmed' ? 'flight.confirmed' : 'flight.ready',
+            flightId,
+            hostId,
+            JSON.stringify({ acceptedCount: acceptedCount + 1, companionsCount: f.companions_count, minPlayers: f.min_players }),
+            f.is_test,
+          ],
+        );
         if (nextStatus === 'confirmed') {
           const declined = await c.query<{ id: string; user_id: string }>(
             `UPDATE flight_members
@@ -1527,7 +1575,18 @@ export class FlightsService {
       await c.query(
         `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
          VALUES ('flight.member_accepted', 'flight', $1, $2, 'golfer', $3, $4)`,
-        [flightId, hostId, JSON.stringify({ memberId }), f.is_test],
+        [
+          flightId,
+          hostId,
+          JSON.stringify({
+            memberId,
+            userId: m.user_id,
+            acceptedCount: acceptedCount + 1,
+            capacity: f.capacity,
+            flightStatusAfter,
+          }),
+          f.is_test,
+        ],
       );
       acceptedUserId = m.user_id;
 
@@ -1694,9 +1753,9 @@ export class FlightsService {
       }
 
       await c.query(
-        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, is_test)
-         VALUES ('flight.member_withdrawn', 'flight', $1, $2, 'golfer', $3)`,
-        [flightId, userId, f.is_test],
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+         VALUES ('flight.member_withdrawn', 'flight', $1, $2, 'golfer', $3::jsonb, $4)`,
+        [flightId, userId, JSON.stringify({ memberId: m.id, reason: reason ?? null }), f.is_test],
       );
       withdrawNotify = {
         hostId: f.host_id,
@@ -1728,6 +1787,219 @@ export class FlightsService {
         channels: ['in_app', 'push', 'email'],
         dedupeKeyPrefix: `member_withdrawn:${flightId}:${info.memberId}`,
       });
+    }
+
+    return this.getFlight(flightId, userId);
+  }
+
+  async recordAttendance(
+    flightId: string,
+    userId: string,
+    body: Record<string, unknown>,
+  ): Promise<FlightDetailDto> {
+    if (!isUuid(flightId)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+
+    const rawItems = Array.isArray(body.items) ? body.items : null;
+    if (!rawItems || rawItems.length === 0) {
+      throw ApiError.validation([
+        { field: 'items', code: 'REQUIRED', message: 'Danh sách điểm danh không được để trống.' },
+      ]);
+    }
+
+    const parsedItems: Array<{ memberId: string; status: 'attended' | 'no_show' }> = [];
+    const seenIds = new Set<string>();
+    const fieldErrors: FieldError[] = [];
+
+    for (let i = 0; i < rawItems.length; i++) {
+      const raw = rawItems[i] as Record<string, unknown> | null;
+      const memberId = typeof raw?.memberId === 'string' ? raw.memberId.trim() : '';
+      const status = raw?.status;
+      if (!isUuid(memberId)) {
+        fieldErrors.push({
+          field: `items[${i}].memberId`,
+          code: 'INVALID_UUID',
+          message: 'memberId không hợp lệ.',
+        });
+      } else if (seenIds.has(memberId)) {
+        fieldErrors.push({
+          field: `items[${i}].memberId`,
+          code: 'DUPLICATE',
+          message: 'Trùng memberId trong danh sách điểm danh.',
+        });
+      } else {
+        seenIds.add(memberId);
+      }
+
+      if (status !== 'attended' && status !== 'no_show') {
+        fieldErrors.push({
+          field: `items[${i}].status`,
+          code: 'INVALID_ENUM',
+          message: 'Trạng thái phải là attended hoặc no_show.',
+        });
+      }
+
+      if (isUuid(memberId) && (status === 'attended' || status === 'no_show')) {
+        parsedItems.push({ memberId, status });
+      }
+    }
+    if (fieldErrors.length) throw ApiError.validation(fieldErrors);
+
+    const c = await this.db.pool.connect();
+    try {
+      await c.query('BEGIN');
+      const f = (
+        await c.query<{
+          id: string;
+          host_id: string;
+          status: FlightStatus;
+          tee_time: Date;
+          attendance_recorded_at: Date | null;
+          is_test: boolean;
+        }>(
+          `SELECT id, host_id, status, tee_time, attendance_recorded_at, is_test
+             FROM flights
+            WHERE id = $1
+            FOR UPDATE`,
+          [flightId],
+        )
+      ).rows[0];
+      if (!f) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+
+      const blocked = await c.query(
+        `SELECT 1 FROM blocks WHERE (blocker_id = $1 AND blocked_id = $2) OR (blocker_id = $2 AND blocked_id = $1) LIMIT 1`,
+        [userId, f.host_id],
+      );
+      if (blocked.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+      if (f.host_id !== userId) {
+        throw new ApiError(403, 'FORBIDDEN', 'Chỉ Host mới được ghi nhận đã chơi.');
+      }
+
+      if (f.status !== 'confirmed' && f.status !== 'ready' && f.status !== 'completed') {
+        throw new ApiError(409, 'INVALID_STATE', 'Chỉ Flight đủ người hoặc đã xác nhận mới được ghi nhận đã chơi.', {
+          currentStatus: f.status,
+        });
+      }
+      if (f.tee_time.getTime() > Date.now()) {
+        throw new ApiError(409, 'INVALID_STATE', 'Chưa tới giờ chơi, chưa thể ghi nhận đã chơi.', {
+          currentStatus: f.status,
+        });
+      }
+      if (
+        f.status === 'completed' &&
+        f.attendance_recorded_at !== null &&
+        Date.now() - f.attendance_recorded_at.getTime() > ATTENDANCE_EDIT_WINDOW_MS
+      ) {
+        throw new ApiError(409, 'INVALID_STATE', 'Đã quá thời hạn 7 ngày để sửa ghi nhận đã chơi.', {
+          currentStatus: f.status,
+        });
+      }
+
+      const eligibleRes = await c.query<{ id: string; user_id: string | null }>(
+        `SELECT id, user_id
+           FROM flight_members
+          WHERE flight_id = $1 AND status IN ('accepted', 'attended', 'no_show')`,
+        [flightId],
+      );
+      const eligibleIds = new Set(eligibleRes.rows.map((r) => r.id));
+
+      if (parsedItems.length !== eligibleIds.size || parsedItems.some((i) => !eligibleIds.has(i.memberId))) {
+        throw ApiError.validation([
+          {
+            field: 'items',
+            code: 'MISMATCH_MEMBERS',
+            message: 'Danh sách phải gồm đủ tất cả thành viên đã được duyệt (kể cả Host).',
+          },
+        ]);
+      }
+
+      const isFirstRecord = f.status !== 'completed';
+      let attendedCount = 0;
+      let noShowCount = 0;
+      for (const item of parsedItems) {
+        if (item.status === 'attended') attendedCount++;
+        else noShowCount++;
+
+        await c.query(
+          `UPDATE flight_members
+              SET status = $2,
+                  attendance_by = $3,
+                  attendance_at = COALESCE(attendance_at, now())
+            WHERE id = $1`,
+          [item.memberId, item.status, userId],
+        );
+
+        if (isFirstRecord) {
+          await c.query(
+            `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+             VALUES ($1, 'flight', $2, $3, 'golfer', $4::jsonb, $5)`,
+            [
+              item.status === 'attended' ? 'member.attended' : 'member.no_show',
+              flightId,
+              userId,
+              JSON.stringify({
+                flightId,
+                memberId: item.memberId,
+                recordedBy: userId,
+                recordedByRole: 'host',
+              }),
+              f.is_test,
+            ],
+          );
+        }
+      }
+
+      const nobodyPlayed = attendedCount === 0;
+      await c.query(
+        `UPDATE flights
+            SET status = 'completed',
+                nobody_played_flag = $2,
+                attendance_recorded_by = COALESCE(attendance_recorded_by, $3),
+                attendance_recorded_at = COALESCE(attendance_recorded_at, now())
+          WHERE id = $1`,
+        [flightId, nobodyPlayed, userId],
+      );
+
+      if (isFirstRecord) {
+        const cancelledReqs = await c.query<{ id: string }>(
+          `UPDATE course_requests
+              SET status = 'cancelled'
+            WHERE flight_id = $1 AND status IN ('pending', 'change_requested')
+            RETURNING id`,
+          [flightId],
+        );
+        for (const reqRow of cancelledReqs.rows) {
+          await c.query(
+            `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+             VALUES ('course_request.cancelled', 'course_request', $1, $2, 'golfer', $3::jsonb, $4)`,
+            [reqRow.id, userId, JSON.stringify({ flightId, reason: 'flight_completed' }), f.is_test],
+          );
+        }
+      }
+
+      await c.query(
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+         VALUES ($1, 'flight', $2, $3, 'golfer', $4::jsonb, $5)`,
+        [
+          isFirstRecord ? 'flight.completed' : 'flight.attendance_updated',
+          flightId,
+          userId,
+          JSON.stringify({
+            flightId,
+            attendedCount,
+            noShowCount,
+            nobodyPlayed,
+            completedBy: userId,
+          }),
+          f.is_test,
+        ],
+      );
+
+      await c.query('COMMIT');
+    } catch (e) {
+      await c.query('ROLLBACK').catch(() => undefined);
+      throw e;
+    } finally {
+      c.release();
     }
 
     return this.getFlight(flightId, userId);

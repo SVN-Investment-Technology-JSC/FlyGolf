@@ -6,6 +6,7 @@ import { FlightsModule } from './flights/flights.module';
 import { PartnerClaimsModule } from './partner-claims/partner-claims.module';
 import { CourseRequestsModule } from './course-requests/course-requests.module';
 import { NotificationsModule } from './notifications/notifications.module';
+import { ModerationModule } from './moderation/moderation.module';
 import { HealthController } from './health.controller';
 import { DevLoginController } from './auth/dev-login.controller';
 
@@ -18,6 +19,7 @@ import { DevLoginController } from './auth/dev-login.controller';
     PartnerClaimsModule,
     CourseRequestsModule,
     NotificationsModule,
+    ModerationModule,
   ],
   controllers: [HealthController, DevLoginController],
 })

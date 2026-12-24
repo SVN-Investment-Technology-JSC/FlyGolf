@@ -34,6 +34,8 @@ tags:
     description: Yêu cầu sân, Request-to-book (FR-33, FR-40 đến FR-42). Phác thảo, chốt ở T14
   - name: PartnerAdmin
     description: Xác minh đối tác (FR-30, FR-50, FR-52). Phác thảo, chốt ở T12
+  - name: Moderation
+    description: Báo cáo và chặn người dùng (FR-51, BR-14, NFR-03)
 
 paths:
   /auth/otp/request:
@@ -1386,6 +1388,146 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
 
+  /me/blocks:
+    get:
+      tags: [Moderation]
+      operationId: listBlockedUsers
+      summary: Danh sách người dùng đã chặn
+      parameters:
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/BlockedUser' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+    post:
+      tags: [Moderation]
+      operationId: blockUser
+      summary: Chặn người dùng (BR-14)
+      description: Có hiệu lực hai chiều khi hiển thị và xin vào Flight. Gọi lại khi đã chặn vẫn trả 200.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [userId]
+              properties:
+                userId: { $ref: '#/components/schemas/Uuid' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/BlockedUser' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /me/blocks/{userId}:
+    delete:
+      tags: [Moderation]
+      operationId: unblockUser
+      summary: Bỏ chặn người dùng
+      parameters:
+        - name: userId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Uuid' }
+      responses:
+        '204': { description: Đã bỏ chặn }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /reports:
+    post:
+      tags: [Moderation]
+      operationId: createReport
+      summary: Gửi báo cáo người dùng hoặc Flight (FR-51)
+      description: Giới hạn số lượng báo cáo mỗi ngày (NFR-03). Người báo cáo được ẩn với bên bị báo cáo.
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateReportInput' }
+      responses:
+        '201':
+          description: Đã tạo báo cáo
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/ReportSummary' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /admin/reports:
+    get:
+      tags: [Moderation]
+      operationId: listAdminReports
+      summary: Admin xem hàng đợi báo cáo (S8)
+      parameters:
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/ReportStatus' }
+        - name: targetType
+          in: query
+          schema: { $ref: '#/components/schemas/ReportTargetType' }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/AdminReport' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/reports/{reportId}/handle:
+    post:
+      tags: [Moderation]
+      operationId: handleReport
+      summary: Admin xử lý báo cáo (FR-51)
+      parameters:
+        - name: reportId
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Uuid' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/HandleReportInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminReport' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -2233,3 +2375,70 @@ components:
             - $ref: '#/components/schemas/DateTime'
             - type: 'null'
         createdAt: { $ref: '#/components/schemas/DateTime' }
+
+    # ---------- Báo cáo & Chặn (T19) ----------
+    ReportTargetType:
+      type: string
+      enum: [user, flight]
+
+    ReportStatus:
+      type: string
+      enum: [open, handled, dismissed]
+
+    BlockedUser:
+      type: object
+      required: [userId, displayName, avatarUrl, createdAt]
+      properties:
+        userId: { $ref: '#/components/schemas/Uuid' }
+        displayName: { type: string }
+        avatarUrl: { type: [string, 'null'] }
+        createdAt: { $ref: '#/components/schemas/DateTime' }
+
+    CreateReportInput:
+      type: object
+      required: [targetType, targetId, reason]
+      properties:
+        targetType: { $ref: '#/components/schemas/ReportTargetType' }
+        targetId: { $ref: '#/components/schemas/Uuid' }
+        reason: { type: string, minLength: 1, maxLength: 500 }
+
+    ReportSummary:
+      type: object
+      required: [id, targetType, targetId, reason, status, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        targetType: { $ref: '#/components/schemas/ReportTargetType' }
+        targetId: { $ref: '#/components/schemas/Uuid' }
+        reason: { type: string }
+        status: { $ref: '#/components/schemas/ReportStatus' }
+        createdAt: { $ref: '#/components/schemas/DateTime' }
+
+    AdminReport:
+      type: object
+      required: [id, reporter, targetType, targetId, reason, status, handledBy, handledAt, createdAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        reporter: { $ref: '#/components/schemas/UserBrief' }
+        targetType: { $ref: '#/components/schemas/ReportTargetType' }
+        targetId: { $ref: '#/components/schemas/Uuid' }
+        reason: { type: string }
+        status: { $ref: '#/components/schemas/ReportStatus' }
+        handledBy:
+          oneOf:
+            - $ref: '#/components/schemas/UserBrief'
+            - type: 'null'
+        handledAt:
+          oneOf:
+            - $ref: '#/components/schemas/DateTime'
+            - type: 'null'
+        createdAt: { $ref: '#/components/schemas/DateTime' }
+
+    HandleReportInput:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          enum: [handled, dismissed]
+        blockUser: { type: boolean }
+        note: { type: string, maxLength: 500 }

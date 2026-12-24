@@ -10,6 +10,7 @@ import 'exports.dart'
         CourseRequestsAdminClient,
         CoursesClient,
         FlightsClient,
+        ModerationClient,
         NotificationsClient,
         PartnerClient,
         PartnerAdminClient,
@@ -38,6 +39,9 @@ final class FlyGolfApi {
       clients.CourseRequestsAdminClient(_client);
   late final clients.CoursesClient courses = clients.CoursesClient(_client);
   late final clients.FlightsClient flights = clients.FlightsClient(_client);
+  late final clients.ModerationClient moderation = clients.ModerationClient(
+    _client,
+  );
   late final clients.NotificationsClient notifications =
       clients.NotificationsClient(_client);
   late final clients.PartnerClient partner = clients.PartnerClient(_client);
