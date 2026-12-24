@@ -283,7 +283,8 @@ class _Translations$createFlight$en extends Translations$createFlight$vi {
 	@override String get created => 'Flight created.';
 	@override String get saved => 'Changes saved.';
 	@override String get noChanges => 'Nothing has changed.';
-	@override String get lockedNote => 'Changing the course, date or time is not available yet. To change them, cancel this Flight and create a new one.';
+	@override String scheduleNote({required Object minutes}) => 'Changing the course or the day, or moving the time by more than ${minutes} minutes, changes the schedule: members are told the new one.';
+	@override late final _Translations$createFlight$scheduleChange$en scheduleChange = _Translations$createFlight$scheduleChange$en._(_root);
 	@override String get staleReloaded => 'Someone else just edited this Flight. It has been reloaded; check it and save again.';
 	@override late final _Translations$createFlight$error$en error = _Translations$createFlight$error$en._(_root);
 }
@@ -814,6 +815,23 @@ class _Translations$flight$courseRequest$en extends Translations$flight$courseRe
 	@override late final _Translations$flight$courseRequest$accept$en accept = _Translations$flight$courseRequest$accept$en._(_root);
 	@override late final _Translations$flight$courseRequest$decline$en decline = _Translations$flight$courseRequest$decline$en._(_root);
 	@override late final _Translations$flight$courseRequest$sheet$en sheet = _Translations$flight$courseRequest$sheet$en._(_root);
+}
+
+// Path: createFlight.scheduleChange
+class _Translations$createFlight$scheduleChange$en extends Translations$createFlight$scheduleChange$vi {
+	_Translations$createFlight$scheduleChange$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Change the schedule?';
+	@override String body({required Object what}) => 'You are changing the ${what}. Members already in the Flight will be notified of the new schedule.';
+	@override String get courseRequest => 'The current course request will be cancelled. After saving, send a new request for the new schedule.';
+	@override String get course => 'course';
+	@override String get day => 'day';
+	@override String get time => 'time';
+	@override String get confirm => 'Change and save';
+	@override String get review => 'Review';
 }
 
 // Path: createFlight.error
@@ -1710,7 +1728,15 @@ extension on TranslationsEn {
 			'createFlight.created' => 'Flight created.',
 			'createFlight.saved' => 'Changes saved.',
 			'createFlight.noChanges' => 'Nothing has changed.',
-			'createFlight.lockedNote' => 'Changing the course, date or time is not available yet. To change them, cancel this Flight and create a new one.',
+			'createFlight.scheduleNote' => ({required Object minutes}) => 'Changing the course or the day, or moving the time by more than ${minutes} minutes, changes the schedule: members are told the new one.',
+			'createFlight.scheduleChange.title' => 'Change the schedule?',
+			'createFlight.scheduleChange.body' => ({required Object what}) => 'You are changing the ${what}. Members already in the Flight will be notified of the new schedule.',
+			'createFlight.scheduleChange.courseRequest' => 'The current course request will be cancelled. After saving, send a new request for the new schedule.',
+			'createFlight.scheduleChange.course' => 'course',
+			'createFlight.scheduleChange.day' => 'day',
+			'createFlight.scheduleChange.time' => 'time',
+			'createFlight.scheduleChange.confirm' => 'Change and save',
+			'createFlight.scheduleChange.review' => 'Review',
 			'createFlight.staleReloaded' => 'Someone else just edited this Flight. It has been reloaded; check it and save again.',
 			'createFlight.error.tooSoon' => ({required Object hours}) => 'The play time must be at least ${hours} hours from now.',
 			'createFlight.error.deadlineAfterTee' => 'The deadline must be before the play time.',

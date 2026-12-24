@@ -356,7 +356,17 @@
     "created": "Flight created.",
     "saved": "Changes saved.",
     "noChanges": "Nothing has changed.",
-    "lockedNote": "Changing the course, date or time is not available yet. To change them, cancel this Flight and create a new one.",
+    "scheduleNote": "Changing the course or the day, or moving the time by more than {{minutes}} minutes, changes the schedule: members are told the new one.",
+    "scheduleChange": {
+      "title": "Change the schedule?",
+      "body": "You are changing the {{what}}. Members already in the Flight will be notified of the new schedule.",
+      "courseRequest": "The current course request will be cancelled. After saving, send a new request for the new schedule.",
+      "course": "course",
+      "day": "day",
+      "time": "time",
+      "confirm": "Change and save",
+      "review": "Review"
+    },
     "staleReloaded": "Someone else just edited this Flight. It has been reloaded; check it and save again.",
     "error": {
       "tooSoon": "The play time must be at least {{hours}} hours from now.",

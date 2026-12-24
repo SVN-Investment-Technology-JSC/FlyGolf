@@ -477,8 +477,10 @@ class Translations$createFlight$vi {
 	/// vi: 'Chưa có thay đổi nào.'
 	String get noChanges => 'Chưa có thay đổi nào.';
 
-	/// vi: 'Đổi sân, ngày hoặc giờ chưa làm được trong bản này. Muốn đổi, hãy hủy Flight và tạo Flight mới.'
-	String get lockedNote => 'Đổi sân, ngày hoặc giờ chưa làm được trong bản này. Muốn đổi, hãy hủy Flight và tạo Flight mới.';
+	/// vi: 'Đổi sân, đổi ngày hoặc dời giờ quá {{minutes}} phút là đổi lịch: thành viên sẽ được báo lịch mới.'
+	String scheduleNote({required Object minutes}) => 'Đổi sân, đổi ngày hoặc dời giờ quá ${minutes} phút là đổi lịch: thành viên sẽ được báo lịch mới.';
+
+	late final Translations$createFlight$scheduleChange$vi scheduleChange = Translations$createFlight$scheduleChange$vi.internal(_root);
 
 	/// vi: 'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.'
 	String get staleReloaded => 'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.';
@@ -1477,6 +1479,39 @@ class Translations$flight$courseRequest$vi {
 	late final Translations$flight$courseRequest$accept$vi accept = Translations$flight$courseRequest$accept$vi.internal(_root);
 	late final Translations$flight$courseRequest$decline$vi decline = Translations$flight$courseRequest$decline$vi.internal(_root);
 	late final Translations$flight$courseRequest$sheet$vi sheet = Translations$flight$courseRequest$sheet$vi.internal(_root);
+}
+
+// Path: createFlight.scheduleChange
+class Translations$createFlight$scheduleChange$vi {
+	Translations$createFlight$scheduleChange$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Đổi lịch Flight?'
+	String get title => 'Đổi lịch Flight?';
+
+	/// vi: 'Bạn đổi {{what}}. Thành viên đã vào Flight sẽ nhận thông báo lịch mới.'
+	String body({required Object what}) => 'Bạn đổi ${what}. Thành viên đã vào Flight sẽ nhận thông báo lịch mới.';
+
+	/// vi: 'Yêu cầu sân hiện tại sẽ bị hủy. Sau khi lưu, hãy gửi lại yêu cầu cho lịch mới.'
+	String get courseRequest => 'Yêu cầu sân hiện tại sẽ bị hủy. Sau khi lưu, hãy gửi lại yêu cầu cho lịch mới.';
+
+	/// vi: 'sân'
+	String get course => 'sân';
+
+	/// vi: 'ngày'
+	String get day => 'ngày';
+
+	/// vi: 'giờ'
+	String get time => 'giờ';
+
+	/// vi: 'Đổi lịch và lưu'
+	String get confirm => 'Đổi lịch và lưu';
+
+	/// vi: 'Xem lại'
+	String get review => 'Xem lại';
 }
 
 // Path: createFlight.error
@@ -2718,7 +2753,15 @@ extension on Translations {
 			'createFlight.created' => 'Đã tạo Flight.',
 			'createFlight.saved' => 'Đã lưu thay đổi.',
 			'createFlight.noChanges' => 'Chưa có thay đổi nào.',
-			'createFlight.lockedNote' => 'Đổi sân, ngày hoặc giờ chưa làm được trong bản này. Muốn đổi, hãy hủy Flight và tạo Flight mới.',
+			'createFlight.scheduleNote' => ({required Object minutes}) => 'Đổi sân, đổi ngày hoặc dời giờ quá ${minutes} phút là đổi lịch: thành viên sẽ được báo lịch mới.',
+			'createFlight.scheduleChange.title' => 'Đổi lịch Flight?',
+			'createFlight.scheduleChange.body' => ({required Object what}) => 'Bạn đổi ${what}. Thành viên đã vào Flight sẽ nhận thông báo lịch mới.',
+			'createFlight.scheduleChange.courseRequest' => 'Yêu cầu sân hiện tại sẽ bị hủy. Sau khi lưu, hãy gửi lại yêu cầu cho lịch mới.',
+			'createFlight.scheduleChange.course' => 'sân',
+			'createFlight.scheduleChange.day' => 'ngày',
+			'createFlight.scheduleChange.time' => 'giờ',
+			'createFlight.scheduleChange.confirm' => 'Đổi lịch và lưu',
+			'createFlight.scheduleChange.review' => 'Xem lại',
 			'createFlight.staleReloaded' => 'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.',
 			'createFlight.error.tooSoon' => ({required Object hours}) => 'Giờ chơi phải sau hiện tại ít nhất ${hours} giờ.',
 			'createFlight.error.deadlineAfterTee' => 'Hạn tuyển phải trước giờ chơi.',

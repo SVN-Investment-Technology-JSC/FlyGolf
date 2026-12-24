@@ -356,7 +356,17 @@
     "created": "Đã tạo Flight.",
     "saved": "Đã lưu thay đổi.",
     "noChanges": "Chưa có thay đổi nào.",
-    "lockedNote": "Đổi sân, ngày hoặc giờ chưa làm được trong bản này. Muốn đổi, hãy hủy Flight và tạo Flight mới.",
+    "scheduleNote": "Đổi sân, đổi ngày hoặc dời giờ quá {{minutes}} phút là đổi lịch: thành viên sẽ được báo lịch mới.",
+    "scheduleChange": {
+      "title": "Đổi lịch Flight?",
+      "body": "Bạn đổi {{what}}. Thành viên đã vào Flight sẽ nhận thông báo lịch mới.",
+      "courseRequest": "Yêu cầu sân hiện tại sẽ bị hủy. Sau khi lưu, hãy gửi lại yêu cầu cho lịch mới.",
+      "course": "sân",
+      "day": "ngày",
+      "time": "giờ",
+      "confirm": "Đổi lịch và lưu",
+      "review": "Xem lại"
+    },
     "staleReloaded": "Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.",
     "error": {
       "tooSoon": "Giờ chơi phải sau hiện tại ít nhất {{hours}} giờ.",
