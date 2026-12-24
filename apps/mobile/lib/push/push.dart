@@ -6,8 +6,12 @@ import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../api/generated/fly_golf_api.dart';
+import '../app/providers.dart';
+import '../app/router.dart';
 import '../auth/session.dart';
 import '../auth/status.dart';
+import '../notifications/notifications.dart';
 
 /// Firebase settings for one platform, passed at build time (tracker EP1.6, decision 0006):
 ///
@@ -109,7 +113,20 @@ abstract class PushMessaging {
   Future<bool> requestPermission();
   Future<String?> getToken();
   Stream<String> get onTokenRefresh;
+
+  /// Data of a push received while the app is open.
+  Stream<Map<String, String>> get onMessage;
+
+  /// Data of a push the user tapped while the app was in the background.
+  Stream<Map<String, String>> get onMessageOpenedApp;
+
+  /// Data of the push that started the app, if any.
+  Future<Map<String, String>?> getInitialMessage();
 }
+
+Map<String, String> _data(RemoteMessage m) => {
+  for (final e in m.data.entries) e.key: '${e.value}',
+};
 
 class FirebasePushMessaging implements PushMessaging {
   FirebasePushMessaging([FirebaseMessaging? messaging])
@@ -131,6 +148,20 @@ class FirebasePushMessaging implements PushMessaging {
   @override
   // ignore: deprecated_member_use
   Stream<String> get onTokenRefresh => _m.onTokenRefresh;
+
+  @override
+  Stream<Map<String, String>> get onMessage =>
+      FirebaseMessaging.onMessage.map(_data);
+
+  @override
+  Stream<Map<String, String>> get onMessageOpenedApp =>
+      FirebaseMessaging.onMessageOpenedApp.map(_data);
+
+  @override
+  Future<Map<String, String>?> getInitialMessage() async {
+    final m = await _m.getInitialMessage();
+    return m == null ? null : _data(m);
+  }
 }
 
 enum PushStatus { off, denied, ready, failed }
@@ -152,11 +183,8 @@ final pushMessagingProvider = Provider<PushMessaging>(
 /// How long to wait for Firebase to return a token before giving up for this run.
 const tokenTimeout = Duration(seconds: 20);
 
-/// FCM token of this device once the user is signed in.
-///
-/// For the development build it only asks for permission and logs the token, so a test message
-/// can be sent from the Firebase console. Registering it with the API (`POST /me/devices`, T16)
-/// and choosing when to ask for permission belong to T18.
+/// FCM token of this device once the user is signed in. [pushRegistrationProvider] sends it to
+/// the API.
 final pushTokenProvider = FutureProvider<PushState>((ref) async {
   if (!ref.watch(pushEnabledProvider)) return const PushState(PushStatus.off);
   final signedIn =
@@ -180,4 +208,104 @@ final pushTokenProvider = FutureProvider<PushState>((ref) async {
     debugPrint('Push unavailable: $e');
     return const PushState(PushStatus.failed);
   }
+});
+
+/// Platform sent with the token (`DevicePlatform`).
+DevicePlatform get devicePlatform => defaultTargetPlatform == TargetPlatform.iOS
+    ? DevicePlatform.ios
+    : DevicePlatform.android;
+
+/// How long sign-out waits to remove the token from the API before going on without it.
+const revokeTimeout = Duration(seconds: 5);
+
+/// The token this device registered with the API in this run (`POST /me/devices`, T18.S6).
+class PushDevice extends Notifier<String?> {
+  @override
+  String? build() => null;
+
+  /// Registers [token]; the API keeps one row per token, so registering again is harmless. A
+  /// failure is retried with the next token or the next app start.
+  Future<void> register(String token) async {
+    if (state == token) return;
+    try {
+      await ref
+          .read(apiClientProvider)
+          .call(
+            (api) => api.notifications.registerPushDevice(
+              body: RegisterPushDeviceRequest(
+                pushToken: token,
+                platform: devicePlatform,
+              ),
+            ),
+          );
+      state = token;
+    } catch (e) {
+      debugPrint('Push token not registered: $e');
+    }
+  }
+
+  /// Removes this device's token before sign-out, so the next user of the phone gets no pushes
+  /// for this account. Never blocks sign-out for long and never fails it.
+  Future<void> revoke() async {
+    final token = state;
+    if (token == null) return;
+    state = null;
+    try {
+      await ref
+          .read(apiClientProvider)
+          .call((api) => api.notifications.revokePushDevice(pushToken: token))
+          .timeout(revokeTimeout);
+    } catch (e) {
+      debugPrint('Push token not removed: $e');
+    }
+  }
+}
+
+final pushDeviceProvider = NotifierProvider<PushDevice, String?>(
+  PushDevice.new,
+);
+
+/// Opens a screen from a tapped push; replaced in tests.
+final pushOpenProvider = Provider<void Function(String location)>(
+  (ref) =>
+      (location) => ref.read(routerProvider).go(location),
+);
+
+/// Where a tapped push leads: its Flight in the Notifications tab, else the inbox.
+String pushLocation(Map<String, String> data) {
+  final flightId = data['flightId'];
+  return flightId == null || flightId.isEmpty
+      ? Routes.notifications
+      : Routes.notificationFlight(flightId);
+}
+
+/// While signed in with push on: registers the token, refreshes the inbox when a push arrives
+/// with the app open, and opens the push the user tapped (T18.S6).
+final pushRegistrationProvider = Provider<void>((ref) {
+  var listening = false;
+  ref.listen(pushTokenProvider, (_, next) {
+    final s = next.value;
+    if (s == null || s.status != PushStatus.ready || s.token == null) return;
+    unawaited(ref.read(pushDeviceProvider.notifier).register(s.token!));
+    if (listening) return;
+    listening = true;
+    final messaging = ref.read(pushMessagingProvider);
+    final open = ref.read(pushOpenProvider);
+    final subs = [
+      messaging.onMessage.listen(
+        (_) => unawaited(ref.read(notificationsProvider.notifier).refresh()),
+      ),
+      messaging.onMessageOpenedApp.listen((data) => open(pushLocation(data))),
+    ];
+    ref.onDispose(() {
+      for (final sub in subs) {
+        unawaited(sub.cancel());
+      }
+    });
+    unawaited(
+      messaging.getInitialMessage().then((data) {
+        if (data != null) open(pushLocation(data));
+      }, onError: (Object e) => debugPrint('No initial push: $e')),
+    );
+  }, fireImmediately: true);
 });

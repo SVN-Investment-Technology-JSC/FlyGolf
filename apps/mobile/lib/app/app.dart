@@ -11,8 +11,8 @@ class FlyGolfApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    // Keeps the FCM token alive while signed in (only does work when push is configured).
-    ref.listen(pushTokenProvider, (_, _) {});
+    // Registers the FCM token and handles pushes while signed in (only when push is configured).
+    ref.watch(pushRegistrationProvider);
     return MaterialApp.router(
       title: 'FlyGolf',
       theme: buildTheme(),

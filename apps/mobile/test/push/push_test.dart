@@ -5,7 +5,11 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:flygolf/api/generated/fly_golf_api.dart';
 import 'package:flygolf/auth/session.dart';
+import 'package:flygolf/notifications/notifications.dart';
 import 'package:flygolf/push/push.dart';
+
+import '../support/courses_fixture.dart';
+import '../support/fake_adapter.dart';
 
 // Signed in without a golfer profile step: a partner account.
 final signedIn = SessionState(
@@ -59,6 +63,19 @@ class FakeMessaging implements PushMessaging {
 
   @override
   Stream<String> get onTokenRefresh => _refresh.stream;
+
+  final messages = StreamController<Map<String, String>>.broadcast();
+  final opened = StreamController<Map<String, String>>.broadcast();
+  Map<String, String>? initial;
+
+  @override
+  Stream<Map<String, String>> get onMessage => messages.stream;
+
+  @override
+  Stream<Map<String, String>> get onMessageOpenedApp => opened.stream;
+
+  @override
+  Future<Map<String, String>?> getInitialMessage() async => initial;
 }
 
 ProviderContainer make({
@@ -243,5 +260,137 @@ void main() {
       final s = await c.read(pushTokenProvider.future);
       expect((s.status, s.token), (PushStatus.off, null));
     });
+  });
+
+  group('pushRegistrationProvider (T18.S6)', () {
+    const me = {
+      'id': '00000000-0000-4000-8000-000000000001',
+      'displayName': 'An',
+      'avatarUrl': null,
+      'roles': ['partner'],
+      'profile': null,
+    };
+
+    /// Real session (boots with `GET /me`) on a fake API; records the calls in order.
+    Future<(ProviderContainer, List<String>, List<String>)> boot(
+      FakeMessaging m, {
+      bool failRegister = false,
+    }) async {
+      final calls = <String>[];
+      final opened = <String>[];
+      final adapter = FakeAdapter((o) async {
+        final path = Uri.parse(o.path).path.replaceFirst('/api/v1', '');
+        calls.add('${o.method} $path');
+        return switch ((o.method, path)) {
+          ('GET', '/me') => (200, me),
+          ('POST', '/me/devices') when failRegister => (
+            500,
+            {'code': 'INTERNAL_ERROR', 'message': ''},
+          ),
+          ('POST', '/me/devices') => (204, null),
+          ('GET', '/notifications') => (
+            200,
+            {
+              'page': 1,
+              'pageSize': 20,
+              'total': 0,
+              'unreadCount': 0,
+              'items': <Object>[],
+            },
+          ),
+          _ => (204, null),
+        };
+      });
+      final c = ProviderContainer(
+        overrides: [
+          ...await apiOverrides(adapter),
+          pushEnabledProvider.overrideWithValue(true),
+          pushMessagingProvider.overrideWithValue(m),
+          pushOpenProvider.overrideWithValue(opened.add),
+        ],
+      );
+      addTearDown(c.dispose);
+      final sub = c.listen(pushRegistrationProvider, (_, _) {});
+      addTearDown(sub.close);
+      c.read(sessionProvider);
+      await pumpEventQueue();
+      return (c, calls, opened);
+    }
+
+    test('UI-20: registers the token once, with the platform', () async {
+      final m = FakeMessaging();
+      final (c, calls, _) = await boot(m);
+      expect(calls.where((x) => x == 'POST /me/devices'), hasLength(1));
+      expect(c.read(pushDeviceProvider), 'token-1');
+    });
+
+    test('a refreshed token is registered too', () async {
+      final m = FakeMessaging();
+      final (c, calls, _) = await boot(m);
+      m.refresh('token-2');
+      await pumpEventQueue();
+      expect(calls.where((x) => x == 'POST /me/devices'), hasLength(2));
+      expect(c.read(pushDeviceProvider), 'token-2');
+    });
+
+    test('UI-20: sign-out removes the token before logging out', () async {
+      final m = FakeMessaging();
+      final (c, calls, _) = await boot(m);
+      await c.read(sessionProvider.notifier).signOut();
+      final i = calls.indexOf('DELETE /me/devices/token-1');
+      expect(i, isNonNegative);
+      expect(i, lessThan(calls.indexOf('POST /auth/logout')));
+      expect(c.read(pushDeviceProvider), isNull);
+    });
+
+    test('a failed registration does not break the app', () async {
+      final m = FakeMessaging();
+      final (c, calls, _) = await boot(m, failRegister: true);
+      expect(c.read(pushDeviceProvider), isNull);
+      // Nothing registered: sign-out has nothing to remove.
+      await c.read(sessionProvider.notifier).signOut();
+      expect(calls.any((x) => x.startsWith('DELETE /me/devices')), isFalse);
+    });
+
+    test('UI-21: push off: no device calls', () async {
+      final calls = <String>[];
+      final adapter = FakeAdapter((o) async {
+        calls.add('${o.method} ${o.path}');
+        return (200, me);
+      });
+      final c = ProviderContainer(
+        overrides: [
+          ...await apiOverrides(adapter),
+          pushMessagingProvider.overrideWithValue(FakeMessaging()),
+        ],
+      );
+      addTearDown(c.dispose);
+      c.listen(pushRegistrationProvider, (_, _) {});
+      c.read(sessionProvider);
+      await pumpEventQueue();
+      expect(calls.any((x) => x.contains('/me/devices')), isFalse);
+    });
+
+    test(
+      'a push while open refreshes the inbox; a tapped one opens its Flight',
+      () async {
+        final m = FakeMessaging()
+          ..initial = {'type': 'member_accepted', 'flightId': 'f1'};
+        final (c, calls, opened) = await boot(m);
+        expect(opened, ['/notifications/flights/f1']);
+        c.listen(notificationsProvider, (_, _) {});
+        await pumpEventQueue();
+        final before = calls.where((x) => x == 'GET /notifications').length;
+        m.messages.add({'type': 'member_requested', 'flightId': 'f2'});
+        await pumpEventQueue();
+        expect(
+          calls.where((x) => x == 'GET /notifications').length,
+          before + 1,
+        );
+        m.opened.add({'type': 'recruitment_expired'});
+        await pumpEventQueue();
+        expect(opened.last, '/notifications');
+      },
+    );
   });
 }
