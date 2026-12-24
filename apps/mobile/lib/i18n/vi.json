@@ -194,7 +194,9 @@
       "closed": "Host đã ngừng nhận người.",
       "cancelled": "Flight đã hủy lúc {{time}}.",
       "cancelReason": "Lý do: {{reason}}",
-      "completed": "Flight đã chơi xong."
+      "completed": "Flight đã chơi xong.",
+      "attendanceRecorded": "Host {{name}} ghi nhận lúc {{time}}.",
+      "attendanceDue": "Đã qua giờ chơi. Host cần ghi nhận ai đã chơi."
     },
     "requests": {
       "title": "Yêu cầu tham gia ({{count}})",
@@ -215,7 +217,9 @@
       "hidden": {
         "not_member": "Số điện thoại chỉ hiện với thành viên Flight.",
         "not_consented": "Người này chưa đồng ý chia sẻ số điện thoại."
-      }
+      },
+      "attended": "Đã chơi",
+      "noShow": "Vắng mặt"
     },
     "action": {
       "requestJoin": "Xin vào Flight",
@@ -226,7 +230,9 @@
       "close": "Đóng tuyển",
       "reopen": "Mở tuyển lại",
       "cancel": "Hủy Flight",
-      "keep": "Không"
+      "keep": "Không",
+      "recordAttendance": "Ghi nhận buổi chơi",
+      "editAttendance": "Sửa ghi nhận buổi chơi"
     },
     "join": {
       "title": "Xin vào Flight",
@@ -243,7 +249,9 @@
       "body": "Chỗ của bạn sẽ mở lại cho người khác. Host sẽ được báo.",
       "policy": "Chính sách hủy của sân: {{policy}}",
       "confirm": "Rút khỏi Flight",
-      "done": "Bạn đã rút khỏi Flight."
+      "done": "Bạn đã rút khỏi Flight.",
+      "reasonLabel": "Lý do (không bắt buộc)",
+      "reasonHint": "Ví dụ: bận việc đột xuất"
     },
     "close": {
       "title": "Đóng tuyển?",
@@ -370,7 +378,8 @@
     "flights": "Flight",
     "trips": "Chuyến",
     "notifications": "Thông báo",
-    "profile": "Hồ sơ"
+    "profile": "Hồ sơ",
+    "badge": "{{count}} mục mới"
   },
   "auth": {
     "login": {
@@ -479,18 +488,21 @@
     "area": "Khu vực: {{area}}",
     "handicap": "Handicap tự khai: {{value}}",
     "devKit": "Bộ component (dev)",
-    "todo": ["Sửa hồ sơ", "Chia sẻ số điện thoại", "Danh sách đã chặn", "Yêu cầu xóa tài khoản"]
+    "privacy": "Quyền riêng tư",
+    "sharePhone": "Chia sẻ số điện thoại",
+    "sharePhoneHint": "Thành viên cùng Flight thấy số của bạn để liên lạc. Người ngoài Flight không thấy.",
+    "blocked": "Người đã chặn"
   },
   "placeholder": {
     "trips": {
       "title": "Chuyến của tôi",
       "task": "T18 · 21/12",
-      "items": ["Sắp tới, Đã chơi, Đã hủy", "Hủy hoặc rút khỏi Flight", "Xác nhận đổi giờ", "Ghi nhận đã chơi"]
-    },
-    "notifications": {
-      "title": "Thông báo",
-      "task": "T18 · 21/12",
-      "items": ["Hộp thông báo", "Đăng ký push token (cần development build)"]
+      "items": [
+        "Sắp tới, Đã chơi, Đã hủy",
+        "Hủy hoặc rút khỏi Flight",
+        "Xác nhận đổi giờ",
+        "Ghi nhận đã chơi"
+      ]
     }
   },
   "validation": {
@@ -591,5 +603,79 @@
         "MAX": "Lý do tối đa 300 ký tự."
       }
     }
+  },
+  "notifications": {
+    "title": "Thông báo",
+    "readAll": "Đọc tất cả",
+    "unread": "Chưa đọc",
+    "emptyTitle": "Chưa có thông báo",
+    "empty": "Khi Host duyệt bạn, sân xác nhận hay Flight đổi lịch, thông báo sẽ hiện ở đây.",
+    "loadMoreError": "Chưa tải thêm được thông báo.",
+    "reason": "Lý do: {{reason}}",
+    "proposed": "Giờ sân đề xuất: {{time}}",
+    "typeUnknown": "Có cập nhật mới về Flight của bạn",
+    "type": {
+      "member_requested": "Có người xin vào Flight của bạn",
+      "member_accepted": "Host đã duyệt bạn vào Flight",
+      "member_declined": "Host chưa duyệt yêu cầu xin vào của bạn",
+      "member_declined_expired": "Yêu cầu xin vào đã hết hạn do Flight hết hạn tuyển",
+      "member_withdrawn": "Một thành viên đã rút khỏi Flight của bạn",
+      "flight_cancelled": "Flight đã bị huỷ",
+      "flight_schedule_changed": "Host đã đổi lịch Flight",
+      "flight_reminder_24h": "Flight của bạn diễn ra trong 24 giờ tới",
+      "recruitment_expired": "Flight của bạn đã hết hạn tuyển",
+      "course_request_new": "Có yêu cầu sân mới",
+      "course_request_confirmed": "Sân đã xác nhận Flight",
+      "course_request_rejected": "Sân đã từ chối yêu cầu sân",
+      "course_request_proposed_time": "Sân đề xuất giờ khác",
+      "course_request_proposal_accepted": "Host đã nhận giờ sân đề xuất",
+      "course_request_revoked": "Sân đã thu hồi xác nhận",
+      "course_request_cancelled_by_host": "Host đã huỷ yêu cầu sân"
+    }
+  },
+  "attendance": {
+    "title": "Ghi nhận buổi chơi",
+    "hint": "Chọn Đã chơi hoặc Vắng mặt cho từng người, kể cả bạn.",
+    "editHint": "Bạn có thể sửa ghi nhận trong 7 ngày kể từ lần ghi đầu.",
+    "attended": "Đã chơi",
+    "noShow": "Vắng mặt",
+    "choiceFor": "{{name}}: đã chơi hay vắng mặt",
+    "save": "Lưu ghi nhận",
+    "saving": "Đang lưu…",
+    "saved": "Đã lưu ghi nhận buổi chơi.",
+    "membersChanged": "Danh sách thành viên vừa thay đổi. Hãy chọn lại.",
+    "notAllowed": "Chưa tới giờ chơi hoặc đã quá 7 ngày để sửa ghi nhận."
+  },
+  "moderation": {
+    "memberActions": "Tùy chọn cho {{name}}",
+    "reportUser": "Báo cáo người này",
+    "blockUser": "Chặn người này",
+    "reportUserTitle": "Báo cáo {{name}}",
+    "reportFlight": "Báo cáo Flight",
+    "reportBody": "Chọn lý do hoặc mô tả ngắn. Đội ngũ FlyGolf sẽ xem xét; người bị báo cáo không biết ai đã báo cáo.",
+    "reasons": {
+      "spam": "Spam, quảng cáo",
+      "abuse": "Lời lẽ không phù hợp",
+      "noShow": "Hẹn rồi không đến",
+      "fake": "Thông tin giả",
+      "other": "Lý do khác"
+    },
+    "detailLabel": "Mô tả thêm (không bắt buộc)",
+    "detailHint": "Chuyện gì đã xảy ra?",
+    "reasonRequired": "Chọn một lý do hoặc nhập mô tả.",
+    "send": "Gửi báo cáo",
+    "reported": "Đã gửi báo cáo. Cảm ơn bạn.",
+    "blockTitle": "Chặn {{name}}?",
+    "blockBody": "Hai bạn sẽ không thấy Flight của nhau và không xin vào Flight của nhau được. Bạn có thể bỏ chặn trong Hồ sơ.",
+    "blockConfirm": "Chặn",
+    "blocked": "Đã chặn {{name}}.",
+    "blockedTitle": "Người đã chặn",
+    "blockedLead": "Những người này không thấy Flight của bạn và bạn không thấy Flight của họ.",
+    "blockedEmptyTitle": "Bạn chưa chặn ai",
+    "blockedEmpty": "Khi chặn một người từ Chi tiết Flight, người đó sẽ hiện ở đây.",
+    "blockedAt": "Chặn lúc {{time}}",
+    "unblock": "Bỏ chặn",
+    "unblockTitle": "Bỏ chặn {{name}}?",
+    "unblockBody": "Hai bạn sẽ lại thấy Flight của nhau."
   }
 }

@@ -67,6 +67,12 @@ class FakeFlightApi {
   /// `(blockerId, blockedId)` pairs. A block either way hides the host's Flights from the viewer.
   final blocks = <(String, String)>{};
 
+  /// Reports sent with `POST /reports`, as request bodies.
+  final reports = <Map<String, Object?>>[];
+
+  /// When each block was made, for `GET /me/blocks`.
+  final blockedAt = <(String, String), DateTime>{};
+
   /// The signed-in user. Defaults to [golfer].
   String viewerId = golfer.id;
 
@@ -216,11 +222,13 @@ class FakeFlightApi {
         },
       );
     }
-    if (i < 0) return null;
-    final rest = seg.sublist(i + 1);
     // The generated client sends a JSON string; plain Dio calls send a map.
     final raw = o.data is String ? jsonDecode(o.data as String) : o.data;
     final body = (raw is Map ? raw : const {}).cast<String, Object?>();
+    final moderation = _moderation(method, seg, body);
+    if (moderation != null) return moderation;
+    if (i < 0) return null;
+    final rest = seg.sublist(i + 1);
     if (rest.isEmpty) {
       if (method == 'GET') return (200, _list(o.queryParameters));
       if (method == 'POST') {
@@ -246,6 +254,7 @@ class FakeFlightApi {
       ('POST', 'join-requests') => (201, _join(f, body)),
       ('DELETE', 'join-requests/mine') => (200, _cancelJoin(f)),
       ('POST', 'withdraw') => (200, _withdraw(f, body)),
+      ('POST', 'attendance') => (200, _attendance(f, body)),
       ('POST', 'course-request') => (201, _sendCourseRequest(f, body)),
       ('POST', 'course-request/accept-proposal') => (200, _acceptProposal(f)),
       ('POST', 'course-request/decline-proposal') => (200, _declineProposal(f)),
@@ -654,6 +663,7 @@ class FakeFlightApi {
         .firstOrNull;
     if (m == null) throw _ApiFailure(409, 'INVALID_STATE');
     m.status = 'withdrawn';
+    f.lastWithdrawReason = reason is String ? reason : null;
     if (_acceptedCount(f) + f.companions < f.minPlayers) {
       if (f.status == 'ready') {
         f.status = 'recruiting';
@@ -663,6 +673,117 @@ class FakeFlightApi {
       }
     }
     return _detail(f);
+  }
+
+  /// Mirrors `recordAttendance` (PR #42): host only, after the tee time, Flight `ready` or
+  /// `confirmed`, or `completed` within 7 days of the first record; every accepted member listed.
+  bool _canRecordAttendance(FakeFlight f) {
+    final now = _now();
+    if (!f.teeTime.isBefore(now)) return false;
+    if (f.status == 'ready' || f.status == 'confirmed') return true;
+    final first = f.attendanceRecordedAt;
+    return f.status == 'completed' &&
+        first != null &&
+        now.difference(first) <= const Duration(days: 7);
+  }
+
+  Map<String, Object?> _attendance(FakeFlight f, Map<String, Object?> b) {
+    _requireHost(f);
+    if (!_canRecordAttendance(f)) throw _ApiFailure(409, 'INVALID_STATE');
+    final items = (b['items'] as List? ?? const [])
+        .cast<Map<String, Object?>>();
+    final expected = {
+      for (final m in f.members)
+        if (const ['accepted', 'attended', 'no_show'].contains(m.status)) m.id,
+    };
+    final given = {for (final it in items) it['memberId'] as String};
+    if (given.length != items.length ||
+        !given.containsAll(expected) ||
+        !expected.containsAll(given)) {
+      throw _ApiFailure.validation([_field('items', 'MISMATCH')]);
+    }
+    for (final it in items) {
+      f.members.firstWhere((m) => m.id == it['memberId']).status =
+          it['status'] as String;
+    }
+    f.status = 'completed';
+    f.attendanceRecordedAt ??= _now();
+    f.attendanceRecordedBy = viewerId;
+    return _detail(f);
+  }
+
+  /// `POST /reports`, `GET/POST /me/blocks`, `DELETE /me/blocks/{userId}` (PR #42).
+  (int, Object?)? _moderation(
+    String method,
+    List<String> seg,
+    Map<String, Object?> body,
+  ) {
+    if (seg.isNotEmpty && seg.last == 'reports' && method == 'POST') {
+      final reason = (body['reason'] as String? ?? '').trim();
+      if (reason.isEmpty || reason.length > 500) {
+        throw _ApiFailure.validation([_field('reason', 'INVALID_LENGTH')]);
+      }
+      if (body['targetId'] == viewerId) {
+        throw _ApiFailure.validation([_field('targetId', 'SELF_REPORT')]);
+      }
+      reports.add(body);
+      return (
+        201,
+        {
+          'id': _uuid('rp'),
+          'targetType': body['targetType'],
+          'targetId': body['targetId'],
+          'reason': reason,
+          'status': 'open',
+          'createdAt': _iso(_now()),
+        },
+      );
+    }
+    final b = seg.indexOf('blocks');
+    if (b < 1 || seg[b - 1] != 'me') return null;
+    if (seg.length == b + 1 && method == 'GET') {
+      final mine = blocks.where((p) => p.$1 == viewerId).toList();
+      return (
+        200,
+        {
+          'page': 1,
+          'pageSize': 100,
+          'total': mine.length,
+          'items': [
+            for (final p in mine)
+              {
+                'userId': p.$2,
+                'displayName': users[p.$2]?.displayName ?? '?',
+                'avatarUrl': null,
+                'createdAt': _iso(blockedAt[p] ?? _now()),
+              },
+          ],
+        },
+      );
+    }
+    if (seg.length == b + 1 && method == 'POST') {
+      final id = body['userId'] as String;
+      if (id == viewerId) {
+        throw _ApiFailure.validation([_field('userId', 'SELF_BLOCK')]);
+      }
+      blocks.add((viewerId, id));
+      blockedAt[(viewerId, id)] = _now();
+      // `blockUser` answers 200 (contract and SE1's controller), unlike `createReport` (201).
+      return (
+        200,
+        {
+          'userId': id,
+          'displayName': users[id]?.displayName ?? '?',
+          'avatarUrl': null,
+          'createdAt': _iso(_now()),
+        },
+      );
+    }
+    if (seg.length == b + 2 && method == 'DELETE') {
+      blocks.remove((viewerId, seg[b + 1]));
+      return (204, null);
+    }
+    return null;
   }
 
   // ------------------------------------------------------- course requests
@@ -902,8 +1023,12 @@ class FakeFlightApi {
         'memberStatus': viewer?.status,
       },
       'allowedActions': _allowedActions(f, role, pending),
-      'attendanceRecordedBy': null,
-      'attendanceRecordedAt': null,
+      'attendanceRecordedBy': f.attendanceRecordedBy == null
+          ? null
+          : _userBrief(users[f.attendanceRecordedBy]!),
+      'attendanceRecordedAt': f.attendanceRecordedAt == null
+          ? null
+          : _iso(f.attendanceRecordedAt!),
       'createdAt': _iso(f.createdAt),
       'updatedAt': _iso(f.updatedAt ?? f.createdAt),
     };
@@ -929,6 +1054,7 @@ class FakeFlightApi {
         if (recruitingState && !_activeCourseRequest(f)) 'send_course_request',
         if (recruitingState && f.courseRequest?['status'] == 'change_requested')
           'respond_course_proposal',
+        if (_canRecordAttendance(f)) 'record_attendance',
       ] else if (role == 'member') ...[
         if (live) 'withdraw',
       ] else if (role == 'requested') ...[
@@ -1072,6 +1198,11 @@ class FakeFlight {
   String? lastCourseRequestNote;
   String? cancelReason;
   DateTime? cancelledAt;
+
+  /// Reason sent with the last `withdraw`.
+  String? lastWithdrawReason;
+  String? attendanceRecordedBy;
+  DateTime? attendanceRecordedAt;
   final DateTime createdAt;
   DateTime? updatedAt;
 }
