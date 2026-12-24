@@ -457,6 +457,13 @@ describe('T19 Báo cáo, Chặn & Giới hạn spam; T20 Funnel & Điểm danh',
     });
     assert.equal(readyAcc.status, 200);
     assert.equal(readyAcc.json.status, 'ready');
+    // Send a pending course request before tee_time so we verify it is cancelled on attendance
+    const readyCr = await call('POST', `/v1/flights/${readyFlightId}/course-request`, {
+      token: host.token,
+      body: { hostPhoneConsent: true },
+    });
+    assert.equal(readyCr.status, 201);
+    const readyReqId = readyCr.json.courseRequest.id;
     await db.query(
       `UPDATE flights
           SET tee_time = now() - interval '2 hours',
@@ -478,6 +485,86 @@ describe('T19 Báo cáo, Chặn & Giới hạn spam; T20 Funnel & Điểm danh',
     });
     assert.equal(readyAtt.status, 200);
     assert.equal(readyAtt.json.status, 'completed');
+
+    // Pending course request was automatically cancelled and partner cannot confirm it
+    const reqAfter = await db.query(`SELECT status FROM course_requests WHERE id = $1`, [readyReqId]);
+    assert.equal(reqAfter.rows[0].status, 'cancelled');
+    const crCancelEv = await db.query(
+      `SELECT payload FROM events WHERE entity_id = $1 AND type = 'course_request.cancelled'`,
+      [readyReqId],
+    );
+    assert.equal(crCancelEv.rows[0].payload.reason, 'flight_completed');
+    const confirmAfterDone = await call('POST', `/v1/partner/course-requests/${readyReqId}/confirm`, {
+      token: partner.token,
+    });
+    assert.equal(confirmAfterDone.status, 409);
+
+    // Direct test: confirmRequest blocked if flight already passed tee_time even while course_request is still pending
+    const pastRes = await call('POST', '/v1/flights', {
+      token: host.token,
+      body: {
+        courseId,
+        teeTime,
+        recruitDeadline,
+        audience: 'single_join',
+        capacity: 4,
+        minPlayers: 2,
+        purpose: 'social',
+      },
+    });
+    assert.equal(pastRes.status, 201);
+    const pastFlightId = pastRes.json.id;
+    const pastCr = await call('POST', `/v1/flights/${pastFlightId}/course-request`, {
+      token: host.token,
+      body: { hostPhoneConsent: true },
+    });
+    assert.equal(pastCr.status, 201);
+    const pastReqId = pastCr.json.courseRequest.id;
+    await db.query(
+      `UPDATE flights
+          SET tee_time = now() - interval '1 hour',
+              recruit_deadline = now() - interval '13 hours'
+        WHERE id = $1`,
+      [pastFlightId],
+    );
+    const lateConfirm = await call('POST', `/v1/partner/course-requests/${pastReqId}/confirm`, {
+      token: partner.token,
+    });
+    assert.equal(lateConfirm.status, 409);
+
+    // Withdraw event includes reason in payload
+    const wRes = await call('POST', '/v1/flights', {
+      token: host.token,
+      body: {
+        courseId,
+        teeTime,
+        recruitDeadline,
+        audience: 'single_join',
+        capacity: 4,
+        minPlayers: 2,
+        purpose: 'social',
+      },
+    });
+    assert.equal(wRes.status, 201);
+    const wJoin = await call('POST', `/v1/flights/${wRes.json.id}/join-requests`, {
+      token: guest.token,
+      body: { message: 'Xin vào' },
+    });
+    assert.equal(wJoin.status, 201);
+    const wAcc = await call('POST', `/v1/flights/${wRes.json.id}/members/${wJoin.json.viewer.memberId}/accept`, {
+      token: host.token,
+    });
+    assert.equal(wAcc.status, 200);
+    const wOut = await call('POST', `/v1/flights/${wRes.json.id}/withdraw`, {
+      token: guest.token,
+      body: { reason: 'Bận đột xuất' },
+    });
+    assert.equal(wOut.status, 200);
+    const withdrawEv = await db.query(
+      `SELECT payload FROM events WHERE entity_id = $1 AND type = 'flight.member_withdrawn'`,
+      [wRes.json.id],
+    );
+    assert.equal(withdrawEv.rows[0].payload.reason, 'Bận đột xuất');
 
     // 7. Cancel another flight and verify cancel reason in flight.cancelled payload
     const f2Res = await call('POST', '/v1/flights', {

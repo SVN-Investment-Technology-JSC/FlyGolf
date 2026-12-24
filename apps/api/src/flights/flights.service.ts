@@ -1753,9 +1753,9 @@ export class FlightsService {
       }
 
       await c.query(
-        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, is_test)
-         VALUES ('flight.member_withdrawn', 'flight', $1, $2, 'golfer', $3)`,
-        [flightId, userId, f.is_test],
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+         VALUES ('flight.member_withdrawn', 'flight', $1, $2, 'golfer', $3::jsonb, $4)`,
+        [flightId, userId, JSON.stringify({ memberId: m.id, reason: reason ?? null }), f.is_test],
       );
       withdrawNotify = {
         hostId: f.host_id,
@@ -1931,7 +1931,7 @@ export class FlightsService {
         if (isFirstRecord) {
           await c.query(
             `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
-             VALUES ($1, 'flight', $2, $3, 'host', $4::jsonb, $5)`,
+             VALUES ($1, 'flight', $2, $3, 'golfer', $4::jsonb, $5)`,
             [
               item.status === 'attended' ? 'member.attended' : 'member.no_show',
               flightId,
@@ -1959,9 +1959,26 @@ export class FlightsService {
         [flightId, nobodyPlayed, userId],
       );
 
+      if (isFirstRecord) {
+        const cancelledReqs = await c.query<{ id: string }>(
+          `UPDATE course_requests
+              SET status = 'cancelled'
+            WHERE flight_id = $1 AND status IN ('pending', 'change_requested')
+            RETURNING id`,
+          [flightId],
+        );
+        for (const reqRow of cancelledReqs.rows) {
+          await c.query(
+            `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+             VALUES ('course_request.cancelled', 'course_request', $1, $2, 'golfer', $3::jsonb, $4)`,
+            [reqRow.id, userId, JSON.stringify({ flightId, reason: 'flight_completed' }), f.is_test],
+          );
+        }
+      }
+
       await c.query(
         `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
-         VALUES ($1, 'flight', $2, $3, 'host', $4::jsonb, $5)`,
+         VALUES ($1, 'flight', $2, $3, 'golfer', $4::jsonb, $5)`,
         [
           isFirstRecord ? 'flight.completed' : 'flight.attendance_updated',
           flightId,

@@ -318,6 +318,25 @@ export class CourseRequestsService {
     );
   }
 
+  private async assertFlightConfirmable(client: PoolClient, flightId: string): Promise<void> {
+    const fRes = await client.query<{ status: FlightStatus; tee_time: Date }>(
+      `SELECT status, tee_time FROM flights WHERE id = $1 FOR UPDATE`,
+      [flightId],
+    );
+    const f = fRes.rows[0];
+    if (!f) {
+      throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+    }
+    if (f.status === 'completed' || f.status === 'cancelled' || f.tee_time.getTime() <= Date.now()) {
+      throw new ApiError(
+        409,
+        'INVALID_STATE',
+        'Flight đã hoàn thành, đã hủy hoặc đã qua giờ chơi, không thể xác nhận yêu cầu sân.',
+        { currentStatus: f.status },
+      );
+    }
+  }
+
   private async confirmFlightIfReady(
     client: PoolClient,
     flightId: string,
@@ -458,7 +477,7 @@ export class CourseRequestsService {
         entityType: 'course_request',
         entityId: reqId,
         actorId: userId,
-        actorRole: 'host',
+        actorRole: 'golfer',
         payload: { flightId, courseId: f.course_id, playerCount },
         flightId,
       });
@@ -574,7 +593,7 @@ export class CourseRequestsService {
         entityType: 'course_request',
         entityId: cr.id,
         actorId: userId,
-        actorRole: 'host',
+        actorRole: 'golfer',
         payload: { flightId, courseId: f.course_id, flightStatus: nextFlightStatus },
         flightId,
       });
@@ -717,6 +736,7 @@ export class CourseRequestsService {
     let confirmedInfo: { flightId: string; flightStatus: FlightStatus } | null = null;
     await this.withTx(async (client) => {
       const cr = await this.lockPartnerRequest(client, userId, requestId, 'pending');
+      await this.assertFlightConfirmable(client, cr.flight_id);
       await client.query(
         `UPDATE course_requests
             SET status = 'confirmed',
@@ -1111,6 +1131,7 @@ export class CourseRequestsService {
       if (cr.status !== 'pending') {
         throw new ApiError(409, 'INVALID_STATE', 'Chỉ có thể ghi nhận xác nhận ngoài cho yêu cầu đang chờ.');
       }
+      await this.assertFlightConfirmable(client, cr.flight_id);
 
       const partnerRes = await client.query<{ id: string }>(
         `SELECT id FROM course_permissions WHERE course_id = $1 AND revoked_at IS NULL LIMIT 1`,
