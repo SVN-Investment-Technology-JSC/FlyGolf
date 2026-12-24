@@ -63,6 +63,7 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$validation$vi validation = Translations$validation$vi.internal(_root);
 	late final Translations$errors$vi errors = Translations$errors$vi.internal(_root);
 	late final Translations$notifications$vi notifications = Translations$notifications$vi.internal(_root);
+	late final Translations$trips$vi trips = Translations$trips$vi.internal(_root);
 	late final Translations$attendance$vi attendance = Translations$attendance$vi.internal(_root);
 	late final Translations$moderation$vi moderation = Translations$moderation$vi.internal(_root);
 }
@@ -677,6 +678,67 @@ class Translations$notifications$vi {
 	String get typeUnknown => 'Có cập nhật mới về Flight của bạn';
 
 	late final Translations$notifications$type$vi type = Translations$notifications$type$vi.internal(_root);
+}
+
+// Path: trips
+class Translations$trips$vi {
+	Translations$trips$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Chuyến của tôi'
+	String get title => 'Chuyến của tôi';
+
+	/// vi: 'Nhóm chuyến'
+	String get tabsLabel => 'Nhóm chuyến';
+
+	late final Translations$trips$tab$vi tab = Translations$trips$tab$vi.internal(_root);
+
+	/// vi: 'Cần bạn xử lý'
+	String get needsYou => 'Cần bạn xử lý';
+
+	/// vi: 'Chuyến khác'
+	String get others => 'Chuyến khác';
+
+	late final Translations$trips$role$vi role = Translations$trips$role$vi.internal(_root);
+	late final Translations$trips$action$vi action = Translations$trips$action$vi.internal(_root);
+
+	/// vi: '{{accepted}}/{{capacity}} người'
+	String people({required Object accepted, required Object capacity}) => '${accepted}/${capacity} người';
+
+	/// vi: 'Chưa ghi nhận buổi chơi'
+	String get notRecorded => 'Chưa ghi nhận buổi chơi';
+
+	/// vi: 'Bạn: Đã chơi'
+	String get youAttended => 'Bạn: Đã chơi';
+
+	/// vi: 'Bạn: Vắng mặt'
+	String get youNoShow => 'Bạn: Vắng mặt';
+
+	/// vi: '{{name}} ghi nhận lúc {{time}}'
+	String recordedBy({required Object name, required Object time}) => '${name} ghi nhận lúc ${time}';
+
+	/// vi: 'Flight đã hủy'
+	String get flightCancelled => 'Flight đã hủy';
+
+	/// vi: 'Lý do: {{reason}}'
+	String reason({required Object reason}) => 'Lý do: ${reason}';
+
+	/// vi: 'Bạn đã rút khỏi Flight'
+	String get withdrawn => 'Bạn đã rút khỏi Flight';
+
+	/// vi: 'Không được duyệt'
+	String get declined => 'Không được duyệt';
+
+	/// vi: 'Hết hạn: Host chưa duyệt trước giờ chơi'
+	String get expired => 'Hết hạn: Host chưa duyệt trước giờ chơi';
+
+	late final Translations$trips$empty$vi empty = Translations$trips$empty$vi.internal(_root);
+
+	/// vi: 'Không tải thêm được chuyến.'
+	String get loadMoreError => 'Không tải thêm được chuyến.';
 }
 
 // Path: attendance
@@ -1973,6 +2035,90 @@ class Translations$notifications$type$vi {
 	String get course_request_cancelled_by_host => 'Host đã huỷ yêu cầu sân';
 }
 
+// Path: trips.tab
+class Translations$trips$tab$vi {
+	Translations$trips$tab$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Sắp tới'
+	String get upcoming => 'Sắp tới';
+
+	/// vi: 'Đã chơi'
+	String get played => 'Đã chơi';
+
+	/// vi: 'Đã hủy'
+	String get cancelled => 'Đã hủy';
+}
+
+// Path: trips.role
+class Translations$trips$role$vi {
+	Translations$trips$role$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Bạn là Host'
+	String get host => 'Bạn là Host';
+
+	/// vi: 'Bạn đã tham gia'
+	String get member => 'Bạn đã tham gia';
+
+	/// vi: 'Chờ Host duyệt'
+	String get requested => 'Chờ Host duyệt';
+}
+
+// Path: trips.action
+class Translations$trips$action$vi {
+	Translations$trips$action$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Sân đề xuất giờ khác: đồng ý hoặc từ chối'
+	String get course_change_proposed => 'Sân đề xuất giờ khác: đồng ý hoặc từ chối';
+
+	/// vi: 'Host đã đổi lịch: xác nhận bạn còn tham gia'
+	String get reconfirm_change => 'Host đã đổi lịch: xác nhận bạn còn tham gia';
+
+	/// vi: 'Ghi nhận ai đã chơi'
+	String get record_attendance => 'Ghi nhận ai đã chơi';
+}
+
+// Path: trips.empty
+class Translations$trips$empty$vi {
+	Translations$trips$empty$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Chưa có chuyến sắp tới'
+	String get upcomingTitle => 'Chưa có chuyến sắp tới';
+
+	/// vi: 'Tìm một Flight hợp lịch hoặc tạo Flight mới.'
+	String get upcoming => 'Tìm một Flight hợp lịch hoặc tạo Flight mới.';
+
+	/// vi: 'Tìm Flight'
+	String get find => 'Tìm Flight';
+
+	/// vi: 'Chưa có chuyến đã chơi'
+	String get playedTitle => 'Chưa có chuyến đã chơi';
+
+	/// vi: 'Chuyến đã qua giờ chơi sẽ hiện ở đây.'
+	String get played => 'Chuyến đã qua giờ chơi sẽ hiện ở đây.';
+
+	/// vi: 'Không có chuyến đã hủy'
+	String get cancelledTitle => 'Không có chuyến đã hủy';
+
+	/// vi: 'Flight bị hủy, bạn rút hoặc không được duyệt sẽ hiện ở đây.'
+	String get cancelled => 'Flight bị hủy, bạn rút hoặc không được duyệt sẽ hiện ở đây.';
+}
+
 // Path: moderation.reasons
 class Translations$moderation$reasons$vi {
 	Translations$moderation$reasons$vi.internal(this._root);
@@ -2935,6 +3081,37 @@ extension on Translations {
 			'notifications.type.course_request_proposal_accepted' => 'Host đã nhận giờ sân đề xuất',
 			'notifications.type.course_request_revoked' => 'Sân đã thu hồi xác nhận',
 			'notifications.type.course_request_cancelled_by_host' => 'Host đã huỷ yêu cầu sân',
+			'trips.title' => 'Chuyến của tôi',
+			'trips.tabsLabel' => 'Nhóm chuyến',
+			'trips.tab.upcoming' => 'Sắp tới',
+			'trips.tab.played' => 'Đã chơi',
+			'trips.tab.cancelled' => 'Đã hủy',
+			'trips.needsYou' => 'Cần bạn xử lý',
+			'trips.others' => 'Chuyến khác',
+			'trips.role.host' => 'Bạn là Host',
+			'trips.role.member' => 'Bạn đã tham gia',
+			'trips.role.requested' => 'Chờ Host duyệt',
+			'trips.action.course_change_proposed' => 'Sân đề xuất giờ khác: đồng ý hoặc từ chối',
+			'trips.action.reconfirm_change' => 'Host đã đổi lịch: xác nhận bạn còn tham gia',
+			'trips.action.record_attendance' => 'Ghi nhận ai đã chơi',
+			'trips.people' => ({required Object accepted, required Object capacity}) => '${accepted}/${capacity} người',
+			'trips.notRecorded' => 'Chưa ghi nhận buổi chơi',
+			'trips.youAttended' => 'Bạn: Đã chơi',
+			'trips.youNoShow' => 'Bạn: Vắng mặt',
+			'trips.recordedBy' => ({required Object name, required Object time}) => '${name} ghi nhận lúc ${time}',
+			'trips.flightCancelled' => 'Flight đã hủy',
+			'trips.reason' => ({required Object reason}) => 'Lý do: ${reason}',
+			'trips.withdrawn' => 'Bạn đã rút khỏi Flight',
+			'trips.declined' => 'Không được duyệt',
+			'trips.expired' => 'Hết hạn: Host chưa duyệt trước giờ chơi',
+			'trips.empty.upcomingTitle' => 'Chưa có chuyến sắp tới',
+			'trips.empty.upcoming' => 'Tìm một Flight hợp lịch hoặc tạo Flight mới.',
+			'trips.empty.find' => 'Tìm Flight',
+			'trips.empty.playedTitle' => 'Chưa có chuyến đã chơi',
+			'trips.empty.played' => 'Chuyến đã qua giờ chơi sẽ hiện ở đây.',
+			'trips.empty.cancelledTitle' => 'Không có chuyến đã hủy',
+			'trips.empty.cancelled' => 'Flight bị hủy, bạn rút hoặc không được duyệt sẽ hiện ở đây.',
+			'trips.loadMoreError' => 'Không tải thêm được chuyến.',
 			'attendance.title' => 'Ghi nhận buổi chơi',
 			'attendance.hint' => 'Chọn Đã chơi hoặc Vắng mặt cho từng người, kể cả bạn.',
 			'attendance.editHint' => 'Bạn có thể sửa ghi nhận trong 7 ngày kể từ lần ghi đầu.',
@@ -2948,6 +3125,8 @@ extension on Translations {
 			'attendance.notAllowed' => 'Chưa tới giờ chơi hoặc đã quá 7 ngày để sửa ghi nhận.',
 			'moderation.memberActions' => ({required Object name}) => 'Tùy chọn cho ${name}',
 			'moderation.reportUser' => 'Báo cáo người này',
+			_ => null,
+		} ?? switch (path) {
 			'moderation.blockUser' => 'Chặn người này',
 			'moderation.reportUserTitle' => ({required Object name}) => 'Báo cáo ${name}',
 			'moderation.reportFlight' => 'Báo cáo Flight',

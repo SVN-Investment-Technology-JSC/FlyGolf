@@ -13,6 +13,7 @@ import '../flights/flight_detail_screen.dart';
 import '../flights/flights_screen.dart';
 import '../moderation/blocked_users_screen.dart';
 import '../notifications/notifications_screen.dart';
+import '../trips/trips_screen.dart';
 import '../util/legal.dart';
 import 'screens/auth/legal.dart';
 import 'screens/auth/login.dart';
@@ -20,7 +21,6 @@ import 'screens/auth/otp.dart';
 import 'screens/auth/register.dart';
 import 'screens/boot.dart';
 import 'screens/setup_profile.dart';
-import 'screens/tabs/placeholders.dart';
 import 'screens/tabs/profile.dart';
 import 'screens/tabs/tab_shell.dart';
 import 'screens/ui_kit.dart';
@@ -152,7 +152,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           for (final (path, screen) in [
             (Routes.explore, const ExploreScreen()),
             (Routes.flights, const FlightsScreen()),
-            (Routes.trips, const TripsScreen()),
+            (Routes.trips, const MyTripsScreen()),
             (Routes.notifications, const NotificationsScreen()),
             (Routes.profile, const ProfileScreen()),
           ])

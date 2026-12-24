@@ -643,6 +643,47 @@
       "course_request_cancelled_by_host": "Host đã huỷ yêu cầu sân"
     }
   },
+  "trips": {
+    "title": "Chuyến của tôi",
+    "tabsLabel": "Nhóm chuyến",
+    "tab": {
+      "upcoming": "Sắp tới",
+      "played": "Đã chơi",
+      "cancelled": "Đã hủy"
+    },
+    "needsYou": "Cần bạn xử lý",
+    "others": "Chuyến khác",
+    "role": {
+      "host": "Bạn là Host",
+      "member": "Bạn đã tham gia",
+      "requested": "Chờ Host duyệt"
+    },
+    "action": {
+      "course_change_proposed": "Sân đề xuất giờ khác: đồng ý hoặc từ chối",
+      "reconfirm_change": "Host đã đổi lịch: xác nhận bạn còn tham gia",
+      "record_attendance": "Ghi nhận ai đã chơi"
+    },
+    "people": "{{accepted}}/{{capacity}} người",
+    "notRecorded": "Chưa ghi nhận buổi chơi",
+    "youAttended": "Bạn: Đã chơi",
+    "youNoShow": "Bạn: Vắng mặt",
+    "recordedBy": "{{name}} ghi nhận lúc {{time}}",
+    "flightCancelled": "Flight đã hủy",
+    "reason": "Lý do: {{reason}}",
+    "withdrawn": "Bạn đã rút khỏi Flight",
+    "declined": "Không được duyệt",
+    "expired": "Hết hạn: Host chưa duyệt trước giờ chơi",
+    "empty": {
+      "upcomingTitle": "Chưa có chuyến sắp tới",
+      "upcoming": "Tìm một Flight hợp lịch hoặc tạo Flight mới.",
+      "find": "Tìm Flight",
+      "playedTitle": "Chưa có chuyến đã chơi",
+      "played": "Chuyến đã qua giờ chơi sẽ hiện ở đây.",
+      "cancelledTitle": "Không có chuyến đã hủy",
+      "cancelled": "Flight bị hủy, bạn rút hoặc không được duyệt sẽ hiện ở đây."
+    },
+    "loadMoreError": "Không tải thêm được chuyến."
+  },
   "attendance": {
     "title": "Ghi nhận buổi chơi",
     "hint": "Chọn Đã chơi hoặc Vắng mặt cho từng người, kể cả bạn.",

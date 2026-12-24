@@ -643,6 +643,47 @@
       "course_request_cancelled_by_host": "The Host cancelled the course request"
     }
   },
+  "trips": {
+    "title": "My trips",
+    "tabsLabel": "Trip group",
+    "tab": {
+      "upcoming": "Upcoming",
+      "played": "Played",
+      "cancelled": "Cancelled"
+    },
+    "needsYou": "Needs you",
+    "others": "Other trips",
+    "role": {
+      "host": "You are the Host",
+      "member": "You joined",
+      "requested": "Waiting for the Host"
+    },
+    "action": {
+      "course_change_proposed": "The course proposed another time: accept or decline",
+      "reconfirm_change": "The Host changed the schedule: confirm you are still in",
+      "record_attendance": "Record who played"
+    },
+    "people": "{{accepted}}/{{capacity}} players",
+    "notRecorded": "Attendance not recorded yet",
+    "youAttended": "You: Played",
+    "youNoShow": "You: No-show",
+    "recordedBy": "Recorded by {{name}} at {{time}}",
+    "flightCancelled": "Flight cancelled",
+    "reason": "Reason: {{reason}}",
+    "withdrawn": "You left the Flight",
+    "declined": "Not accepted",
+    "expired": "Expired: the Host did not answer before the tee time",
+    "empty": {
+      "upcomingTitle": "No upcoming trips",
+      "upcoming": "Find a Flight that fits your schedule, or create one.",
+      "find": "Find a Flight",
+      "playedTitle": "No played trips yet",
+      "played": "Trips past their tee time show up here.",
+      "cancelledTitle": "No cancelled trips",
+      "cancelled": "Flights that were cancelled, that you left or were not accepted to show up here."
+    },
+    "loadMoreError": "Could not load more trips."
+  },
   "attendance": {
     "title": "Record who played",
     "hint": "Choose Played or No-show for each person, including you.",

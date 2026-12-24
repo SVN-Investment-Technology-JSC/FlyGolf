@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../i18n/strings.g.dart';
 import '../../../notifications/notifications.dart';
 import '../../../theme/theme.dart';
+import '../../../trips/trips.dart';
 
 // The selected tab uses a filled icon, other tabs use outlined icons: not relying on color alone.
 const _tabs = [
@@ -16,10 +17,11 @@ const _tabs = [
   ('profile', Ionicons.personCircle, Ionicons.personCircleOutline),
 ];
 
+const _tripsTab = 2;
 const _notificationsTab = 3;
 
-/// The golfer's 5-tab bar: Explore, Flight, Trips, Notifications, Profile. Shows the unread
-/// count on Notifications, and reloads it when the app comes back to the foreground.
+/// The golfer's 5-tab bar: Explore, Flight, Trips, Notifications, Profile. Shows the trips that
+/// need the user and the unread count, and reloads both when the app comes back to the foreground.
 class TabShell extends ConsumerStatefulWidget {
   const TabShell({super.key, required this.shell});
 
@@ -36,7 +38,10 @@ class _TabShellState extends ConsumerState<TabShell> {
   void initState() {
     super.initState();
     _lifecycle = AppLifecycleListener(
-      onResume: () => ref.read(notificationsProvider.notifier).refresh(),
+      onResume: () {
+        ref.read(notificationsProvider.notifier).refresh();
+        ref.read(tripsBadgeProvider.notifier).refresh();
+      },
     );
   }
 
@@ -59,7 +64,10 @@ class _TabShellState extends ConsumerState<TabShell> {
   Widget build(BuildContext context) {
     final t = context.t;
     final shell = widget.shell;
-    final badges = {_notificationsTab: ref.watch(unreadNotificationsProvider)};
+    final badges = {
+      _tripsTab: ref.watch(tripsBadgeProvider),
+      _notificationsTab: ref.watch(unreadNotificationsProvider),
+    };
     final bottom = MediaQuery.paddingOf(context).bottom;
     return Scaffold(
       body: shell,

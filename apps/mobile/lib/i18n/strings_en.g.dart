@@ -61,6 +61,7 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$validation$en validation = _Translations$validation$en._(_root);
 	@override late final _Translations$errors$en errors = _Translations$errors$en._(_root);
 	@override late final _Translations$notifications$en notifications = _Translations$notifications$en._(_root);
+	@override late final _Translations$trips$en trips = _Translations$trips$en._(_root);
 	@override late final _Translations$attendance$en attendance = _Translations$attendance$en._(_root);
 	@override late final _Translations$moderation$en moderation = _Translations$moderation$en._(_root);
 }
@@ -419,6 +420,34 @@ class _Translations$notifications$en extends Translations$notifications$vi {
 	@override String proposed({required Object time}) => 'Course\'s proposed time: ${time}';
 	@override String get typeUnknown => 'There is an update on your Flight';
 	@override late final _Translations$notifications$type$en type = _Translations$notifications$type$en._(_root);
+}
+
+// Path: trips
+class _Translations$trips$en extends Translations$trips$vi {
+	_Translations$trips$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'My trips';
+	@override String get tabsLabel => 'Trip group';
+	@override late final _Translations$trips$tab$en tab = _Translations$trips$tab$en._(_root);
+	@override String get needsYou => 'Needs you';
+	@override String get others => 'Other trips';
+	@override late final _Translations$trips$role$en role = _Translations$trips$role$en._(_root);
+	@override late final _Translations$trips$action$en action = _Translations$trips$action$en._(_root);
+	@override String people({required Object accepted, required Object capacity}) => '${accepted}/${capacity} players';
+	@override String get notRecorded => 'Attendance not recorded yet';
+	@override String get youAttended => 'You: Played';
+	@override String get youNoShow => 'You: No-show';
+	@override String recordedBy({required Object name, required Object time}) => 'Recorded by ${name} at ${time}';
+	@override String get flightCancelled => 'Flight cancelled';
+	@override String reason({required Object reason}) => 'Reason: ${reason}';
+	@override String get withdrawn => 'You left the Flight';
+	@override String get declined => 'Not accepted';
+	@override String get expired => 'Expired: the Host did not answer before the tee time';
+	@override late final _Translations$trips$empty$en empty = _Translations$trips$empty$en._(_root);
+	@override String get loadMoreError => 'Could not load more trips.';
 }
 
 // Path: attendance
@@ -1096,6 +1125,58 @@ class _Translations$notifications$type$en extends Translations$notifications$typ
 	@override String get course_request_proposal_accepted => 'The Host took the course\'s proposed time';
 	@override String get course_request_revoked => 'The course withdrew its confirmation';
 	@override String get course_request_cancelled_by_host => 'The Host cancelled the course request';
+}
+
+// Path: trips.tab
+class _Translations$trips$tab$en extends Translations$trips$tab$vi {
+	_Translations$trips$tab$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get upcoming => 'Upcoming';
+	@override String get played => 'Played';
+	@override String get cancelled => 'Cancelled';
+}
+
+// Path: trips.role
+class _Translations$trips$role$en extends Translations$trips$role$vi {
+	_Translations$trips$role$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get host => 'You are the Host';
+	@override String get member => 'You joined';
+	@override String get requested => 'Waiting for the Host';
+}
+
+// Path: trips.action
+class _Translations$trips$action$en extends Translations$trips$action$vi {
+	_Translations$trips$action$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get course_change_proposed => 'The course proposed another time: accept or decline';
+	@override String get reconfirm_change => 'The Host changed the schedule: confirm you are still in';
+	@override String get record_attendance => 'Record who played';
+}
+
+// Path: trips.empty
+class _Translations$trips$empty$en extends Translations$trips$empty$vi {
+	_Translations$trips$empty$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get upcomingTitle => 'No upcoming trips';
+	@override String get upcoming => 'Find a Flight that fits your schedule, or create one.';
+	@override String get find => 'Find a Flight';
+	@override String get playedTitle => 'No played trips yet';
+	@override String get played => 'Trips past their tee time show up here.';
+	@override String get cancelledTitle => 'No cancelled trips';
+	@override String get cancelled => 'Flights that were cancelled, that you left or were not accepted to show up here.';
 }
 
 // Path: moderation.reasons
@@ -1910,6 +1991,37 @@ extension on TranslationsEn {
 			'notifications.type.course_request_proposal_accepted' => 'The Host took the course\'s proposed time',
 			'notifications.type.course_request_revoked' => 'The course withdrew its confirmation',
 			'notifications.type.course_request_cancelled_by_host' => 'The Host cancelled the course request',
+			'trips.title' => 'My trips',
+			'trips.tabsLabel' => 'Trip group',
+			'trips.tab.upcoming' => 'Upcoming',
+			'trips.tab.played' => 'Played',
+			'trips.tab.cancelled' => 'Cancelled',
+			'trips.needsYou' => 'Needs you',
+			'trips.others' => 'Other trips',
+			'trips.role.host' => 'You are the Host',
+			'trips.role.member' => 'You joined',
+			'trips.role.requested' => 'Waiting for the Host',
+			'trips.action.course_change_proposed' => 'The course proposed another time: accept or decline',
+			'trips.action.reconfirm_change' => 'The Host changed the schedule: confirm you are still in',
+			'trips.action.record_attendance' => 'Record who played',
+			'trips.people' => ({required Object accepted, required Object capacity}) => '${accepted}/${capacity} players',
+			'trips.notRecorded' => 'Attendance not recorded yet',
+			'trips.youAttended' => 'You: Played',
+			'trips.youNoShow' => 'You: No-show',
+			'trips.recordedBy' => ({required Object name, required Object time}) => 'Recorded by ${name} at ${time}',
+			'trips.flightCancelled' => 'Flight cancelled',
+			'trips.reason' => ({required Object reason}) => 'Reason: ${reason}',
+			'trips.withdrawn' => 'You left the Flight',
+			'trips.declined' => 'Not accepted',
+			'trips.expired' => 'Expired: the Host did not answer before the tee time',
+			'trips.empty.upcomingTitle' => 'No upcoming trips',
+			'trips.empty.upcoming' => 'Find a Flight that fits your schedule, or create one.',
+			'trips.empty.find' => 'Find a Flight',
+			'trips.empty.playedTitle' => 'No played trips yet',
+			'trips.empty.played' => 'Trips past their tee time show up here.',
+			'trips.empty.cancelledTitle' => 'No cancelled trips',
+			'trips.empty.cancelled' => 'Flights that were cancelled, that you left or were not accepted to show up here.',
+			'trips.loadMoreError' => 'Could not load more trips.',
 			'attendance.title' => 'Record who played',
 			'attendance.hint' => 'Choose Played or No-show for each person, including you.',
 			'attendance.editHint' => 'You can edit this record for 7 days after it was first saved.',
@@ -1923,6 +2035,8 @@ extension on TranslationsEn {
 			'attendance.notAllowed' => 'The tee time has not passed yet, or the 7 days to edit are over.',
 			'moderation.memberActions' => ({required Object name}) => 'Options for ${name}',
 			'moderation.reportUser' => 'Report this person',
+			_ => null,
+		} ?? switch (path) {
 			'moderation.blockUser' => 'Block this person',
 			'moderation.reportUserTitle' => ({required Object name}) => 'Report ${name}',
 			'moderation.reportFlight' => 'Report Flight',
