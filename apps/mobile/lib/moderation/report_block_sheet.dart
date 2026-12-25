@@ -165,6 +165,7 @@ class _ReportFormState extends ConsumerState<_ReportForm> {
               AppChip(
                 key: ValueKey('reason-$k'),
                 label: context.t['moderation.reasons.$k'] as String,
+                wrap: true,
                 selected: _quick == k,
                 onTap: () => setState(() {
                   _quick = _quick == k ? null : k;
