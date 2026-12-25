@@ -36,6 +36,8 @@ tags:
     description: Xác minh đối tác (FR-30, FR-50, FR-52). Phác thảo, chốt ở T12
   - name: Moderation
     description: Báo cáo và chặn người dùng (FR-51, BR-14, NFR-03)
+  - name: Admin
+    description: Danh mục sân, audit log, MFA 2 lớp và yêu cầu xoá tài khoản (T21, T22, FR-50, FR-52, NFR-02, NFR-04)
 
 paths:
   /auth/otp/request:
@@ -758,6 +760,42 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /flights/{flightId}/reconfirm:
+    post:
+      tags: [Flights]
+      operationId: reconfirmSchedule
+      summary: Thành viên xác nhận lại lịch sau khi Host đổi sân/giờ (BR-08, A11)
+      parameters:
+        - $ref: '#/components/parameters/FlightId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/FlightDetail' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /me/deletion-request:
+    post:
+      tags: [Auth]
+      operationId: requestAccountDeletion
+      summary: Gửi yêu cầu xoá tài khoản (NFR-02)
+      description: Idempotent; nếu đã có yêu cầu đang chờ xử lý thì trả lại yêu cầu đó.
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [id, receivedAt, dueAt]
+                properties:
+                  id: { $ref: '#/components/schemas/Uuid' }
+                  receivedAt: { $ref: '#/components/schemas/DateTime' }
+                  dueAt: { $ref: '#/components/schemas/DateTime' }
+        '401': { $ref: '#/components/responses/Unauthenticated' }
 
   /me/trips:
     get:
@@ -1528,6 +1566,225 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
         '422': { $ref: '#/components/responses/ValidationFailed' }
 
+  /admin/mfa/setup:
+    post:
+      tags: [Admin]
+      operationId: setupAdminMfa
+      summary: Tạo bí mật TOTP lần đầu cho tài khoản admin (NFR-04, T22)
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [otpauthUrl, secret]
+                properties:
+                  otpauthUrl: { type: string }
+                  secret: { type: string }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+
+  /admin/mfa/verify:
+    post:
+      tags: [Admin]
+      operationId: verifyAdminMfa
+      summary: Xác nhận mã TOTP 6 số cho phiên admin hiện tại (NFR-04, T22)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [code]
+              properties:
+                code: { type: string, minLength: 6, maxLength: 6 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [mfa]
+                properties:
+                  mfa: { $ref: '#/components/schemas/AdminMfaStatus' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+
+  /admin/courses:
+    get:
+      tags: [Admin]
+      operationId: listAdminCourses
+      summary: Admin xem danh mục sân (FR-50)
+      parameters:
+        - name: q
+          in: query
+          schema: { type: string, maxLength: 100 }
+        - name: status
+          in: query
+          schema: { type: string }
+        - name: hasPartner
+          in: query
+          schema: { type: string, enum: ['true', 'false'] }
+        - name: areaId
+          in: query
+          schema: { $ref: '#/components/schemas/Uuid' }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/AdminCourseSummary' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/courses/{courseId}:
+    get:
+      tags: [Admin]
+      operationId: getAdminCourse
+      summary: Chi tiết sân cho admin (FR-50)
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminCourseDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Admin]
+      operationId: updateAdminCourse
+      summary: Admin cập nhật trạng thái/thông tin cơ bản sân (FR-50)
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateAdminCourseInput' }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminCourseDetail' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
+  /admin/audit-logs:
+    get:
+      tags: [Admin]
+      operationId: listAdminAuditLogs
+      summary: Admin xem nhật ký audit log chỉ đọc (FR-52)
+      parameters:
+        - name: targetType
+          in: query
+          schema: { type: string }
+        - name: targetId
+          in: query
+          schema: { $ref: '#/components/schemas/Uuid' }
+        - name: actorId
+          in: query
+          schema: { $ref: '#/components/schemas/Uuid' }
+        - name: action
+          in: query
+          schema: { type: string }
+        - name: from
+          in: query
+          schema: { $ref: '#/components/schemas/DateTime' }
+        - name: to
+          in: query
+          schema: { $ref: '#/components/schemas/DateTime' }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/AdminAuditLogEntry' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/deletion-requests:
+    get:
+      tags: [Admin]
+      operationId: listAdminDeletionRequests
+      summary: Hàng đợi yêu cầu xoá tài khoản (NFR-02)
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [pending, handled] }
+        - $ref: '#/components/parameters/Page'
+        - $ref: '#/components/parameters/PageSize'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                allOf:
+                  - $ref: '#/components/schemas/PageMeta'
+                  - type: object
+                    required: [items]
+                    properties:
+                      items:
+                        type: array
+                        items: { $ref: '#/components/schemas/AdminDeletionRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+
+  /admin/deletion-requests/{id}/handle:
+    post:
+      tags: [Admin]
+      operationId: handleAdminDeletionRequest
+      summary: Admin xử lý yêu cầu xoá tài khoản (NFR-02)
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { $ref: '#/components/schemas/Uuid' }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [result]
+              properties:
+                result: { type: string, enum: [anonymized, rejected] }
+                note: { type: string, maxLength: 500 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/AdminDeletionRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
+
 components:
   securitySchemes:
     bearerAuth:
@@ -1754,6 +2011,26 @@ components:
             - $ref: '#/components/schemas/GolferProfile'
             - type: 'null'
           description: Có trong `GET /me` (`null` nếu chưa thiết lập hồ sơ)
+        deletionRequest:
+          oneOf:
+            - $ref: '#/components/schemas/DeletionRequestBrief'
+            - type: 'null'
+        mfa:
+          oneOf:
+            - $ref: '#/components/schemas/AdminMfaStatus'
+            - type: 'null'
+    DeletionRequestBrief:
+      type: object
+      required: [receivedAt, dueAt]
+      properties:
+        receivedAt: { $ref: '#/components/schemas/DateTime' }
+        dueAt: { $ref: '#/components/schemas/DateTime' }
+    AdminMfaStatus:
+      type: object
+      required: [enrolled, verified]
+      properties:
+        enrolled: { type: boolean }
+        verified: { type: boolean }
     AuthTokens:
       type: object
       required: [accessToken, refreshToken, expiresInSeconds]
@@ -2013,7 +2290,7 @@ components:
 
     FlightAction:
       type: string
-      enum: [request_join, cancel_join_request, withdraw, accept_member, decline_member, edit, close_recruitment, reopen_recruitment, cancel_flight, send_course_request, respond_course_proposal, record_attendance]
+      enum: [request_join, cancel_join_request, withdraw, accept_member, decline_member, edit, close_recruitment, reopen_recruitment, cancel_flight, send_course_request, respond_course_proposal, reconfirm_schedule, record_attendance]
 
     CourseRequestStatus:
       type: string
@@ -2047,7 +2324,7 @@ components:
 
     FlightMember:
       type: object
-      required: [id, user, handicap, status, isHost, requestedAt, message, phone, phoneHiddenReason]
+      required: [id, user, handicap, status, isHost, requestedAt, message, phone, phoneHiddenReason, needsReconfirm]
       properties:
         id: { $ref: '#/components/schemas/Uuid' }
         user: { $ref: '#/components/schemas/UserBrief' }
@@ -2064,6 +2341,7 @@ components:
         phoneHiddenReason:
           type: [string, 'null']
           enum: [not_member, not_consented, null]
+        needsReconfirm: { type: boolean }
 
     CourseRequestBrief:
       type: object
@@ -2090,7 +2368,7 @@ components:
 
     FlightViewer:
       type: object
-      required: [role, memberId, memberStatus]
+      required: [role, memberId, memberStatus, needsReconfirm]
       properties:
         role: { $ref: '#/components/schemas/FlightViewerRole' }
         memberId: { oneOf: [{ $ref: '#/components/schemas/Uuid' }, { type: 'null' }] }
@@ -2098,6 +2376,7 @@ components:
           oneOf:
             - $ref: '#/components/schemas/MemberStatus'
             - type: 'null'
+        needsReconfirm: { type: boolean }
 
     FlightDetail:
       allOf:
@@ -2442,3 +2721,123 @@ components:
           enum: [handled, dismissed]
         blockUser: { type: boolean }
         note: { type: string, maxLength: 500 }
+
+    # ---------- Quản trị (T21) ----------
+    CoursePublishStatus:
+      type: string
+      enum: [draft, published, hidden]
+
+    AdminCourseSummary:
+      type: object
+      required: [id, name, area, status, operatingStatus, hasPartner, partnerCount, source, updatedAt]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        area:
+          oneOf:
+            - $ref: '#/components/schemas/Area'
+            - type: 'null'
+        status: { $ref: '#/components/schemas/CoursePublishStatus' }
+        operatingStatus: { $ref: '#/components/schemas/CourseOperatingStatus' }
+        hasPartner: { type: boolean }
+        partnerCount: { type: integer, minimum: 0 }
+        source: { $ref: '#/components/schemas/DataSource' }
+        updatedAt: { $ref: '#/components/schemas/DateTime' }
+
+    AdminCourseDetail:
+      type: object
+      required: [id, name, address, area, holes, latitude, longitude, contactPhone, contactEmail, status, operatingStatus, source, updatedAt, partners, auditLog]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        name: { type: string }
+        address: { type: string }
+        area:
+          oneOf:
+            - $ref: '#/components/schemas/Area'
+            - type: 'null'
+        holes: { type: [integer, 'null'] }
+        latitude: { type: [number, 'null'] }
+        longitude: { type: [number, 'null'] }
+        contactPhone: { type: [string, 'null'] }
+        contactEmail: { type: [string, 'null'] }
+        status: { $ref: '#/components/schemas/CoursePublishStatus' }
+        operatingStatus: { $ref: '#/components/schemas/CourseOperatingStatus' }
+        source: { $ref: '#/components/schemas/DataSource' }
+        updatedAt: { $ref: '#/components/schemas/DateTime' }
+        partners:
+          type: array
+          items:
+            type: object
+            required: [user, role, grantedAt]
+            properties:
+              user: { $ref: '#/components/schemas/UserBrief' }
+              role: { type: string }
+              grantedAt: { $ref: '#/components/schemas/DateTime' }
+        auditLog:
+          type: array
+          items:
+            type: object
+            required: [id, at, action, note, actor]
+            properties:
+              id: { $ref: '#/components/schemas/Uuid' }
+              at: { $ref: '#/components/schemas/DateTime' }
+              action: { type: string }
+              note: { type: [string, 'null'] }
+              actor:
+                oneOf:
+                  - $ref: '#/components/schemas/UserBrief'
+                  - type: 'null'
+
+    UpdateAdminCourseInput:
+      type: object
+      properties:
+        status: { $ref: '#/components/schemas/CoursePublishStatus' }
+        note: { type: [string, 'null'], maxLength: 500 }
+        name: { type: string, minLength: 1, maxLength: 200 }
+        address: { type: string, minLength: 1, maxLength: 300 }
+        areaId: { oneOf: [{ $ref: '#/components/schemas/Uuid' }, { type: 'null' }] }
+        holes: { type: [integer, 'null'], minimum: 1, maximum: 72 }
+        contactPhone: { type: [string, 'null'], maxLength: 40 }
+        contactEmail: { type: [string, 'null'], maxLength: 200 }
+        latitude: { type: [number, 'null'] }
+        longitude: { type: [number, 'null'] }
+
+    AdminAuditLogEntry:
+      type: object
+      required: [id, at, actor, action, targetType, targetId, targetLabel, note, before, after]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        at: { $ref: '#/components/schemas/DateTime' }
+        actor:
+          oneOf:
+            - $ref: '#/components/schemas/UserBrief'
+            - type: 'null'
+        action: { type: string }
+        targetType: { type: string }
+        targetId: { $ref: '#/components/schemas/Uuid' }
+        targetLabel: { type: [string, 'null'] }
+        note: { type: [string, 'null'] }
+        before: { type: [object, 'null'], additionalProperties: true }
+        after: { type: [object, 'null'], additionalProperties: true }
+
+    AdminDeletionRequest:
+      type: object
+      required: [id, user, receivedAt, dueAt, handledBy, result]
+      properties:
+        id: { $ref: '#/components/schemas/Uuid' }
+        user:
+          allOf:
+            - $ref: '#/components/schemas/UserBrief'
+            - type: object
+              required: [phone]
+              properties:
+                phone: { type: string }
+        receivedAt: { $ref: '#/components/schemas/DateTime' }
+        dueAt: { $ref: '#/components/schemas/DateTime' }
+        handledBy:
+          oneOf:
+            - $ref: '#/components/schemas/UserBrief'
+            - type: 'null'
+        result:
+          type: [string, 'null']
+          enum: [anonymized, rejected, null]

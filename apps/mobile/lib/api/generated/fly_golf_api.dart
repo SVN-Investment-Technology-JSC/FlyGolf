@@ -5,6 +5,7 @@ import 'package:dio/dio.dart' as transport;
 import 'exports.dart'
     as clients
     show
+        AdminClient,
         AuthClient,
         CourseRequestsClient,
         CourseRequestsAdminClient,
@@ -32,6 +33,7 @@ final class FlyGolfApi {
   FlyGolfApi(this._client);
   final transport.Dio _client;
 
+  late final clients.AdminClient admin = clients.AdminClient(_client);
   late final clients.AuthClient auth = clients.AuthClient(_client);
   late final clients.CourseRequestsClient courseRequests =
       clients.CourseRequestsClient(_client);

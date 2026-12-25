@@ -5,18 +5,30 @@ import path from 'node:path';
 import type { PoolClient } from 'pg';
 import { DbService } from '../database/db.service';
 import { ApiError, FieldError } from '../common/api-error';
-import { isUuid } from '../common/time';
+import { isUuid, toVnIso } from '../common/time';
 import { AUTH_CONFIG, AuthConfig } from './auth.config';
 import { OTP_SENDER, OtpSender } from './otp-sender';
 import { RateLimiter } from './rate-limiter';
 import { hmac, randomOtp, randomToken, safeEqual, sha256, signAccess, verifyAccess } from './tokens';
+import { buildOtpAuthUrl, generateTotpSecret, verifyTotpCode } from './totp';
 
 export type ClientKind = 'web' | 'mobile';
 export const ROLES = ['golfer', 'partner', 'admin_manager', 'admin_operator'] as const;
 export type Role = (typeof ROLES)[number];
 
 export interface GolferProfile { areaId: string | null; region: string | null; handicap: number | null; phoneShareConsent?: boolean }
-export interface Me { id: string; displayName: string; avatarUrl: string | null; roles: Role[]; phoneShareConsent?: boolean; profile?: GolferProfile | null }
+export interface DeletionRequestBrief { receivedAt: string; dueAt: string }
+export interface AdminMfaStatus { enrolled: boolean; verified: boolean }
+export interface Me {
+  id: string;
+  displayName: string;
+  avatarUrl: string | null;
+  roles: Role[];
+  phoneShareConsent?: boolean;
+  profile?: GolferProfile | null;
+  deletionRequest?: DeletionRequestBrief | null;
+  mfa?: AdminMfaStatus | null;
+}
 
 export interface IssuedSession {
   user: Me;
@@ -26,7 +38,14 @@ export interface IssuedSession {
   csrfToken: string | null;
 }
 
-export interface AuthContext { userId: string; sessionId: string; roles: Role[]; channel: ClientKind }
+export interface AuthContext {
+  userId: string;
+  sessionId: string;
+  roles: Role[];
+  channel: ClientKind;
+  mfaEnrolled: boolean;
+  mfaVerified: boolean;
+}
 
 /** Normalize Vietnamese phone numbers to E.164: 0912345678, 84912345678 or +84912345678. */
 export function normalizePhone(raw: unknown): string | null {
@@ -62,6 +81,7 @@ function detectImageExt(buf: Buffer): 'jpg' | 'png' | 'webp' | null {
 export class AuthService {
   private readonly otpIp: RateLimiter;
   private readonly refreshIp: RateLimiter;
+  private readonly mfaAttempts: RateLimiter;
 
   constructor(
     private readonly db: DbService,
@@ -70,6 +90,7 @@ export class AuthService {
   ) {
     this.otpIp = new RateLimiter(30, 60 * 60 * 1000);
     this.refreshIp = new RateLimiter(120, 60 * 60 * 1000);
+    this.mfaAttempts = new RateLimiter(5, 5 * 60 * 1000);
   }
 
   // ------------------------------------------------------------ OTP
@@ -262,45 +283,90 @@ export class AuthService {
   async authenticate(accessToken: string): Promise<AuthContext> {
     const claims = verifyAccess(this.cfg.jwtSecret, accessToken);
     if (!claims) throw ApiError.unauthenticated();
-    const { rows } = await this.db.pool.query<{ id: string; channel: ClientKind; roles: string[]; status: string }>(
-      `SELECT s.id, s.channel, u.roles, u.status
+    const { rows } = await this.db.pool.query<{
+      id: string;
+      channel: ClientKind;
+      roles: string[];
+      status: string;
+      totp_secret: string | null;
+      mfa_verified_at: Date | null;
+    }>(
+      `SELECT s.id, s.channel, u.roles, u.status, u.totp_secret, s.mfa_verified_at
          FROM sessions s JOIN users u ON u.id = s.user_id
         WHERE s.id = $1 AND s.user_id = $2 AND s.revoked_at IS NULL AND s.expires_at > now()`, [claims.sid, claims.sub]);
     const r = rows[0];
     if (!r) throw ApiError.unauthenticated();
     if (r.status !== 'active') throw ApiError.forbidden('Tài khoản đã bị khóa hoặc đã xóa.');
-    return { userId: claims.sub, sessionId: r.id, roles: r.roles as Role[], channel: r.channel };
+    return {
+      userId: claims.sub,
+      sessionId: r.id,
+      roles: r.roles as Role[],
+      channel: r.channel,
+      mfaEnrolled: Boolean(r.totp_secret),
+      mfaVerified: Boolean(r.mfa_verified_at),
+    };
   }
 
-  async getMe(userId: string): Promise<Me & { profile: GolferProfile | null }> {
+  async getMe(userId: string, sessionId?: string): Promise<Me & { profile: GolferProfile | null }> {
     const r = (
       await this.db.pool.query<{
         id: string;
         display_name: string;
         avatar_url: string | null;
         roles: string[];
+        totp_secret: string | null;
         has_profile: boolean;
         area_id: string | null;
         region: string | null;
         handicap: string | null;
         phone_share_consent: boolean;
+        del_received_at: Date | null;
+        del_due_at: Date | null;
       }>(
-        `SELECT u.id, u.display_name, u.avatar_url, u.roles,
+        `SELECT u.id, u.display_name, u.avatar_url, u.roles, u.totp_secret,
                 (gp.user_id IS NOT NULL) AS has_profile, gp.area_id, gp.region, gp.handicap,
                 EXISTS (
                   SELECT 1 FROM consents con
                    WHERE con.user_id = u.id AND con.type = 'phone_share' AND con.revoked_at IS NULL
-                ) AS phone_share_consent
+                ) AS phone_share_consent,
+                dr.received_at AS del_received_at,
+                dr.due_at AS del_due_at
            FROM users u
            LEFT JOIN golfer_profiles gp ON gp.user_id = u.id
+           LEFT JOIN LATERAL (
+             SELECT received_at, due_at
+               FROM deletion_requests
+              WHERE user_id = u.id AND result IS NULL
+              ORDER BY received_at DESC
+              LIMIT 1
+           ) dr ON true
           WHERE u.id = $1`,
         [userId],
       )
     ).rows[0];
     if (!r) throw ApiError.unauthenticated();
+
+    const isAdmin = r.roles.includes('admin_manager') || r.roles.includes('admin_operator');
+    let mfa: AdminMfaStatus | null = null;
+    if (isAdmin) {
+      let verified = false;
+      if (sessionId) {
+        const sRes = await this.db.pool.query<{ mfa_verified_at: Date | null }>(
+          `SELECT mfa_verified_at FROM sessions WHERE id = $1 AND user_id = $2`,
+          [sessionId, userId],
+        );
+        verified = Boolean(sRes.rows[0]?.mfa_verified_at);
+      }
+      mfa = { enrolled: Boolean(r.totp_secret), verified };
+    }
+
     return {
       ...toMe(r),
       phoneShareConsent: r.phone_share_consent,
+      deletionRequest: r.del_received_at && r.del_due_at
+        ? { receivedAt: toVnIso(r.del_received_at)!, dueAt: toVnIso(r.del_due_at)! }
+        : null,
+      mfa,
       profile: r.has_profile
         ? {
             areaId: r.area_id,
@@ -474,5 +540,144 @@ export class AuthService {
       await unlink(path.join(dir, oldName)).catch(() => undefined);
     }
     return { avatarUrl };
+  }
+
+  // ------------------------------------------------------------ Account deletion request (NFR-02)
+
+  async requestAccountDeletion(userId: string): Promise<{ id: string; receivedAt: string; dueAt: string }> {
+    const client = await this.db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      await client.query(`SELECT id FROM users WHERE id = $1 FOR UPDATE`, [userId]);
+
+      const existing = await client.query<{ id: string; received_at: Date; due_at: Date }>(
+        `SELECT id, received_at, due_at
+           FROM deletion_requests
+          WHERE user_id = $1 AND result IS NULL
+          ORDER BY received_at DESC
+          LIMIT 1`,
+        [userId],
+      );
+      if (existing.rows[0]) {
+        await client.query('COMMIT');
+        return {
+          id: existing.rows[0].id,
+          receivedAt: toVnIso(existing.rows[0].received_at)!,
+          dueAt: toVnIso(existing.rows[0].due_at)!,
+        };
+      }
+
+      const ins = await client.query<{ id: string; received_at: Date; due_at: Date }>(
+        `INSERT INTO deletion_requests (user_id, received_at, due_at)
+         SELECT $1, ts, ts + interval '7 days'
+           FROM (SELECT now() AS ts) t
+         RETURNING id, received_at, due_at`,
+        [userId],
+      );
+      const row = ins.rows[0];
+      await client.query(
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload)
+         VALUES ('account.deletion_requested', 'user', $1, $1, 'golfer', $2::jsonb)`,
+        [userId, JSON.stringify({ deletionRequestId: row.id, dueAt: toVnIso(row.due_at) })],
+      );
+      await client.query('COMMIT');
+      return {
+        id: row.id,
+        receivedAt: toVnIso(row.received_at)!,
+        dueAt: toVnIso(row.due_at)!,
+      };
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
+  }
+
+  // ------------------------------------------------------------ Admin TOTP MFA (NFR-04, T22)
+
+  async setupAdminMfa(userId: string): Promise<{ otpauthUrl: string; secret: string }> {
+    const uRes = await this.db.pool.query<{
+      phone: string;
+      email: string | null;
+      totp_secret: string | null;
+    }>(`SELECT phone, email, totp_secret FROM users WHERE id = $1`, [userId]);
+    const user = uRes.rows[0];
+    if (!user) throw ApiError.unauthenticated();
+    if (user.totp_secret) {
+      throw new ApiError(409, 'INVALID_STATE', 'Tài khoản đã thiết lập xác thực 2 lớp.');
+    }
+
+    const secret = generateTotpSecret();
+    await this.db.pool.query(`UPDATE users SET totp_pending_secret = $2 WHERE id = $1`, [userId, secret]);
+    return {
+      secret,
+      otpauthUrl: buildOtpAuthUrl({ secret, accountLabel: user.email ?? user.phone }),
+    };
+  }
+
+  async verifyAdminMfa(
+    userId: string,
+    sessionId: string,
+    codeRaw: unknown,
+  ): Promise<{ mfa: AdminMfaStatus }> {
+    const code = typeof codeRaw === 'string' ? codeRaw.trim() : '';
+    if (!/^\d{6}$/.test(code)) {
+      throw ApiError.validation([
+        { field: 'code', code: 'INVALID_FORMAT', message: 'Mã xác thực phải gồm đúng 6 chữ số.' },
+      ]);
+    }
+    if (!this.mfaAttempts.allow(`mfa:${userId}`)) {
+      throw ApiError.rateLimited('Bạn đã nhập sai mã xác thực quá nhiều lần, vui lòng thử lại sau.');
+    }
+
+    const client = await this.db.pool.connect();
+    try {
+      await client.query('BEGIN');
+      const uRes = await client.query<{
+        totp_secret: string | null;
+        totp_pending_secret: string | null;
+      }>(`SELECT totp_secret, totp_pending_secret FROM users WHERE id = $1 FOR UPDATE`, [userId]);
+      const user = uRes.rows[0];
+      if (!user) throw ApiError.unauthenticated();
+
+      const activeSecret = user.totp_secret ?? user.totp_pending_secret;
+      if (!activeSecret) {
+        throw new ApiError(403, 'MFA_SETUP_REQUIRED', 'Tài khoản chưa thiết lập xác thực 2 lớp.');
+      }
+
+      if (!verifyTotpCode(activeSecret, code)) {
+        throw ApiError.validation([
+          { field: 'code', code: 'INVALID', message: 'Mã xác thực chưa đúng hoặc đã hết hạn.' },
+        ]);
+      }
+
+      // Promote pending secret on first successful verification.
+      if (!user.totp_secret && user.totp_pending_secret) {
+        await client.query(
+          `UPDATE users SET totp_secret = totp_pending_secret, totp_pending_secret = NULL WHERE id = $1`,
+          [userId],
+        );
+      }
+
+      await client.query(`UPDATE sessions SET mfa_verified_at = now() WHERE id = $1 AND user_id = $2`, [
+        sessionId,
+        userId,
+      ]);
+
+      await client.query(
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload)
+         VALUES ('admin.login', 'user', $1, $1, 'admin', $2::jsonb)`,
+        [userId, JSON.stringify({ mfaVerified: true, firstEnroll: !user.totp_secret })],
+      );
+
+      await client.query('COMMIT');
+      return { mfa: { enrolled: true, verified: true } };
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
   }
 }

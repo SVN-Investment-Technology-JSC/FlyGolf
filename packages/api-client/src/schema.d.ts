@@ -583,6 +583,43 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/flights/{flightId}/reconfirm": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Thành viên xác nhận lại lịch sau khi Host đổi sân/giờ (BR-08, A11) */
+        post: operations["reconfirmSchedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/me/deletion-request": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Gửi yêu cầu xoá tài khoản (NFR-02)
+         * @description Idempotent; nếu đã có yêu cầu đang chờ xử lý thì trả lại yêu cầu đó.
+         */
+        post: operations["requestAccountDeletion"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/me/trips": {
         parameters: {
             query?: never;
@@ -1117,6 +1154,126 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/admin/mfa/setup": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Tạo bí mật TOTP lần đầu cho tài khoản admin (NFR-04, T22) */
+        post: operations["setupAdminMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/mfa/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Xác nhận mã TOTP 6 số cho phiên admin hiện tại (NFR-04, T22) */
+        post: operations["verifyAdminMfa"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/courses": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin xem danh mục sân (FR-50) */
+        get: operations["listAdminCourses"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/courses/{courseId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Chi tiết sân cho admin (FR-50) */
+        get: operations["getAdminCourse"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /** Admin cập nhật trạng thái/thông tin cơ bản sân (FR-50) */
+        patch: operations["updateAdminCourse"];
+        trace?: never;
+    };
+    "/admin/audit-logs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Admin xem nhật ký audit log chỉ đọc (FR-52) */
+        get: operations["listAdminAuditLogs"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/deletion-requests": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Hàng đợi yêu cầu xoá tài khoản (NFR-02) */
+        get: operations["listAdminDeletionRequests"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/deletion-requests/{id}/handle": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Admin xử lý yêu cầu xoá tài khoản (NFR-02) */
+        post: operations["handleAdminDeletionRequest"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -1187,6 +1344,16 @@ export interface components {
             phoneShareConsent?: boolean;
             /** @description Có trong `GET /me` (`null` nếu chưa thiết lập hồ sơ) */
             profile?: components["schemas"]["GolferProfile"] | null;
+            deletionRequest?: components["schemas"]["DeletionRequestBrief"] | null;
+            mfa?: components["schemas"]["AdminMfaStatus"] | null;
+        };
+        DeletionRequestBrief: {
+            receivedAt: components["schemas"]["DateTime"];
+            dueAt: components["schemas"]["DateTime"];
+        };
+        AdminMfaStatus: {
+            enrolled: boolean;
+            verified: boolean;
         };
         AuthTokens: {
             accessToken: string;
@@ -1365,7 +1532,7 @@ export interface components {
         /** @enum {string} */
         FlightViewerRole: "host" | "member" | "requested" | "none";
         /** @enum {string} */
-        FlightAction: "request_join" | "cancel_join_request" | "withdraw" | "accept_member" | "decline_member" | "edit" | "close_recruitment" | "reopen_recruitment" | "cancel_flight" | "send_course_request" | "respond_course_proposal" | "record_attendance";
+        FlightAction: "request_join" | "cancel_join_request" | "withdraw" | "accept_member" | "decline_member" | "edit" | "close_recruitment" | "reopen_recruitment" | "cancel_flight" | "send_course_request" | "respond_course_proposal" | "reconfirm_schedule" | "record_attendance";
         /** @enum {string} */
         CourseRequestStatus: "pending" | "confirmed" | "rejected" | "change_requested" | "cancelled";
         FlightSummary: {
@@ -1409,6 +1576,7 @@ export interface components {
             phone: string | null;
             /** @enum {string|null} */
             phoneHiddenReason: "not_member" | "not_consented" | null;
+            needsReconfirm: boolean;
         };
         CourseRequestBrief: {
             id: components["schemas"]["Uuid"];
@@ -1430,6 +1598,7 @@ export interface components {
             role: components["schemas"]["FlightViewerRole"];
             memberId: components["schemas"]["Uuid"] | null;
             memberStatus: components["schemas"]["MemberStatus"] | null;
+            needsReconfirm: boolean;
         };
         FlightDetail: components["schemas"]["FlightSummary"] & {
             purpose: components["schemas"]["FlightPurpose"];
@@ -1640,6 +1809,85 @@ export interface components {
             status: "handled" | "dismissed";
             blockUser?: boolean;
             note?: string;
+        };
+        /** @enum {string} */
+        CoursePublishStatus: "draft" | "published" | "hidden";
+        AdminCourseSummary: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+            area: components["schemas"]["Area"] | null;
+            status: components["schemas"]["CoursePublishStatus"];
+            operatingStatus: components["schemas"]["CourseOperatingStatus"];
+            hasPartner: boolean;
+            partnerCount: number;
+            source: components["schemas"]["DataSource"];
+            updatedAt: components["schemas"]["DateTime"];
+        };
+        AdminCourseDetail: {
+            id: components["schemas"]["Uuid"];
+            name: string;
+            address: string;
+            area: components["schemas"]["Area"] | null;
+            holes: number | null;
+            latitude: number | null;
+            longitude: number | null;
+            contactPhone: string | null;
+            contactEmail: string | null;
+            status: components["schemas"]["CoursePublishStatus"];
+            operatingStatus: components["schemas"]["CourseOperatingStatus"];
+            source: components["schemas"]["DataSource"];
+            updatedAt: components["schemas"]["DateTime"];
+            partners: {
+                user: components["schemas"]["UserBrief"];
+                role: string;
+                grantedAt: components["schemas"]["DateTime"];
+            }[];
+            auditLog: {
+                id: components["schemas"]["Uuid"];
+                at: components["schemas"]["DateTime"];
+                action: string;
+                note: string | null;
+                actor: components["schemas"]["UserBrief"] | null;
+            }[];
+        };
+        UpdateAdminCourseInput: {
+            status?: components["schemas"]["CoursePublishStatus"];
+            note?: string | null;
+            name?: string;
+            address?: string;
+            areaId?: components["schemas"]["Uuid"] | null;
+            holes?: number | null;
+            contactPhone?: string | null;
+            contactEmail?: string | null;
+            latitude?: number | null;
+            longitude?: number | null;
+        };
+        AdminAuditLogEntry: {
+            id: components["schemas"]["Uuid"];
+            at: components["schemas"]["DateTime"];
+            actor: components["schemas"]["UserBrief"] | null;
+            action: string;
+            targetType: string;
+            targetId: components["schemas"]["Uuid"];
+            targetLabel: string | null;
+            note: string | null;
+            before: {
+                [key: string]: unknown;
+            } | null;
+            after: {
+                [key: string]: unknown;
+            } | null;
+        };
+        AdminDeletionRequest: {
+            id: components["schemas"]["Uuid"];
+            user: components["schemas"]["UserBrief"] & {
+                phone: string;
+            };
+            receivedAt: components["schemas"]["DateTime"];
+            dueAt: components["schemas"]["DateTime"];
+            handledBy: components["schemas"]["UserBrief"] | null;
+            /** @enum {string|null} */
+            result: "anonymized" | "rejected" | null;
         };
     };
     responses: {
@@ -2550,6 +2798,55 @@ export interface operations {
             422: components["responses"]["ValidationFailed"];
         };
     };
+    reconfirmSchedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                flightId: components["parameters"]["FlightId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlightDetail"];
+                };
+            };
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    requestAccountDeletion: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        id: components["schemas"]["Uuid"];
+                        receivedAt: components["schemas"]["DateTime"];
+                        dueAt: components["schemas"]["DateTime"];
+                    };
+                };
+            };
+            401: components["responses"]["Unauthenticated"];
+        };
+    };
     listMyTrips: {
         parameters: {
             query: {
@@ -3422,6 +3719,238 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["AdminReport"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    setupAdminMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        otpauthUrl: string;
+                        secret: string;
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            409: components["responses"]["Conflict"];
+        };
+    };
+    verifyAdminMfa: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    code: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        mfa: components["schemas"]["AdminMfaStatus"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            422: components["responses"]["ValidationFailed"];
+            429: components["responses"]["RateLimited"];
+        };
+    };
+    listAdminCourses: {
+        parameters: {
+            query?: {
+                q?: string;
+                status?: string;
+                hasPartner?: "true" | "false";
+                areaId?: components["schemas"]["Uuid"];
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMeta"] & {
+                        items: components["schemas"]["AdminCourseSummary"][];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    getAdminCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCourseDetail"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    updateAdminCourse: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["UpdateAdminCourseInput"];
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminCourseDetail"];
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            422: components["responses"]["ValidationFailed"];
+        };
+    };
+    listAdminAuditLogs: {
+        parameters: {
+            query?: {
+                targetType?: string;
+                targetId?: components["schemas"]["Uuid"];
+                actorId?: components["schemas"]["Uuid"];
+                action?: string;
+                from?: components["schemas"]["DateTime"];
+                to?: components["schemas"]["DateTime"];
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMeta"] & {
+                        items: components["schemas"]["AdminAuditLogEntry"][];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    listAdminDeletionRequests: {
+        parameters: {
+            query?: {
+                status?: "pending" | "handled";
+                page?: components["parameters"]["Page"];
+                pageSize?: components["parameters"]["PageSize"];
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PageMeta"] & {
+                        items: components["schemas"]["AdminDeletionRequest"][];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+        };
+    };
+    handleAdminDeletionRequest: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: components["schemas"]["Uuid"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @enum {string} */
+                    result: "anonymized" | "rejected";
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AdminDeletionRequest"];
                 };
             };
             403: components["responses"]["Forbidden"];

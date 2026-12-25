@@ -42,6 +42,7 @@ Mọi tài khoản (golfer, đối tác, admin). Đăng nhập bằng số đi�
 | `created_at` | `timestamp with time zone` | không | `now()` |  |
 | `updated_at` | `timestamp with time zone` | không | `now()` |  |
 | `roles` | `text[]` | không |  | golfer \| partner \| admin_manager \| admin_operator; nhiều giá trị, Quản trị và Vận hành loại trừ nhau (0002) |
+| `totp_pending_secret` | `text` | có |  |  |
 
 **Ràng buộc**
 
@@ -132,6 +133,7 @@ Phiên đăng nhập web và mobile. Refresh token và mã CSRF chỉ lưu băm;
 | `csrf_token_hash` | `text` | có |  | băm mã CSRF, chỉ phiên web (0002) |
 | `rotated_at` | `timestamp with time zone` | có |  | lần xoay refresh token gần nhất (0002) |
 | `last_used_at` | `timestamp with time zone` | không | `now()` | lần làm mới gần nhất (0002) |
+| `mfa_verified_at` | `timestamp with time zone` | có |  |  |
 
 **Chỉ mục**
 

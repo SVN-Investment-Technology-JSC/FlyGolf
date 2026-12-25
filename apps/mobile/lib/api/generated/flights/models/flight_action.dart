@@ -12,6 +12,7 @@ enum FlightActionValue {
   cancelFlight("cancel_flight"),
   sendCourseRequest("send_course_request"),
   respondCourseProposal("respond_course_proposal"),
+  reconfirmSchedule("reconfirm_schedule"),
   recordAttendance("record_attendance");
 
   const FlightActionValue(this.value);
@@ -42,6 +43,9 @@ sealed class FlightAction {
   );
   static const respondCourseProposal = FlightActionKnown(
     FlightActionValue.respondCourseProposal,
+  );
+  static const reconfirmSchedule = FlightActionKnown(
+    FlightActionValue.reconfirmSchedule,
   );
   static const recordAttendance = FlightActionKnown(
     FlightActionValue.recordAttendance,
