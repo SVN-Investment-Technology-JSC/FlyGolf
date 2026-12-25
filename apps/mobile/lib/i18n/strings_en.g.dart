@@ -60,6 +60,10 @@ class TranslationsEn extends Translations with BaseTranslations<AppLocale, Trans
 	@override late final _Translations$placeholder$en placeholder = _Translations$placeholder$en._(_root);
 	@override late final _Translations$validation$en validation = _Translations$validation$en._(_root);
 	@override late final _Translations$errors$en errors = _Translations$errors$en._(_root);
+	@override late final _Translations$notifications$en notifications = _Translations$notifications$en._(_root);
+	@override late final _Translations$trips$en trips = _Translations$trips$en._(_root);
+	@override late final _Translations$attendance$en attendance = _Translations$attendance$en._(_root);
+	@override late final _Translations$moderation$en moderation = _Translations$moderation$en._(_root);
 }
 
 // Path: common
@@ -280,7 +284,8 @@ class _Translations$createFlight$en extends Translations$createFlight$vi {
 	@override String get created => 'Flight created.';
 	@override String get saved => 'Changes saved.';
 	@override String get noChanges => 'Nothing has changed.';
-	@override String get lockedNote => 'Changing the course, date or time is not available yet. To change them, cancel this Flight and create a new one.';
+	@override String scheduleNote({required Object minutes}) => 'Changing the course or the day, or moving the time by more than ${minutes} minutes, changes the schedule: members are told the new one.';
+	@override late final _Translations$createFlight$scheduleChange$en scheduleChange = _Translations$createFlight$scheduleChange$en._(_root);
 	@override String get staleReloaded => 'Someone else just edited this Flight. It has been reloaded; check it and save again.';
 	@override late final _Translations$createFlight$error$en error = _Translations$createFlight$error$en._(_root);
 }
@@ -309,6 +314,7 @@ class _Translations$tabs$en extends Translations$tabs$vi {
 	@override String get trips => 'Trips';
 	@override String get notifications => 'Alerts';
 	@override String get profile => 'Profile';
+	@override String badge({required Object count}) => '${count} new';
 }
 
 // Path: auth
@@ -356,12 +362,10 @@ class _Translations$profile$en extends Translations$profile$vi {
 	@override String area({required Object area}) => 'Area: ${area}';
 	@override String handicap({required Object value}) => 'Self-reported handicap: ${value}';
 	@override String get devKit => 'Component kit (dev)';
-	@override List<String> get todo => [
-		'Edit profile',
-		'Share phone number',
-		'Blocked list',
-		'Request account deletion',
-	];
+	@override String get privacy => 'Privacy';
+	@override String get sharePhone => 'Share my phone number';
+	@override String get sharePhoneHint => 'Members of the same Flight can see your number to get in touch. People outside the Flight cannot.';
+	@override String get blocked => 'Blocked people';
 }
 
 // Path: placeholder
@@ -372,7 +376,6 @@ class _Translations$placeholder$en extends Translations$placeholder$vi {
 
 	// Translations
 	@override late final _Translations$placeholder$trips$en trips = _Translations$placeholder$trips$en._(_root);
-	@override late final _Translations$placeholder$notifications$en notifications = _Translations$placeholder$notifications$en._(_root);
 }
 
 // Path: validation
@@ -398,6 +401,106 @@ class _Translations$errors$en extends Translations$errors$vi {
 	@override late final _Translations$errors$code$en code = _Translations$errors$code$en._(_root);
 	@override late final _Translations$errors$rateLimited$en rateLimited = _Translations$errors$rateLimited$en._(_root);
 	@override late final _Translations$errors$field$en field = _Translations$errors$field$en._(_root);
+}
+
+// Path: notifications
+class _Translations$notifications$en extends Translations$notifications$vi {
+	_Translations$notifications$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Notifications';
+	@override String get readAll => 'Mark all read';
+	@override String get unread => 'Unread';
+	@override String get emptyTitle => 'No notifications yet';
+	@override String get empty => 'When a Host accepts you, a course confirms or a Flight is rescheduled, you will see it here.';
+	@override String get loadMoreError => 'Could not load more notifications.';
+	@override String reason({required Object reason}) => 'Reason: ${reason}';
+	@override String proposed({required Object time}) => 'Course\'s proposed time: ${time}';
+	@override String get typeUnknown => 'There is an update on your Flight';
+	@override late final _Translations$notifications$type$en type = _Translations$notifications$type$en._(_root);
+}
+
+// Path: trips
+class _Translations$trips$en extends Translations$trips$vi {
+	_Translations$trips$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'My trips';
+	@override String get tabsLabel => 'Trip group';
+	@override late final _Translations$trips$tab$en tab = _Translations$trips$tab$en._(_root);
+	@override String get needsYou => 'Needs you';
+	@override String get others => 'Other trips';
+	@override late final _Translations$trips$role$en role = _Translations$trips$role$en._(_root);
+	@override late final _Translations$trips$action$en action = _Translations$trips$action$en._(_root);
+	@override String people({required Object accepted, required Object capacity}) => '${accepted}/${capacity} players';
+	@override String get notRecorded => 'Attendance not recorded yet';
+	@override String get youAttended => 'You: Played';
+	@override String get youNoShow => 'You: No-show';
+	@override String recordedBy({required Object name, required Object time}) => 'Recorded by ${name} at ${time}';
+	@override String get flightCancelled => 'Flight cancelled';
+	@override String reason({required Object reason}) => 'Reason: ${reason}';
+	@override String get withdrawn => 'You left the Flight';
+	@override String get declined => 'Not accepted';
+	@override String get expired => 'Expired: the Host did not answer before the tee time';
+	@override late final _Translations$trips$empty$en empty = _Translations$trips$empty$en._(_root);
+	@override String get loadMoreError => 'Could not load more trips.';
+}
+
+// Path: attendance
+class _Translations$attendance$en extends Translations$attendance$vi {
+	_Translations$attendance$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Record who played';
+	@override String get hint => 'Choose Played or No-show for each person, including you.';
+	@override String get editHint => 'You can edit this record for 7 days after it was first saved.';
+	@override String get attended => 'Played';
+	@override String get noShow => 'No-show';
+	@override String choiceFor({required Object name}) => '${name}: played or no-show';
+	@override String get save => 'Save record';
+	@override String get saving => 'Saving…';
+	@override String get saved => 'Saved who played.';
+	@override String get membersChanged => 'The member list just changed. Please choose again.';
+	@override String get notAllowed => 'The tee time has not passed yet, or the 7 days to edit are over.';
+}
+
+// Path: moderation
+class _Translations$moderation$en extends Translations$moderation$vi {
+	_Translations$moderation$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String memberActions({required Object name}) => 'Options for ${name}';
+	@override String get reportUser => 'Report this person';
+	@override String get blockUser => 'Block this person';
+	@override String reportUserTitle({required Object name}) => 'Report ${name}';
+	@override String get reportFlight => 'Report Flight';
+	@override String get reportBody => 'Pick a reason or describe briefly. The FlyGolf team will review it; the person reported does not learn who reported them.';
+	@override late final _Translations$moderation$reasons$en reasons = _Translations$moderation$reasons$en._(_root);
+	@override String get detailLabel => 'More detail (optional)';
+	@override String get detailHint => 'What happened?';
+	@override String get reasonRequired => 'Pick a reason or write a description.';
+	@override String get send => 'Send report';
+	@override String get reported => 'Report sent. Thank you.';
+	@override String blockTitle({required Object name}) => 'Block ${name}?';
+	@override String get blockBody => 'You will not see each other\'s Flights or be able to join them. You can unblock in Profile.';
+	@override String get blockConfirm => 'Block';
+	@override String blocked({required Object name}) => 'Blocked ${name}.';
+	@override String get blockedTitle => 'Blocked people';
+	@override String get blockedLead => 'These people cannot see your Flights and you cannot see theirs.';
+	@override String get blockedEmptyTitle => 'You have not blocked anyone';
+	@override String get blockedEmpty => 'When you block someone from a Flight, they appear here.';
+	@override String blockedAt({required Object time}) => 'Blocked at ${time}';
+	@override String get unblock => 'Unblock';
+	@override String unblockTitle({required Object name}) => 'Unblock ${name}?';
+	@override String get unblockBody => 'You will see each other\'s Flights again.';
 }
 
 // Path: statusTag.flight
@@ -571,6 +674,8 @@ class _Translations$flight$banner$en extends Translations$flight$banner$vi {
 	@override String cancelled({required Object time}) => 'Flight cancelled at ${time}.';
 	@override String cancelReason({required Object reason}) => 'Reason: ${reason}';
 	@override String get completed => 'This Flight has been played.';
+	@override String attendanceRecorded({required Object name, required Object time}) => 'Recorded by Host ${name} at ${time}.';
+	@override String get attendanceDue => 'The tee time has passed. The Host needs to record who played.';
 }
 
 // Path: flight.requests
@@ -603,6 +708,8 @@ class _Translations$flight$members$en extends Translations$flight$members$vi {
 	@override String call({required Object phone}) => 'Call ${phone}';
 	@override String get callError => 'Could not open the phone app.';
 	@override late final _Translations$flight$members$hidden$en hidden = _Translations$flight$members$hidden$en._(_root);
+	@override String get attended => 'Played';
+	@override String get noShow => 'No-show';
 }
 
 // Path: flight.action
@@ -621,6 +728,8 @@ class _Translations$flight$action$en extends Translations$flight$action$vi {
 	@override String get reopen => 'Reopen recruiting';
 	@override String get cancel => 'Cancel Flight';
 	@override String get keep => 'No';
+	@override String get recordAttendance => 'Record who played';
+	@override String get editAttendance => 'Edit who played';
 }
 
 // Path: flight.join
@@ -659,6 +768,8 @@ class _Translations$flight$withdraw$en extends Translations$flight$withdraw$vi {
 	@override String policy({required Object policy}) => 'Course cancellation policy: ${policy}';
 	@override String get confirm => 'Leave Flight';
 	@override String get done => 'You left the Flight.';
+	@override String get reasonLabel => 'Reason (optional)';
+	@override String get reasonHint => 'For example: something came up';
 }
 
 // Path: flight.close
@@ -733,6 +844,23 @@ class _Translations$flight$courseRequest$en extends Translations$flight$courseRe
 	@override late final _Translations$flight$courseRequest$accept$en accept = _Translations$flight$courseRequest$accept$en._(_root);
 	@override late final _Translations$flight$courseRequest$decline$en decline = _Translations$flight$courseRequest$decline$en._(_root);
 	@override late final _Translations$flight$courseRequest$sheet$en sheet = _Translations$flight$courseRequest$sheet$en._(_root);
+}
+
+// Path: createFlight.scheduleChange
+class _Translations$createFlight$scheduleChange$en extends Translations$createFlight$scheduleChange$vi {
+	_Translations$createFlight$scheduleChange$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get title => 'Change the schedule?';
+	@override String body({required Object what}) => 'You are changing the ${what}. Members already in the Flight will be notified of the new schedule.';
+	@override String get courseRequest => 'The current course request will be cancelled. After saving, send a new request for the new schedule.';
+	@override String get course => 'course';
+	@override String get day => 'day';
+	@override String get time => 'time';
+	@override String get confirm => 'Change and save';
+	@override String get review => 'Review';
 }
 
 // Path: createFlight.error
@@ -881,21 +1009,6 @@ class _Translations$placeholder$trips$en extends Translations$placeholder$trips$
 	];
 }
 
-// Path: placeholder.notifications
-class _Translations$placeholder$notifications$en extends Translations$placeholder$notifications$vi {
-	_Translations$placeholder$notifications$en._(TranslationsEn root) : this._root = root, super.internal(root);
-
-	final TranslationsEn _root; // ignore: unused_field
-
-	// Translations
-	@override String get title => 'Alerts';
-	@override String get task => 'T18 · Dec 21';
-	@override List<String> get items => [
-		'Inbox',
-		'Register push token (needs a development build)',
-	];
-}
-
 // Path: validation.phone
 class _Translations$validation$phone$en extends Translations$validation$phone$vi {
 	_Translations$validation$phone$en._(TranslationsEn root) : this._root = root, super.internal(root);
@@ -987,6 +1100,97 @@ class _Translations$errors$field$en extends Translations$errors$field$vi {
 	@override late final _Translations$errors$field$description$en description = _Translations$errors$field$description$en._(_root);
 	@override late final _Translations$errors$field$message$en message = _Translations$errors$field$message$en._(_root);
 	@override late final _Translations$errors$field$reason$en reason = _Translations$errors$field$reason$en._(_root);
+}
+
+// Path: notifications.type
+class _Translations$notifications$type$en extends Translations$notifications$type$vi {
+	_Translations$notifications$type$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get member_requested => 'Someone asked to join your Flight';
+	@override String get member_accepted => 'The Host accepted you into the Flight';
+	@override String get member_declined => 'The Host did not accept your join request';
+	@override String get member_declined_expired => 'Your join request expired because recruiting ended';
+	@override String get member_withdrawn => 'A member left your Flight';
+	@override String get flight_cancelled => 'The Flight was cancelled';
+	@override String get flight_schedule_changed => 'The Host changed the Flight schedule';
+	@override String get flight_reminder_24h => 'Your Flight is within the next 24 hours';
+	@override String get recruitment_expired => 'Recruiting for your Flight has ended';
+	@override String get course_request_new => 'New course request';
+	@override String get course_request_confirmed => 'The course confirmed the Flight';
+	@override String get course_request_rejected => 'The course declined the request';
+	@override String get course_request_proposed_time => 'The course proposed another time';
+	@override String get course_request_proposal_accepted => 'The Host took the course\'s proposed time';
+	@override String get course_request_revoked => 'The course withdrew its confirmation';
+	@override String get course_request_cancelled_by_host => 'The Host cancelled the course request';
+}
+
+// Path: trips.tab
+class _Translations$trips$tab$en extends Translations$trips$tab$vi {
+	_Translations$trips$tab$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get upcoming => 'Upcoming';
+	@override String get played => 'Played';
+	@override String get cancelled => 'Cancelled';
+}
+
+// Path: trips.role
+class _Translations$trips$role$en extends Translations$trips$role$vi {
+	_Translations$trips$role$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get host => 'You are the Host';
+	@override String get member => 'You joined';
+	@override String get requested => 'Waiting for the Host';
+}
+
+// Path: trips.action
+class _Translations$trips$action$en extends Translations$trips$action$vi {
+	_Translations$trips$action$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get course_change_proposed => 'The course proposed another time: accept or decline';
+	@override String get reconfirm_change => 'The Host changed the schedule: confirm you are still in';
+	@override String get record_attendance => 'Record who played';
+}
+
+// Path: trips.empty
+class _Translations$trips$empty$en extends Translations$trips$empty$vi {
+	_Translations$trips$empty$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get upcomingTitle => 'No upcoming trips';
+	@override String get upcoming => 'Find a Flight that fits your schedule, or create one.';
+	@override String get find => 'Find a Flight';
+	@override String get playedTitle => 'No played trips yet';
+	@override String get played => 'Trips past their tee time show up here.';
+	@override String get cancelledTitle => 'No cancelled trips';
+	@override String get cancelled => 'Flights that were cancelled, that you left or were not accepted to show up here.';
+}
+
+// Path: moderation.reasons
+class _Translations$moderation$reasons$en extends Translations$moderation$reasons$vi {
+	_Translations$moderation$reasons$en._(TranslationsEn root) : this._root = root, super.internal(root);
+
+	final TranslationsEn _root; // ignore: unused_field
+
+	// Translations
+	@override String get spam => 'Spam or ads';
+	@override String get abuse => 'Inappropriate language';
+	@override String get noShow => 'Did not show up';
+	@override String get fake => 'Fake information';
+	@override String get other => 'Other reason';
 }
 
 // Path: course.detail.audience
@@ -1475,6 +1679,8 @@ extension on TranslationsEn {
 			'flight.banner.cancelled' => ({required Object time}) => 'Flight cancelled at ${time}.',
 			'flight.banner.cancelReason' => ({required Object reason}) => 'Reason: ${reason}',
 			'flight.banner.completed' => 'This Flight has been played.',
+			'flight.banner.attendanceRecorded' => ({required Object name, required Object time}) => 'Recorded by Host ${name} at ${time}.',
+			'flight.banner.attendanceDue' => 'The tee time has passed. The Host needs to record who played.',
 			'flight.requests.title' => ({required Object count}) => 'Join requests (${count})',
 			'flight.requests.noHandicap' => 'No handicap given',
 			'flight.requests.handicap' => ({required Object value}) => 'Handicap ${value}',
@@ -1490,6 +1696,8 @@ extension on TranslationsEn {
 			'flight.members.callError' => 'Could not open the phone app.',
 			'flight.members.hidden.not_member' => 'Phone numbers are shown only to Flight members.',
 			'flight.members.hidden.not_consented' => 'This person has not agreed to share their phone number.',
+			'flight.members.attended' => 'Played',
+			'flight.members.noShow' => 'No-show',
 			'flight.action.requestJoin' => 'Ask to join',
 			'flight.action.cancelRequest' => 'Cancel request',
 			'flight.action.withdraw' => 'Leave Flight',
@@ -1499,6 +1707,8 @@ extension on TranslationsEn {
 			'flight.action.reopen' => 'Reopen recruiting',
 			'flight.action.cancel' => 'Cancel Flight',
 			'flight.action.keep' => 'No',
+			'flight.action.recordAttendance' => 'Record who played',
+			'flight.action.editAttendance' => 'Edit who played',
 			'flight.join.title' => 'Ask to join',
 			'flight.join.messageLabel' => 'Message to the Host (optional)',
 			'flight.join.messageHint' => 'For example: I play around 18 handicap',
@@ -1510,6 +1720,8 @@ extension on TranslationsEn {
 			'flight.withdraw.policy' => ({required Object policy}) => 'Course cancellation policy: ${policy}',
 			'flight.withdraw.confirm' => 'Leave Flight',
 			'flight.withdraw.done' => 'You left the Flight.',
+			'flight.withdraw.reasonLabel' => 'Reason (optional)',
+			'flight.withdraw.reasonHint' => 'For example: something came up',
 			'flight.close.title' => 'Close recruiting?',
 			'flight.close.body' => 'The Flight will take no more players and pending requests will be declined. This cannot be reopened.',
 			'flight.close.confirm' => 'Close recruiting',
@@ -1597,7 +1809,15 @@ extension on TranslationsEn {
 			'createFlight.created' => 'Flight created.',
 			'createFlight.saved' => 'Changes saved.',
 			'createFlight.noChanges' => 'Nothing has changed.',
-			'createFlight.lockedNote' => 'Changing the course, date or time is not available yet. To change them, cancel this Flight and create a new one.',
+			'createFlight.scheduleNote' => ({required Object minutes}) => 'Changing the course or the day, or moving the time by more than ${minutes} minutes, changes the schedule: members are told the new one.',
+			'createFlight.scheduleChange.title' => 'Change the schedule?',
+			'createFlight.scheduleChange.body' => ({required Object what}) => 'You are changing the ${what}. Members already in the Flight will be notified of the new schedule.',
+			'createFlight.scheduleChange.courseRequest' => 'The current course request will be cancelled. After saving, send a new request for the new schedule.',
+			'createFlight.scheduleChange.course' => 'course',
+			'createFlight.scheduleChange.day' => 'day',
+			'createFlight.scheduleChange.time' => 'time',
+			'createFlight.scheduleChange.confirm' => 'Change and save',
+			'createFlight.scheduleChange.review' => 'Review',
 			'createFlight.staleReloaded' => 'Someone else just edited this Flight. It has been reloaded; check it and save again.',
 			'createFlight.error.tooSoon' => ({required Object hours}) => 'The play time must be at least ${hours} hours from now.',
 			'createFlight.error.deadlineAfterTee' => 'The deadline must be before the play time.',
@@ -1614,6 +1834,7 @@ extension on TranslationsEn {
 			'tabs.trips' => 'Trips',
 			'tabs.notifications' => 'Alerts',
 			'tabs.profile' => 'Profile',
+			'tabs.badge' => ({required Object count}) => '${count} new',
 			'auth.login.title' => 'Welcome to FlyGolf',
 			'auth.login.lead' => 'Sign in with your phone number. We\'ll send a 6-digit code to confirm. No password needed.',
 			'auth.login.phoneLabel' => 'Phone number',
@@ -1682,20 +1903,16 @@ extension on TranslationsEn {
 			'profile.area' => ({required Object area}) => 'Area: ${area}',
 			'profile.handicap' => ({required Object value}) => 'Self-reported handicap: ${value}',
 			'profile.devKit' => 'Component kit (dev)',
-			'profile.todo.0' => 'Edit profile',
-			'profile.todo.1' => 'Share phone number',
-			'profile.todo.2' => 'Blocked list',
-			'profile.todo.3' => 'Request account deletion',
+			'profile.privacy' => 'Privacy',
+			'profile.sharePhone' => 'Share my phone number',
+			'profile.sharePhoneHint' => 'Members of the same Flight can see your number to get in touch. People outside the Flight cannot.',
+			'profile.blocked' => 'Blocked people',
 			'placeholder.trips.title' => 'My trips',
 			'placeholder.trips.task' => 'T18 · Dec 21',
 			'placeholder.trips.items.0' => 'Upcoming, Played, Cancelled',
 			'placeholder.trips.items.1' => 'Cancel or leave a Flight',
 			'placeholder.trips.items.2' => 'Confirm a time change',
 			'placeholder.trips.items.3' => 'Mark as played',
-			'placeholder.notifications.title' => 'Alerts',
-			'placeholder.notifications.task' => 'T18 · Dec 21',
-			'placeholder.notifications.items.0' => 'Inbox',
-			'placeholder.notifications.items.1' => 'Register push token (needs a development build)',
 			'validation.phone.INVALID' => 'That number doesn\'t look right. Enter a 10-digit mobile number, e.g. 0912 345 678.',
 			'validation.handicap.NOT_NUMBER' => 'Handicap must be a number, e.g. 18 or 18.5.',
 			'validation.handicap.PRECISION' => 'Handicap can have at most 1 decimal place.',
@@ -1749,6 +1966,103 @@ extension on TranslationsEn {
 			'errors.field.message.MAX' => 'Message can be at most 300 characters.',
 			'errors.field.reason.REQUIRED' => 'Enter a reason.',
 			'errors.field.reason.MAX' => 'Reason can be at most 300 characters.',
+			'notifications.title' => 'Notifications',
+			'notifications.readAll' => 'Mark all read',
+			'notifications.unread' => 'Unread',
+			'notifications.emptyTitle' => 'No notifications yet',
+			'notifications.empty' => 'When a Host accepts you, a course confirms or a Flight is rescheduled, you will see it here.',
+			'notifications.loadMoreError' => 'Could not load more notifications.',
+			'notifications.reason' => ({required Object reason}) => 'Reason: ${reason}',
+			'notifications.proposed' => ({required Object time}) => 'Course\'s proposed time: ${time}',
+			'notifications.typeUnknown' => 'There is an update on your Flight',
+			'notifications.type.member_requested' => 'Someone asked to join your Flight',
+			'notifications.type.member_accepted' => 'The Host accepted you into the Flight',
+			'notifications.type.member_declined' => 'The Host did not accept your join request',
+			'notifications.type.member_declined_expired' => 'Your join request expired because recruiting ended',
+			'notifications.type.member_withdrawn' => 'A member left your Flight',
+			'notifications.type.flight_cancelled' => 'The Flight was cancelled',
+			'notifications.type.flight_schedule_changed' => 'The Host changed the Flight schedule',
+			'notifications.type.flight_reminder_24h' => 'Your Flight is within the next 24 hours',
+			'notifications.type.recruitment_expired' => 'Recruiting for your Flight has ended',
+			'notifications.type.course_request_new' => 'New course request',
+			'notifications.type.course_request_confirmed' => 'The course confirmed the Flight',
+			'notifications.type.course_request_rejected' => 'The course declined the request',
+			'notifications.type.course_request_proposed_time' => 'The course proposed another time',
+			'notifications.type.course_request_proposal_accepted' => 'The Host took the course\'s proposed time',
+			'notifications.type.course_request_revoked' => 'The course withdrew its confirmation',
+			'notifications.type.course_request_cancelled_by_host' => 'The Host cancelled the course request',
+			'trips.title' => 'My trips',
+			'trips.tabsLabel' => 'Trip group',
+			'trips.tab.upcoming' => 'Upcoming',
+			'trips.tab.played' => 'Played',
+			'trips.tab.cancelled' => 'Cancelled',
+			'trips.needsYou' => 'Needs you',
+			'trips.others' => 'Other trips',
+			'trips.role.host' => 'You are the Host',
+			'trips.role.member' => 'You joined',
+			'trips.role.requested' => 'Waiting for the Host',
+			'trips.action.course_change_proposed' => 'The course proposed another time: accept or decline',
+			'trips.action.reconfirm_change' => 'The Host changed the schedule: confirm you are still in',
+			'trips.action.record_attendance' => 'Record who played',
+			'trips.people' => ({required Object accepted, required Object capacity}) => '${accepted}/${capacity} players',
+			'trips.notRecorded' => 'Attendance not recorded yet',
+			'trips.youAttended' => 'You: Played',
+			'trips.youNoShow' => 'You: No-show',
+			'trips.recordedBy' => ({required Object name, required Object time}) => 'Recorded by ${name} at ${time}',
+			'trips.flightCancelled' => 'Flight cancelled',
+			'trips.reason' => ({required Object reason}) => 'Reason: ${reason}',
+			'trips.withdrawn' => 'You left the Flight',
+			'trips.declined' => 'Not accepted',
+			'trips.expired' => 'Expired: the Host did not answer before the tee time',
+			'trips.empty.upcomingTitle' => 'No upcoming trips',
+			'trips.empty.upcoming' => 'Find a Flight that fits your schedule, or create one.',
+			'trips.empty.find' => 'Find a Flight',
+			'trips.empty.playedTitle' => 'No played trips yet',
+			'trips.empty.played' => 'Trips past their tee time show up here.',
+			'trips.empty.cancelledTitle' => 'No cancelled trips',
+			'trips.empty.cancelled' => 'Flights that were cancelled, that you left or were not accepted to show up here.',
+			'trips.loadMoreError' => 'Could not load more trips.',
+			'attendance.title' => 'Record who played',
+			'attendance.hint' => 'Choose Played or No-show for each person, including you.',
+			'attendance.editHint' => 'You can edit this record for 7 days after it was first saved.',
+			'attendance.attended' => 'Played',
+			'attendance.noShow' => 'No-show',
+			'attendance.choiceFor' => ({required Object name}) => '${name}: played or no-show',
+			'attendance.save' => 'Save record',
+			'attendance.saving' => 'Saving…',
+			'attendance.saved' => 'Saved who played.',
+			'attendance.membersChanged' => 'The member list just changed. Please choose again.',
+			'attendance.notAllowed' => 'The tee time has not passed yet, or the 7 days to edit are over.',
+			'moderation.memberActions' => ({required Object name}) => 'Options for ${name}',
+			'moderation.reportUser' => 'Report this person',
+			_ => null,
+		} ?? switch (path) {
+			'moderation.blockUser' => 'Block this person',
+			'moderation.reportUserTitle' => ({required Object name}) => 'Report ${name}',
+			'moderation.reportFlight' => 'Report Flight',
+			'moderation.reportBody' => 'Pick a reason or describe briefly. The FlyGolf team will review it; the person reported does not learn who reported them.',
+			'moderation.reasons.spam' => 'Spam or ads',
+			'moderation.reasons.abuse' => 'Inappropriate language',
+			'moderation.reasons.noShow' => 'Did not show up',
+			'moderation.reasons.fake' => 'Fake information',
+			'moderation.reasons.other' => 'Other reason',
+			'moderation.detailLabel' => 'More detail (optional)',
+			'moderation.detailHint' => 'What happened?',
+			'moderation.reasonRequired' => 'Pick a reason or write a description.',
+			'moderation.send' => 'Send report',
+			'moderation.reported' => 'Report sent. Thank you.',
+			'moderation.blockTitle' => ({required Object name}) => 'Block ${name}?',
+			'moderation.blockBody' => 'You will not see each other\'s Flights or be able to join them. You can unblock in Profile.',
+			'moderation.blockConfirm' => 'Block',
+			'moderation.blocked' => ({required Object name}) => 'Blocked ${name}.',
+			'moderation.blockedTitle' => 'Blocked people',
+			'moderation.blockedLead' => 'These people cannot see your Flights and you cannot see theirs.',
+			'moderation.blockedEmptyTitle' => 'You have not blocked anyone',
+			'moderation.blockedEmpty' => 'When you block someone from a Flight, they appear here.',
+			'moderation.blockedAt' => ({required Object time}) => 'Blocked at ${time}',
+			'moderation.unblock' => 'Unblock',
+			'moderation.unblockTitle' => ({required Object name}) => 'Unblock ${name}?',
+			'moderation.unblockBody' => 'You will see each other\'s Flights again.',
 			_ => null,
 		};
 	}

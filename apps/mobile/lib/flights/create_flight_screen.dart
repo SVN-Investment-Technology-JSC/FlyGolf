@@ -11,6 +11,7 @@ import '../api/generated/fly_golf_api.dart';
 import '../app/router.dart';
 import '../components/form_scaffold.dart';
 import '../components/screen_state.dart';
+import '../components/sheet.dart';
 import '../components/ui/ui.dart';
 import '../courses/courses.dart';
 import '../i18n/strings.g.dart';
@@ -29,8 +30,36 @@ const _defaultLimits = (min: 2, max: 4);
 /// Audiences a golfer can create (the API has no form for "team" yet).
 const _creatable = [AudienceValue.singleJoin, AudienceValue.fullGroup];
 
-/// Create Flight (wireframe S5), or edit one when [flightId] is set. Editing changes only what
-/// does not move the schedule (T11 Q1 = B): course, date, time and audience are read-only.
+/// Default of `flight.important_change_minutes` (API migration 0001), used while the rules do
+/// not return it.
+const defaultImportantChangeMinutes = 60;
+
+/// Minutes past which moving the tee time counts as a schedule change (BR-08).
+int importantChangeMinutes(FlightRules rules) =>
+    switch (rules.additionalProperties['importantChangeMinutes']) {
+      final int v => v,
+      _ => defaultImportantChangeMinutes,
+    };
+
+/// What a save would change in the schedule, the way the API decides it: another course, another
+/// Vietnam day, or a tee time moved by more than [thresholdMinutes]. Empty: no schedule change.
+({bool course, bool day, bool time}) scheduleChange({
+  required String oldCourseId,
+  required String newCourseId,
+  required DateTime oldTee,
+  required DateTime newTee,
+  required int thresholdMinutes,
+}) {
+  final course = oldCourseId != newCourseId;
+  final day = vietnamDay(oldTee) != vietnamDay(newTee);
+  final time =
+      !day && newTee.difference(oldTee).inMinutes.abs() > thresholdMinutes;
+  return (course: course, day: day, time: time);
+}
+
+/// Create Flight (wireframe S5), or edit one when [flightId] is set. When editing, the Host may
+/// change the course, day and time (T18.S3) and is warned before a schedule change; the audience
+/// stays read-only.
 class CreateFlightScreen extends ConsumerWidget {
   const CreateFlightScreen({super.key, this.courseId, this.flightId});
 
@@ -124,6 +153,9 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
   String? _purpose;
   final _description = TextEditingController();
 
+  /// Saving after the schedule warning (the Save button's own busy state covers the other saves).
+  bool _saving = false;
+
   Map<String, String> _fieldErrors = const {};
   String? _topError;
 
@@ -133,6 +165,17 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
   String? _keyBody;
 
   bool get _editing => widget.flight != null;
+
+  bool get _courseEdited =>
+      _editing && _course?.id != widget.flight!.course.id.value;
+
+  /// The form keeps whole minutes: a saved tee time with seconds is not a change.
+  bool get _teeEdited =>
+      _editing && !_sameMinute(_tee, widget.flight!.teeTime.value);
+
+  static bool _sameMinute(DateTime a, DateTime b) =>
+      a.toUtc().millisecondsSinceEpoch ~/ 60000 ==
+      b.toUtc().millisecondsSinceEpoch ~/ 60000;
 
   DateTime get _tee => vietnamInstant(_day, _time.hour, _time.minute);
 
@@ -183,6 +226,15 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
       _deadline = now.recruitDeadline.value;
     }
     if (_purpose == was.purpose.value) _purpose = now.purpose.value;
+    if (_course?.id == was.course.id.value &&
+        now.course.id.value != was.course.id.value) {
+      _setCourse(CourseRef(now.course.id.value, now.course.name));
+    }
+    if (_sameMinute(_tee, was.teeTime.value)) {
+      final tee = toVietnamTime(now.teeTime.value);
+      _day = DateTime.utc(tee.year, tee.month, tee.day);
+      _time = TimeOfDay(hour: tee.hour, minute: tee.minute);
+    }
     if (_description.text.trim() == (was.description ?? '').trim()) {
       _description.text = now.description ?? '';
     }
@@ -245,7 +297,14 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
   void _applyCourse(CourseDetail c) {
     _configuredFor = c.id.value;
     _course = CourseRef(c.id.value, c.name);
-    if (_editing) return;
+    if (_editing) {
+      if (!_courseEdited) return;
+      // Another course may take fewer or more players: keep the counts inside its limits.
+      final range = _capacityRange(c);
+      _capacity = _capacity.clamp(range.low, range.high);
+      _min = _min.clamp(_limits(c).min.clamp(2, _capacity), _capacity);
+      return;
+    }
     final offered = [
       for (final cfg in _configs(c)) (cfg.audience as AudienceKnown).value,
     ];
@@ -412,7 +471,7 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
     final now = DateTime.now();
     final e = <String, String>{};
     if (_course == null) e['course'] = t.pickCourse;
-    if (!_editing &&
+    if ((!_editing || _teeEdited) &&
         _tee.isBefore(
           now.add(Duration(hours: widget.rules.minLeadTimeHours)),
         )) {
@@ -518,12 +577,80 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
     }
   }
 
+  /// Asks before a schedule change (members are told, the course request is cancelled). True when
+  /// there is none or the Host agrees.
+  ({bool course, bool day, bool time}) _scheduleChange(FlightDetail f) =>
+      scheduleChange(
+        oldCourseId: f.course.id.value,
+        newCourseId: _course!.id,
+        oldTee: f.teeTime.value,
+        newTee: _tee,
+        thresholdMinutes: importantChangeMinutes(widget.rules),
+      );
+
+  bool _needsScheduleConfirm(FlightDetail f) {
+    final c = _scheduleChange(f);
+    return c.course || c.day || c.time;
+  }
+
+  Future<bool> _confirmSchedule(FlightDetail f) async {
+    final change = _scheduleChange(f);
+    final t = context.t.createFlight.scheduleChange;
+    final what = [
+      if (change.course) t.course,
+      if (change.day) t.day,
+      if (change.time) t.time,
+    ].join(', ');
+    final open = switch (f.courseRequestStatus) {
+      CourseRequestStatusKnown(
+        value: CourseRequestStatusValue.pending ||
+            CourseRequestStatusValue.changeRequested ||
+            CourseRequestStatusValue.confirmed,
+      ) =>
+        true,
+      _ => false,
+    };
+    final ok = await showAppSheet<bool>(
+      context,
+      title: t.title,
+      builder: (ctx) => Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        spacing: AppSpacing.md,
+        children: [
+          Text(t.body(what: what), style: AppTypography.body.onSurface),
+          if (open)
+            Text(
+              t.courseRequest,
+              key: const ValueKey('schedule-course-request'),
+              style: AppTypography.body.onSurface,
+            ),
+          AppButton(
+            key: const ValueKey('confirm-schedule'),
+            title: t.confirm,
+            fullWidth: true,
+            onPressed: () => Navigator.of(ctx).pop(true),
+          ),
+          AppButton(
+            title: t.review,
+            variant: ButtonVariant.ghost,
+            fullWidth: true,
+            onPressed: () => Navigator.of(ctx).pop(false),
+          ),
+        ],
+      ),
+    );
+    return ok ?? false;
+  }
+
   Future<void> _save() async {
     final t = context.t;
     final f = widget.flight!;
     final description = _description.text.trim();
     final input = UpdateFlightInput(
       rowVersion: f.rowVersion,
+      courseId: _courseEdited ? Uuid(_course!.id) : null,
+      teeTime: _teeEdited ? DateTime2(_tee.toUtc()) : null,
       capacity: _capacity != f.capacity ? _capacity : null,
       minPlayers: _min != f.minPlayers ? _min : null,
       companionsCount: _companions != f.companionsCount ? _companions : null,
@@ -542,6 +669,28 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
         ..showSnackBar(SnackBar(content: Text(t.createFlight.noChanges)));
       return;
     }
+    if (_needsScheduleConfirm(f)) {
+      // Not awaited: the Save button must not spin while the warning is open.
+      unawaited(_confirmThenSend(f, input));
+      return;
+    }
+    await _send(f, input);
+  }
+
+  /// After the Host agrees to the schedule change, saves while the Save button shows progress
+  /// (and ignores taps).
+  Future<void> _confirmThenSend(FlightDetail f, UpdateFlightInput input) async {
+    if (!await _confirmSchedule(f) || !mounted) return;
+    setState(() => _saving = true);
+    try {
+      await _send(f, input);
+    } finally {
+      if (mounted) setState(() => _saving = false);
+    }
+  }
+
+  Future<void> _send(FlightDetail f, UpdateFlightInput input) async {
+    final t = context.t;
     try {
       await ref.read(flightDetailProvider(f.id.value).notifier).edit(input);
       if (!mounted) return;
@@ -594,7 +743,12 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
         padding: const EdgeInsets.all(AppSpacing.lg),
         children: [
           for (final w in [
-            if (_editing) _Note(text: t.createFlight.lockedNote),
+            if (_editing)
+              _Note(
+                text: t.createFlight.scheduleNote(
+                  minutes: importantChangeMinutes(widget.rules),
+                ),
+              ),
             _Section(
               children: [
                 _PickerRow(
@@ -606,9 +760,9 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
                           : t.createFlight.pickCourse),
                   icon: Ionicons.flagOutline,
                   error: _fieldErrors['course'],
-                  onTap: _editing || widget.courseId != null
-                      ? null
-                      : _pickCourse,
+                  onTap: _editing || widget.courseId == null
+                      ? _pickCourse
+                      : null,
                 ),
                 if (courseAsync case AsyncError(:final error))
                   Text(
@@ -621,16 +775,16 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
                   label: t.createFlight.date,
                   value: formatDay(_tee, t),
                   icon: Ionicons.calendarOutline,
-                  onTap: _editing ? null : _pickDay,
+                  onTap: _pickDay,
                 ),
                 _PickerRow(
                   label: t.createFlight.time,
                   value: formatClock(_tee),
                   icon: Ionicons.timeOutline,
                   error: _fieldErrors['teeTime'],
-                  onTap: _editing ? null : _pickTime,
+                  onTap: _pickTime,
                 ),
-                if (course != null && !_editing)
+                if (course != null)
                   Text(
                     _intakeText(course, t),
                     style: AppTypography.caption.muted,
@@ -782,6 +936,7 @@ class _FlightFormState extends ConsumerState<_FlightForm> {
             title: _editing ? t.createFlight.save : t.createFlight.submit,
             fullWidth: true,
             disabled: closed,
+            loading: _saving,
             loadingTitle: t.common.processing,
             onPressed: _submit,
           ),
