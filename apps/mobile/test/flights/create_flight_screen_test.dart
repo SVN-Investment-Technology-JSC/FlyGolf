@@ -304,7 +304,7 @@ void main() {
     expect(find.text('flight ${h.api.flights.keys.single}'), findsOneWidget);
   });
 
-  group('Edit (Q1 = B)', () {
+  group('Edit (T18.S3: schedule may change)', () {
     late String id;
     void seed(FakeFlightApi api) {
       id = api
@@ -317,7 +317,7 @@ void main() {
     }
 
     testWidgets(
-      'BE-22/UI-33/UI-34: sends only changed fields; schedule is read-only',
+      'BE-22/UI-33/UI-34, T18 UI-18: sends only changed fields; no schedule warning',
       (tester) async {
         late Harness h;
         h = await pump(tester, initial: '/flights', seed: seed);
@@ -330,7 +330,7 @@ void main() {
         await tester.pumpAndSettle();
         expect(find.text('Sửa Flight'), findsOneWidget);
         expect(
-          find.textContaining('Đổi sân, ngày hoặc giờ chưa làm được'),
+          find.textContaining('dời giờ quá 60 phút là đổi lịch'),
           findsOneWidget,
         );
         expect(find.byTooltip('Giảm Số chỗ (kể cả bạn)'), findsOneWidget);
@@ -356,26 +356,33 @@ void main() {
           'capacity': 2,
           'description': 'Chơi vui',
         });
+        expect(find.text('Đổi lịch Flight?'), findsNothing);
         expect(find.text('flight $id'), findsOneWidget);
         expect(find.text('Đã lưu thay đổi.'), findsOneWidget);
       },
     );
 
-    testWidgets('BE-23/UI-35: someone else edited: reload, keep the form', (
-      tester,
-    ) async {
-      late Harness h;
-      h = await pump(
+    /// Opens the edit form and types a new day in the date picker's input mode.
+    Future<Harness> moveDay(
+      WidgetTester tester, {
+      String? courseRequestStatus,
+    }) async {
+      final h = await pump(
         tester,
         initial: '/flights',
         seed: (api) {
           seed(api);
-          api.failNext(
-            'PATCH',
-            '/flights/',
-            status: 409,
-            code: 'STALE_VERSION',
-          );
+          if (courseRequestStatus != null) {
+            api.flights[id]!.courseRequest = null;
+            api.flights.remove(id);
+            id = api
+                .seedFlight(
+                  at: course1,
+                  members: const [(FakeFlightApi.golfer, 'accepted')],
+                  courseRequestStatus: courseRequestStatus,
+                )
+                .id;
+          }
         },
       );
       unawaited(
@@ -383,20 +390,91 @@ void main() {
             .push('/flights/$id/edit'),
       );
       await tester.pumpAndSettle();
-      await tester.enterText(find.byType(TextField).last, 'Chơi vui');
-      await tap(tester, find.text('Lưu thay đổi'));
-      expect(
-        find.text(
-          'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.',
-        ),
-        findsOneWidget,
+      final tee = h.api.flights[id]!.teeTime.add(const Duration(days: 1));
+      final local = tee.toUtc().add(const Duration(hours: 7));
+      await tap(tester, find.text('Ngày chơi'));
+      await tap(tester, find.byIcon(Icons.edit_outlined));
+      await tester.enterText(
+        find.byType(TextField).last,
+        '${local.month.toString().padLeft(2, '0')}/'
+        '${local.day.toString().padLeft(2, '0')}/${local.year}',
       );
-      expect(h.sent('GET', '/flights/$id'), hasLength(2));
-      expect(find.text('Chơi vui'), findsOneWidget);
+      await tap(tester, find.text('OK'));
+      return h;
+    }
+
+    testWidgets('T18 UI-17: a new day warns first, then sends the tee time', (
+      tester,
+    ) async {
+      final h = await moveDay(tester);
+      final before = h.api.flights[id]!.scheduleVersion;
       await tap(tester, find.text('Lưu thay đổi'));
-      expect(h.sent('PATCH'), hasLength(2));
+      expect(find.text('Đổi lịch Flight?'), findsOneWidget);
+      expect(find.textContaining('Bạn đổi ngày.'), findsOneWidget);
+      expect(
+        find.byKey(const ValueKey('schedule-course-request')),
+        findsNothing,
+      );
+      await tap(tester, find.byKey(const ValueKey('confirm-schedule')));
+      final body = h.body(h.sent('PATCH').single);
+      expect(body.keys, containsAll(['rowVersion', 'teeTime']));
+      expect(body.containsKey('courseId'), isFalse);
+      expect(h.api.flights[id]!.scheduleVersion, before + 1);
       expect(find.text('Đã lưu thay đổi.'), findsOneWidget);
     });
+
+    testWidgets('T18 UI-17: "Review" keeps the form and sends nothing', (
+      tester,
+    ) async {
+      final h = await moveDay(tester, courseRequestStatus: 'pending');
+      await tap(tester, find.text('Lưu thay đổi'));
+      // An open course request is cancelled by a schedule change: say so.
+      expect(
+        find.byKey(const ValueKey('schedule-course-request')),
+        findsOneWidget,
+      );
+      await tap(tester, find.text('Xem lại'));
+      expect(h.sent('PATCH'), isEmpty);
+      expect(find.text('Sửa Flight'), findsOneWidget);
+    });
+
+    testWidgets(
+      'BE-23/UI-35, T18 UI-19: someone else edited: reload, keep the form',
+      (tester) async {
+        late Harness h;
+        h = await pump(
+          tester,
+          initial: '/flights',
+          seed: (api) {
+            seed(api);
+            api.failNext(
+              'PATCH',
+              '/flights/',
+              status: 409,
+              code: 'STALE_VERSION',
+            );
+          },
+        );
+        unawaited(
+          GoRouter.of(tester.element(find.text('flights')))
+              .push('/flights/$id/edit'),
+        );
+        await tester.pumpAndSettle();
+        await tester.enterText(find.byType(TextField).last, 'Chơi vui');
+        await tap(tester, find.text('Lưu thay đổi'));
+        expect(
+          find.text(
+            'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.',
+          ),
+          findsOneWidget,
+        );
+        expect(h.sent('GET', '/flights/$id'), hasLength(2));
+        expect(find.text('Chơi vui'), findsOneWidget);
+        await tap(tester, find.text('Lưu thay đổi'));
+        expect(h.sent('PATCH'), hasLength(2));
+        expect(find.text('Đã lưu thay đổi.'), findsOneWidget);
+      },
+    );
 
     testWidgets(
       'MT-14: another edit is kept for fields this user did not change',
@@ -440,6 +518,38 @@ void main() {
       await tap(tester, find.text('Lưu thay đổi'));
       expect(find.text('Chưa có thay đổi nào.'), findsOneWidget);
       expect(h.sent('PATCH'), isEmpty);
+    });
+  });
+
+  group('scheduleChange (BR-08)', () {
+    final tee = DateTime.utc(2026, 12, 26, 0, 30); // 07:30 in Vietnam
+    ({bool course, bool day, bool time}) change(
+      DateTime to, {
+      String course = 'a',
+    }) => scheduleChange(
+      oldCourseId: 'a',
+      newCourseId: course,
+      oldTee: tee,
+      newTee: to,
+      thresholdMinutes: 60,
+    );
+
+    test('moving within the threshold is not a schedule change', () {
+      expect(change(tee.add(const Duration(minutes: 60))), (
+        course: false,
+        day: false,
+        time: false,
+      ));
+    });
+    test('past the threshold, or across a Vietnam day, it is', () {
+      expect(change(tee.add(const Duration(minutes: 65))).time, isTrue);
+      // 23:30 the evening before in Vietnam: another day.
+      final dayBefore = change(tee.subtract(const Duration(hours: 8)));
+      expect(dayBefore.day, isTrue);
+      expect(dayBefore.time, isFalse);
+    });
+    test('another course is a schedule change', () {
+      expect(change(tee, course: 'b').course, isTrue);
     });
   });
 }

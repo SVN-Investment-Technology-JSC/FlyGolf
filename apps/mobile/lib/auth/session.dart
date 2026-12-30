@@ -6,6 +6,7 @@ import '../api/api_error.dart';
 import '../api/generated/fly_golf_api.dart';
 import '../api/token_store.dart';
 import '../app/providers.dart';
+import '../push/push.dart';
 import 'status.dart';
 
 class SessionState {
@@ -82,6 +83,8 @@ class SessionController extends Notifier<SessionState> {
   }
 
   Future<void> signOut() async {
+    // While the session is still valid: stop pushes for this account on this phone.
+    await ref.read(pushDeviceProvider.notifier).revoke();
     // Sign-out is idempotent on the server (204); when offline the device session is still cleared.
     try {
       await ref.read(apiClientProvider).call((api) => api.auth.logout());

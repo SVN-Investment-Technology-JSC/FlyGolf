@@ -14,6 +14,7 @@ import '../components/sheet.dart';
 import '../components/ui/ui.dart';
 import '../courses/courses.dart';
 import '../i18n/strings.g.dart';
+import '../moderation/report_block_sheet.dart';
 import '../theme/theme.dart';
 import '../util/external_apps.dart';
 import '../util/format.dart';
@@ -79,7 +80,20 @@ class FlightDetailScreen extends ConsumerWidget {
       appBar: plainAppBar(
         title: Text(t.flight.title),
         actions: [
-          if (flight != null && detail is AsyncData) _HostMenu(flight: flight),
+          if (flight != null && detail is AsyncData)
+            flight.viewerRole == FlightViewerRole.host
+                ? _HostMenu(flight: flight)
+                : IconButton(
+                    key: const ValueKey('report-flight'),
+                    tooltip: t.moderation.reportFlight,
+                    icon: const Icon(Ionicons.flagOutline),
+                    onPressed: () => showReportSheet(
+                      context,
+                      targetType: ReportTargetType.flight,
+                      targetId: flight.id.value,
+                      title: t.moderation.reportFlight,
+                    ),
+                  ),
         ],
       ),
       body: switch (detail) {
@@ -268,7 +282,25 @@ class _Banner extends StatelessWidget {
         tone: _Tone.danger,
       );
     }
-    if (f.status == FlightStatus.completed) return _Banner(text: t.completed);
+    final recordedAt = f.attendanceRecordedAt;
+    final recordedBy = f.attendanceRecordedBy;
+    if (f.status == FlightStatus.completed) {
+      return _Banner(
+        text: t.completed,
+        detail: recordedAt == null
+            ? null
+            : t.attendanceRecorded(
+                name: recordedBy?.displayName ?? '',
+                time: formatDeadline(recordedAt.value),
+              ),
+        tone: _Tone.success,
+      );
+    }
+    // After the tee time the Host still has to record who played (BR-12).
+    if (f.allowedActions.contains(FlightAction.recordAttendance) &&
+        recordedAt == null) {
+      return _Banner(text: t.attendanceDue, tone: _Tone.warning);
+    }
     final open =
         f.status == FlightStatus.recruiting || f.status == FlightStatus.ready;
     final can = f.allowedActions.toSet();
@@ -542,16 +574,24 @@ class _RequestsCardState extends ConsumerState<_RequestsCard> {
 }
 
 class _Person extends StatelessWidget {
-  const _Person({required this.member, this.subtitle, this.tags = const []});
+  const _Person({
+    required this.member,
+    this.subtitle,
+    this.tags = const [],
+    this.trailing,
+  });
 
   final FlightMember member;
   final String? subtitle;
   final List<String> tags;
 
+  /// Button after the name (member actions); kept out of the merged label so it stays tappable.
+  final Widget? trailing;
+
   @override
   Widget build(BuildContext context) {
     final u = member.user;
-    return MergeSemantics(
+    final person = MergeSemantics(
       child: Row(
         spacing: AppSpacing.md,
         children: [
@@ -587,7 +627,36 @@ class _Person extends StatelessWidget {
         ],
       ),
     );
+    if (trailing == null) return person;
+    return Row(
+      children: [
+        Expanded(child: person),
+        trailing!,
+      ],
+    );
   }
+}
+
+/// After blocking someone: blocking the Host hides the whole Flight from the viewer (the API
+/// answers 404), so leave it; otherwise read the Flight again.
+Future<void> _afterBlock(
+  BuildContext context,
+  WidgetRef ref,
+  FlightDetail f,
+  FlightMember blocked,
+) async {
+  final provider = flightDetailProvider(f.id.value);
+  if (blocked.isHost) {
+    if (context.mounted) {
+      context.canPop() ? context.pop() : context.go(Routes.flights);
+    }
+    ref.invalidate(provider);
+    unawaited(ref.read(flightSearchProvider.notifier).refresh());
+    return;
+  }
+  try {
+    await ref.read(provider.notifier).reload();
+  } on ApiError catch (_) {}
 }
 
 /// Accepted members. Phone numbers follow BR-10: shown only to members, and only when the person
@@ -632,10 +701,32 @@ class _MembersCard extends ConsumerWidget {
                 children: [
                   _Person(
                     member: m,
+                    trailing: m.id.value == me
+                        ? null
+                        : IconButton(
+                            key: ValueKey('member-actions-${m.id.value}'),
+                            tooltip: t.moderation.memberActions(
+                              name: m.user.displayName,
+                            ),
+                            icon: const Icon(
+                              Ionicons.ellipsisHorizontal,
+                              color: AppColors.textMuted,
+                            ),
+                            onPressed: () => showMemberActions(
+                              context,
+                              userId: m.user.id.value,
+                              name: m.user.displayName,
+                              onBlocked: () => _afterBlock(context, ref, f, m),
+                            ),
+                          ),
                     subtitle: _handicap(m.handicap, t),
                     tags: [
                       if (m.isHost) t.flight.members.host,
                       if (m.id.value == me) t.flight.members.you,
+                      if (m.status == MemberStatus.attended)
+                        t.flight.members.attended,
+                      if (m.status == MemberStatus.noShow)
+                        t.flight.members.noShow,
                     ],
                   ),
                   if (m.id.value != me) _PhoneLine(member: m),
@@ -718,6 +809,18 @@ class _ActionBar extends ConsumerWidget {
             done: t.flight.cancelRequest.done,
           ),
         ),
+      if (can.contains(FlightAction.recordAttendance))
+        AppButton(
+          key: const ValueKey('record-attendance'),
+          title: flight.attendanceRecordedAt == null
+              ? t.flight.action.recordAttendance
+              : t.flight.action.editAttendance,
+          icon: Ionicons.clipboardOutline,
+          fullWidth: true,
+          onPressed: () => context.go(
+            '${GoRouterState.of(context).matchedLocation}/attendance',
+          ),
+        ),
       if (can.contains(FlightAction.withdraw))
         AppButton(
           title: t.flight.action.withdraw,
@@ -764,14 +867,19 @@ Future<void> _showWithdrawSheet(
   return showAppSheet<void>(
     context,
     title: t.flight.withdraw.title,
-    builder: (ctx) => _ConfirmSheet(
-      body: t.flight.withdraw.body,
-      detail: policy == null || policy.isEmpty
-          ? null
-          : t.flight.withdraw.policy(policy: policy),
-      confirm: t.flight.withdraw.confirm,
+    builder: (ctx) => _TextSheet(
+      body: [
+        t.flight.withdraw.body,
+        if (policy != null && policy.isNotEmpty)
+          t.flight.withdraw.policy(policy: policy),
+      ].join('\n\n'),
+      label: t.flight.withdraw.reasonLabel,
+      hint: t.flight.withdraw.reasonHint,
+      submit: t.flight.withdraw.confirm,
+      required: false,
       danger: true,
-      onConfirm: () => _act(ctx, n.withdraw, done: t.flight.withdraw.done),
+      onSubmit: (text) =>
+          _act(ctx, () => n.withdraw(text), done: t.flight.withdraw.done),
     ),
   );
 }
@@ -896,12 +1004,10 @@ class _ConfirmSheet extends StatelessWidget {
     required this.body,
     required this.confirm,
     required this.onConfirm,
-    this.detail,
     this.danger = false,
   });
 
   final String body;
-  final String? detail;
   final String confirm;
   final bool danger;
   final Future<bool> Function() onConfirm;
@@ -915,7 +1021,6 @@ class _ConfirmSheet extends StatelessWidget {
       spacing: AppSpacing.md,
       children: [
         Text(body, style: AppTypography.body.onSurface),
-        if (detail != null) Text(detail!, style: AppTypography.body.muted),
         AppButton(
           title: confirm,
           variant: danger ? ButtonVariant.danger : ButtonVariant.primary,

@@ -62,6 +62,10 @@ class Translations with BaseTranslations<AppLocale, Translations> {
 	late final Translations$placeholder$vi placeholder = Translations$placeholder$vi.internal(_root);
 	late final Translations$validation$vi validation = Translations$validation$vi.internal(_root);
 	late final Translations$errors$vi errors = Translations$errors$vi.internal(_root);
+	late final Translations$notifications$vi notifications = Translations$notifications$vi.internal(_root);
+	late final Translations$trips$vi trips = Translations$trips$vi.internal(_root);
+	late final Translations$attendance$vi attendance = Translations$attendance$vi.internal(_root);
+	late final Translations$moderation$vi moderation = Translations$moderation$vi.internal(_root);
 }
 
 // Path: common
@@ -474,8 +478,10 @@ class Translations$createFlight$vi {
 	/// vi: 'Chưa có thay đổi nào.'
 	String get noChanges => 'Chưa có thay đổi nào.';
 
-	/// vi: 'Đổi sân, ngày hoặc giờ chưa làm được trong bản này. Muốn đổi, hãy hủy Flight và tạo Flight mới.'
-	String get lockedNote => 'Đổi sân, ngày hoặc giờ chưa làm được trong bản này. Muốn đổi, hãy hủy Flight và tạo Flight mới.';
+	/// vi: 'Đổi sân, đổi ngày hoặc dời giờ quá {{minutes}} phút là đổi lịch: thành viên sẽ được báo lịch mới.'
+	String scheduleNote({required Object minutes}) => 'Đổi sân, đổi ngày hoặc dời giờ quá ${minutes} phút là đổi lịch: thành viên sẽ được báo lịch mới.';
+
+	late final Translations$createFlight$scheduleChange$vi scheduleChange = Translations$createFlight$scheduleChange$vi.internal(_root);
 
 	/// vi: 'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.'
 	String get staleReloaded => 'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.';
@@ -523,6 +529,9 @@ class Translations$tabs$vi {
 
 	/// vi: 'Hồ sơ'
 	String get profile => 'Hồ sơ';
+
+	/// vi: '{{count}} mục mới'
+	String badge({required Object count}) => '${count} mục mới';
 }
 
 // Path: auth
@@ -582,12 +591,17 @@ class Translations$profile$vi {
 	/// vi: 'Bộ component (dev)'
 	String get devKit => 'Bộ component (dev)';
 
-	List<String> get todo => [
-		'Sửa hồ sơ',
-		'Chia sẻ số điện thoại',
-		'Danh sách đã chặn',
-		'Yêu cầu xóa tài khoản',
-	];
+	/// vi: 'Quyền riêng tư'
+	String get privacy => 'Quyền riêng tư';
+
+	/// vi: 'Chia sẻ số điện thoại'
+	String get sharePhone => 'Chia sẻ số điện thoại';
+
+	/// vi: 'Thành viên cùng Flight thấy số của bạn để liên lạc. Người ngoài Flight không thấy.'
+	String get sharePhoneHint => 'Thành viên cùng Flight thấy số của bạn để liên lạc. Người ngoài Flight không thấy.';
+
+	/// vi: 'Người đã chặn'
+	String get blocked => 'Người đã chặn';
 }
 
 // Path: placeholder
@@ -598,7 +612,6 @@ class Translations$placeholder$vi {
 
 	// Translations
 	late final Translations$placeholder$trips$vi trips = Translations$placeholder$trips$vi.internal(_root);
-	late final Translations$placeholder$notifications$vi notifications = Translations$placeholder$notifications$vi.internal(_root);
 }
 
 // Path: validation
@@ -627,6 +640,227 @@ class Translations$errors$vi {
 	late final Translations$errors$code$vi code = Translations$errors$code$vi.internal(_root);
 	late final Translations$errors$rateLimited$vi rateLimited = Translations$errors$rateLimited$vi.internal(_root);
 	late final Translations$errors$field$vi field = Translations$errors$field$vi.internal(_root);
+}
+
+// Path: notifications
+class Translations$notifications$vi {
+	Translations$notifications$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Thông báo'
+	String get title => 'Thông báo';
+
+	/// vi: 'Đọc tất cả'
+	String get readAll => 'Đọc tất cả';
+
+	/// vi: 'Chưa đọc'
+	String get unread => 'Chưa đọc';
+
+	/// vi: 'Chưa có thông báo'
+	String get emptyTitle => 'Chưa có thông báo';
+
+	/// vi: 'Khi Host duyệt bạn, sân xác nhận hay Flight đổi lịch, thông báo sẽ hiện ở đây.'
+	String get empty => 'Khi Host duyệt bạn, sân xác nhận hay Flight đổi lịch, thông báo sẽ hiện ở đây.';
+
+	/// vi: 'Chưa tải thêm được thông báo.'
+	String get loadMoreError => 'Chưa tải thêm được thông báo.';
+
+	/// vi: 'Lý do: {{reason}}'
+	String reason({required Object reason}) => 'Lý do: ${reason}';
+
+	/// vi: 'Giờ sân đề xuất: {{time}}'
+	String proposed({required Object time}) => 'Giờ sân đề xuất: ${time}';
+
+	/// vi: 'Có cập nhật mới về Flight của bạn'
+	String get typeUnknown => 'Có cập nhật mới về Flight của bạn';
+
+	late final Translations$notifications$type$vi type = Translations$notifications$type$vi.internal(_root);
+}
+
+// Path: trips
+class Translations$trips$vi {
+	Translations$trips$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Chuyến của tôi'
+	String get title => 'Chuyến của tôi';
+
+	/// vi: 'Nhóm chuyến'
+	String get tabsLabel => 'Nhóm chuyến';
+
+	late final Translations$trips$tab$vi tab = Translations$trips$tab$vi.internal(_root);
+
+	/// vi: 'Cần bạn xử lý'
+	String get needsYou => 'Cần bạn xử lý';
+
+	/// vi: 'Chuyến khác'
+	String get others => 'Chuyến khác';
+
+	late final Translations$trips$role$vi role = Translations$trips$role$vi.internal(_root);
+	late final Translations$trips$action$vi action = Translations$trips$action$vi.internal(_root);
+
+	/// vi: '{{accepted}}/{{capacity}} người'
+	String people({required Object accepted, required Object capacity}) => '${accepted}/${capacity} người';
+
+	/// vi: 'Chưa ghi nhận buổi chơi'
+	String get notRecorded => 'Chưa ghi nhận buổi chơi';
+
+	/// vi: 'Bạn: Đã chơi'
+	String get youAttended => 'Bạn: Đã chơi';
+
+	/// vi: 'Bạn: Vắng mặt'
+	String get youNoShow => 'Bạn: Vắng mặt';
+
+	/// vi: '{{name}} ghi nhận lúc {{time}}'
+	String recordedBy({required Object name, required Object time}) => '${name} ghi nhận lúc ${time}';
+
+	/// vi: 'Flight đã hủy'
+	String get flightCancelled => 'Flight đã hủy';
+
+	/// vi: 'Lý do: {{reason}}'
+	String reason({required Object reason}) => 'Lý do: ${reason}';
+
+	/// vi: 'Bạn đã rút khỏi Flight'
+	String get withdrawn => 'Bạn đã rút khỏi Flight';
+
+	/// vi: 'Không được duyệt'
+	String get declined => 'Không được duyệt';
+
+	/// vi: 'Hết hạn: Host chưa duyệt trước giờ chơi'
+	String get expired => 'Hết hạn: Host chưa duyệt trước giờ chơi';
+
+	late final Translations$trips$empty$vi empty = Translations$trips$empty$vi.internal(_root);
+
+	/// vi: 'Không tải thêm được chuyến.'
+	String get loadMoreError => 'Không tải thêm được chuyến.';
+}
+
+// Path: attendance
+class Translations$attendance$vi {
+	Translations$attendance$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Ghi nhận buổi chơi'
+	String get title => 'Ghi nhận buổi chơi';
+
+	/// vi: 'Chọn Đã chơi hoặc Vắng mặt cho từng người, kể cả bạn.'
+	String get hint => 'Chọn Đã chơi hoặc Vắng mặt cho từng người, kể cả bạn.';
+
+	/// vi: 'Bạn có thể sửa ghi nhận trong 7 ngày kể từ lần ghi đầu.'
+	String get editHint => 'Bạn có thể sửa ghi nhận trong 7 ngày kể từ lần ghi đầu.';
+
+	/// vi: 'Đã chơi'
+	String get attended => 'Đã chơi';
+
+	/// vi: 'Vắng mặt'
+	String get noShow => 'Vắng mặt';
+
+	/// vi: '{{name}}: đã chơi hay vắng mặt'
+	String choiceFor({required Object name}) => '${name}: đã chơi hay vắng mặt';
+
+	/// vi: 'Lưu ghi nhận'
+	String get save => 'Lưu ghi nhận';
+
+	/// vi: 'Đang lưu…'
+	String get saving => 'Đang lưu…';
+
+	/// vi: 'Đã lưu ghi nhận buổi chơi.'
+	String get saved => 'Đã lưu ghi nhận buổi chơi.';
+
+	/// vi: 'Danh sách thành viên vừa thay đổi. Hãy chọn lại.'
+	String get membersChanged => 'Danh sách thành viên vừa thay đổi. Hãy chọn lại.';
+
+	/// vi: 'Chưa tới giờ chơi hoặc đã quá 7 ngày để sửa ghi nhận.'
+	String get notAllowed => 'Chưa tới giờ chơi hoặc đã quá 7 ngày để sửa ghi nhận.';
+}
+
+// Path: moderation
+class Translations$moderation$vi {
+	Translations$moderation$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Tùy chọn cho {{name}}'
+	String memberActions({required Object name}) => 'Tùy chọn cho ${name}';
+
+	/// vi: 'Báo cáo người này'
+	String get reportUser => 'Báo cáo người này';
+
+	/// vi: 'Chặn người này'
+	String get blockUser => 'Chặn người này';
+
+	/// vi: 'Báo cáo {{name}}'
+	String reportUserTitle({required Object name}) => 'Báo cáo ${name}';
+
+	/// vi: 'Báo cáo Flight'
+	String get reportFlight => 'Báo cáo Flight';
+
+	/// vi: 'Chọn lý do hoặc mô tả ngắn. Đội ngũ FlyGolf sẽ xem xét; người bị báo cáo không biết ai đã báo cáo.'
+	String get reportBody => 'Chọn lý do hoặc mô tả ngắn. Đội ngũ FlyGolf sẽ xem xét; người bị báo cáo không biết ai đã báo cáo.';
+
+	late final Translations$moderation$reasons$vi reasons = Translations$moderation$reasons$vi.internal(_root);
+
+	/// vi: 'Mô tả thêm (không bắt buộc)'
+	String get detailLabel => 'Mô tả thêm (không bắt buộc)';
+
+	/// vi: 'Chuyện gì đã xảy ra?'
+	String get detailHint => 'Chuyện gì đã xảy ra?';
+
+	/// vi: 'Chọn một lý do hoặc nhập mô tả.'
+	String get reasonRequired => 'Chọn một lý do hoặc nhập mô tả.';
+
+	/// vi: 'Gửi báo cáo'
+	String get send => 'Gửi báo cáo';
+
+	/// vi: 'Đã gửi báo cáo. Cảm ơn bạn.'
+	String get reported => 'Đã gửi báo cáo. Cảm ơn bạn.';
+
+	/// vi: 'Chặn {{name}}?'
+	String blockTitle({required Object name}) => 'Chặn ${name}?';
+
+	/// vi: 'Hai bạn sẽ không thấy Flight của nhau và không xin vào Flight của nhau được. Bạn có thể bỏ chặn trong Hồ sơ.'
+	String get blockBody => 'Hai bạn sẽ không thấy Flight của nhau và không xin vào Flight của nhau được. Bạn có thể bỏ chặn trong Hồ sơ.';
+
+	/// vi: 'Chặn'
+	String get blockConfirm => 'Chặn';
+
+	/// vi: 'Đã chặn {{name}}.'
+	String blocked({required Object name}) => 'Đã chặn ${name}.';
+
+	/// vi: 'Người đã chặn'
+	String get blockedTitle => 'Người đã chặn';
+
+	/// vi: 'Những người này không thấy Flight của bạn và bạn không thấy Flight của họ.'
+	String get blockedLead => 'Những người này không thấy Flight của bạn và bạn không thấy Flight của họ.';
+
+	/// vi: 'Bạn chưa chặn ai'
+	String get blockedEmptyTitle => 'Bạn chưa chặn ai';
+
+	/// vi: 'Khi chặn một người từ Chi tiết Flight, người đó sẽ hiện ở đây.'
+	String get blockedEmpty => 'Khi chặn một người từ Chi tiết Flight, người đó sẽ hiện ở đây.';
+
+	/// vi: 'Chặn lúc {{time}}'
+	String blockedAt({required Object time}) => 'Chặn lúc ${time}';
+
+	/// vi: 'Bỏ chặn'
+	String get unblock => 'Bỏ chặn';
+
+	/// vi: 'Bỏ chặn {{name}}?'
+	String unblockTitle({required Object name}) => 'Bỏ chặn ${name}?';
+
+	/// vi: 'Hai bạn sẽ lại thấy Flight của nhau.'
+	String get unblockBody => 'Hai bạn sẽ lại thấy Flight của nhau.';
 }
 
 // Path: statusTag.flight
@@ -983,6 +1217,12 @@ class Translations$flight$banner$vi {
 
 	/// vi: 'Flight đã chơi xong.'
 	String get completed => 'Flight đã chơi xong.';
+
+	/// vi: 'Host {{name}} ghi nhận lúc {{time}}.'
+	String attendanceRecorded({required Object name, required Object time}) => 'Host ${name} ghi nhận lúc ${time}.';
+
+	/// vi: 'Đã qua giờ chơi. Host cần ghi nhận ai đã chơi.'
+	String get attendanceDue => 'Đã qua giờ chơi. Host cần ghi nhận ai đã chơi.';
 }
 
 // Path: flight.requests
@@ -1042,6 +1282,12 @@ class Translations$flight$members$vi {
 	String get callError => 'Không mở được trình gọi điện.';
 
 	late final Translations$flight$members$hidden$vi hidden = Translations$flight$members$hidden$vi.internal(_root);
+
+	/// vi: 'Đã chơi'
+	String get attended => 'Đã chơi';
+
+	/// vi: 'Vắng mặt'
+	String get noShow => 'Vắng mặt';
 }
 
 // Path: flight.action
@@ -1078,6 +1324,12 @@ class Translations$flight$action$vi {
 
 	/// vi: 'Không'
 	String get keep => 'Không';
+
+	/// vi: 'Ghi nhận buổi chơi'
+	String get recordAttendance => 'Ghi nhận buổi chơi';
+
+	/// vi: 'Sửa ghi nhận buổi chơi'
+	String get editAttendance => 'Sửa ghi nhận buổi chơi';
 }
 
 // Path: flight.join
@@ -1138,6 +1390,12 @@ class Translations$flight$withdraw$vi {
 
 	/// vi: 'Bạn đã rút khỏi Flight.'
 	String get done => 'Bạn đã rút khỏi Flight.';
+
+	/// vi: 'Lý do (không bắt buộc)'
+	String get reasonLabel => 'Lý do (không bắt buộc)';
+
+	/// vi: 'Ví dụ: bận việc đột xuất'
+	String get reasonHint => 'Ví dụ: bận việc đột xuất';
 }
 
 // Path: flight.close
@@ -1283,6 +1541,39 @@ class Translations$flight$courseRequest$vi {
 	late final Translations$flight$courseRequest$accept$vi accept = Translations$flight$courseRequest$accept$vi.internal(_root);
 	late final Translations$flight$courseRequest$decline$vi decline = Translations$flight$courseRequest$decline$vi.internal(_root);
 	late final Translations$flight$courseRequest$sheet$vi sheet = Translations$flight$courseRequest$sheet$vi.internal(_root);
+}
+
+// Path: createFlight.scheduleChange
+class Translations$createFlight$scheduleChange$vi {
+	Translations$createFlight$scheduleChange$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Đổi lịch Flight?'
+	String get title => 'Đổi lịch Flight?';
+
+	/// vi: 'Bạn đổi {{what}}. Thành viên đã vào Flight sẽ nhận thông báo lịch mới.'
+	String body({required Object what}) => 'Bạn đổi ${what}. Thành viên đã vào Flight sẽ nhận thông báo lịch mới.';
+
+	/// vi: 'Yêu cầu sân hiện tại sẽ bị hủy. Sau khi lưu, hãy gửi lại yêu cầu cho lịch mới.'
+	String get courseRequest => 'Yêu cầu sân hiện tại sẽ bị hủy. Sau khi lưu, hãy gửi lại yêu cầu cho lịch mới.';
+
+	/// vi: 'sân'
+	String get course => 'sân';
+
+	/// vi: 'ngày'
+	String get day => 'ngày';
+
+	/// vi: 'giờ'
+	String get time => 'giờ';
+
+	/// vi: 'Đổi lịch và lưu'
+	String get confirm => 'Đổi lịch và lưu';
+
+	/// vi: 'Xem lại'
+	String get review => 'Xem lại';
 }
 
 // Path: createFlight.error
@@ -1546,26 +1837,6 @@ class Translations$placeholder$trips$vi {
 	];
 }
 
-// Path: placeholder.notifications
-class Translations$placeholder$notifications$vi {
-	Translations$placeholder$notifications$vi.internal(this._root);
-
-	final Translations _root; // ignore: unused_field
-
-	// Translations
-
-	/// vi: 'Thông báo'
-	String get title => 'Thông báo';
-
-	/// vi: 'T18 · 21/12'
-	String get task => 'T18 · 21/12';
-
-	List<String> get items => [
-		'Hộp thông báo',
-		'Đăng ký push token (cần development build)',
-	];
-}
-
 // Path: validation.phone
 class Translations$validation$phone$vi {
 	Translations$validation$phone$vi.internal(this._root);
@@ -1705,6 +1976,171 @@ class Translations$errors$field$vi {
 	late final Translations$errors$field$description$vi description = Translations$errors$field$description$vi.internal(_root);
 	late final Translations$errors$field$message$vi message = Translations$errors$field$message$vi.internal(_root);
 	late final Translations$errors$field$reason$vi reason = Translations$errors$field$reason$vi.internal(_root);
+}
+
+// Path: notifications.type
+class Translations$notifications$type$vi {
+	Translations$notifications$type$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Có người xin vào Flight của bạn'
+	String get member_requested => 'Có người xin vào Flight của bạn';
+
+	/// vi: 'Host đã duyệt bạn vào Flight'
+	String get member_accepted => 'Host đã duyệt bạn vào Flight';
+
+	/// vi: 'Host chưa duyệt yêu cầu xin vào của bạn'
+	String get member_declined => 'Host chưa duyệt yêu cầu xin vào của bạn';
+
+	/// vi: 'Yêu cầu xin vào đã hết hạn do Flight hết hạn tuyển'
+	String get member_declined_expired => 'Yêu cầu xin vào đã hết hạn do Flight hết hạn tuyển';
+
+	/// vi: 'Một thành viên đã rút khỏi Flight của bạn'
+	String get member_withdrawn => 'Một thành viên đã rút khỏi Flight của bạn';
+
+	/// vi: 'Flight đã bị huỷ'
+	String get flight_cancelled => 'Flight đã bị huỷ';
+
+	/// vi: 'Host đã đổi lịch Flight'
+	String get flight_schedule_changed => 'Host đã đổi lịch Flight';
+
+	/// vi: 'Flight của bạn diễn ra trong 24 giờ tới'
+	String get flight_reminder_24h => 'Flight của bạn diễn ra trong 24 giờ tới';
+
+	/// vi: 'Flight của bạn đã hết hạn tuyển'
+	String get recruitment_expired => 'Flight của bạn đã hết hạn tuyển';
+
+	/// vi: 'Có yêu cầu sân mới'
+	String get course_request_new => 'Có yêu cầu sân mới';
+
+	/// vi: 'Sân đã xác nhận Flight'
+	String get course_request_confirmed => 'Sân đã xác nhận Flight';
+
+	/// vi: 'Sân đã từ chối yêu cầu sân'
+	String get course_request_rejected => 'Sân đã từ chối yêu cầu sân';
+
+	/// vi: 'Sân đề xuất giờ khác'
+	String get course_request_proposed_time => 'Sân đề xuất giờ khác';
+
+	/// vi: 'Host đã nhận giờ sân đề xuất'
+	String get course_request_proposal_accepted => 'Host đã nhận giờ sân đề xuất';
+
+	/// vi: 'Sân đã thu hồi xác nhận'
+	String get course_request_revoked => 'Sân đã thu hồi xác nhận';
+
+	/// vi: 'Host đã huỷ yêu cầu sân'
+	String get course_request_cancelled_by_host => 'Host đã huỷ yêu cầu sân';
+}
+
+// Path: trips.tab
+class Translations$trips$tab$vi {
+	Translations$trips$tab$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Sắp tới'
+	String get upcoming => 'Sắp tới';
+
+	/// vi: 'Đã chơi'
+	String get played => 'Đã chơi';
+
+	/// vi: 'Đã hủy'
+	String get cancelled => 'Đã hủy';
+}
+
+// Path: trips.role
+class Translations$trips$role$vi {
+	Translations$trips$role$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Bạn là Host'
+	String get host => 'Bạn là Host';
+
+	/// vi: 'Bạn đã tham gia'
+	String get member => 'Bạn đã tham gia';
+
+	/// vi: 'Chờ Host duyệt'
+	String get requested => 'Chờ Host duyệt';
+}
+
+// Path: trips.action
+class Translations$trips$action$vi {
+	Translations$trips$action$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Sân đề xuất giờ khác: đồng ý hoặc từ chối'
+	String get course_change_proposed => 'Sân đề xuất giờ khác: đồng ý hoặc từ chối';
+
+	/// vi: 'Host đã đổi lịch: xác nhận bạn còn tham gia'
+	String get reconfirm_change => 'Host đã đổi lịch: xác nhận bạn còn tham gia';
+
+	/// vi: 'Ghi nhận ai đã chơi'
+	String get record_attendance => 'Ghi nhận ai đã chơi';
+}
+
+// Path: trips.empty
+class Translations$trips$empty$vi {
+	Translations$trips$empty$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Chưa có chuyến sắp tới'
+	String get upcomingTitle => 'Chưa có chuyến sắp tới';
+
+	/// vi: 'Tìm một Flight hợp lịch hoặc tạo Flight mới.'
+	String get upcoming => 'Tìm một Flight hợp lịch hoặc tạo Flight mới.';
+
+	/// vi: 'Tìm Flight'
+	String get find => 'Tìm Flight';
+
+	/// vi: 'Chưa có chuyến đã chơi'
+	String get playedTitle => 'Chưa có chuyến đã chơi';
+
+	/// vi: 'Chuyến đã qua giờ chơi sẽ hiện ở đây.'
+	String get played => 'Chuyến đã qua giờ chơi sẽ hiện ở đây.';
+
+	/// vi: 'Không có chuyến đã hủy'
+	String get cancelledTitle => 'Không có chuyến đã hủy';
+
+	/// vi: 'Flight bị hủy, bạn rút hoặc không được duyệt sẽ hiện ở đây.'
+	String get cancelled => 'Flight bị hủy, bạn rút hoặc không được duyệt sẽ hiện ở đây.';
+}
+
+// Path: moderation.reasons
+class Translations$moderation$reasons$vi {
+	Translations$moderation$reasons$vi.internal(this._root);
+
+	final Translations _root; // ignore: unused_field
+
+	// Translations
+
+	/// vi: 'Spam, quảng cáo'
+	String get spam => 'Spam, quảng cáo';
+
+	/// vi: 'Lời lẽ không phù hợp'
+	String get abuse => 'Lời lẽ không phù hợp';
+
+	/// vi: 'Hẹn rồi không đến'
+	String get noShow => 'Hẹn rồi không đến';
+
+	/// vi: 'Thông tin giả'
+	String get fake => 'Thông tin giả';
+
+	/// vi: 'Lý do khác'
+	String get other => 'Lý do khác';
 }
 
 // Path: course.detail.audience
@@ -2333,6 +2769,8 @@ extension on Translations {
 			'flight.banner.cancelled' => ({required Object time}) => 'Flight đã hủy lúc ${time}.',
 			'flight.banner.cancelReason' => ({required Object reason}) => 'Lý do: ${reason}',
 			'flight.banner.completed' => 'Flight đã chơi xong.',
+			'flight.banner.attendanceRecorded' => ({required Object name, required Object time}) => 'Host ${name} ghi nhận lúc ${time}.',
+			'flight.banner.attendanceDue' => 'Đã qua giờ chơi. Host cần ghi nhận ai đã chơi.',
 			'flight.requests.title' => ({required Object count}) => 'Yêu cầu tham gia (${count})',
 			'flight.requests.noHandicap' => 'Chưa khai handicap',
 			'flight.requests.handicap' => ({required Object value}) => 'Handicap ${value}',
@@ -2348,6 +2786,8 @@ extension on Translations {
 			'flight.members.callError' => 'Không mở được trình gọi điện.',
 			'flight.members.hidden.not_member' => 'Số điện thoại chỉ hiện với thành viên Flight.',
 			'flight.members.hidden.not_consented' => 'Người này chưa đồng ý chia sẻ số điện thoại.',
+			'flight.members.attended' => 'Đã chơi',
+			'flight.members.noShow' => 'Vắng mặt',
 			'flight.action.requestJoin' => 'Xin vào Flight',
 			'flight.action.cancelRequest' => 'Hủy yêu cầu',
 			'flight.action.withdraw' => 'Rút khỏi Flight',
@@ -2357,6 +2797,8 @@ extension on Translations {
 			'flight.action.reopen' => 'Mở tuyển lại',
 			'flight.action.cancel' => 'Hủy Flight',
 			'flight.action.keep' => 'Không',
+			'flight.action.recordAttendance' => 'Ghi nhận buổi chơi',
+			'flight.action.editAttendance' => 'Sửa ghi nhận buổi chơi',
 			'flight.join.title' => 'Xin vào Flight',
 			'flight.join.messageLabel' => 'Lời nhắn cho Host (không bắt buộc)',
 			'flight.join.messageHint' => 'Ví dụ: mình chơi khoảng 18 gậy',
@@ -2368,6 +2810,8 @@ extension on Translations {
 			'flight.withdraw.policy' => ({required Object policy}) => 'Chính sách hủy của sân: ${policy}',
 			'flight.withdraw.confirm' => 'Rút khỏi Flight',
 			'flight.withdraw.done' => 'Bạn đã rút khỏi Flight.',
+			'flight.withdraw.reasonLabel' => 'Lý do (không bắt buộc)',
+			'flight.withdraw.reasonHint' => 'Ví dụ: bận việc đột xuất',
 			'flight.close.title' => 'Đóng tuyển?',
 			'flight.close.body' => 'Flight sẽ không nhận thêm người và các yêu cầu đang chờ sẽ bị từ chối. Không mở lại được.',
 			'flight.close.confirm' => 'Đóng tuyển',
@@ -2455,7 +2899,15 @@ extension on Translations {
 			'createFlight.created' => 'Đã tạo Flight.',
 			'createFlight.saved' => 'Đã lưu thay đổi.',
 			'createFlight.noChanges' => 'Chưa có thay đổi nào.',
-			'createFlight.lockedNote' => 'Đổi sân, ngày hoặc giờ chưa làm được trong bản này. Muốn đổi, hãy hủy Flight và tạo Flight mới.',
+			'createFlight.scheduleNote' => ({required Object minutes}) => 'Đổi sân, đổi ngày hoặc dời giờ quá ${minutes} phút là đổi lịch: thành viên sẽ được báo lịch mới.',
+			'createFlight.scheduleChange.title' => 'Đổi lịch Flight?',
+			'createFlight.scheduleChange.body' => ({required Object what}) => 'Bạn đổi ${what}. Thành viên đã vào Flight sẽ nhận thông báo lịch mới.',
+			'createFlight.scheduleChange.courseRequest' => 'Yêu cầu sân hiện tại sẽ bị hủy. Sau khi lưu, hãy gửi lại yêu cầu cho lịch mới.',
+			'createFlight.scheduleChange.course' => 'sân',
+			'createFlight.scheduleChange.day' => 'ngày',
+			'createFlight.scheduleChange.time' => 'giờ',
+			'createFlight.scheduleChange.confirm' => 'Đổi lịch và lưu',
+			'createFlight.scheduleChange.review' => 'Xem lại',
 			'createFlight.staleReloaded' => 'Flight vừa được người khác sửa. Đã tải lại, kiểm tra rồi lưu lại.',
 			'createFlight.error.tooSoon' => ({required Object hours}) => 'Giờ chơi phải sau hiện tại ít nhất ${hours} giờ.',
 			'createFlight.error.deadlineAfterTee' => 'Hạn tuyển phải trước giờ chơi.',
@@ -2472,6 +2924,7 @@ extension on Translations {
 			'tabs.trips' => 'Chuyến',
 			'tabs.notifications' => 'Thông báo',
 			'tabs.profile' => 'Hồ sơ',
+			'tabs.badge' => ({required Object count}) => '${count} mục mới',
 			'auth.login.title' => 'Chào mừng đến FlyGolf',
 			'auth.login.lead' => 'Đăng nhập bằng số điện thoại. Chúng tôi gửi mã 6 số để xác nhận, không cần mật khẩu.',
 			'auth.login.phoneLabel' => 'Số điện thoại',
@@ -2540,20 +2993,16 @@ extension on Translations {
 			'profile.area' => ({required Object area}) => 'Khu vực: ${area}',
 			'profile.handicap' => ({required Object value}) => 'Handicap tự khai: ${value}',
 			'profile.devKit' => 'Bộ component (dev)',
-			'profile.todo.0' => 'Sửa hồ sơ',
-			'profile.todo.1' => 'Chia sẻ số điện thoại',
-			'profile.todo.2' => 'Danh sách đã chặn',
-			'profile.todo.3' => 'Yêu cầu xóa tài khoản',
+			'profile.privacy' => 'Quyền riêng tư',
+			'profile.sharePhone' => 'Chia sẻ số điện thoại',
+			'profile.sharePhoneHint' => 'Thành viên cùng Flight thấy số của bạn để liên lạc. Người ngoài Flight không thấy.',
+			'profile.blocked' => 'Người đã chặn',
 			'placeholder.trips.title' => 'Chuyến của tôi',
 			'placeholder.trips.task' => 'T18 · 21/12',
 			'placeholder.trips.items.0' => 'Sắp tới, Đã chơi, Đã hủy',
 			'placeholder.trips.items.1' => 'Hủy hoặc rút khỏi Flight',
 			'placeholder.trips.items.2' => 'Xác nhận đổi giờ',
 			'placeholder.trips.items.3' => 'Ghi nhận đã chơi',
-			'placeholder.notifications.title' => 'Thông báo',
-			'placeholder.notifications.task' => 'T18 · 21/12',
-			'placeholder.notifications.items.0' => 'Hộp thông báo',
-			'placeholder.notifications.items.1' => 'Đăng ký push token (cần development build)',
 			'validation.phone.INVALID' => 'Số chưa đúng. Nhập số di động 10 số, ví dụ 0912 345 678.',
 			'validation.handicap.NOT_NUMBER' => 'Handicap phải là số, ví dụ 18 hoặc 18.5.',
 			'validation.handicap.PRECISION' => 'Handicap chỉ có tối đa 1 chữ số thập phân.',
@@ -2607,6 +3056,103 @@ extension on Translations {
 			'errors.field.message.MAX' => 'Lời nhắn tối đa 300 ký tự.',
 			'errors.field.reason.REQUIRED' => 'Nhập lý do hủy.',
 			'errors.field.reason.MAX' => 'Lý do tối đa 300 ký tự.',
+			'notifications.title' => 'Thông báo',
+			'notifications.readAll' => 'Đọc tất cả',
+			'notifications.unread' => 'Chưa đọc',
+			'notifications.emptyTitle' => 'Chưa có thông báo',
+			'notifications.empty' => 'Khi Host duyệt bạn, sân xác nhận hay Flight đổi lịch, thông báo sẽ hiện ở đây.',
+			'notifications.loadMoreError' => 'Chưa tải thêm được thông báo.',
+			'notifications.reason' => ({required Object reason}) => 'Lý do: ${reason}',
+			'notifications.proposed' => ({required Object time}) => 'Giờ sân đề xuất: ${time}',
+			'notifications.typeUnknown' => 'Có cập nhật mới về Flight của bạn',
+			'notifications.type.member_requested' => 'Có người xin vào Flight của bạn',
+			'notifications.type.member_accepted' => 'Host đã duyệt bạn vào Flight',
+			'notifications.type.member_declined' => 'Host chưa duyệt yêu cầu xin vào của bạn',
+			'notifications.type.member_declined_expired' => 'Yêu cầu xin vào đã hết hạn do Flight hết hạn tuyển',
+			'notifications.type.member_withdrawn' => 'Một thành viên đã rút khỏi Flight của bạn',
+			'notifications.type.flight_cancelled' => 'Flight đã bị huỷ',
+			'notifications.type.flight_schedule_changed' => 'Host đã đổi lịch Flight',
+			'notifications.type.flight_reminder_24h' => 'Flight của bạn diễn ra trong 24 giờ tới',
+			'notifications.type.recruitment_expired' => 'Flight của bạn đã hết hạn tuyển',
+			'notifications.type.course_request_new' => 'Có yêu cầu sân mới',
+			'notifications.type.course_request_confirmed' => 'Sân đã xác nhận Flight',
+			'notifications.type.course_request_rejected' => 'Sân đã từ chối yêu cầu sân',
+			'notifications.type.course_request_proposed_time' => 'Sân đề xuất giờ khác',
+			'notifications.type.course_request_proposal_accepted' => 'Host đã nhận giờ sân đề xuất',
+			'notifications.type.course_request_revoked' => 'Sân đã thu hồi xác nhận',
+			'notifications.type.course_request_cancelled_by_host' => 'Host đã huỷ yêu cầu sân',
+			'trips.title' => 'Chuyến của tôi',
+			'trips.tabsLabel' => 'Nhóm chuyến',
+			'trips.tab.upcoming' => 'Sắp tới',
+			'trips.tab.played' => 'Đã chơi',
+			'trips.tab.cancelled' => 'Đã hủy',
+			'trips.needsYou' => 'Cần bạn xử lý',
+			'trips.others' => 'Chuyến khác',
+			'trips.role.host' => 'Bạn là Host',
+			'trips.role.member' => 'Bạn đã tham gia',
+			'trips.role.requested' => 'Chờ Host duyệt',
+			'trips.action.course_change_proposed' => 'Sân đề xuất giờ khác: đồng ý hoặc từ chối',
+			'trips.action.reconfirm_change' => 'Host đã đổi lịch: xác nhận bạn còn tham gia',
+			'trips.action.record_attendance' => 'Ghi nhận ai đã chơi',
+			'trips.people' => ({required Object accepted, required Object capacity}) => '${accepted}/${capacity} người',
+			'trips.notRecorded' => 'Chưa ghi nhận buổi chơi',
+			'trips.youAttended' => 'Bạn: Đã chơi',
+			'trips.youNoShow' => 'Bạn: Vắng mặt',
+			'trips.recordedBy' => ({required Object name, required Object time}) => '${name} ghi nhận lúc ${time}',
+			'trips.flightCancelled' => 'Flight đã hủy',
+			'trips.reason' => ({required Object reason}) => 'Lý do: ${reason}',
+			'trips.withdrawn' => 'Bạn đã rút khỏi Flight',
+			'trips.declined' => 'Không được duyệt',
+			'trips.expired' => 'Hết hạn: Host chưa duyệt trước giờ chơi',
+			'trips.empty.upcomingTitle' => 'Chưa có chuyến sắp tới',
+			'trips.empty.upcoming' => 'Tìm một Flight hợp lịch hoặc tạo Flight mới.',
+			'trips.empty.find' => 'Tìm Flight',
+			'trips.empty.playedTitle' => 'Chưa có chuyến đã chơi',
+			'trips.empty.played' => 'Chuyến đã qua giờ chơi sẽ hiện ở đây.',
+			'trips.empty.cancelledTitle' => 'Không có chuyến đã hủy',
+			'trips.empty.cancelled' => 'Flight bị hủy, bạn rút hoặc không được duyệt sẽ hiện ở đây.',
+			'trips.loadMoreError' => 'Không tải thêm được chuyến.',
+			'attendance.title' => 'Ghi nhận buổi chơi',
+			'attendance.hint' => 'Chọn Đã chơi hoặc Vắng mặt cho từng người, kể cả bạn.',
+			'attendance.editHint' => 'Bạn có thể sửa ghi nhận trong 7 ngày kể từ lần ghi đầu.',
+			'attendance.attended' => 'Đã chơi',
+			'attendance.noShow' => 'Vắng mặt',
+			'attendance.choiceFor' => ({required Object name}) => '${name}: đã chơi hay vắng mặt',
+			'attendance.save' => 'Lưu ghi nhận',
+			'attendance.saving' => 'Đang lưu…',
+			'attendance.saved' => 'Đã lưu ghi nhận buổi chơi.',
+			'attendance.membersChanged' => 'Danh sách thành viên vừa thay đổi. Hãy chọn lại.',
+			'attendance.notAllowed' => 'Chưa tới giờ chơi hoặc đã quá 7 ngày để sửa ghi nhận.',
+			'moderation.memberActions' => ({required Object name}) => 'Tùy chọn cho ${name}',
+			'moderation.reportUser' => 'Báo cáo người này',
+			_ => null,
+		} ?? switch (path) {
+			'moderation.blockUser' => 'Chặn người này',
+			'moderation.reportUserTitle' => ({required Object name}) => 'Báo cáo ${name}',
+			'moderation.reportFlight' => 'Báo cáo Flight',
+			'moderation.reportBody' => 'Chọn lý do hoặc mô tả ngắn. Đội ngũ FlyGolf sẽ xem xét; người bị báo cáo không biết ai đã báo cáo.',
+			'moderation.reasons.spam' => 'Spam, quảng cáo',
+			'moderation.reasons.abuse' => 'Lời lẽ không phù hợp',
+			'moderation.reasons.noShow' => 'Hẹn rồi không đến',
+			'moderation.reasons.fake' => 'Thông tin giả',
+			'moderation.reasons.other' => 'Lý do khác',
+			'moderation.detailLabel' => 'Mô tả thêm (không bắt buộc)',
+			'moderation.detailHint' => 'Chuyện gì đã xảy ra?',
+			'moderation.reasonRequired' => 'Chọn một lý do hoặc nhập mô tả.',
+			'moderation.send' => 'Gửi báo cáo',
+			'moderation.reported' => 'Đã gửi báo cáo. Cảm ơn bạn.',
+			'moderation.blockTitle' => ({required Object name}) => 'Chặn ${name}?',
+			'moderation.blockBody' => 'Hai bạn sẽ không thấy Flight của nhau và không xin vào Flight của nhau được. Bạn có thể bỏ chặn trong Hồ sơ.',
+			'moderation.blockConfirm' => 'Chặn',
+			'moderation.blocked' => ({required Object name}) => 'Đã chặn ${name}.',
+			'moderation.blockedTitle' => 'Người đã chặn',
+			'moderation.blockedLead' => 'Những người này không thấy Flight của bạn và bạn không thấy Flight của họ.',
+			'moderation.blockedEmptyTitle' => 'Bạn chưa chặn ai',
+			'moderation.blockedEmpty' => 'Khi chặn một người từ Chi tiết Flight, người đó sẽ hiện ở đây.',
+			'moderation.blockedAt' => ({required Object time}) => 'Chặn lúc ${time}',
+			'moderation.unblock' => 'Bỏ chặn',
+			'moderation.unblockTitle' => ({required Object name}) => 'Bỏ chặn ${name}?',
+			'moderation.unblockBody' => 'Hai bạn sẽ lại thấy Flight của nhau.',
 			_ => null,
 		};
 	}

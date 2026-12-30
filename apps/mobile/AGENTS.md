@@ -37,6 +37,7 @@ fvm flutter test integration_test --dart-define=API_URL=http://10.0.2.2:8080/api
 | `lib/api/` | Dio client (Bearer, one shared refresh on 401), `ApiError`, token store, `generated/` |
 | `lib/components/` | Shared UI (`ui/`: button, input, card, chip, segmented, status tag, avatar), loading/error states |
 | `lib/i18n/` | `vi.json`, `en.json`, generated `strings*.g.dart`, `language.dart` |
+| `lib/push/` | Firebase start-up from build-time settings (`--dart-define-from-file=firebase.json`, see `firebase.example.json`), FCM token provider. Push is off without the settings |
 | `lib/theme/` | `theme.dart`, generated `tokens.g.dart` |
 | `lib/profile/`, `lib/util/`, `lib/storage/` | Avatar picker and crop, phone/handicap/legal helpers, secure key-value store |
 

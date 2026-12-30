@@ -10,6 +10,7 @@ class AppChip extends StatelessWidget {
     this.selected = false,
     this.onTap,
     this.disabled = false,
+    this.wrap = false,
   });
 
   final String label;
@@ -17,8 +18,15 @@ class AppChip extends StatelessWidget {
   final VoidCallback? onTap;
   final bool disabled;
 
+  /// Lets a long label wrap onto more lines instead of being cut (for example report reasons at
+  /// large text sizes); the chip then has rounded corners instead of pill ends.
+  final bool wrap;
+
   @override
   Widget build(BuildContext context) {
+    final side = BorderSide(
+      color: selected ? AppColors.primary : AppColors.border,
+    );
     return Semantics(
       button: true,
       selected: selected,
@@ -29,11 +37,12 @@ class AppChip extends StatelessWidget {
         opacity: disabled ? 0.45 : 1,
         child: Material(
           color: selected ? AppColors.primarySoft : AppColors.surface,
-          shape: StadiumBorder(
-            side: BorderSide(
-              color: selected ? AppColors.primary : AppColors.border,
-            ),
-          ),
+          shape: wrap
+              ? RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(AppRadius.input),
+                  side: side,
+                )
+              : StadiumBorder(side: side),
           clipBehavior: Clip.antiAlias,
           child: InkWell(
             onTap: disabled ? null : onTap,
@@ -51,8 +60,8 @@ class AppChip extends StatelessWidget {
                 heightFactor: 1,
                 child: Text(
                   label,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
+                  maxLines: wrap ? null : 1,
+                  overflow: wrap ? null : TextOverflow.ellipsis,
                   style: AppTypography.caption.copyWith(
                     fontWeight: AppTypography.bodyStrong.fontWeight,
                     color: selected ? AppColors.primary : AppColors.text,

@@ -194,7 +194,9 @@
       "closed": "The Host stopped taking players.",
       "cancelled": "Flight cancelled at {{time}}.",
       "cancelReason": "Reason: {{reason}}",
-      "completed": "This Flight has been played."
+      "completed": "This Flight has been played.",
+      "attendanceRecorded": "Recorded by Host {{name}} at {{time}}.",
+      "attendanceDue": "The tee time has passed. The Host needs to record who played."
     },
     "requests": {
       "title": "Join requests ({{count}})",
@@ -215,7 +217,9 @@
       "hidden": {
         "not_member": "Phone numbers are shown only to Flight members.",
         "not_consented": "This person has not agreed to share their phone number."
-      }
+      },
+      "attended": "Played",
+      "noShow": "No-show"
     },
     "action": {
       "requestJoin": "Ask to join",
@@ -226,7 +230,9 @@
       "close": "Close recruiting",
       "reopen": "Reopen recruiting",
       "cancel": "Cancel Flight",
-      "keep": "No"
+      "keep": "No",
+      "recordAttendance": "Record who played",
+      "editAttendance": "Edit who played"
     },
     "join": {
       "title": "Ask to join",
@@ -243,7 +249,9 @@
       "body": "Your slot opens up for others. The Host will be told.",
       "policy": "Course cancellation policy: {{policy}}",
       "confirm": "Leave Flight",
-      "done": "You left the Flight."
+      "done": "You left the Flight.",
+      "reasonLabel": "Reason (optional)",
+      "reasonHint": "For example: something came up"
     },
     "close": {
       "title": "Close recruiting?",
@@ -348,7 +356,17 @@
     "created": "Flight created.",
     "saved": "Changes saved.",
     "noChanges": "Nothing has changed.",
-    "lockedNote": "Changing the course, date or time is not available yet. To change them, cancel this Flight and create a new one.",
+    "scheduleNote": "Changing the course or the day, or moving the time by more than {{minutes}} minutes, changes the schedule: members are told the new one.",
+    "scheduleChange": {
+      "title": "Change the schedule?",
+      "body": "You are changing the {{what}}. Members already in the Flight will be notified of the new schedule.",
+      "courseRequest": "The current course request will be cancelled. After saving, send a new request for the new schedule.",
+      "course": "course",
+      "day": "day",
+      "time": "time",
+      "confirm": "Change and save",
+      "review": "Review"
+    },
     "staleReloaded": "Someone else just edited this Flight. It has been reloaded; check it and save again.",
     "error": {
       "tooSoon": "The play time must be at least {{hours}} hours from now.",
@@ -370,7 +388,8 @@
     "flights": "Flights",
     "trips": "Trips",
     "notifications": "Alerts",
-    "profile": "Profile"
+    "profile": "Profile",
+    "badge": "{{count}} new"
   },
   "auth": {
     "login": {
@@ -479,18 +498,21 @@
     "area": "Area: {{area}}",
     "handicap": "Self-reported handicap: {{value}}",
     "devKit": "Component kit (dev)",
-    "todo": ["Edit profile", "Share phone number", "Blocked list", "Request account deletion"]
+    "privacy": "Privacy",
+    "sharePhone": "Share my phone number",
+    "sharePhoneHint": "Members of the same Flight can see your number to get in touch. People outside the Flight cannot.",
+    "blocked": "Blocked people"
   },
   "placeholder": {
     "trips": {
       "title": "My trips",
       "task": "T18 · Dec 21",
-      "items": ["Upcoming, Played, Cancelled", "Cancel or leave a Flight", "Confirm a time change", "Mark as played"]
-    },
-    "notifications": {
-      "title": "Alerts",
-      "task": "T18 · Dec 21",
-      "items": ["Inbox", "Register push token (needs a development build)"]
+      "items": [
+        "Upcoming, Played, Cancelled",
+        "Cancel or leave a Flight",
+        "Confirm a time change",
+        "Mark as played"
+      ]
     }
   },
   "validation": {
@@ -591,5 +613,120 @@
         "MAX": "Reason can be at most 300 characters."
       }
     }
+  },
+  "notifications": {
+    "title": "Notifications",
+    "readAll": "Mark all read",
+    "unread": "Unread",
+    "emptyTitle": "No notifications yet",
+    "empty": "When a Host accepts you, a course confirms or a Flight is rescheduled, you will see it here.",
+    "loadMoreError": "Could not load more notifications.",
+    "reason": "Reason: {{reason}}",
+    "proposed": "Course's proposed time: {{time}}",
+    "typeUnknown": "There is an update on your Flight",
+    "type": {
+      "member_requested": "Someone asked to join your Flight",
+      "member_accepted": "The Host accepted you into the Flight",
+      "member_declined": "The Host did not accept your join request",
+      "member_declined_expired": "Your join request expired because recruiting ended",
+      "member_withdrawn": "A member left your Flight",
+      "flight_cancelled": "The Flight was cancelled",
+      "flight_schedule_changed": "The Host changed the Flight schedule",
+      "flight_reminder_24h": "Your Flight is within the next 24 hours",
+      "recruitment_expired": "Recruiting for your Flight has ended",
+      "course_request_new": "New course request",
+      "course_request_confirmed": "The course confirmed the Flight",
+      "course_request_rejected": "The course declined the request",
+      "course_request_proposed_time": "The course proposed another time",
+      "course_request_proposal_accepted": "The Host took the course's proposed time",
+      "course_request_revoked": "The course withdrew its confirmation",
+      "course_request_cancelled_by_host": "The Host cancelled the course request"
+    }
+  },
+  "trips": {
+    "title": "My trips",
+    "tabsLabel": "Trip group",
+    "tab": {
+      "upcoming": "Upcoming",
+      "played": "Played",
+      "cancelled": "Cancelled"
+    },
+    "needsYou": "Needs you",
+    "others": "Other trips",
+    "role": {
+      "host": "You are the Host",
+      "member": "You joined",
+      "requested": "Waiting for the Host"
+    },
+    "action": {
+      "course_change_proposed": "The course proposed another time: accept or decline",
+      "reconfirm_change": "The Host changed the schedule: confirm you are still in",
+      "record_attendance": "Record who played"
+    },
+    "people": "{{accepted}}/{{capacity}} players",
+    "notRecorded": "Attendance not recorded yet",
+    "youAttended": "You: Played",
+    "youNoShow": "You: No-show",
+    "recordedBy": "Recorded by {{name}} at {{time}}",
+    "flightCancelled": "Flight cancelled",
+    "reason": "Reason: {{reason}}",
+    "withdrawn": "You left the Flight",
+    "declined": "Not accepted",
+    "expired": "Expired: the Host did not answer before the tee time",
+    "empty": {
+      "upcomingTitle": "No upcoming trips",
+      "upcoming": "Find a Flight that fits your schedule, or create one.",
+      "find": "Find a Flight",
+      "playedTitle": "No played trips yet",
+      "played": "Trips past their tee time show up here.",
+      "cancelledTitle": "No cancelled trips",
+      "cancelled": "Flights that were cancelled, that you left or were not accepted to show up here."
+    },
+    "loadMoreError": "Could not load more trips."
+  },
+  "attendance": {
+    "title": "Record who played",
+    "hint": "Choose Played or No-show for each person, including you.",
+    "editHint": "You can edit this record for 7 days after it was first saved.",
+    "attended": "Played",
+    "noShow": "No-show",
+    "choiceFor": "{{name}}: played or no-show",
+    "save": "Save record",
+    "saving": "Saving…",
+    "saved": "Saved who played.",
+    "membersChanged": "The member list just changed. Please choose again.",
+    "notAllowed": "The tee time has not passed yet, or the 7 days to edit are over."
+  },
+  "moderation": {
+    "memberActions": "Options for {{name}}",
+    "reportUser": "Report this person",
+    "blockUser": "Block this person",
+    "reportUserTitle": "Report {{name}}",
+    "reportFlight": "Report Flight",
+    "reportBody": "Pick a reason or describe briefly. The FlyGolf team will review it; the person reported does not learn who reported them.",
+    "reasons": {
+      "spam": "Spam or ads",
+      "abuse": "Inappropriate language",
+      "noShow": "Did not show up",
+      "fake": "Fake information",
+      "other": "Other reason"
+    },
+    "detailLabel": "More detail (optional)",
+    "detailHint": "What happened?",
+    "reasonRequired": "Pick a reason or write a description.",
+    "send": "Send report",
+    "reported": "Report sent. Thank you.",
+    "blockTitle": "Block {{name}}?",
+    "blockBody": "You will not see each other's Flights or be able to join them. You can unblock in Profile.",
+    "blockConfirm": "Block",
+    "blocked": "Blocked {{name}}.",
+    "blockedTitle": "Blocked people",
+    "blockedLead": "These people cannot see your Flights and you cannot see theirs.",
+    "blockedEmptyTitle": "You have not blocked anyone",
+    "blockedEmpty": "When you block someone from a Flight, they appear here.",
+    "blockedAt": "Blocked at {{time}}",
+    "unblock": "Unblock",
+    "unblockTitle": "Unblock {{name}}?",
+    "unblockBody": "You will see each other's Flights again."
   }
 }

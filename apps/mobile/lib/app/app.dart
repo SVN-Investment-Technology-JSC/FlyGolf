@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../i18n/strings.g.dart';
+import '../push/push.dart';
 import '../theme/theme.dart';
 import 'router.dart';
 
@@ -10,6 +11,8 @@ class FlyGolfApp extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
+    // Registers the FCM token and handles pushes while signed in (only when push is configured).
+    ref.watch(pushRegistrationProvider);
     return MaterialApp.router(
       title: 'FlyGolf',
       theme: buildTheme(),

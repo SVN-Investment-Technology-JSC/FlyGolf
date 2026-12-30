@@ -7,9 +7,13 @@ import '../auth/session.dart';
 import '../auth/status.dart';
 import '../courses/course_detail_screen.dart';
 import '../courses/explore_screen.dart';
+import '../flights/attendance_screen.dart';
 import '../flights/create_flight_screen.dart';
 import '../flights/flight_detail_screen.dart';
 import '../flights/flights_screen.dart';
+import '../moderation/blocked_users_screen.dart';
+import '../notifications/notifications_screen.dart';
+import '../trips/trips_screen.dart';
 import '../util/legal.dart';
 import 'screens/auth/legal.dart';
 import 'screens/auth/login.dart';
@@ -17,7 +21,6 @@ import 'screens/auth/otp.dart';
 import 'screens/auth/register.dart';
 import 'screens/boot.dart';
 import 'screens/setup_profile.dart';
-import 'screens/tabs/placeholders.dart';
 import 'screens/tabs/profile.dart';
 import 'screens/tabs/tab_shell.dart';
 import 'screens/ui_kit.dart';
@@ -38,12 +41,36 @@ abstract final class Routes {
   static String flightAtCourse(String courseId, String id) =>
       '/explore/courses/$courseId/flights/$id';
   static const trips = '/trips';
+  static String tripFlight(String id) => '/trips/flights/$id';
   static const notifications = '/notifications';
+  static String notificationFlight(String id) => '/notifications/flights/$id';
   static const profile = '/profile';
+  static const blockedUsers = '/profile/blocked';
   static const uiKit = '/ui-kit';
 
   static String legal(LegalDoc doc) => '/legal/${doc.name}';
 }
+
+/// Flight details with its edit and attendance screens, mounted under each tab that opens Flights.
+GoRoute _flightRoute(String path) => GoRoute(
+  path: path,
+  builder: (_, s) => FlightDetailScreen(
+    flightId: s.pathParameters['flightId']!,
+    courseId: s.pathParameters['courseId'],
+  ),
+  routes: [
+    GoRoute(
+      path: 'edit',
+      builder: (_, s) =>
+          CreateFlightScreen(flightId: s.pathParameters['flightId']!),
+    ),
+    GoRoute(
+      path: 'attendance',
+      builder: (_, s) =>
+          AttendanceScreen(flightId: s.pathParameters['flightId']!),
+    ),
+  ],
+);
 
 bool _isAuthPath(String loc) =>
     loc.startsWith(Routes.login) || loc.startsWith('/legal/');
@@ -125,7 +152,7 @@ final routerProvider = Provider<GoRouter>((ref) {
           for (final (path, screen) in [
             (Routes.explore, const ExploreScreen()),
             (Routes.flights, const FlightsScreen()),
-            (Routes.trips, const TripsScreen()),
+            (Routes.trips, const MyTripsScreen()),
             (Routes.notifications, const NotificationsScreen()),
             (Routes.profile, const ProfileScreen()),
           ])
@@ -148,21 +175,7 @@ final routerProvider = Provider<GoRouter>((ref) {
                               courseId: s.pathParameters['courseId']!,
                             ),
                           ),
-                          GoRoute(
-                            path: 'flights/:flightId',
-                            builder: (_, s) => FlightDetailScreen(
-                              flightId: s.pathParameters['flightId']!,
-                              courseId: s.pathParameters['courseId'],
-                            ),
-                            routes: [
-                              GoRoute(
-                                path: 'edit',
-                                builder: (_, s) => CreateFlightScreen(
-                                  flightId: s.pathParameters['flightId']!,
-                                ),
-                              ),
-                            ],
-                          ),
+                          _flightRoute('flights/:flightId'),
                         ],
                       ),
                     if (path == Routes.flights) ...[
@@ -171,21 +184,16 @@ final routerProvider = Provider<GoRouter>((ref) {
                         path: 'create',
                         builder: (_, _) => const CreateFlightScreen(),
                       ),
-                      GoRoute(
-                        path: ':flightId',
-                        builder: (_, s) => FlightDetailScreen(
-                          flightId: s.pathParameters['flightId']!,
-                        ),
-                        routes: [
-                          GoRoute(
-                            path: 'edit',
-                            builder: (_, s) => CreateFlightScreen(
-                              flightId: s.pathParameters['flightId']!,
-                            ),
-                          ),
-                        ],
-                      ),
+                      _flightRoute(':flightId'),
                     ],
+                    // Flights opened from Trips or Notifications stay in that tab.
+                    if (path == Routes.trips || path == Routes.notifications)
+                      _flightRoute('flights/:flightId'),
+                    if (path == Routes.profile)
+                      GoRoute(
+                        path: 'blocked',
+                        builder: (_, _) => const BlockedUsersScreen(),
+                      ),
                   ],
                 ),
               ],

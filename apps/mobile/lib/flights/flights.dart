@@ -280,10 +280,33 @@ class FlightDetailNotifier extends AsyncNotifier<FlightDetail> {
   Future<void> cancelJoinRequest() =>
       _run((api) => api.flights.cancelJoinRequest(flightId: Uuid(id)));
 
-  Future<void> withdraw() => _run(
-    (api) => api.flights.withdrawFromFlight(
+  /// Leaves the Flight; [reason] is optional and shown to the Host.
+  Future<void> withdraw([String? reason]) {
+    final text = (reason ?? '').trim();
+    return _run(
+      (api) => api.flights.withdrawFromFlight(
+        flightId: Uuid(id),
+        body: WithdrawFromFlightRequest(reason: text.isEmpty ? null : text),
+      ),
+    );
+  }
+
+  /// Host records who played (FR-25, BR-12): `true` = attended, `false` = no-show, for every
+  /// accepted member including the Host. Calling it again edits the record (within 7 days).
+  Future<void> recordAttendance(Map<String, bool> attended) => _run(
+    (api) => api.flights.recordAttendance(
       flightId: Uuid(id),
-      body: const WithdrawFromFlightRequest(),
+      body: RecordAttendanceRequest(
+        items: [
+          for (final e in attended.entries)
+            RecordAttendanceRequestItemsItem(
+              memberId: Uuid(e.key),
+              status: e.value
+                  ? RecordAttendanceRequestItemsItemStatus.attended
+                  : RecordAttendanceRequestItemsItemStatus.noShow,
+            ),
+        ],
+      ),
     ),
   );
 
@@ -310,13 +333,10 @@ class FlightDetailNotifier extends AsyncNotifier<FlightDetail> {
     ),
   );
 
-  /// Edit without changing the schedule (T11 Q1 = B): never send course or tee time here.
-  Future<void> edit(UpdateFlightInput input) {
-    assert(input.courseId == null && input.teeTime == null);
-    return _run(
-      (api) => api.flights.updateFlight(flightId: Uuid(id), body: input),
-    );
-  }
+  /// Host edits the Flight (T18.S3). A new course, day or a tee time moved past the threshold is
+  /// a schedule change: the API tells members and cancels the open course request (BR-08).
+  Future<void> edit(UpdateFlightInput input) =>
+      _run((api) => api.flights.updateFlight(flightId: Uuid(id), body: input));
 
   /// Host sends the course request (T17). The API takes the wanted time and player count from the
   /// Flight; [hostPhoneConsent] is always true because the form blocks sending without it.
