@@ -415,6 +415,31 @@ export class CourseRequestsService {
         note = input.note.trim() || null;
       }
     }
+    let slots: string[] | null = null;
+    if (input?.slots !== undefined && input?.slots !== null) {
+      if (!Array.isArray(input.slots) || input.slots.length < 1 || input.slots.length > 6) {
+        fields.push({
+          field: 'slots',
+          code: 'INVALID_LENGTH',
+          message: 'Danh sách khung giờ (slots) phải từ 1 đến 6 giờ.',
+        });
+      } else {
+        const parsed: string[] = [];
+        for (const item of input.slots) {
+          const d = typeof item === 'string' ? new Date(item.trim()) : null;
+          if (!d || Number.isNaN(d.getTime()) || d.getTime() <= Date.now()) {
+            fields.push({
+              field: 'slots',
+              code: 'INVALID_DATETIME',
+              message: 'Mỗi khung giờ trong slots phải là thời điểm hợp lệ trong tương lai.',
+            });
+            break;
+          }
+          parsed.push(d.toISOString());
+        }
+        if (parsed.length === input.slots.length) slots = parsed;
+      }
+    }
     if (fields.length) throw ApiError.validation(fields);
 
     let sentInfo: { requestId: string; courseId: string; courseName: string; teeTime: string; playerCount: number } | null = null;
@@ -458,11 +483,11 @@ export class CourseRequestsService {
         const ins = await client.query<{ id: string }>(
           `INSERT INTO course_requests (
              flight_id, course_id, schedule_version, requested_tee_time, player_count,
-             note, status, host_phone_consent_at, reply_due_at
+             note, slots, status, host_phone_consent_at, reply_due_at
            )
-           VALUES ($1, $2, $3, $4, $5, $6, 'pending', now(), now() + interval '24 hours')
+           VALUES ($1, $2, $3, $4, $5, $6, $7::jsonb, 'pending', now(), now() + interval '24 hours')
            RETURNING id`,
-          [flightId, f.course_id, f.schedule_version, f.tee_time, playerCount, note],
+          [flightId, f.course_id, f.schedule_version, f.tee_time, playerCount, note, slots ? JSON.stringify(slots) : null],
         );
         reqId = ins.rows[0].id;
       } catch (err: unknown) {

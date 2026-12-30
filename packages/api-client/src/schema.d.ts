@@ -903,6 +903,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/partner/courses/{courseId}/notices/{noticeId}/affected-flights": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Danh sách Flight bị ảnh hưởng bởi thông báo bảo trì (T30) */
+        get: operations["listAffectedFlightsForNotice"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/partner/courses/{courseId}/notices/{noticeId}/propose-reschedule": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Đối tác đề xuất đổi giờ cho Flight bị ảnh hưởng bảo trì (T30) */
+        post: operations["proposeMaintenanceReschedule"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/partner/courses/{courseId}/audience-configs/{audience}": {
         parameters: {
             query?: never;
@@ -2894,6 +2928,8 @@ export interface operations {
                     hostPhoneConsent: true;
                     /** @description Ghi chú cho sân */
                     note?: string;
+                    /** @description Danh sách khung giờ yêu cầu cho Flight đoàn (T27) */
+                    slots?: components["schemas"]["DateTime"][];
                 };
             };
         };
@@ -3295,6 +3331,84 @@ export interface operations {
             401: components["responses"]["Unauthenticated"];
             403: components["responses"]["Forbidden"];
             404: components["responses"]["NotFound"];
+        };
+    };
+    listAffectedFlightsForNotice: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+                noticeId: components["parameters"]["NoticeId"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        notice: components["schemas"]["MaintenanceNotice"];
+                        items: {
+                            flightId: components["schemas"]["Uuid"];
+                            teeTime: components["schemas"]["DateTime"];
+                            status: components["schemas"]["FlightStatus"];
+                            audience: components["schemas"]["Audience"];
+                            playerCount: number;
+                            host: components["schemas"]["UserBrief"];
+                            courseRequestId: components["schemas"]["Uuid"] | null;
+                            courseRequestStatus: components["schemas"]["CourseRequestStatus"] | null;
+                        }[];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+        };
+    };
+    proposeMaintenanceReschedule: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                courseId: components["parameters"]["CourseId"];
+                noticeId: components["parameters"]["NoticeId"];
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    flightId: components["schemas"]["Uuid"];
+                    proposedTeeTime: components["schemas"]["DateTime"];
+                    note?: string;
+                };
+            };
+        };
+        responses: {
+            /** @description OK */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        requestId: components["schemas"]["Uuid"];
+                        flightId: components["schemas"]["Uuid"];
+                        status: components["schemas"]["CourseRequestStatus"];
+                        proposedTeeTime: components["schemas"]["DateTime"];
+                        flightStatus: components["schemas"]["FlightStatus"];
+                    };
+                };
+            };
+            403: components["responses"]["Forbidden"];
+            404: components["responses"]["NotFound"];
+            409: components["responses"]["Conflict"];
+            422: components["responses"]["ValidationFailed"];
         };
     };
     upsertPartnerCourseAudienceConfig: {

@@ -6,7 +6,7 @@ import { sha256 } from '../auth/tokens';
 import { DbService } from '../database/db.service';
 import { NotificationsService } from '../notifications/notifications.service';
 import type { Audience } from '../courses/dto/courses.dto';
-import { MVP_AUDIENCES } from '../courses/dto/courses.dto';
+import { ALL_AUDIENCES } from '../courses/dto/courses.dto';
 import type {
   CourseRequestBriefDto,
   CourseRequestStatus,
@@ -193,7 +193,7 @@ export class FlightsService {
     const params: unknown[] = [viewerId];
     const conditions = [
       `f.status IN ('recruiting', 'ready')`,
-      `f.audience <> 'full_group'`,
+      `f.audience NOT IN ('full_group', 'team')`,
       `f.recruiting_closed = false`,
       `f.tee_time >= now()`,
       `f.recruit_deadline > now()`,
@@ -558,10 +558,10 @@ export class FlightsService {
     if (!courseId) errors.push({ field: 'courseId', code: 'INVALID', message: 'courseId không đúng định dạng UUID.' });
 
     const audience =
-      typeof body.audience === 'string' && (MVP_AUDIENCES as readonly string[]).includes(body.audience)
+      typeof body.audience === 'string' && (ALL_AUDIENCES as readonly string[]).includes(body.audience)
         ? (body.audience as Audience)
         : null;
-    if (!audience) errors.push({ field: 'audience', code: 'INVALID', message: 'audience phải là single_join hoặc full_group.' });
+    if (!audience) errors.push({ field: 'audience', code: 'INVALID', message: 'audience phải là single_join, full_group hoặc team.' });
 
     const teeTime = typeof body.teeTime === 'string' ? new Date(body.teeTime) : new Date(NaN);
     if (Number.isNaN(teeTime.getTime())) {
@@ -1370,6 +1370,7 @@ export class FlightsService {
       // Error order per conventions section 6: check RECRUITMENT_CLOSED before FLIGHT_FULL.
       const recruitmentClosed =
         f.audience === 'full_group' ||
+        f.audience === 'team' ||
         (f.status !== 'recruiting' && f.status !== 'ready') ||
         f.recruiting_closed ||
         f.recruit_deadline.getTime() <= Date.now();

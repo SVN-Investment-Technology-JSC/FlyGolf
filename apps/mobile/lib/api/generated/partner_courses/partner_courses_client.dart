@@ -13,6 +13,9 @@ import '../courses/models/maintenance_notice.dart'
 import 'models/create_partner_course_notice_request.dart'
     as models
     show CreatePartnerCourseNoticeRequest;
+import 'models/list_affected_flights_for_notice_response200.dart'
+    as models
+    show ListAffectedFlightsForNoticeResponse200;
 import 'models/list_partner_courses_response200.dart'
     as models
     show ListPartnerCoursesResponse200;
@@ -28,6 +31,12 @@ import 'models/partner_course_status_update.dart'
 import 'models/partner_time_windows_update.dart'
     as models
     show PartnerTimeWindowsUpdate;
+import 'models/propose_maintenance_reschedule_request.dart'
+    as models
+    show ProposeMaintenanceRescheduleRequest;
+import 'models/propose_maintenance_reschedule_response200.dart'
+    as models
+    show ProposeMaintenanceRescheduleResponse200;
 import 'models/replace_partner_course_time_windows_response200.dart'
     as models
     show ReplacePartnerCourseTimeWindowsResponse200;
@@ -417,6 +426,152 @@ class PartnerCoursesClient {
           Uri.encodeComponent((noticeId.toJson()).toString()),
       options: _options,
       cancelToken: cancelToken,
+    );
+  }
+
+  Future<models.ListAffectedFlightsForNoticeResponse200>
+  listAffectedFlightsForNotice({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "http://localhost:3000/api/v1", "description": "Local"},
+        {
+          "url": "https://staging.example.invalid/api/v1",
+          "description": "Staging (SE1 cung cấp URL thật ở T02)",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+        {"cookieAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "Mobile (0002-S2). Có cả Bearer và cookie thì ưu tiên Bearer.",
+        },
+        "cookieAuth": {
+          "type": "apiKey",
+          "name": "fg_session",
+          "in": "cookie",
+          "description": "Web (Portal, Admin), 0002-S2 và 0003. API đặt cookie, web không tự đặt. Bốn cookie, đều `SameSite=Lax`:\n`fg_session` (access token, httpOnly, Path `/`, 30 phút), `fg_refresh` (httpOnly, Path `/api/v1/auth`, 30 ngày, xoay vòng),\n`fg_csrf` (JS đọc được, Path `/`, 30 ngày), `fg_session_exp` (thời điểm hết hạn access, epoch ms, Path `/`, 30 ngày).\n`Secure` theo biến `AUTH_COOKIE_SECURE`, mặc định bật ở production.\n",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.Uuid courseId,
+    required models.Uuid noticeId,
+  }) async {
+    if (const {
+      '',
+      '.',
+      '..',
+    }.contains(Uri.encodeComponent((courseId.toJson()).toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {
+      '',
+      '.',
+      '..',
+    }.contains(Uri.encodeComponent((noticeId.toJson()).toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "GET",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/partner/courses/" +
+          Uri.encodeComponent((courseId.toJson()).toString()) +
+          "/notices/" +
+          Uri.encodeComponent((noticeId.toJson()).toString()) +
+          "/affected-flights",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.ListAffectedFlightsForNoticeResponse200.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.ProposeMaintenanceRescheduleResponse200>
+  proposeMaintenanceReschedule({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "http://localhost:3000/api/v1", "description": "Local"},
+        {
+          "url": "https://staging.example.invalid/api/v1",
+          "description": "Staging (SE1 cung cấp URL thật ở T02)",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+        {"cookieAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "Mobile (0002-S2). Có cả Bearer và cookie thì ưu tiên Bearer.",
+        },
+        "cookieAuth": {
+          "type": "apiKey",
+          "name": "fg_session",
+          "in": "cookie",
+          "description": "Web (Portal, Admin), 0002-S2 và 0003. API đặt cookie, web không tự đặt. Bốn cookie, đều `SameSite=Lax`:\n`fg_session` (access token, httpOnly, Path `/`, 30 phút), `fg_refresh` (httpOnly, Path `/api/v1/auth`, 30 ngày, xoay vòng),\n`fg_csrf` (JS đọc được, Path `/`, 30 ngày), `fg_session_exp` (thời điểm hết hạn access, epoch ms, Path `/`, 30 ngày).\n`Secure` theo biến `AUTH_COOKIE_SECURE`, mặc định bật ở production.\n",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+    required models.Uuid courseId,
+    required models.Uuid noticeId,
+    required models.ProposeMaintenanceRescheduleRequest body,
+  }) async {
+    if (const {
+      '',
+      '.',
+      '..',
+    }.contains(Uri.encodeComponent((courseId.toJson()).toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    if (const {
+      '',
+      '.',
+      '..',
+    }.contains(Uri.encodeComponent((noticeId.toJson()).toString()))) {
+      throw ArgumentError('Invalid path segment.');
+    }
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      contentType: "application/json",
+      headers: {
+        for (final entry
+            in (options?.headers ?? const <String, Object?>{}).entries)
+          if (entry.key.toLowerCase() != 'content-type') entry.key: entry.value,
+        'Accept': "application/json",
+      },
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/partner/courses/" +
+          Uri.encodeComponent((courseId.toJson()).toString()) +
+          "/notices/" +
+          Uri.encodeComponent((noticeId.toJson()).toString()) +
+          "/propose-reschedule",
+      options: _options,
+      data: convert.jsonEncode(body),
+      cancelToken: cancelToken,
+    );
+    return models.ProposeMaintenanceRescheduleResponse200.fromJson(
+      response.data as Map<String, Object?>,
     );
   }
 

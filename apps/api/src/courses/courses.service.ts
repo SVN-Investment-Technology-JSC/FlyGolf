@@ -3,7 +3,9 @@ import { normalizePhone } from '../auth/auth.service';
 import { ApiError, FieldError } from '../common/api-error';
 import { isUuid, parsePagination, toVnIso } from '../common/time';
 import { DbService } from '../database/db.service';
+import { NotificationsService } from '../notifications/notifications.service';
 import {
+  ALL_AUDIENCES,
   AreaDto,
   Audience,
   AudienceConfigDto,
@@ -63,7 +65,10 @@ function mapSummary(r: CourseSummaryRow): CourseSummaryDto {
 
 @Injectable()
 export class CoursesService {
-  constructor(private readonly db: DbService) {}
+  constructor(
+    private readonly db: DbService,
+    private readonly notifications: NotificationsService,
+  ) {}
 
   // ------------------------------------------------------------ Public directory (logged in)
 
@@ -700,9 +705,9 @@ export class CoursesService {
       cancellationPolicyText?: unknown;
     },
   ): Promise<AudienceConfigDto> {
-    if (!(MVP_AUDIENCES as readonly string[]).includes(audienceRaw)) {
+    if (!(ALL_AUDIENCES as readonly string[]).includes(audienceRaw)) {
       throw ApiError.validation([
-        { field: 'audience', code: 'INVALID', message: 'audience phải là single_join hoặc full_group.' },
+        { field: 'audience', code: 'INVALID', message: 'audience phải là single_join, full_group hoặc team.' },
       ]);
     }
     const audience = audienceRaw as Audience;
@@ -788,6 +793,305 @@ export class CoursesService {
       cancellationPolicyText: r.cancellation_policy_text,
       updatedAt: toVnIso(r.updated_at)!,
       source: r.source,
+    };
+  }
+
+  // ------------------------------------------------------------ T30: Maintenance impact & reschedule proposals
+
+  async listAffectedFlightsForNotice(courseId: string, noticeId: string) {
+    if (!isUuid(noticeId)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy thông báo bảo trì.');
+
+    const nRes = await this.db.pool.query<{
+      id: string;
+      title: string;
+      message: string;
+      starts_at: Date;
+      ends_at: Date | null;
+    }>(
+      `SELECT id, title, message, starts_at, ends_at
+         FROM course_notices
+        WHERE id = $1 AND course_id = $2`,
+      [noticeId, courseId],
+    );
+    const notice = nRes.rows[0];
+    if (!notice) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy thông báo bảo trì.');
+
+    const { rows } = await this.db.pool.query<{
+      id: string;
+      tee_time: Date;
+      status: string;
+      audience: Audience;
+      companions_count: number;
+      accepted_count: number;
+      host_id: string;
+      host_name: string;
+      host_avatar: string | null;
+      course_request_id: string | null;
+      course_request_status: string | null;
+    }>(
+      `SELECT f.id, f.tee_time, f.status, f.audience, f.companions_count,
+              (SELECT count(*)::int FROM flight_members fm WHERE fm.flight_id = f.id AND fm.status = 'accepted') AS accepted_count,
+              h.id AS host_id, h.display_name AS host_name, h.avatar_url AS host_avatar,
+              cr.id AS course_request_id, cr.status AS course_request_status
+         FROM flights f
+         JOIN users h ON h.id = f.host_id
+         LEFT JOIN LATERAL (
+           SELECT id, status FROM course_requests cr2
+            WHERE cr2.flight_id = f.id AND cr2.status IN ('pending', 'confirmed', 'change_requested')
+            ORDER BY cr2.created_at DESC
+            LIMIT 1
+         ) cr ON true
+        WHERE f.course_id = $1
+          AND f.status IN ('recruiting', 'ready', 'confirmed')
+          AND f.tee_time >= $2
+          AND ($3::timestamptz IS NULL OR f.tee_time <= $3::timestamptz)
+        ORDER BY f.tee_time ASC`,
+      [courseId, notice.starts_at, notice.ends_at],
+    );
+
+    return {
+      notice: {
+        id: notice.id,
+        title: notice.title,
+        message: notice.message,
+        startsAt: toVnIso(notice.starts_at)!,
+        endsAt: toVnIso(notice.ends_at),
+      },
+      items: rows.map((r) => ({
+        flightId: r.id,
+        teeTime: toVnIso(r.tee_time)!,
+        status: r.status,
+        audience: r.audience,
+        playerCount: r.accepted_count + r.companions_count,
+        host: { id: r.host_id, displayName: r.host_name, avatarUrl: r.host_avatar },
+        courseRequestId: r.course_request_id,
+        courseRequestStatus: r.course_request_status,
+      })),
+    };
+  }
+
+  async proposeMaintenanceReschedule(
+    courseId: string,
+    noticeId: string,
+    partnerUserId: string,
+    body: Record<string, unknown>,
+  ) {
+    if (!isUuid(noticeId)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy thông báo bảo trì.');
+
+    const fields: FieldError[] = [];
+    const flightId = typeof body.flightId === 'string' ? body.flightId.trim() : '';
+    const proposedRaw = typeof body.proposedTeeTime === 'string' ? body.proposedTeeTime.trim() : '';
+    const proposedDate = proposedRaw ? new Date(proposedRaw) : null;
+    if (!isUuid(flightId)) {
+      fields.push({ field: 'flightId', code: 'INVALID_UUID', message: 'flightId không hợp lệ.' });
+    }
+    if (!proposedDate || Number.isNaN(proposedDate.getTime()) || proposedDate.getTime() <= Date.now()) {
+      fields.push({
+        field: 'proposedTeeTime',
+        code: 'INVALID_DATETIME',
+        message: 'Giờ đề xuất phải là thời điểm hợp lệ trong tương lai.',
+      });
+    }
+    let note: string | null = null;
+    if (body.note !== undefined && body.note !== null) {
+      if (typeof body.note !== 'string' || body.note.trim().length > 300) {
+        fields.push({ field: 'note', code: 'INVALID_LENGTH', message: 'Ghi chú tối đa 300 ký tự.' });
+      } else {
+        note = body.note.trim() || null;
+      }
+    }
+    if (fields.length) throw ApiError.validation(fields);
+
+    const client = await this.db.pool.connect();
+    let notifyPayload: {
+      hostId: string;
+      requestId: string;
+      courseName: string;
+      oldTeeTime: string;
+      proposedTeeTime: string;
+      flightStatus: string;
+    } | null = null;
+
+    try {
+      await client.query('BEGIN');
+      const nRes = await client.query<{
+        id: string;
+        starts_at: Date;
+        ends_at: Date | null;
+        course_name: string;
+      }>(
+        `SELECT n.id, n.starts_at, n.ends_at, c.name AS course_name
+           FROM course_notices n
+           JOIN courses c ON c.id = n.course_id
+          WHERE n.id = $1 AND n.course_id = $2`,
+        [noticeId, courseId],
+      );
+      const notice = nRes.rows[0];
+      if (!notice) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy thông báo bảo trì.');
+
+      const propMs = proposedDate!.getTime();
+      const insideWindow =
+        propMs >= notice.starts_at.getTime() &&
+        (notice.ends_at === null || propMs <= notice.ends_at.getTime());
+      if (insideWindow) {
+        throw ApiError.validation([
+          {
+            field: 'proposedTeeTime',
+            code: 'IN_MAINTENANCE_WINDOW',
+            message: 'Giờ đề xuất phải nằm ngoài khoảng thời gian bảo trì.',
+          },
+        ]);
+      }
+
+      const fRes = await client.query<{
+        id: string;
+        host_id: string;
+        status: string;
+        tee_time: Date;
+        min_players: number;
+        companions_count: number;
+        is_test: boolean;
+      }>(
+        `SELECT id, host_id, status, tee_time, min_players, companions_count, is_test
+           FROM flights
+          WHERE id = $1 AND course_id = $2
+          FOR UPDATE`,
+        [flightId, courseId],
+      );
+      const f = fRes.rows[0];
+      if (!f) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight tại sân này.');
+      if (f.status !== 'recruiting' && f.status !== 'ready' && f.status !== 'confirmed') {
+        throw new ApiError(409, 'INVALID_STATE', 'Không thể đề xuất đổi giờ ở trạng thái hiện tại.', {
+          currentStatus: f.status,
+        });
+      }
+
+      const flightInWindow =
+        f.tee_time.getTime() >= notice.starts_at.getTime() &&
+        (notice.ends_at === null || f.tee_time.getTime() <= notice.ends_at.getTime());
+      if (!flightInWindow) {
+        throw new ApiError(409, 'INVALID_STATE', 'Flight không nằm trong khoảng thời gian bảo trì.');
+      }
+
+      const crRes = await client.query<{ id: string; status: string }>(
+        `SELECT id, status FROM course_requests
+          WHERE flight_id = $1 AND status IN ('pending', 'confirmed', 'change_requested')
+          ORDER BY created_at DESC
+          LIMIT 1
+          FOR UPDATE`,
+        [flightId],
+      );
+      const cr = crRes.rows[0];
+      if (!cr) {
+        throw new ApiError(
+          409,
+          'INVALID_STATE',
+          'Flight chưa có yêu cầu sân đang hoạt động để đề xuất đổi giờ.',
+        );
+      }
+
+      await client.query(
+        `UPDATE course_requests
+            SET status = 'change_requested',
+                proposed_tee_time = $2,
+                partner_note = $3,
+                maintenance_notice_id = $4,
+                responded_by = $5,
+                responded_at = now()
+          WHERE id = $1`,
+        [cr.id, proposedDate!.toISOString(), note, noticeId, partnerUserId],
+      );
+
+      let nextFlightStatus = f.status;
+      if (f.status === 'confirmed') {
+        const accCnt = Number(
+          (
+            await client.query<{ cnt: string }>(
+              `SELECT count(*) AS cnt FROM flight_members WHERE flight_id = $1 AND status = 'accepted'`,
+              [flightId],
+            )
+          ).rows[0].cnt,
+        );
+        nextFlightStatus = accCnt + f.companions_count >= f.min_players ? 'ready' : 'recruiting';
+        await client.query(
+          `UPDATE flights SET status = $2, below_min_flag = false WHERE id = $1`,
+          [flightId, nextFlightStatus],
+        );
+      }
+
+      await client.query(
+        `INSERT INTO audit_logs (actor_id, action, target_type, target_id, note, before, after)
+         VALUES ($1, 'course.maintenance_reschedule_proposed', 'course_request', $2, $3, $4::jsonb, $5::jsonb)`,
+        [
+          partnerUserId,
+          cr.id,
+          note,
+          JSON.stringify({ status: cr.status, flightStatus: f.status }),
+          JSON.stringify({
+            status: 'change_requested',
+            noticeId,
+            proposedTeeTime: proposedDate!.toISOString(),
+            flightStatus: nextFlightStatus,
+          }),
+        ],
+      );
+
+      await client.query(
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+         VALUES ('course_request.change_requested', 'course_request', $1, $2, 'partner', $3::jsonb, $4)`,
+        [
+          cr.id,
+          partnerUserId,
+          JSON.stringify({
+            flightId,
+            reason: 'maintenance',
+            noticeId,
+            proposedTeeTime: proposedDate!.toISOString(),
+          }),
+          f.is_test,
+        ],
+      );
+
+      await client.query('COMMIT');
+      notifyPayload = {
+        hostId: f.host_id,
+        requestId: cr.id,
+        courseName: notice.course_name,
+        oldTeeTime: toVnIso(f.tee_time)!,
+        proposedTeeTime: toVnIso(proposedDate!)!,
+        flightStatus: nextFlightStatus,
+      };
+    } catch (err) {
+      await client.query('ROLLBACK').catch(() => undefined);
+      throw err;
+    } finally {
+      client.release();
+    }
+
+    if (notifyPayload) {
+      await this.notifications.dispatch({
+        userId: notifyPayload.hostId,
+        type: 'course_request_proposed_time',
+        payload: {
+          requestId: notifyPayload.requestId,
+          flightId,
+          courseName: notifyPayload.courseName,
+          teeTime: notifyPayload.oldTeeTime,
+          proposedTeeTime: notifyPayload.proposedTeeTime,
+          reason: 'maintenance',
+          noticeId,
+        },
+        channels: ['in_app', 'push', 'email'],
+        dedupeKeyPrefix: `maint_reschedule:${noticeId}:${flightId}`,
+      });
+    }
+
+    return {
+      requestId: notifyPayload!.requestId,
+      flightId,
+      status: 'change_requested',
+      proposedTeeTime: notifyPayload!.proposedTeeTime,
+      flightStatus: notifyPayload!.flightStatus,
     };
   }
 }

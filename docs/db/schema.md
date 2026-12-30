@@ -307,6 +307,12 @@ Cấu hình theo đối tượng (số người, giá tham khảo, điều kiệ
     "min_players": 2,
     "max_players": 4,
     "source": "platform_default"
+  },
+  {
+    "audience": "team",
+    "min_players": 8,
+    "max_players": 24,
+    "source": "platform_default"
   }
 ]
 ```
@@ -485,6 +491,8 @@ Yêu cầu sân (Request-to-book) Host gửi cho sân. Mỗi Flight chỉ một 
 | `reply_due_at` | `timestamp with time zone` | không |  | hạn sân trả lời (24 giờ, đề xuất) |
 | `created_at` | `timestamp with time zone` | không | `now()` |  |
 | `updated_at` | `timestamp with time zone` | không | `now()` |  |
+| `slots` | `jsonb` | có |  |  |
+| `maintenance_notice_id` | `uuid` | có |  | FK → course_notices.id |
 
 **Ràng buộc**
 

@@ -79,6 +79,27 @@ export class PartnerCoursesController {
   }
 
   @UseGuards(CoursePermissionGuard)
+  @Get(':courseId/notices/:noticeId/affected-flights')
+  listAffectedFlights(
+    @Param('courseId') courseId: string,
+    @Param('noticeId') noticeId: string,
+  ) {
+    return this.courses.listAffectedFlightsForNotice(courseId, noticeId);
+  }
+
+  @UseGuards(CoursePermissionGuard)
+  @Post(':courseId/notices/:noticeId/propose-reschedule')
+  @HttpCode(200)
+  proposeMaintenanceReschedule(
+    @Param('courseId') courseId: string,
+    @Param('noticeId') noticeId: string,
+    @Body() body: Record<string, unknown> | undefined,
+    @Req() req: AuthedRequest,
+  ) {
+    return this.courses.proposeMaintenanceReschedule(courseId, noticeId, req.auth!.userId, body ?? {});
+  }
+
+  @UseGuards(CoursePermissionGuard)
   @Put(':courseId/audience-configs/:audience')
   upsertAudienceConfig(
     @Param('courseId') courseId: string,

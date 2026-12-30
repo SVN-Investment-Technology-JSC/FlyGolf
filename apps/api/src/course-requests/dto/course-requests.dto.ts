@@ -12,6 +12,7 @@ export const COURSE_REQUEST_STATUSES: readonly CourseRequestStatus[] = [
 export interface SendCourseRequestInput {
   hostPhoneConsent?: unknown;
   note?: unknown;
+  slots?: unknown;
 }
 
 export interface RejectCourseRequestInput {

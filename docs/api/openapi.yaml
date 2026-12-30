@@ -857,6 +857,12 @@ paths:
               properties:
                 hostPhoneConsent: { type: boolean, enum: [true], description: Host đồng ý để sân thấy số điện thoại (Q4) }
                 note: { type: string, maxLength: 300, description: Ghi chú cho sân }
+                slots:
+                  type: array
+                  minItems: 1
+                  maxItems: 6
+                  items: { $ref: '#/components/schemas/DateTime' }
+                  description: Danh sách khung giờ yêu cầu cho Flight đoàn (T27)
       responses:
         '201':
           description: OK
@@ -1192,6 +1198,79 @@ paths:
         '401': { $ref: '#/components/responses/Unauthenticated' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+
+  /partner/courses/{courseId}/notices/{noticeId}/affected-flights:
+    get:
+      tags: [PartnerCourses]
+      operationId: listAffectedFlightsForNotice
+      summary: Danh sách Flight bị ảnh hưởng bởi thông báo bảo trì (T30)
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+        - $ref: '#/components/parameters/NoticeId'
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [notice, items]
+                properties:
+                  notice: { $ref: '#/components/schemas/MaintenanceNotice' }
+                  items:
+                    type: array
+                    items:
+                      type: object
+                      required: [flightId, teeTime, status, audience, playerCount, host, courseRequestId, courseRequestStatus]
+                      properties:
+                        flightId: { $ref: '#/components/schemas/Uuid' }
+                        teeTime: { $ref: '#/components/schemas/DateTime' }
+                        status: { $ref: '#/components/schemas/FlightStatus' }
+                        audience: { $ref: '#/components/schemas/Audience' }
+                        playerCount: { type: integer }
+                        host: { $ref: '#/components/schemas/UserBrief' }
+                        courseRequestId: { oneOf: [{ $ref: '#/components/schemas/Uuid' }, { type: 'null' }] }
+                        courseRequestStatus: { oneOf: [{ $ref: '#/components/schemas/CourseRequestStatus' }, { type: 'null' }] }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
+  /partner/courses/{courseId}/notices/{noticeId}/propose-reschedule:
+    post:
+      tags: [PartnerCourses]
+      operationId: proposeMaintenanceReschedule
+      summary: Đối tác đề xuất đổi giờ cho Flight bị ảnh hưởng bảo trì (T30)
+      parameters:
+        - $ref: '#/components/parameters/CourseId'
+        - $ref: '#/components/parameters/NoticeId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [flightId, proposedTeeTime]
+              properties:
+                flightId: { $ref: '#/components/schemas/Uuid' }
+                proposedTeeTime: { $ref: '#/components/schemas/DateTime' }
+                note: { type: string, maxLength: 300 }
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [requestId, flightId, status, proposedTeeTime, flightStatus]
+                properties:
+                  requestId: { $ref: '#/components/schemas/Uuid' }
+                  flightId: { $ref: '#/components/schemas/Uuid' }
+                  status: { $ref: '#/components/schemas/CourseRequestStatus' }
+                  proposedTeeTime: { $ref: '#/components/schemas/DateTime' }
+                  flightStatus: { $ref: '#/components/schemas/FlightStatus' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '422': { $ref: '#/components/responses/ValidationFailed' }
 
   /partner/courses/{courseId}/audience-configs/{audience}:
     put:
