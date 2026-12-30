@@ -136,4 +136,20 @@ export class FlightsController {
     if (!req.auth) throw ApiError.unauthenticated();
     return this.flights.recordAttendance(flightId, req.auth.userId, body ?? {});
   }
+
+  @Post('flights/:flightId/reconfirm')
+  @HttpCode(200)
+  reconfirmSchedule(@Param('flightId') flightId: string, @Req() req: AuthedRequest) {
+    if (!req.auth) throw ApiError.unauthenticated();
+    return this.flights.reconfirmSchedule(flightId, req.auth.userId);
+  }
+
+  @Get('me/trips')
+  listMyTrips(
+    @Query() query: { tab?: string; page?: string; pageSize?: string },
+    @Req() req: AuthedRequest,
+  ) {
+    if (!req.auth) throw ApiError.unauthenticated();
+    return this.flights.listMyTrips(req.auth.userId, query);
+  }
 }

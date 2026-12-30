@@ -16,8 +16,12 @@ export type FlightAction =
   | 'reopen_recruitment'
   | 'send_course_request'
   | 'respond_course_proposal'
+  | 'reconfirm_schedule'
   | 'record_attendance'
   | 'cancel_flight';
+
+export type TripTab = 'upcoming' | 'played' | 'cancelled';
+export type TripNeedsAction = 'course_change_proposed' | 'reconfirm_change' | 'record_attendance';
 
 export interface UserBriefDto {
   id: string;
@@ -70,6 +74,7 @@ export interface FlightMemberDto {
   message: string | null;
   phone: string | null;
   phoneHiddenReason: 'not_member' | 'not_consented' | null;
+  needsReconfirm: boolean;
 }
 
 export interface CourseRequestBriefDto {
@@ -87,6 +92,20 @@ export interface FlightViewerDto {
   role: FlightViewerRole;
   memberId: string | null;
   memberStatus: MemberStatus | null;
+  needsReconfirm: boolean;
+}
+
+export interface TripFlightDto extends FlightSummaryDto {
+  cancelReason: string | null;
+  attendanceRecordedBy: UserBriefDto | null;
+  attendanceRecordedAt: string | null;
+}
+
+export interface TripDto {
+  flight: TripFlightDto;
+  myRole: 'host' | 'member';
+  myMemberStatus: MemberStatus;
+  needsAction: TripNeedsAction | null;
 }
 
 export interface FlightDetailDto extends FlightSummaryDto {

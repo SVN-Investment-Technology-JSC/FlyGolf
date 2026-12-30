@@ -19,6 +19,9 @@ import type {
   FlightSummaryDto,
   FlightViewerRole,
   MemberStatus,
+  TripDto,
+  TripNeedsAction,
+  TripTab,
 } from './dto/flights.dto';
 
 export interface InternalFlightRules extends FlightRulesDto {
@@ -329,10 +332,12 @@ export class FlightsService {
         is_host: boolean;
         requested_at: Date;
         message: string | null;
+        confirmed_schedule_version: number | null;
         phone_consented: boolean;
       }>(
         `SELECT fm.id, u.id AS user_id, u.display_name, u.avatar_url, u.phone,
                 gp.handicap, fm.status, fm.is_host, fm.requested_at, fm.message,
+                fm.confirmed_schedule_version,
                 COALESCE((
                   SELECT (con.revoked_at IS NULL)
                     FROM consents con
@@ -387,6 +392,13 @@ export class FlightsService {
         } else {
           phone = m.phone;
         }
+        const isActiveSchedule =
+          f.status === 'recruiting' || f.status === 'ready' || f.status === 'confirmed';
+        const needsReconfirm =
+          isActiveSchedule &&
+          !m.is_host &&
+          m.status === 'accepted' &&
+          m.confirmed_schedule_version !== f.schedule_version;
         return {
           id: m.id,
           user: { id: m.user_id, displayName: m.display_name, avatarUrl: m.avatar_url },
@@ -397,6 +409,7 @@ export class FlightsService {
           message: isHost ? m.message : null,
           phone,
           phoneHiddenReason,
+          needsReconfirm,
         };
       });
 
@@ -414,6 +427,16 @@ export class FlightsService {
         }
       : null;
 
+    const isActiveSchedule =
+      f.status === 'recruiting' || f.status === 'ready' || f.status === 'confirmed';
+    const viewerNeedsReconfirm = Boolean(
+      viewerRow &&
+        isActiveSchedule &&
+        !viewerRow.is_host &&
+        viewerRow.status === 'accepted' &&
+        viewerRow.confirmed_schedule_version !== f.schedule_version,
+    );
+
     const allowedActions = this.computeAllowedActions({
       role: summary.viewerRole,
       status: f.status,
@@ -424,6 +447,7 @@ export class FlightsService {
       pendingRequestCount,
       courseRequestStatus: courseRequest?.status ?? null,
       attendanceRecordedAt: f.attendance_recorded_at,
+      viewerNeedsReconfirm,
     });
 
     return {
@@ -441,6 +465,7 @@ export class FlightsService {
         role: summary.viewerRole,
         memberId: viewerRow?.id ?? null,
         memberStatus: viewerRow?.status ?? null,
+        needsReconfirm: viewerNeedsReconfirm,
       },
       allowedActions,
       attendanceRecordedBy: f.att_id ? { id: f.att_id, displayName: f.att_name!, avatarUrl: f.att_avatar } : null,
@@ -460,6 +485,7 @@ export class FlightsService {
     pendingRequestCount: number;
     courseRequestStatus: CourseRequestStatus | null;
     attendanceRecordedAt: Date | null;
+    viewerNeedsReconfirm: boolean;
   }): FlightAction[] {
     const now = Date.now();
     const actions: FlightAction[] = [];
@@ -490,6 +516,9 @@ export class FlightsService {
         actions.push('record_attendance');
       }
     } else if (ctx.role === 'member') {
+      if (ctx.viewerNeedsReconfirm) {
+        actions.push('reconfirm_schedule');
+      }
       if (ctx.status === 'recruiting' || ctx.status === 'ready' || ctx.status === 'confirmed') {
         actions.push('withdraw');
       }
@@ -2003,5 +2032,253 @@ export class FlightsService {
     }
 
     return this.getFlight(flightId, userId);
+  }
+
+  // ------------------------------------------------------------ Schedule reconfirmation (BR-08, A11)
+
+  async reconfirmSchedule(flightId: string, userId: string): Promise<FlightDetailDto> {
+    if (!isUuid(flightId)) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+
+    const c = await this.db.pool.connect();
+    try {
+      await c.query('BEGIN');
+      const f = (
+        await c.query<{
+          id: string;
+          host_id: string;
+          status: FlightStatus;
+          schedule_version: number;
+          is_test: boolean;
+        }>(
+          `SELECT id, host_id, status, schedule_version, is_test
+             FROM flights
+            WHERE id = $1
+            FOR UPDATE`,
+          [flightId],
+        )
+      ).rows[0];
+      if (!f) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+
+      const blocked = await c.query(
+        `SELECT 1 FROM blocks WHERE (blocker_id = $1 AND blocked_id = $2) OR (blocker_id = $2 AND blocked_id = $1) LIMIT 1`,
+        [userId, f.host_id],
+      );
+      if (blocked.rowCount) throw new ApiError(404, 'NOT_FOUND', 'Không tìm thấy Flight.');
+
+      if (f.status !== 'recruiting' && f.status !== 'ready' && f.status !== 'confirmed') {
+        throw new ApiError(409, 'INVALID_STATE', 'Không thể xác nhận lại lịch ở trạng thái hiện tại.', {
+          currentStatus: f.status,
+        });
+      }
+
+      const m = (
+        await c.query<{ id: string; is_host: boolean; status: MemberStatus; confirmed_schedule_version: number | null }>(
+          `SELECT id, is_host, status, confirmed_schedule_version
+             FROM flight_members
+            WHERE flight_id = $1 AND user_id = $2 AND status = 'accepted'
+            FOR UPDATE`,
+          [flightId, userId],
+        )
+      ).rows[0];
+      if (!m || m.is_host || m.confirmed_schedule_version === f.schedule_version) {
+        throw new ApiError(409, 'INVALID_STATE', 'Bạn không có thay đổi lịch nào cần xác nhận lại.', {
+          currentStatus: f.status,
+        });
+      }
+
+      await c.query(
+        `UPDATE flight_members
+            SET confirmed_schedule_version = $2
+          WHERE id = $1`,
+        [m.id, f.schedule_version],
+      );
+
+      await c.query(
+        `INSERT INTO events (type, entity_type, entity_id, actor_id, actor_role, payload, is_test)
+         VALUES ('member.reconfirmed', 'flight', $1, $2, 'golfer', $3::jsonb, $4)`,
+        [flightId, userId, JSON.stringify({ memberId: m.id, scheduleVersion: f.schedule_version }), f.is_test],
+      );
+
+      await c.query('COMMIT');
+    } catch (e) {
+      await c.query('ROLLBACK').catch(() => undefined);
+      throw e;
+    } finally {
+      c.release();
+    }
+
+    return this.getFlight(flightId, userId);
+  }
+
+  // ------------------------------------------------------------ My Trips (S6, GET /v1/me/trips)
+
+  async listMyTrips(
+    userId: string,
+    query: { tab?: string; page?: string; pageSize?: string },
+  ): Promise<{ page: number; pageSize: number; total: number; needsActionCount: number; items: TripDto[] }> {
+    const tab = query.tab as TripTab | undefined;
+    if (tab !== 'upcoming' && tab !== 'played' && tab !== 'cancelled') {
+      throw ApiError.validation([
+        { field: 'tab', code: 'INVALID_ENUM', message: 'Tham số tab phải là upcoming, played hoặc cancelled.' },
+      ]);
+    }
+    const { page, pageSize, offset } = parsePagination(query);
+
+    let tabWhere: string;
+    let orderBy: string;
+    if (tab === 'upcoming') {
+      tabWhere = `f.status <> 'cancelled' AND f.status <> 'completed' AND f.tee_time > now()
+                  AND fm.member_status IN ('accepted', 'requested')`;
+      orderBy = `f.tee_time ASC, f.id ASC`;
+    } else if (tab === 'played') {
+      tabWhere = `f.status <> 'cancelled' AND (f.status = 'completed' OR f.tee_time <= now())
+                  AND fm.member_status IN ('accepted', 'attended', 'no_show')`;
+      orderBy = `f.tee_time DESC, f.id DESC`;
+    } else {
+      tabWhere = `(f.status = 'cancelled' OR fm.member_status IN ('withdrawn', 'declined')
+                  OR (fm.member_status = 'requested' AND f.tee_time <= now()))`;
+      orderBy = `f.tee_time DESC, f.id DESC`;
+    }
+
+    const latestMemberCte = `
+      WITH my_latest AS (
+        SELECT DISTINCT ON (flight_id)
+               flight_id, id AS member_id, status AS member_status, is_host, confirmed_schedule_version, requested_at
+          FROM flight_members
+         WHERE user_id = $1
+         ORDER BY flight_id,
+                  CASE status
+                    WHEN 'accepted' THEN 0
+                    WHEN 'attended' THEN 1
+                    WHEN 'no_show' THEN 2
+                    WHEN 'requested' THEN 3
+                    WHEN 'withdrawn' THEN 4
+                    WHEN 'declined' THEN 5
+                  END ASC,
+                  requested_at DESC
+      )
+    `;
+
+    const [countRes, needsRes, rowsRes] = await Promise.all([
+      this.db.pool.query<{ total: number }>(
+        `${latestMemberCte}
+         SELECT count(*)::int AS total
+           FROM my_latest fm
+           JOIN flights f ON f.id = fm.flight_id
+          WHERE ${tabWhere}`,
+        [userId],
+      ),
+      this.db.pool.query<{ cnt: number }>(
+        `${latestMemberCte}
+         SELECT count(*)::int AS cnt
+           FROM my_latest fm
+           JOIN flights f ON f.id = fm.flight_id
+           LEFT JOIN LATERAL (
+             SELECT status FROM course_requests cr
+              WHERE cr.flight_id = f.id
+              ORDER BY cr.created_at DESC
+              LIMIT 1
+           ) cr ON true
+          WHERE (
+            (fm.is_host AND cr.status = 'change_requested' AND f.status IN ('recruiting', 'ready', 'confirmed'))
+            OR (NOT fm.is_host AND fm.member_status = 'accepted'
+                AND f.status IN ('recruiting', 'ready', 'confirmed')
+                AND fm.confirmed_schedule_version IS DISTINCT FROM f.schedule_version)
+            OR (fm.is_host AND f.status IN ('confirmed', 'ready')
+                AND f.tee_time <= now() AND f.attendance_recorded_at IS NULL)
+          )`,
+        [userId],
+      ),
+      this.db.pool.query<
+        FlightSummaryRow & {
+          cancel_reason: string | null;
+          attendance_recorded_at: Date | null;
+          att_id: string | null;
+          att_name: string | null;
+          att_avatar: string | null;
+          my_member_status: MemberStatus;
+          my_is_host: boolean;
+          my_confirmed_schedule_version: number | null;
+          schedule_version: number;
+        }
+      >(
+        `${latestMemberCte}
+         SELECT f.id, f.tee_time, f.audience, f.capacity, f.min_players, f.companions_count,
+                f.status, f.below_min_flag, f.recruit_deadline, f.cancel_reason, f.attendance_recorded_at,
+                f.schedule_version,
+                c.id AS course_id, c.name AS course_name,
+                a.id AS area_id, a.name AS area_name, a.city AS area_city,
+                h.id AS host_id, h.display_name AS host_name, h.avatar_url AS host_avatar,
+                att.id AS att_id, att.display_name AS att_name, att.avatar_url AS att_avatar,
+                (SELECT count(*) FROM flight_members m2 WHERE m2.flight_id = f.id AND m2.status = 'accepted') AS accepted_count,
+                cr.status AS course_request_status,
+                fm.member_status AS viewer_member_status,
+                fm.member_status AS my_member_status,
+                fm.is_host AS my_is_host,
+                fm.confirmed_schedule_version AS my_confirmed_schedule_version
+           FROM my_latest fm
+           JOIN flights f ON f.id = fm.flight_id
+           JOIN courses c ON c.id = f.course_id
+           JOIN areas a ON a.id = c.area_id
+           JOIN users h ON h.id = f.host_id
+           LEFT JOIN users att ON att.id = f.attendance_recorded_by
+           LEFT JOIN LATERAL (
+             SELECT status FROM course_requests cr2
+              WHERE cr2.flight_id = f.id
+              ORDER BY cr2.created_at DESC
+              LIMIT 1
+           ) cr ON true
+          WHERE ${tabWhere}
+          ORDER BY ${orderBy}
+          LIMIT $2 OFFSET $3`,
+        [userId, pageSize, offset],
+      ),
+    ]);
+
+    const nowMs = Date.now();
+    const items: TripDto[] = rowsRes.rows.map((r) => {
+      const summary = mapFlightSummary(r, userId);
+      const isActive = r.status === 'recruiting' || r.status === 'ready' || r.status === 'confirmed';
+      let needsAction: TripNeedsAction | null = null;
+      if (r.my_is_host && isActive && r.course_request_status === 'change_requested') {
+        needsAction = 'course_change_proposed';
+      } else if (
+        !r.my_is_host &&
+        isActive &&
+        r.my_member_status === 'accepted' &&
+        r.my_confirmed_schedule_version !== r.schedule_version
+      ) {
+        needsAction = 'reconfirm_change';
+      } else if (
+        r.my_is_host &&
+        (r.status === 'confirmed' || r.status === 'ready') &&
+        r.tee_time.getTime() <= nowMs &&
+        r.attendance_recorded_at === null
+      ) {
+        needsAction = 'record_attendance';
+      }
+
+      return {
+        flight: {
+          ...summary,
+          cancelReason: r.cancel_reason,
+          attendanceRecordedBy: r.att_id
+            ? { id: r.att_id, displayName: r.att_name!, avatarUrl: r.att_avatar }
+            : null,
+          attendanceRecordedAt: toVnIso(r.attendance_recorded_at),
+        },
+        myRole: r.my_is_host ? 'host' : 'member',
+        myMemberStatus: r.my_member_status,
+        needsAction,
+      };
+    });
+
+    return {
+      page,
+      pageSize,
+      total: countRes.rows[0]?.total ?? 0,
+      needsActionCount: needsRes.rows[0]?.cnt ?? 0,
+      items,
+    };
   }
 }

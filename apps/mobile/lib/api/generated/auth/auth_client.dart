@@ -12,6 +12,9 @@ import 'models/me.dart' as models show Me;
 import 'models/refresh_session_request.dart'
     as models
     show RefreshSessionRequest;
+import 'models/request_account_deletion_response200.dart'
+    as models
+    show RequestAccountDeletionResponse200;
 import 'models/request_otp_request.dart' as models show RequestOtpRequest;
 import 'models/request_otp_response200.dart'
     as models
@@ -332,6 +335,54 @@ class AuthClient {
       cancelToken: cancelToken,
     );
     return models.UploadMyAvatarResponse200.fromJson(
+      response.data as Map<String, Object?>,
+    );
+  }
+
+  Future<models.RequestAccountDeletionResponse200> requestAccountDeletion({
+    Map<String, Object?> extra = const {
+      "openapi.servers": [
+        {"url": "http://localhost:3000/api/v1", "description": "Local"},
+        {
+          "url": "https://staging.example.invalid/api/v1",
+          "description": "Staging (SE1 cung cấp URL thật ở T02)",
+        },
+      ],
+      "openapi.security": [
+        {"bearerAuth": []},
+        {"cookieAuth": []},
+      ],
+      "openapi.securitySchemes": {
+        "bearerAuth": {
+          "type": "http",
+          "scheme": "bearer",
+          "description":
+              "Mobile (0002-S2). Có cả Bearer và cookie thì ưu tiên Bearer.",
+        },
+        "cookieAuth": {
+          "type": "apiKey",
+          "name": "fg_session",
+          "in": "cookie",
+          "description": "Web (Portal, Admin), 0002-S2 và 0003. API đặt cookie, web không tự đặt. Bốn cookie, đều `SameSite=Lax`:\n`fg_session` (access token, httpOnly, Path `/`, 30 phút), `fg_refresh` (httpOnly, Path `/api/v1/auth`, 30 ngày, xoay vòng),\n`fg_csrf` (JS đọc được, Path `/`, 30 ngày), `fg_session_exp` (thời điểm hết hạn access, epoch ms, Path `/`, 30 ngày).\n`Secure` theo biến `AUTH_COOKIE_SECURE`, mặc định bật ở production.\n",
+        },
+      },
+    },
+    CancelToken? cancelToken,
+    Options? options,
+  }) async {
+    final _options = (options ?? Options()).copyWith(
+      method: "POST",
+      responseType: ResponseType.json,
+      extra: {...?options?.extra, ...extra},
+      headers: {...?options?.headers, 'Accept': "application/json"},
+      validateStatus: (status) => status != null && (status == 200),
+    );
+    final response = await _transport.request<dynamic>(
+      "/me/deletion-request",
+      options: _options,
+      cancelToken: cancelToken,
+    );
+    return models.RequestAccountDeletionResponse200.fromJson(
       response.data as Map<String, Object?>,
     );
   }
