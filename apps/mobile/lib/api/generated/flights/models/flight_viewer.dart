@@ -9,6 +9,7 @@ class FlightViewer {
     required this.role,
     required this.memberId,
     required this.memberStatus,
+    required this.needsReconfirm,
     this.additionalProperties = const {},
   });
 
@@ -27,6 +28,7 @@ class FlightViewer {
       memberStatus: json["memberStatus"] == null
           ? null
           : MemberStatus.fromJson(json["memberStatus"]),
+      needsReconfirm: json["needsReconfirm"] as bool,
       additionalProperties: {
         for (final entry in json.entries)
           if (!_knownKeys.contains(entry.key)) entry.key: entry.value,
@@ -40,7 +42,14 @@ class FlightViewer {
 
   final MemberStatus? memberStatus;
 
-  static const _knownKeys = <String>{"role", "memberId", "memberStatus"};
+  final bool needsReconfirm;
+
+  static const _knownKeys = <String>{
+    "role",
+    "memberId",
+    "memberStatus",
+    "needsReconfirm",
+  };
 
   final Map<String, Object?> additionalProperties;
 
@@ -50,5 +59,6 @@ class FlightViewer {
     "role": this.role.toJson(),
     "memberId": this.memberId?.toJson(),
     "memberStatus": this.memberStatus?.toJson(),
+    "needsReconfirm": this.needsReconfirm,
   };
 }

@@ -100,6 +100,7 @@ describe('migration', () => {
     assert.deepEqual(rows, [
       { audience: 'full_group', min_players: 2, max_players: 4, source: 'platform_default' },
       { audience: 'single_join', min_players: 2, max_players: 4, source: 'platform_default' },
+      { audience: 'team', min_players: 8, max_players: 24, source: 'platform_default' },
     ]);
   });
 

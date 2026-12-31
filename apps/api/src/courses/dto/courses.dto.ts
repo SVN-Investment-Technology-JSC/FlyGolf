@@ -4,6 +4,7 @@ export type Audience = 'single_join' | 'full_group' | 'team';
 
 export const OPERATING_STATUSES: readonly CourseOperatingStatus[] = ['active', 'limited', 'closed'];
 export const MVP_AUDIENCES: readonly Audience[] = ['single_join', 'full_group'];
+export const ALL_AUDIENCES: readonly Audience[] = ['single_join', 'full_group', 'team'];
 
 export interface AreaDto {
   id: string;

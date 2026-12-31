@@ -1010,6 +1010,7 @@ class FakeFlightApi {
               'message': isHost ? m.message : null,
               'phone': phone,
               'phoneHiddenReason': hidden,
+              'needsReconfirm': false,
             };
           }(),
       ],
@@ -1021,6 +1022,7 @@ class FakeFlightApi {
         'role': role,
         'memberId': viewer?.id,
         'memberStatus': viewer?.status,
+        'needsReconfirm': false,
       },
       'allowedActions': _allowedActions(f, role, pending),
       'attendanceRecordedBy': f.attendanceRecordedBy == null

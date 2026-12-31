@@ -22,6 +22,7 @@ erDiagram
   courses ||--o{ course_photos : "course_id"
   courses ||--o{ course_requests : "course_id"
   flights ||--o{ course_requests : "flight_id"
+  course_notices |o--o{ course_requests : "maintenance_notice_id"
   courses ||--o{ course_time_windows : "course_id"
   areas |o--o{ courses : "area_id"
   flights ||--o{ flight_members : "flight_id"
@@ -208,6 +209,7 @@ erDiagram
     text status
     uuid responded_by FK
     uuid revoked_by FK
+    uuid maintenance_notice_id FK
   }
   flight_purposes {
     text code PK

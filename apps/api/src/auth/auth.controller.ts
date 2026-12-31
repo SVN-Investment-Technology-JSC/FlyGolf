@@ -7,7 +7,7 @@ import { existsSync } from 'node:fs';
 import path from 'node:path';
 import { ApiError } from '../common/api-error';
 import { AUTH_CONFIG, AuthConfig } from './auth.config';
-import { AuthedRequest, Public } from './auth.guard';
+import { AuthedRequest, Public, Roles, SkipMfa } from './auth.guard';
 import { AuthService, IssuedSession } from './auth.service';
 import { clearSessionCookies, COOKIE, CookieResponse, parseCookies, writeSessionCookies } from './cookies';
 
@@ -76,7 +76,31 @@ export class AuthController {
 
   @Get('me')
   async me(@Req() req: Req_) {
-    return this.auth.getMe((req.auth as NonNullable<Req_['auth']>).userId);
+    const auth = req.auth as NonNullable<Req_['auth']>;
+    return this.auth.getMe(auth.userId, auth.sessionId);
+  }
+
+  @Post('me/deletion-request')
+  @HttpCode(200)
+  requestDeletion(@Req() req: Req_) {
+    return this.auth.requestAccountDeletion((req.auth as NonNullable<Req_['auth']>).userId);
+  }
+
+  @Post('admin/mfa/setup')
+  @Roles('admin_manager', 'admin_operator')
+  @SkipMfa()
+  @HttpCode(200)
+  setupAdminMfa(@Req() req: Req_) {
+    return this.auth.setupAdminMfa((req.auth as NonNullable<Req_['auth']>).userId);
+  }
+
+  @Post('admin/mfa/verify')
+  @Roles('admin_manager', 'admin_operator')
+  @SkipMfa()
+  @HttpCode(200)
+  verifyAdminMfa(@Body() body: { code?: unknown } | undefined, @Req() req: Req_) {
+    const auth = req.auth as NonNullable<Req_['auth']>;
+    return this.auth.verifyAdminMfa(auth.userId, auth.sessionId, body?.code);
   }
 
   @Patch('me/profile')
